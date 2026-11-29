@@ -36,7 +36,7 @@ function TabsList({
     <TabsPrimitive.List
       ref={listRef}
       data-slot="tabs-list"
-      // 생성 페이지 비율 선택·생성 요청 필터와 같은 세그먼트 모양(muted 트랙 + card 알약)으로 맞춘다.
+      // 생성 페이지 비율 선택·대기열 기록 필터와 같은 세그먼트 모양(muted 트랙 + card 알약)으로 맞춘다.
       className={cn(
         "group/segment relative inline-flex h-10 w-fit items-center justify-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground",
         className,

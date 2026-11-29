@@ -18,7 +18,7 @@ interface UserCommentListProps {
   isOwnProfile?: boolean;
 }
 
-// 행은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(생성 요청 목록과 같은 모양).
+// 행은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(대기열 기록 목록과 같은 모양).
 const LIST_CLASS =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
 

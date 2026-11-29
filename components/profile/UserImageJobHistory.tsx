@@ -150,7 +150,11 @@ function JobRow({ job }: { job: ImageJob }) {
   );
 }
 
-/** 프로필의 생성 요청 탭. 로컬 모델로 보낸 요청 전체와 크레딧 사용·환불 내역을 보여준다. */
+/**
+ * 프로필의 대기열 기록 탭. 대기열(로컬 모델)로 보낸 요청 전체와 크레딧 사용·환불 내역을 보여준다.
+ * 클라우드 모델은 그 자리에서 생성하고 대기열을 거치지 않아 여기 나오지 않는다.
+ * 그래서 탭 이름을 "생성 요청"이 아니라 "대기열 기록"으로 둔다.
+ */
 export function UserImageJobHistory() {
   const [filter, setFilter] = useState<ImageJobHistoryFilter>("all");
   const {
@@ -179,9 +183,9 @@ export function UserImageJobHistory() {
           좁은 화면에서는 제목 아래로 내려 왼쪽에 붙인다. */}
       <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h2 className="mb-2 text-2xl font-bold text-foreground">생성 요청</h2>
+          <h2 className="mb-2 text-2xl font-bold text-foreground">대기열 기록</h2>
           <p className="text-muted-foreground">
-            로컬 모델로 보낸 요청과 크레딧 내역이에요.
+            대기열로 보낸 요청과 크레딧 내역이에요.
             {summary && (
               <span className="ml-1.5 text-sm">
                 사용 <span className="font-medium text-foreground">{summary.spentCredits}</span>
@@ -240,7 +244,7 @@ export function UserImageJobHistory() {
         ) : jobs.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
             <p className="text-sm font-medium text-foreground">
-              {filter === "all" ? "아직 로컬 모델로 요청한 이미지가 없어요." : "이 상태의 요청이 없어요."}
+              {filter === "all" ? "아직 대기열로 보낸 요청이 없어요." : "이 상태의 요청이 없어요."}
             </p>
             {filter === "all" && (
               <Button asChild size="sm" className="mt-4">

@@ -321,7 +321,7 @@ export const imageJobService = {
     return withPositions(jobs);
   },
 
-  /** 프로필의 생성 요청 탭: 내 요청 전체를 최신순으로, 상태별 개수·크레딧 합계와 함께 돌려준다. */
+  /** 프로필의 대기열 기록 탭: 내 요청 전체를 최신순으로, 상태별 개수·크레딧 합계와 함께 돌려준다. */
   async historyForUser(
     userId: number,
     { page, limit, filter }: { page: number; limit: number; filter: ImageJobHistoryFilter },

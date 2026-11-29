@@ -7,11 +7,18 @@ export const LLM_PROVIDER_OPTIONS = [
   { value: "gemini", label: "Gemini Flash Lite", description: "Google API (유료)" },
 ] as const;
 
+// 2.5 Flash Lite가 가장 싸서 기본값으로 둔다. 2.5 모델은 Google이 접근을 기존 사용자로 좁혔고
+// 형제 모델(2.5 Flash)은 지원 종료됐으므로, 막히는 날 배포 없이 관리자 화면에서 바꿀 수 있게 3.5를 함께 둔다.
 export const GEMINI_MODEL_OPTIONS = [
   {
     value: "gemini-2.5-flash-lite",
     label: "Gemini 2.5 Flash Lite",
-    cost: "$0.10 / 1M input",
+    cost: "입력 $0.10 · 출력 $0.40 / 1M",
+  },
+  {
+    value: "gemini-3.5-flash-lite",
+    label: "Gemini 3.5 Flash Lite",
+    cost: "입력 $0.30 · 출력 $2.50 / 1M",
   },
 ] as const;
 

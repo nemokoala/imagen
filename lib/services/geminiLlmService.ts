@@ -1,7 +1,7 @@
 import { prisma } from "../prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { TranslateAndClassifyResult } from "./ollamaService";
-import { REMOVAL_FALLBACK_RULE } from "@/constants/llm.constants";
+import { DEFAULT_GEMINI_MODEL, REMOVAL_FALLBACK_RULE } from "@/constants/llm.constants";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -83,7 +83,7 @@ async function callGemini(model: string, prompt: string): Promise<string> {
 export const geminiLlmService = {
   async translateText(
     userPrompt: string,
-    model: string = "gemini-2.5-flash-lite",
+    model: string = DEFAULT_GEMINI_MODEL,
   ): Promise<string> {
     const systemPrompt = `Convert input to SDXL prompt. Keywords only, no sentences. Add: highly detailed, sharp focus, well composed. No artist/brand names. JSON: {"prompt":"..."}
 
@@ -109,7 +109,7 @@ Input: ${userPrompt}`;
    */
   async translateEditInstruction(
     userPrompt: string,
-    model: string = "gemini-2.5-flash-lite",
+    model: string = DEFAULT_GEMINI_MODEL,
     masked = false,
   ): Promise<string> {
     const systemPrompt = `Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
@@ -146,7 +146,7 @@ Input: ${userPrompt}`;
 
   async translateAndClassify(
     userPrompt: string,
-    model: string = "gemini-2.5-flash-lite",
+    model: string = DEFAULT_GEMINI_MODEL,
   ): Promise<TranslateAndClassifyResult> {
     const categories = await prisma.category.findMany({
       select: { slug: true },
@@ -185,7 +185,7 @@ Input: ${userPrompt}`;
     }
   },
 
-  async healthCheck(model: string = "gemini-2.5-flash-lite"): Promise<boolean> {
+  async healthCheck(model: string = DEFAULT_GEMINI_MODEL): Promise<boolean> {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       throw new ApiError("GEMINI_API_KEY가 설정되지 않았습니다.", 500);

@@ -31,6 +31,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ### 푸시와 배포
 
 - `main`에 푸시하면 `.github/workflows/deploy.yml`이 곧바로 운영에 배포하고 `prisma migrate deploy`까지 실행한다. 커밋·푸시는 요청받았을 때만 하고, 푸시하면 운영에 나간다는 점을 먼저 알린다.
+- 배포 워크플로는 의존성 설치 뒤 마이그레이션 전에 `npm run lint`를 돌린다. lint 오류가 있으면 배포가 멈춘다.
 - `main`에 강제 푸시하지 않는다.
 - 운영 DB와 운영 서버에는 직접 손대지 않는다. 스키마 변경은 마이그레이션 파일로만 내보낸다.
 
@@ -110,6 +111,10 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ## 테스트와 검증
 
 - 정적 검사(`npx tsc --noEmit`, ESLint, Prisma 스키마/마이그레이션 확인)와 실제 외부 API 호출, 화면·이미지 생성 흐름 검증은 각각 별개의 결과로 보고한다. 돌리지 못한 검증은 돌리지 못했다고 적는다.
+- 훅이 두 개 있다.
+  - `git commit` 때 husky pre-commit 훅이 스테이징한 파일에 ESLint(`lint-staged`)를 돌린다. 실패하면 원인을 고친다. `--no-verify`로 건너뛰지 않는다.
+  - Claude Code는 파일을 수정할 때마다 `.claude/hooks/check-design-tokens.mjs`가 디자인 토큰 규칙을 검사한다(`.claude/settings.json`). 위반 메시지를 받으면 바로 고친다.
+  - `.claude/settings.json`과 `.claude/hooks/`는 팀 공유용이라 커밋한다. 개인 권한 설정은 `.claude/settings.local.json`(커밋 안 함)에 둔다.
 - 이 개발 PC는 AI 서버를 겸한다. `npm run local-dev`도 워커를 돌리고 `.env.local`의 `COMFYUI_URL`은 실제 ComfyUI를 가리킨다. 로컬 `imagen` DB에 PENDING 작업을 넣으면 실제 GPU로 생성된다. 대기열 테스트는 별도 DB(예: `imagen_e2e`를 `prisma migrate deploy`로 만들고 끝나면 DROP)와 가짜 ComfyUI로 한다.
 - 테스트 데이터로 외부 호출(Discord 웹훅, JEV, Gemini·OpenAI, FCM)이 나가지 않게, 테스트 프로세스에서는 해당 환경 변수를 비운다.
 - 브라우저로 확인할 때 `localhost` 쿠키는 포트와 상관없이 개발 서버 세션과 공유된다. 테스트 계정은 `127.0.0.1`처럼 다른 호스트로 로그인한다.

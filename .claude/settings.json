@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-design-tokens.mjs\"",
+            "timeout": 30,
+            "statusMessage": "디자인 토큰 검사 중"
+          }
+        ]
+      }
+    ]
+  }
+}

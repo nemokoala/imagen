@@ -38,7 +38,9 @@ next-env.d.ts
 # upload files
 /uploads
 
-/.claude
+# Claude Code: 팀 공유 설정(settings.json·hooks)은 커밋하고 개인 설정과 작업 폴더만 뺀다.
+/.claude/settings.local.json
+/.claude/worktrees/
 
 # editor
 .vscode/settings.json

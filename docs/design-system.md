@@ -1,6 +1,6 @@
 # 디자인 시스템과 토큰
 
-UI 색은 모두 `styles/tokens.css`의 토큰에서 나온다. 컴포넌트는 `bg-red-500` 같은 팔레트 클래스 대신 `bg-destructive`, `text-success`처럼 **역할 이름**을 쓴다. 이 규칙은 문서로만 두지 않고 ESLint가 막는다.
+UI 색은 모두 `styles/tokens.css`의 토큰에서 나온다. 컴포넌트는 `bg-red-500` 같은 팔레트 클래스 대신 `bg-destructive`, `text-success`처럼 **역할 이름**을 쓴다. 이 규칙은 문서로만 두지 않는다. ESLint 규칙 하나를 AI 수정 직후, 커밋, 배포 세 시점에 걸어 막는다.
 
 ## 한눈에
 
@@ -8,7 +8,7 @@ UI 색은 모두 `styles/tokens.css`의 토큰에서 나온다. 컴포넌트는 
 |---|---|
 | 토큰 구조 | 원시(palette) → 의미(semantic) → 컴포넌트·브랜드, 3단계 |
 | 테마 | 라이트·다크 모두 의미 토큰만 다시 가리킨다. 컴포넌트 코드에 색용 `dark:`가 필요 없다 |
-| 강제 | `eslint-rules/design-tokens.mjs`. 팔레트 클래스, 임의 색 값(`bg-[#…]`), 원시 토큰 직접 참조를 오류로 처리한다 |
+| 강제 | ESLint 규칙(`eslint-rules/design-tokens.mjs`) 하나를 AI 규칙 문서 → Claude Code 훅 → pre-commit → CI 네 단계에 건다. [강제](#강제-규칙-하나-네-단계) 참고 |
 | 결과 | 팔레트·임의 색 클래스 119곳(24개 파일)이 0곳이 됐다. 아래 [수치](#수치) 참고 |
 | 회귀 확인 | 기존 의미 토큰 36개를 라이트·다크에서 계산값으로 비교했다(72개 값). 차이는 0이다 |
 
@@ -21,7 +21,7 @@ UI 색은 모두 `styles/tokens.css`의 토큰에서 나온다. 컴포넌트는 
 - **다크 모드 대응**: 컴포넌트마다 `dark:text-emerald-400`처럼 테마별 값을 따로 적었다. 테마를 바꿀 때 고칠 곳이 흩어져 있었다.
 - **옛 시안**: 지금 디자인(징크 뉴트럴 + 바이올렛 한 색)과 다른 보라·파랑 그라데이션 컴포넌트가 남아 있었다. 확인해 보니 8개 파일 모두 어디서도 import하지 않았다.
 
-문서에 규칙만 적으면 새 코드에서 다시 늘어나므로, lint로 막는 데까지 했다.
+문서에 규칙만 적으면 새 코드에서 다시 늘어난다. 특히 AI가 코드를 많이 쓰는 프로젝트라 사람이 리뷰로 걸러 내기 어렵다. 그래서 lint 규칙으로 만들고 자동으로 걸리게 했다.
 
 ## 구조
 
@@ -101,7 +101,23 @@ flowchart LR
 | 마스크 편집 오버레이(`MaskCanvas`의 `OVERLAY_RGB`) | "칠한 곳"을 원본 위에 표시하는 고정색이다. 캔버스 픽셀과 브러시 커서가 같은 상수를 쓴다 |
 | `app/layout.tsx`의 `themeColor` | 브라우저 메타 태그라 CSS 변수를 못 쓴다. `--background` 값과 맞춰 둔다 |
 
-## 강제: ESLint 규칙
+## 강제: 규칙 하나, 네 단계
+
+판정은 모두 같은 ESLint 규칙(`eslint-rules/design-tokens.mjs`)이 한다. 단계마다 걸리는 시점과 막는 대상만 다르다.
+
+| 단계 | 언제 | 무엇을 | 위치 |
+|---|---|---|---|
+| 1. AI 규칙 문서 | 코드를 쓰기 전 | AI가 처음부터 토큰을 쓰도록 안내한다. Claude·Codex·Cursor가 모두 읽는다 | `AGENTS.md` "코드 구조와 관례" |
+| 2. Claude Code 훅 | 파일을 수정한 직후 | 방금 고친 파일만 토큰 규칙으로 검사한다. 위반이 있으면 Claude에게 바로 돌려줘 그 자리에서 고치게 한다 | `.claude/settings.json`의 `PostToolUse` → `.claude/hooks/check-design-tokens.mjs` |
+| 3. pre-commit | `git commit` | 스테이징한 파일 전체를 ESLint로 검사하고, 오류가 있으면 커밋을 막는다. 사람과 다른 AI 도구도 걸린다 | `.husky/pre-commit` → `lint-staged` |
+| 4. CI | `main` 푸시 → 배포 | `npm run lint`가 실패하면 배포를 멈춘다. `--no-verify`로 훅을 건너뛴 커밋도 여기서 걸린다 | `.github/workflows/deploy.yml`의 `Lint` |
+
+- **2단계는 빠르게 돈다.** 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸린다. 그래서 훅은 토큰 규칙만 타입 정보 없이 돌리고, 한 번에 0.7초쯤 걸린다. 다른 규칙은 3·4단계가 본다.
+- **2단계는 수정을 되돌리지 않는다.** PostToolUse라 파일은 이미 바뀐 상태다. 종료 코드 2로 위반을 알려 Claude가 다음 수정에서 고치게 한다. 검사 자체가 실패하면(파싱 오류 등) 조용히 넘기고 3·4단계에 맡긴다.
+- **4단계는 마이그레이션보다 먼저 돈다.** lint가 마이그레이션 뒤에 실패하면 DB 스키마만 바뀌고 코드는 배포되지 않는다.
+- **pre-commit 훅 파일은 LF로 고정한다**(`.gitattributes`). Windows에서 `core.autocrlf=true`로 CRLF가 붙으면 `sh`가 명령 끝의 CR 문자 때문에 실패한다.
+
+### ESLint 규칙
 
 `eslint-rules/design-tokens.mjs`는 기본 `no-restricted-syntax`에 셀렉터를 넘긴다. 새 의존성은 없다. `app/`, `components/` 아래 `.ts`, `.tsx`에 적용된다.
 
@@ -123,7 +139,11 @@ flowchart LR
 - 오류로 잡힌 것: `hover:bg-red-500/30`, `bg-[#FEE500]`, 삼항 안의 `dark:text-emerald-400`, 템플릿 문자열 안의 `ring-offset-neutral-900`, 원시 토큰 참조 3가지(위 표)
 - 통과한 것: 예외 목록의 클래스와 `bg-primary`·`text-success` 같은 의미 토큰
 
-> 배포 워크플로(`deploy.yml`)는 `npm run build`만 돌리고 Next 16 빌드는 lint를 하지 않는다. 그래서 이 규칙은 지금 로컬 `npm run lint`에서만 걸린다.
+### 각 단계 동작 확인
+
+- **Claude Code 훅**: 위반 파일을 직접 만들어 훅이 실제로 돌았다. `bg-red-500` 위반이 Claude에게 돌아오는 것을 확인했다. 깨끗한 파일과 `app/`·`components/` 밖의 파일은 통과했다.
+- **pre-commit**: 위반 파일을 스테이징하고 훅을 실행했다. 오류로 커밋이 막혔고, 깨끗한 파일은 통과했다. lint-staged가 끝난 뒤 작업 트리는 실행 전과 같았다.
+- **CI**: 워크플로 YAML이 파싱되고 단계 순서(의존성 설치 → Lint → 마이그레이션 → 빌드)가 맞는지 확인했다. 로컬 `npm run lint`는 오류 0이다. 실제 GitHub Actions 실행은 다음 푸시 때 처음 돈다.
 
 ## 수치
 
@@ -167,5 +187,4 @@ flowchart LR
 ## 다음에 할 것
 
 - 타이포그래피 토큰: `text-[10px]` 등 임의 글자 크기가 19곳 남아 있다. `text-2xs` 같은 단계를 정하면 같은 방식으로 막을 수 있다.
-- CI에서 lint 돌리기: 지금은 로컬에서만 걸린다.
 - 토큰 카탈로그 페이지: 토큰을 라이트·다크 견본으로 보여 주는 화면. 운영에 새 라우트가 생기는 일이라 따로 정한다.

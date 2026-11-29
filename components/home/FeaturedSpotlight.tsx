@@ -58,6 +58,15 @@ function cardStyle(offset: number) {
   };
 }
 
+/**
+ * 처음 펼쳐질 때 바깥 칸일수록 한 칸에 이만큼씩 늦게 출발한다.
+ * 진입 키프레임(globals.css `spotlight-fan`)은 transform 만 바꿔 합성 단계에서 돌고,
+ * CSS 라 하이드레이션을 기다리지 않고 첫 화면부터 재생된다.
+ */
+const FAN_IN_STAGGER_MS = 45;
+const FAN_IN_CLASS =
+  "motion-safe:animate-[spotlight-fan_0.9s_cubic-bezier(0.16,1,0.3,1)_backwards]";
+
 /** 화면이 좁을수록 바깥 카드를 감춘다: 모바일 1장, 태블릿 2장, 노트북 3장, 넓은 화면 4장 */
 function visibilityClass(distance: number) {
   return cn(
@@ -200,6 +209,13 @@ export function FeaturedSpotlight() {
           {spotlight.map((image, index) => {
             const offset = offsetOf(index);
             const isActive = offset === 0;
+            // 진입 지연은 처음(active 0) 자리 기준으로 고정한다. 넘길 때마다 지연이 바뀌면
+            // 이미 끝난 진입 애니메이션이 다시 돌 수 있다.
+            const fanInDistance = Math.min(
+              index,
+              count - index,
+              MAX_VISIBLE_DISTANCE,
+            );
             return (
               <Link
                 key={image.id}
@@ -208,10 +224,14 @@ export function FeaturedSpotlight() {
                 onClick={(e) => handleCardClick(e, index)}
                 aria-label={isActive ? image.prompt : `${index + 1}위 이미지 보기`}
                 aria-current={isActive || undefined}
-                style={cardStyle(offset)}
+                style={{
+                  ...cardStyle(offset),
+                  animationDelay: `${fanInDistance * FAN_IN_STAGGER_MS}ms`,
+                }}
                 className={cn(
                   "absolute left-1/2 top-0 overflow-hidden rounded-3xl bg-background-plus shadow-2xl shadow-black/30 ring-1 ring-white/10 transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   CARD_CLASS,
+                  FAN_IN_CLASS,
                   !isActive && "saturate-[0.75]",
                   visibilityClass(Math.abs(offset)),
                 )}

@@ -132,6 +132,15 @@ body {
     }
   }
 
+  /* 처음 들어올 때 카드가 가운데에 한 장처럼 겹쳐 있다가 양옆으로 펼쳐진다.
+     끝 키프레임을 두지 않아 각 카드의 인라인 transform(화면 폭별 제자리)에서 끝난다.
+     opacity 는 건드리지 않는다: 옆 카드는 가운데 카드 뒤에 가려 있고, 가운데 카드는 LCP 이미지다. */
+  @keyframes spotlight-fan {
+    from {
+      transform: translateX(-50%) scale(0.9);
+    }
+  }
+
   .gen-glow {
     background: radial-gradient(
       55% 45% at 50% 40%,

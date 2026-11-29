@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/api/uploads/"],
-        disallow: ["/api/", "/admin/", "/auth/", "/editor/"],
+        disallow: ["/api/", "/admin/", "/auth/"],
       },
       {
         userAgent: "Googlebot-Image",

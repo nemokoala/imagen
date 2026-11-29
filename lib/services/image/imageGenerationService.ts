@@ -426,48 +426,6 @@ export const imageGenerationService = {
     }
   },
 
-  /**
-   * 편집기에서 수정한 이미지를 저장한다.
-   * - editData: fabric 캔버스 JSON (재편집용)
-   * - editedImageBuffer: 캔버스 렌더 결과 PNG 버퍼 (파일로 저장 후 editedImageUrl 갱신)
-   * 본인 이미지일 때만 수정 가능하다.
-   */
-  async updateImageEdit(params: {
-    imageId: number;
-    userId: number;
-    editData: string;
-    editedImageBuffer: Buffer;
-  }) {
-    const { imageId, userId, editData, editedImageBuffer } = params;
-
-    const image = await prisma.generatedImage.findUnique({
-      where: { id: imageId },
-      select: { id: true, userId: true },
-    });
-
-    if (!image) {
-      throw new ApiError("이미지를 찾을 수 없습니다.", 404, "IMAGE_NOT_FOUND");
-    }
-
-    if (image.userId !== userId) {
-      throw new ApiError("이미지를 편집할 권한이 없습니다.", 403, "FORBIDDEN");
-    }
-
-    // 캔버스 렌더 결과를 파일로 저장
-    const editedImageUrl =
-      await imageGenerationService.saveImageBufferToFileSystem(
-        editedImageBuffer,
-        userId,
-      );
-
-    const updated = await prisma.generatedImage.update({
-      where: { id: imageId },
-      data: { editData, editedImageUrl },
-    });
-
-    return updated;
-  },
-
   // 모델 서버가 꺼져 있는 것은 정상적인 상태이므로 throw하지 않고 false를 반환한다
   async stableHealthCheck(): Promise<boolean> {
     try {

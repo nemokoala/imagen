@@ -127,9 +127,8 @@
 /* ─── 2. 의미 토큰: 다크 ───────────────────────────────────────────────
    명암 순서: background < card ≈ sidebar < popover < background-plus < secondary/muted/accent
 
-   `.dark`는 문서 전체뿐 아니라 일부 영역에도 붙일 수 있다. 사진 편집기처럼
-   테마와 상관없이 늘 어두워야 하는 영역은 컨테이너에 `dark` 클래스를 붙여
-   그 안에서만 다크 값을 쓰게 한다(에디터 PropertiesBar·EditorCanvas). */
+   `.dark`는 문서 전체뿐 아니라 일부 영역에도 붙일 수 있다. 테마와 상관없이
+   늘 어두워야 하는 영역은 컨테이너에 `dark` 클래스를 붙여 그 안에서만 다크 값을 쓰게 한다. */
 .dark {
   --background: var(--palette-ink-16);
   --background-plus: var(--palette-ink-24);

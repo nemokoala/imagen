@@ -27,23 +27,30 @@ const CARD_VEIL = [0, 0.22, 0.42, 0.58, 0.7];
 const MAX_VISIBLE_DISTANCE = CARD_SCALE.length - 1;
 
 /**
- * 칸별 카드 중심 위치(가운데 카드 폭 대비). 바깥 카드가 바로 안쪽 카드에 겹쳐
- * 부채처럼 이어지도록, 각 카드가 안쪽 카드 밖으로 자기 폭의 45%만 드러나게 쌓는다.
+ * 카드가 안쪽 카드 밖으로 자기 폭의 몇 배만큼 드러나는지(--fan-reveal).
+ * 넓은 화면에서는 조금 더 펼쳐 덜 겹치게 하되, 화면 끝까지 퍼지면 시선이 흩어지므로
+ * 2xl 이상에서도 전체 폭이 1500px 안쪽에 머무는 값에서 멈춘다.
  */
-const CARD_SHIFT = CARD_SCALE.reduce<{ shifts: number[]; edge: number }>(
-  (acc, scale, distance) => {
-    if (distance === 0) return { shifts: [0], edge: 0.5 };
-    const edge = acc.edge + 0.45 * scale;
-    return { shifts: [...acc.shifts, edge - scale / 2], edge };
-  },
-  { shifts: [], edge: 0 },
-).shifts;
+const FAN_REVEAL_CLASS =
+  "[--fan-reveal:0.45] xl:[--fan-reveal:0.5] 2xl:[--fan-reveal:0.64]";
+
+/**
+ * 칸별 카드 중심 위치(가운데 카드 폭 대비). 바깥 카드가 바로 안쪽 카드에 겹쳐
+ * 부채처럼 이어지도록, 각 카드가 안쪽 카드 밖으로 자기 폭 × --fan-reveal 만큼 드러나게 쌓는다.
+ * 드러나는 비율이 화면 폭(CSS 변수)에 따라 바뀌므로 위치를 `base + 비율 × perReveal`로
+ * 나눠 두고 CSS calc 에서 합친다.
+ */
+const CARD_FAN = CARD_SCALE.map((scale, distance) => ({
+  base: distance === 0 ? 0 : 0.5 - scale / 2,
+  perReveal: CARD_SCALE.slice(1, distance + 1).reduce((sum, s) => sum + s, 0),
+}));
 
 function cardStyle(offset: number) {
   const distance = Math.min(Math.abs(offset), MAX_VISIBLE_DISTANCE);
-  const shift = Math.sign(offset) * CARD_SHIFT[distance] * 100;
+  const { base, perReveal } = CARD_FAN[distance];
+  const direction = Math.sign(offset) * 100;
   return {
-    transform: `translateX(calc(-50% + ${shift}%)) scale(${CARD_SCALE[distance]})`,
+    transform: `translateX(calc(-50% + (${base} + var(--fan-reveal) * ${perReveal}) * ${direction}%)) scale(${CARD_SCALE[distance]})`,
     opacity: Math.abs(offset) > MAX_VISIBLE_DISTANCE ? 0 : 1,
     zIndex: 20 - Math.abs(offset),
   };
@@ -181,7 +188,7 @@ export function FeaturedSpotlight() {
         }}
       >
         {/* 카드 트랙: 보이지 않는 자리 표시 요소가 높이를 잡고, 카드는 그 위에 겹친다 */}
-        <div className="relative">
+        <div className={cn("relative", FAN_REVEAL_CLASS)}>
           <div aria-hidden className={cn("invisible mx-auto", CARD_CLASS)} />
           {spotlight.map((image, index) => {
             const offset = offsetOf(index);

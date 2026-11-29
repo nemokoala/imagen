@@ -11,6 +11,12 @@ import { History, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  CHECKED_RADIO_SELECTOR,
+  SEGMENT_ACTIVE_FALLBACK,
+  SlidingIndicator,
+  useSlidingIndicator,
+} from "@/components/ui/sliding-indicator";
 import { cn } from "@/lib/utils";
 import type {
   ImageJob,
@@ -131,6 +137,7 @@ export function UserImageJobHistory() {
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useImageJobHistoryInfiniteQuery(filter);
   const { ref, inView } = useInView();
+  const filterGroupRef = useSlidingIndicator(CHECKED_RADIO_SELECTOR);
 
   useEffect(() => {
     if (inView && hasNextPage) fetchNextPage();
@@ -172,10 +179,12 @@ export function UserImageJobHistory() {
       )}
 
       <div
+        ref={filterGroupRef}
         role="radiogroup"
         aria-label="요청 상태"
-        className="mb-4 flex gap-1 overflow-x-auto rounded-lg bg-muted p-1"
+        className="group/segment relative mb-4 flex gap-1 overflow-x-auto rounded-lg bg-muted p-1"
       >
+        <SlidingIndicator />
         {FILTERS.map((item) => (
           <button
             key={item.value}
@@ -184,9 +193,9 @@ export function UserImageJobHistory() {
             aria-checked={filter === item.value}
             onClick={() => setFilter(item.value)}
             className={cn(
-              "flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
+              "relative flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
               filter === item.value
-                ? "bg-card text-foreground shadow-sm"
+                ? cn("text-foreground", SEGMENT_ACTIVE_FALLBACK)
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

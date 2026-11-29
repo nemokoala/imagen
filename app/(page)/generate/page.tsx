@@ -42,6 +42,12 @@ import { useScrollStore } from "@/stores/scrollStore";
 import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer";
 import { ImageEditForm } from "@/components/image-gen/ImageEditForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  CHECKED_RADIO_SELECTOR,
+  SEGMENT_ACTIVE_FALLBACK,
+  SlidingIndicator,
+  useSlidingIndicator,
+} from "@/components/ui/sliding-indicator";
 import { GenerationLoader } from "@/components/image-gen/GenerationLoader";
 import { ImageJobQueue } from "@/components/image-gen/ImageJobQueue";
 import {
@@ -73,6 +79,7 @@ export default function ImageGenPage() {
     ImageRatio.RATIO_1_1,
   );
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  const ratioGroupRef = useSlidingIndicator(CHECKED_RADIO_SELECTOR);
 
   const queryClient = useQueryClient();
   const { setScrollPos } = useScrollStore();
@@ -471,10 +478,12 @@ export default function ImageGenPage() {
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-subtitle">비율</p>
                   <div
+                    ref={ratioGroupRef}
                     role="radiogroup"
                     aria-label="비율"
-                    className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
+                    className="group/segment relative grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
                   >
+                    <SlidingIndicator />
                     {Object.values(ImageRatio).map((r) => {
                       const supported =
                         MODEL_RATIO_CONFIG[model]?.supportedRatios.includes(
@@ -490,9 +499,9 @@ export default function ImageGenPage() {
                           onClick={() => setRatio(r)}
                           disabled={isPending || !supported}
                           className={cn(
-                            "flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                            "relative flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                             isActive
-                              ? "bg-card text-foreground shadow-sm"
+                              ? cn("text-foreground", SEGMENT_ACTIVE_FALLBACK)
                               : "text-muted-foreground hover:text-foreground",
                           )}
                         >

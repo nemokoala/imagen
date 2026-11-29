@@ -23,7 +23,7 @@ import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
 import { useModal } from "@/providers/ModalProvider";
 import { useRouter } from "next/navigation";
-import { cn, downloadImage, getRatio } from "@/lib/utils";
+import { downloadImage, parseAspectRatio } from "@/lib/utils";
 import { ImageRatio, Image as ImageType } from "@/types/image.interfaces";
 import { Layout } from "../layout/Layout";
 import Link from "next/link";
@@ -36,7 +36,7 @@ import { PlainButton } from "@/components/ui/plain-button";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { Model } from "@/types/model.interfaces";
 
-/** 비율별 가로/세로 값. 이미지가 화면 높이를 넘지 않도록 최대 너비 계산에 쓴다 */
+/** 비율별 가로/세로 값. 실제 크기(size)를 읽지 못할 때만 틀 비율로 쓴다 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
   [ImageRatio.RATIO_1_1]: 1,
   [ImageRatio.RATIO_9_16]: 9 / 16,
@@ -130,6 +130,10 @@ export function ImageDetail({
     : "AI 생성 이미지";
   const modelLabel =
     MODEL_CREDIT_SETTINGS[imageData.model as Model]?.label ?? imageData.model;
+  const imageAspectRatio = parseAspectRatio(
+    imageData.size,
+    RATIO_VALUE[imageData.ratio] ?? 1,
+  );
 
   const copyPrompt = async () => {
     try {
@@ -159,13 +163,13 @@ export function ImageDetail({
             <PlainButton
               onClick={() => setIsFullscreenOpen(true)}
               aria-label="이미지 크게 보기"
-              className={cn(
-                "group relative mx-auto block w-full max-w-[min(100%,calc(65dvh*var(--r)))] cursor-zoom-in overflow-hidden rounded-2xl bg-muted shadow-xl shadow-black/10 lg:max-w-[min(100%,calc((100dvh-190px)*var(--r)))] dark:shadow-black/40",
-                getRatio(imageData.ratio),
-              )}
+              // 틀은 요청 비율(ratio)이 아니라 실제 크기(size)로 잡는다. Qwen 편집 결과처럼
+              // 원본 크기를 따르는 이미지는 요청 비율과 달라서, 비율로 잡으면 위아래·좌우가 빈다.
+              className="group relative mx-auto block w-full max-w-[min(100%,calc(65dvh*var(--r)))] cursor-zoom-in overflow-hidden rounded-2xl bg-muted shadow-xl shadow-black/10 lg:max-w-[min(100%,calc((100dvh-190px)*var(--r)))] dark:shadow-black/40"
               style={
                 {
-                  "--r": RATIO_VALUE[imageData.ratio] ?? 1,
+                  "--r": imageAspectRatio,
+                  aspectRatio: imageAspectRatio,
                 } as CSSProperties
               }
             >

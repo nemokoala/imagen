@@ -15,18 +15,7 @@ import { Skeleton } from "../ui/skeleton";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { useInView } from "react-intersection-observer";
 import { Search } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-/** "WxH" 형태의 size 문자열에서 가로/세로 비율(w/h) 파싱 */
-function parseAspectRatio(size: string): number {
-  const match = size.match(/(\d+)\s*[x×]\s*(\d+)/i);
-  if (match) {
-    const w = parseInt(match[1]);
-    const h = parseInt(match[2]);
-    if (w > 0 && h > 0) return w / h;
-  }
-  return 1; // 기본 1:1
-}
+import { cn, parseAspectRatio } from "@/lib/utils";
 
 /** 갤러리 카드 목표 폭(px)과 열 개수 범위 */
 const TARGET_COLUMN_WIDTH = 300;

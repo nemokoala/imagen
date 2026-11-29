@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -51,6 +52,9 @@ export const useImageJobHistoryInfiniteQuery = (
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.currentPage + 1 : undefined,
+    // 필터를 바꾸는 동안 이전 결과를 남겨 둔다. 비우면 요약·필터 숫자가 사라지고 목록이
+    // 스켈레톤으로 바뀌었다가 돌아와 화면이 들썩인다. 요약은 필터와 상관없는 전체 값이라 그대로 맞다.
+    placeholderData: keepPreviousData,
     refetchInterval: (query) =>
       query.state.data?.pages[0]?.summary.active ? 10_000 : false,
   });

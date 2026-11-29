@@ -153,13 +153,21 @@ function JobRow({ job }: { job: ImageJob }) {
 /** 프로필의 생성 요청 탭. 로컬 모델로 보낸 요청 전체와 크레딧 사용·환불 내역을 보여준다. */
 export function UserImageJobHistory() {
   const [filter, setFilter] = useState<ImageJobHistoryFilter>("all");
-  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useImageJobHistoryInfiniteQuery(filter);
+  const {
+    data,
+    isLoading,
+    isError,
+    isPlaceholderData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useImageJobHistoryInfiniteQuery(filter);
   const { ref, inView } = useInView();
 
   useEffect(() => {
-    if (inView && hasNextPage) fetchNextPage();
-  }, [inView, hasNextPage, fetchNextPage]);
+    // 필터를 바꾸는 동안 보이는 이전 결과로는 다음 페이지를 받지 않는다.
+    if (inView && hasNextPage && !isPlaceholderData) fetchNextPage();
+  }, [inView, hasNextPage, isPlaceholderData, fetchNextPage]);
 
   const firstPage = data?.pages[0];
   const summary = firstPage?.summary;
@@ -200,54 +208,60 @@ export function UserImageJobHistory() {
         ))}
       </SegmentedControl>
 
-      {isLoading ? (
-        <ul className={LIST_CLASS} aria-busy="true" aria-label="요청 기록 로딩 중">
-          {[...Array(4)].map((_, i) => (
-            <li key={i} className="flex items-center gap-3 px-4 py-2.5">
-              <Skeleton className="size-10 shrink-0 rounded-md" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-4 w-full max-w-md" />
-                <Skeleton className="h-3 w-48" />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : isError ? (
-        <Card className="border-destructive/30 bg-destructive/5 p-8 text-center">
-          <p className="text-sm font-medium text-destructive">
-            요청 기록을 불러오지 못했습니다.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
-        </Card>
-      ) : jobs.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
-          <p className="text-sm font-medium text-foreground">
-            {filter === "all" ? "아직 로컬 모델로 요청한 이미지가 없어요." : "이 상태의 요청이 없어요."}
-          </p>
-          {filter === "all" && (
-            <Button asChild size="sm" className="mt-4">
-              <Link href="/generate">이미지 생성하기</Link>
-            </Button>
-          )}
-        </div>
-      ) : (
-        <>
-          <ul className={LIST_CLASS}>
-            {jobs.map((job) => (
-              <JobRow key={job.id} job={job} />
+      {/* 필터를 바꾸는 동안에는 이전 결과를 흐리게 남겨 둔다(높이가 바뀌지 않게) */}
+      <div
+        aria-busy={isPlaceholderData}
+        className={cn("transition-opacity", isPlaceholderData && "opacity-50")}
+      >
+        {isLoading ? (
+          <ul className={LIST_CLASS} aria-busy="true" aria-label="요청 기록 로딩 중">
+            {[...Array(4)].map((_, i) => (
+              <li key={i} className="flex items-center gap-3 px-4 py-2.5">
+                <Skeleton className="size-10 shrink-0 rounded-md" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-full max-w-md" />
+                  <Skeleton className="h-3 w-48" />
+                </div>
+              </li>
             ))}
           </ul>
-          {hasNextPage && (
-            <div ref={ref} className="flex justify-center py-6">
-              {isFetchingNextPage ? (
-                <Loader2 className="size-5 animate-spin text-muted-foreground" />
-              ) : (
-                <div className="h-5" />
-              )}
-            </div>
-          )}
-        </>
-      )}
+        ) : isError ? (
+          <Card className="border-destructive/30 bg-destructive/5 p-8 text-center">
+            <p className="text-sm font-medium text-destructive">
+              요청 기록을 불러오지 못했습니다.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
+          </Card>
+        ) : jobs.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
+            <p className="text-sm font-medium text-foreground">
+              {filter === "all" ? "아직 로컬 모델로 요청한 이미지가 없어요." : "이 상태의 요청이 없어요."}
+            </p>
+            {filter === "all" && (
+              <Button asChild size="sm" className="mt-4">
+                <Link href="/generate">이미지 생성하기</Link>
+              </Button>
+            )}
+          </div>
+        ) : (
+          <>
+            <ul className={LIST_CLASS}>
+              {jobs.map((job) => (
+                <JobRow key={job.id} job={job} />
+              ))}
+            </ul>
+            {hasNextPage && (
+              <div ref={ref} className="flex justify-center py-6">
+                {isFetchingNextPage ? (
+                  <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                ) : (
+                  <div className="h-5" />
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

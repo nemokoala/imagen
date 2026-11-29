@@ -109,11 +109,13 @@ export function FeaturedSpotlight() {
   };
 
   return (
+    // 탐색 스크롤 영역은 헤더 뒤까지 올라가 있고 헤더 높이만큼 위 여백(pt-15)을 둔다.
+    // 앰비언트 배경이 헤더 뒤까지 깔리도록 그 여백만큼 섹션을 끌어올리고(-mt-15) 안쪽 여백으로 메운다.
     <section
       aria-labelledby="featured-heading"
       aria-roledescription="carousel"
       className={cn(
-        "relative isolate shrink-0 overflow-hidden pb-10 pt-6",
+        "relative isolate -mt-15 shrink-0 overflow-hidden pb-10 pt-21",
         WIDE_PAGE_BLEED,
       )}
     >

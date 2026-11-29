@@ -177,10 +177,15 @@ export function InfiniteImageGallery({
     const container = containerRef.current;
     if (!scroller || !container) return;
 
+    // 스크롤 영역 위쪽이 헤더에 가려지는 페이지(탐색)는 scroll-padding-top 으로 그 높이를 알려 준다.
+    // 그만큼 덜 올려야 헤더 아래에 붙은 카테고리 바가 첫 줄을 가리지 않는다.
+    const obscuredTop =
+      parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
     const galleryTop =
       container.getBoundingClientRect().top -
       scroller.getBoundingClientRect().top +
-      scroller.scrollTop;
+      scroller.scrollTop -
+      obscuredTop;
     if (scroller.scrollTop <= galleryTop + 1) return;
 
     const contentEl = contentRef.current;

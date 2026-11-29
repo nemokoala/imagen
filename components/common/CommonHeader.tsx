@@ -20,12 +20,18 @@ import {
 import { User, LogOut, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
+import { useHeaderStore } from "@/stores/headerStore";
 
 export const Header = () => {
   const { isAuthenticated, isLoading, logout, user } = useUserStore();
   const pathname = usePathname();
+  const isPageScrolled = useHeaderStore((state) => state.isPageScrolled);
   // 랜딩은 흐린 이미지 배경이 헤더 뒤까지 깔리므로, 경계선 없는 반투명 헤더로 배경을 비친다.
   const isLanding = pathname === "/";
+  // 탐색은 스포트라이트 배경이 헤더 뒤까지 깔린다. 맨 위에서는 경계 없이 이어 보이게 투명하게 두고,
+  // 내려가면 바로 아래 붙는 카테고리 바와 같은 불투명 배경에 경계선 없이 두어 한 덩어리로 보이게 한다.
+  // 반투명이면 두 요소가 각자 뒤를 흐려 경계에 이음매가 생긴다.
+  const isExplore = pathname === "/explore";
 
   // 비로그인 상태에서 /generate 로 가면 프록시가 랜딩으로 돌려보내므로 로그인으로 바로 보낸다.
   const navItems = [
@@ -56,10 +62,15 @@ export const Header = () => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 flex h-15 w-full items-center justify-between border-b pl-4 pr-3 backdrop-blur-md sm:pl-5 sm:pr-4",
-        isLanding
-          ? "border-transparent bg-background/25"
-          : "border-border/70 bg-background/80",
+        "sticky top-0 z-50 flex h-15 w-full items-center justify-between border-b pl-4 pr-3 backdrop-blur-md transition-[background-color,border-color] duration-300 sm:pl-5 sm:pr-4",
+        isExplore
+          ? cn(
+              "border-transparent",
+              isPageScrolled ? "bg-background" : "bg-transparent",
+            )
+          : isLanding
+            ? "border-transparent bg-background/25"
+            : "border-border/70 bg-background/80",
       )}
     >
       <div className="flex items-center gap-6">

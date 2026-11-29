@@ -137,27 +137,10 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           onValueChange={handleTabChange}
           className="w-full flex flex-col items-center"
         >
-          <TabsList className="w-full max-w-md bg-muted p-1 h-auto mb-8">
-            <TabsTrigger
-              value="images"
-              className="flex-1 py-2 hover:cursor-pointer"
-            >
-              생성한 이미지
-            </TabsTrigger>
-            <TabsTrigger
-              value="comments"
-              className="flex-1 py-2 hover:cursor-pointer"
-            >
-              작성한 댓글
-            </TabsTrigger>
-            {isOwnProfile && (
-              <TabsTrigger
-                value="jobs"
-                className="flex-1 py-2 hover:cursor-pointer"
-              >
-                생성 요청
-              </TabsTrigger>
-            )}
+          <TabsList className="mb-8 h-11 w-full max-w-md">
+            <TabsTrigger value="images">생성한 이미지</TabsTrigger>
+            <TabsTrigger value="comments">작성한 댓글</TabsTrigger>
+            {isOwnProfile && <TabsTrigger value="jobs">생성 요청</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="images" className="w-full pb-8">

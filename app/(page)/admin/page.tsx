@@ -51,7 +51,10 @@ export default function AdminPage() {
     <Layout.Content className="h-[calc(100dvh-60px)] overflow-y-auto">
       <div className="p-6">
         <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <TabsList>
+          {/* 탭 4개가 휴대폰 폭보다 넓어서 넘치면 가로로 스크롤한다.
+              가운데 정렬이면 넘친 왼쪽 끝이 잘려 스크롤로도 닿지 않으므로 왼쪽 정렬로 둔다.
+              데스크톱 스크롤바가 트랙 높이를 잡아먹어 탭을 찌그러뜨리므로 숨긴다. */}
+          <TabsList className="scrollbar-hide max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="users">유저 관리</TabsTrigger>
             <TabsTrigger value="images">이미지 관리</TabsTrigger>
             <TabsTrigger value="credits">크레딧 비용 설정</TabsTrigger>

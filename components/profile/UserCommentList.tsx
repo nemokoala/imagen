@@ -6,17 +6,10 @@ import { ko } from "date-fns/locale";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  MessageSquare,
-  Image as ImageIcon,
-  Loader2,
-  ArrowUpRight,
-  Sparkles,
-} from "lucide-react";
+import { Image as ImageIcon, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect } from "react";
 import { useInView } from "react-intersection-observer";
-import { cn } from "@/lib/utils";
 
 interface UserCommentListProps {
   userId: number;
@@ -24,6 +17,10 @@ interface UserCommentListProps {
   nickname?: string;
   isOwnProfile?: boolean;
 }
+
+// 행은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(생성 요청 목록과 같은 모양).
+const LIST_CLASS =
+  "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
 
 export function UserCommentList({
   userId,
@@ -49,19 +46,12 @@ export function UserCommentList({
 
   if (isLoading) {
     return (
-      <ul className="space-y-3" aria-busy="true" aria-label="댓글 로딩 중">
+      <ul className={LIST_CLASS} aria-busy="true" aria-label="댓글 로딩 중">
         {[...Array(5)].map((_, i) => (
-          <li key={i}>
-            <div className="overflow-hidden rounded-2xl border border-border/50 bg-card/40 p-4 sm:p-5">
-              <div className="flex gap-4 sm:gap-5">
-                <Skeleton className="size-20 shrink-0 rounded-xl sm:size-24" />
-                <div className="min-w-0 flex-1 space-y-3 pt-0.5">
-                  <Skeleton className="h-3 w-24" />
-                  <Skeleton className="h-4 w-full max-w-md" />
-                  <Skeleton className="h-4 w-4/5 max-w-lg" />
-                </div>
-              </div>
-            </div>
+          <li key={i} className="flex items-center gap-3 px-4 py-2.5">
+            <Skeleton className="size-10 shrink-0 rounded-md" />
+            <Skeleton className="h-4 flex-1 max-w-md" />
+            <Skeleton className="h-3 w-12" />
           </li>
         ))}
       </ul>
@@ -84,116 +74,73 @@ export function UserCommentList({
   const comments = data?.pages.flatMap((page) => page.comments) || [];
 
   if (comments.length === 0) {
-    const emptyText = isOwnProfile
-      ? "아직 작성한 댓글이 없습니다."
-      : `${nickname ?? "이 사용자"}님이 작성한 댓글이 없습니다.`;
-
     return (
-      <Card className="relative overflow-hidden border border-border p-10 text-center shadow-none sm:p-12">
-        <div className="relative">
-          <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-2xl border border-border bg-muted/50">
-            <MessageSquare className="size-7 text-muted-foreground" />
-          </div>
-          <p className="text-foreground/90 text-[15px] font-medium leading-relaxed">
-            {emptyText}
+      <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
+        <p className="text-sm font-medium text-foreground">
+          {isOwnProfile
+            ? "아직 작성한 댓글이 없어요."
+            : `${nickname ?? "이 사용자"}님이 작성한 댓글이 없어요.`}
+        </p>
+        {isOwnProfile && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            갤러리에서 마음에 드는 이미지에 댓글을 남겨 보세요.
           </p>
-          {isOwnProfile ? (
-            <p className="text-muted-foreground mt-2 text-sm">
-              갤러리에서 마음에 드는 이미지에 댓글을 남겨 보세요.
-            </p>
-          ) : (
-            <p className="text-muted-foreground mt-2 text-sm">
-              이 사용자는 아직 다른 이미지에 댓글을 남기지 않았어요.
-            </p>
-          )}
-        </div>
-      </Card>
+        )}
+      </div>
     );
   }
 
   return (
     <div className="w-full">
-      <ul className="flex flex-col gap-3" role="list">
+      <ul className={LIST_CLASS}>
         {comments.map((comment) => (
           <li key={comment.id}>
             <Link
               href={`/image/${comment.imageId}`}
-              className="group block outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-2xl"
+              className="flex items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent/60"
             >
-              <div
-                className={cn(
-                  "relative overflow-hidden rounded-2xl border border-border bg-card",
-                  "transition-colors duration-200",
-                  "hover:border-primary/40",
+              <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-muted">
+                {comment.image ? (
+                  <Image
+                    src={comment.image.imageUrl}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="40px"
+                  />
+                ) : (
+                  <ImageIcon
+                    aria-hidden
+                    className="absolute inset-0 m-auto size-4 text-muted-foreground"
+                  />
                 )}
-              >
-                <div
-                  className="absolute top-0 left-0 h-full w-1 origin-top scale-y-0 bg-primary opacity-0 transition-transform duration-200 group-hover:scale-y-100 group-hover:opacity-100"
-                  aria-hidden
-                />
-                <div className="flex gap-4 p-4 sm:gap-5 sm:p-5 pl-4 sm:pl-5">
-                  <div
-                    className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-border/50 bg-muted shadow-inner ring-1 ring-black/5 sm:size-24 dark:ring-white/5"
-                    style={{ aspectRatio: "1" }}
-                  >
-                    {comment.image ? (
-                      <Image
-                        src={comment.image.imageUrl}
-                        alt="댓글이 달린 이미지"
-                        fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        sizes="(max-width: 640px) 80px, 96px"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center text-muted-foreground">
-                        <ImageIcon className="size-7 opacity-60" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1 self-center pr-1">
-                    <div className="mb-2 flex flex-wrap items-center gap-2 sm:mb-1.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                        <Sparkles className="size-3.5 shrink-0" />
-                        {formatDistanceToNow(new Date(comment.createdAt), {
-                          addSuffix: true,
-                          locale: ko,
-                        })}
-                      </span>
-                    </div>
-                    <p className="text-foreground/95 line-clamp-3 break-words text-sm leading-relaxed sm:text-[15px]">
-                      {comment.content}
-                    </p>
-                    <p className="text-muted-foreground mt-2 text-xs sm:inline-flex sm:items-center sm:gap-1">
-                      <span>원본 이미지 보기</span>
-                      <ArrowUpRight className="ml-0.5 inline size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </p>
-                  </div>
-
-                  <div className="hidden shrink-0 self-center sm:flex">
-                    <span
-                      className={cn(
-                        "flex size-9 items-center justify-center rounded-full border border-border/60",
-                        "bg-background/80 text-muted-foreground transition-all",
-                        "group-hover:border-primary/40 group-hover:text-primary",
-                      )}
-                    >
-                      <ArrowUpRight className="size-4" />
-                    </span>
-                  </div>
-                </div>
               </div>
+              <p
+                className="min-w-0 flex-1 truncate text-sm text-foreground"
+                title={comment.content}
+              >
+                {comment.content}
+              </p>
+              <time
+                dateTime={new Date(comment.createdAt).toISOString()}
+                className="shrink-0 text-xs text-muted-foreground"
+              >
+                {formatDistanceToNow(new Date(comment.createdAt), {
+                  addSuffix: true,
+                  locale: ko,
+                })}
+              </time>
             </Link>
           </li>
         ))}
       </ul>
 
       {hasNextPage && (
-        <div ref={ref} className="flex justify-center py-8">
+        <div ref={ref} className="flex justify-center py-6">
           {isFetchingNextPage ? (
-            <Loader2 className="size-6 animate-spin text-primary" />
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
           ) : (
-            <div className="h-6" />
+            <div className="h-5" />
           )}
         </div>
       )}

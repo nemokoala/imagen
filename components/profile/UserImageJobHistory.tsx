@@ -7,7 +7,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ko } from "date-fns/locale";
 import { useInView } from "react-intersection-observer";
 import { toast } from "sonner";
-import { History, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,14 +44,35 @@ const FILTERS: {
   { value: "canceled", label: "취소", count: (s) => s.canceled },
 ];
 
-const STATUS_BADGE_CLASS: Record<ImageJob["status"], string> = {
-  PENDING: "border-border text-muted-foreground",
-  RUNNING: "border-primary/40 text-primary",
-  SUCCEEDED: "border-success/40 text-success",
-  FAILED: "border-destructive/40 text-destructive",
-  EXPIRED: "border-destructive/40 text-destructive",
-  CANCELED: "border-border text-muted-foreground",
+// 상태는 알약 배지 대신 글자색으로만 구분한다.
+const STATUS_TEXT_CLASS: Record<ImageJob["status"], string> = {
+  PENDING: "text-muted-foreground",
+  RUNNING: "text-primary",
+  SUCCEEDED: "text-success",
+  FAILED: "text-destructive",
+  EXPIRED: "text-destructive",
+  CANCELED: "text-muted-foreground",
 };
+
+// 행은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(작성한 댓글 목록과 같은 모양).
+const LIST_CLASS =
+  "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
+
+/** 상태 다음에 붙는 짧은 설명. 상태 이름과 겹치는 말("완성", "취소됨")은 빼고 남은 정보만 둔다. */
+function jobDetail(job: ImageJob): string | null {
+  switch (job.status) {
+    case "PENDING":
+    case "RUNNING":
+      return describeImageJob(job);
+    case "SUCCEEDED":
+      return job.image ? null : "이미지가 삭제됐어요";
+    case "CANCELED":
+      return `${job.creditCost} 크레딧 환불`;
+    case "FAILED":
+    case "EXPIRED":
+      return `${job.error ?? "생성 실패"} · ${job.creditCost} 크레딧 환불`;
+  }
+}
 
 function JobRow({ job }: { job: ImageJob }) {
   const { mutate: cancelJob, isPending: isCanceling } = useCancelImageJobMutation();
@@ -62,69 +83,69 @@ function JobRow({ job }: { job: ImageJob }) {
       onError: (error) => toast.error(error.message),
     });
 
-  return (
-    <li className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex gap-4 p-4 sm:gap-5 sm:p-5">
-        <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/50 bg-muted sm:size-20">
-          {job.image ? (
-            <Image
-              src={job.image.imageUrl}
-              alt="생성된 이미지"
-              fill
-              className="object-cover"
-              sizes="80px"
-              unoptimized
-            />
-          ) : (
-            <ImageJobStatusIcon job={job} className="size-6" />
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1 self-center">
-          <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span
-              className={cn(
-                "rounded-full border px-2 py-0.5 font-medium",
-                STATUS_BADGE_CLASS[job.status],
-              )}
-            >
-              {IMAGE_JOB_STATUS_LABEL[job.status]}
-            </span>
-            <span>{imageJobModelLabel(job)}</span>
-            <span aria-hidden>·</span>
-            <span>
-              {formatDistanceToNow(new Date(job.createdAt), { addSuffix: true, locale: ko })} 요청
-            </span>
-          </div>
-          <p className="line-clamp-2 break-words text-sm leading-relaxed text-foreground sm:text-[15px]">
-            {job.prompt}
-          </p>
-          <p className="mt-1 truncate text-xs text-muted-foreground">
-            {job.status === "SUCCEEDED" && !job.image
-              ? "이미지가 삭제됐어요"
-              : describeImageJob(job)}
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center">
-          {job.status === "PENDING" && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-muted-foreground hover:text-destructive"
-              disabled={isCanceling}
-              onClick={handleCancel}
-            >
-              취소
-            </Button>
-          )}
-          {job.image && (
-            <Button size="sm" variant="outline" asChild>
-              <Link href={`/image/${job.image.id}`}>보기</Link>
-            </Button>
-          )}
-        </div>
+  const detail = jobDetail(job);
+  const body = (
+    <>
+      <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+        {job.image ? (
+          <Image
+            src={job.image.imageUrl}
+            alt=""
+            fill
+            className="object-cover"
+            sizes="40px"
+            unoptimized
+          />
+        ) : (
+          <ImageJobStatusIcon job={job} className="size-4" />
+        )}
       </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm text-foreground" title={job.prompt}>
+          {job.prompt}
+        </p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <span className={cn("font-medium", STATUS_TEXT_CLASS[job.status])}>
+            {IMAGE_JOB_STATUS_LABEL[job.status]}
+          </span>
+          {" · "}
+          {imageJobModelLabel(job)}
+          {" · "}
+          {formatDistanceToNow(new Date(job.createdAt), { addSuffix: true, locale: ko })}
+          {detail && ` · ${detail}`}
+        </p>
+      </div>
+    </>
+  );
+
+  // 완성된 이미지가 있으면 행 전체를 이미지 상세로 가는 링크로 둔다.
+  if (job.image) {
+    return (
+      <li>
+        <Link
+          href={`/image/${job.image.id}`}
+          className="flex items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent/60"
+        >
+          {body}
+        </Link>
+      </li>
+    );
+  }
+
+  return (
+    <li className="flex items-center gap-3 px-4 py-2.5">
+      {body}
+      {job.status === "PENDING" && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="shrink-0 text-muted-foreground hover:text-destructive"
+          disabled={isCanceling}
+          onClick={handleCancel}
+        >
+          취소
+        </Button>
+      )}
     </li>
   );
 }
@@ -146,34 +167,21 @@ export function UserImageJobHistory() {
 
   return (
     <div className="w-full">
-      <div className="mb-6 w-full">
-        <div className="mb-1 flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground">
-            <History className="size-4" />
-          </span>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">생성 요청</h2>
-        </div>
-        <p className="pl-[2.75rem] text-sm text-muted-foreground sm:text-base">
-          로컬 모델로 보낸 요청과 크레딧 사용·환불 내역이에요.
+      <div className="mb-4 w-full">
+        <h2 className="mb-2 text-2xl font-bold text-foreground">생성 요청</h2>
+        <p className="text-muted-foreground">
+          로컬 모델로 보낸 요청과 크레딧 내역이에요.
+          {summary && (
+            <span className="ml-1.5 text-sm">
+              사용 <span className="font-medium text-foreground">{summary.spentCredits}</span>
+              {" · "}예약 중{" "}
+              <span className="font-medium text-foreground">{summary.reservedCredits}</span>
+              {" · "}환불{" "}
+              <span className="font-medium text-foreground">{summary.refundedCredits}</span>
+            </span>
+          )}
         </p>
       </div>
-
-      {summary && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-          <span className="text-muted-foreground">
-            사용 <span className="font-semibold text-foreground">{summary.spentCredits}</span>
-          </span>
-          <span className="text-muted-foreground">
-            예약 중{" "}
-            <span className="font-semibold text-foreground">{summary.reservedCredits}</span>
-          </span>
-          <span className="text-muted-foreground">
-            환불{" "}
-            <span className="font-semibold text-foreground">{summary.refundedCredits}</span>
-          </span>
-          <span className="text-xs text-muted-foreground">크레딧</span>
-        </div>
-      )}
 
       <SegmentedControl
         aria-label="요청 상태"
@@ -193,16 +201,13 @@ export function UserImageJobHistory() {
       </SegmentedControl>
 
       {isLoading ? (
-        <ul className="space-y-3" aria-busy="true" aria-label="요청 기록 로딩 중">
+        <ul className={LIST_CLASS} aria-busy="true" aria-label="요청 기록 로딩 중">
           {[...Array(4)].map((_, i) => (
-            <li key={i} className="rounded-2xl border border-border/50 bg-card/40 p-4 sm:p-5">
-              <div className="flex gap-4">
-                <Skeleton className="size-16 shrink-0 rounded-xl sm:size-20" />
-                <div className="flex-1 space-y-2 pt-1">
-                  <Skeleton className="h-3 w-40" />
-                  <Skeleton className="h-4 w-full max-w-md" />
-                  <Skeleton className="h-3 w-56" />
-                </div>
+            <li key={i} className="flex items-center gap-3 px-4 py-2.5">
+              <Skeleton className="size-10 shrink-0 rounded-md" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-full max-w-md" />
+                <Skeleton className="h-3 w-48" />
               </div>
             </li>
           ))}
@@ -215,32 +220,29 @@ export function UserImageJobHistory() {
           <p className="mt-1 text-xs text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
         </Card>
       ) : jobs.length === 0 ? (
-        <Card className="border border-border p-10 text-center shadow-none">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-border bg-muted/50">
-            <History className="size-6 text-muted-foreground" />
-          </div>
-          <p className="text-[15px] font-medium text-foreground/90">
+        <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
+          <p className="text-sm font-medium text-foreground">
             {filter === "all" ? "아직 로컬 모델로 요청한 이미지가 없어요." : "이 상태의 요청이 없어요."}
           </p>
           {filter === "all" && (
-            <Button asChild className="mt-4">
+            <Button asChild size="sm" className="mt-4">
               <Link href="/generate">이미지 생성하기</Link>
             </Button>
           )}
-        </Card>
+        </div>
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className={LIST_CLASS}>
             {jobs.map((job) => (
               <JobRow key={job.id} job={job} />
             ))}
           </ul>
           {hasNextPage && (
-            <div ref={ref} className="flex justify-center py-8">
+            <div ref={ref} className="flex justify-center py-6">
               {isFetchingNextPage ? (
-                <Loader2 className="size-6 animate-spin text-primary" />
+                <Loader2 className="size-5 animate-spin text-muted-foreground" />
               ) : (
-                <div className="h-6" />
+                <div className="h-5" />
               )}
             </div>
           )}

@@ -175,38 +175,43 @@ export function UserImageJobHistory() {
 
   return (
     <div className="w-full">
-      <div className="mb-4 w-full">
-        <h2 className="mb-2 text-2xl font-bold text-foreground">생성 요청</h2>
-        <p className="text-muted-foreground">
-          로컬 모델로 보낸 요청과 크레딧 내역이에요.
-          {summary && (
-            <span className="ml-1.5 text-sm">
-              사용 <span className="font-medium text-foreground">{summary.spentCredits}</span>
-              {" · "}예약 중{" "}
-              <span className="font-medium text-foreground">{summary.reservedCredits}</span>
-              {" · "}환불{" "}
-              <span className="font-medium text-foreground">{summary.refundedCredits}</span>
-            </span>
-          )}
-        </p>
-      </div>
-
-      <SegmentedControl
-        aria-label="요청 상태"
-        value={filter}
-        onValueChange={setFilter}
-        // 휴대폰 폭에서 다섯 칸이 넘치면 가로로 스크롤한다.
-        className="mb-4 flex w-full overflow-x-auto"
-      >
-        {FILTERS.map((item) => (
-          <SegmentedControlItem key={item.value} value={item.value}>
-            {item.label}
+      {/* 상태 필터는 위의 프로필 탭(화면 전환)과 구분되게 작은 크기로 제목 줄 오른쪽에 둔다.
+          좁은 화면에서는 제목 아래로 내려 왼쪽에 붙인다. */}
+      <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h2 className="mb-2 text-2xl font-bold text-foreground">생성 요청</h2>
+          <p className="text-muted-foreground">
+            로컬 모델로 보낸 요청과 크레딧 내역이에요.
             {summary && (
-              <span className="text-xs tabular-nums opacity-70">{item.count(summary)}</span>
+              <span className="ml-1.5 text-sm">
+                사용 <span className="font-medium text-foreground">{summary.spentCredits}</span>
+                {" · "}예약 중{" "}
+                <span className="font-medium text-foreground">{summary.reservedCredits}</span>
+                {" · "}환불{" "}
+                <span className="font-medium text-foreground">{summary.refundedCredits}</span>
+              </span>
             )}
-          </SegmentedControlItem>
-        ))}
-      </SegmentedControl>
+          </p>
+        </div>
+
+        <SegmentedControl
+          size="sm"
+          aria-label="요청 상태"
+          value={filter}
+          onValueChange={setFilter}
+          // 넘치면 가로로 스크롤한다. 가운데 정렬이면 넘친 왼쪽 끝이 잘려 닿지 않으므로 왼쪽 정렬로 둔다.
+          className="scrollbar-hide max-w-full shrink-0 justify-start overflow-x-auto"
+        >
+          {FILTERS.map((item) => (
+            <SegmentedControlItem key={item.value} value={item.value}>
+              {item.label}
+              {summary && (
+                <span className="tabular-nums opacity-70">{item.count(summary)}</span>
+              )}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </div>
 
       {/* 필터를 바꾸는 동안에는 이전 결과를 흐리게 남겨 둔다(높이가 바뀌지 않게) */}
       <div

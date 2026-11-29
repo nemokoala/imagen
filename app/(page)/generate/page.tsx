@@ -35,7 +35,7 @@ import {
   isLocalModel,
 } from "@/constants/model.constants";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
-import { cn, downloadImage } from "@/lib/utils";
+import { cn, downloadImage, parseAspectRatio } from "@/lib/utils";
 import { useSuggestCategories } from "@/queries/category/mutations";
 import Link from "next/link";
 import { useScrollStore } from "@/stores/scrollStore";
@@ -78,6 +78,10 @@ export default function ImageGenPage() {
   const [displayRatio, setDisplayRatio] = useState<ImageRatio>(
     ImageRatio.RATIO_1_1,
   );
+  // 결과 틀의 가로/세로 비. 편집 결과는 원본 비율을 따라 displayRatio와 다를 수 있어 실제 크기로 정한다.
+  const [displayAspect, setDisplayAspect] = useState(1);
+  // 편집 탭에서 고른 원본의 가로/세로 비. 편집 결과도 이 모양이라 결과 전 틀에 쓴다.
+  const [editSourceAspect, setEditSourceAspect] = useState<number | null>(null);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
 
   const queryClient = useQueryClient();
@@ -165,12 +169,14 @@ export default function ImageGenPage() {
   };
 
   const showResult = useCallback((
-    result: { imageUrl: string; id: number; ratio?: ImageRatio },
+    result: { imageUrl: string; id: number; ratio?: ImageRatio; size?: string },
     mode: "generate" | "edit",
   ) => {
+    const resultRatio = result.ratio ?? ratio;
     setImageUrl(result.imageUrl);
     setImageId(result.id);
-    setDisplayRatio(result.ratio ?? ratio);
+    setDisplayRatio(resultRatio);
+    setDisplayAspect(parseAspectRatio(result.size, RATIO_VALUE[resultRatio]));
     toast.success(mode === "edit" ? "이미지 편집 완료!" : "이미지 생성 완료!", {
       description:
         mode === "edit"
@@ -375,15 +381,15 @@ export default function ImageGenPage() {
           ? "AI 서버가 꺼져 있어요. 대기열에 넣어 두면 서버가 켜질 때 순서대로 생성돼요."
           : null;
 
-  // 캔버스 틀은 결과가 있으면 결과 비율, 없으면 지금 고른 비율로 그린다.
-  // 편집은 결과 비율을 미리 알 수 없으므로 1:1 틀을 쓴다.
+  // 캔버스 틀은 결과가 있으면 결과의 실제 모양, 없으면 앞으로 나올 모양으로 그린다.
+  // 생성은 고른 비율 그대로 나오고, 편집은 원본 비율을 따른다. 원본을 고르기 전에는 1:1 틀이다.
   const canvasMode = isPending ? resultMode : activeTab;
-  const frameRatio = imageUrl
-    ? displayRatio
+  const frameAspect = imageUrl
+    ? displayAspect
     : canvasMode === "edit"
-      ? ImageRatio.RATIO_1_1
-      : ratio;
-  const frameStyle = { "--r": RATIO_VALUE[frameRatio] } as CSSProperties;
+      ? (editSourceAspect ?? 1)
+      : RATIO_VALUE[ratio];
+  const frameStyle = { "--r": frameAspect } as CSSProperties;
   // 틀이 캔버스 안에 가로·세로 모두 들어가도록 컨테이너 단위로 너비를 정한다.
   const frameClass =
     "aspect-[var(--r)] w-[min(100cqw,calc(68svh*var(--r)))] lg:w-[min(100cqw,calc(100cqh*var(--r)))]";
@@ -555,6 +561,7 @@ export default function ImageGenPage() {
                 }
                 creditCost={creditSettings?.qwenImage21}
                 onSubmit={handleImageEdit}
+                onSourceAspectChange={setEditSourceAspect}
               />
             </TabsContent>
           </Tabs>
@@ -573,7 +580,12 @@ export default function ImageGenPage() {
               </h2>
               {(imageUrl || canvasMode === "generate") && (
                 <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                  {frameRatio}
+                  {/* 편집 결과의 ratio는 가장 가까운 비율일 뿐이라 실제 모양과 다를 수 있다 */}
+                  {!imageUrl
+                    ? ratio
+                    : resultMode === "edit"
+                      ? "원본 비율"
+                      : displayRatio}
                 </span>
               )}
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   ClipboardPaste,
@@ -29,6 +29,12 @@ interface ImageEditFormProps {
   isOffline?: boolean;
   creditCost?: number;
   onSubmit: (form: FormData) => Promise<void>;
+  /**
+   * 원본 이미지의 가로/세로 비율. 편집 결과는 원본 비율을 따르므로 결과 캔버스 틀을
+   * 미리 원본 모양으로 그리는 데 쓴다. 원본이 없어지면(폼이 사라지면) null.
+   * 렌더마다 바뀌지 않는 함수(setState 등)를 넘긴다.
+   */
+  onSourceAspectChange?: (aspect: number | null) => void;
 }
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -46,6 +52,7 @@ export function ImageEditForm({
   isOffline = false,
   creditCost,
   onSubmit,
+  onSourceAspectChange,
 }: ImageEditFormProps) {
   const [source, setSource] = useState<File | null>(null);
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
@@ -83,7 +90,21 @@ export function ImageEditForm({
       }
     };
     reader.readAsDataURL(file);
+    if (!isReference && onSourceAspectChange) {
+      // 크기만 필요하므로 화면에 그리지 않고 디코드한다. 브라우저 표시와 같게 EXIF 회전을 반영한다.
+      createImageBitmap(file)
+        .then((bitmap) => {
+          onSourceAspectChange(bitmap.width / bitmap.height);
+          bitmap.close();
+        })
+        .catch(() => onSourceAspectChange(null));
+    }
   };
+
+  // 탭을 바꾸면 이 폼이 사라지고 원본도 같이 사라지므로, 틀도 원본 모양을 놓게 한다.
+  useEffect(() => {
+    return () => onSourceAspectChange?.(null);
+  }, [onSourceAspectChange]);
 
   const pasteFromClipboard = async (isReference: boolean) => {
     if (isReference && references.length >= MAX_REFERENCE_IMAGES) {

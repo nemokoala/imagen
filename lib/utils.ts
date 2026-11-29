@@ -27,8 +27,11 @@ export function downloadImage(imageUrl: string, prompt?: string) {
  * 요청 비율(ratio)과 실제 크기는 다를 수 있다(Qwen 편집 결과는 원본 크기를 따른다).
  * 화면 틀은 이 값으로 잡아야 빈 띠가 생기지 않는다. 읽지 못하면 fallback을 돌려준다.
  */
-export function parseAspectRatio(size: string, fallback = 1): number {
-  const match = size.match(/(\d+)\s*[x×]\s*(\d+)/i);
+export function parseAspectRatio(
+  size: string | null | undefined,
+  fallback = 1,
+): number {
+  const match = size?.match(/(\d+)\s*[x×]\s*(\d+)/i);
   if (match) {
     const w = parseInt(match[1]);
     const h = parseInt(match[2]);

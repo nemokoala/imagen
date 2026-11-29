@@ -61,7 +61,11 @@ const HISTORY_FILTER_STATUSES: Record<ImageJobHistoryFilter, ImageJobStatus[] | 
 export const isImageJobHistoryFilter = (value: string): value is ImageJobHistoryFilter =>
   value in HISTORY_FILTER_STATUSES;
 
-const imageSelect = { image: { select: { id: true, imageUrl: true, ratio: true } } };
+// size: 편집 결과는 원본 비율을 따라 ratio(가장 가까운 비율)와 실제 모양이 다를 수 있다.
+// 결과 화면 틀은 실제 크기로 잡아야 하므로 같이 내려준다.
+const imageSelect = {
+  image: { select: { id: true, imageUrl: true, ratio: true, size: true } },
+};
 
 /** 다른 워커가 이미 가져갔거나 끝낸 작업. 결과를 버린다. */
 export class StaleImageJobError extends Error {
@@ -84,7 +88,7 @@ const parseSlugs = (value: Prisma.JsonValue | null): string[] =>
     : [];
 
 type JobWithImage = ImageJob & {
-  image: { id: number; imageUrl: string; ratio: string } | null;
+  image: { id: number; imageUrl: string; ratio: string; size: string } | null;
 };
 
 function toDto(job: JobWithImage, position: number | null): ImageJobDto {

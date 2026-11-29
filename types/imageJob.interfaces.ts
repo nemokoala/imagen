@@ -24,7 +24,8 @@ export interface ImageJob {
   position: number | null;
   /** AI 서버가 꺼져 있어 기다리는 중이다. */
   waitingForServer: boolean;
-  image: { id: number; imageUrl: string; ratio: ImageRatio } | null;
+  /** size는 실제 크기("864x1216"). 편집 결과는 ratio(가장 가까운 비율)와 모양이 다를 수 있다. */
+  image: { id: number; imageUrl: string; ratio: ImageRatio; size: string } | null;
   createdAt: string;
   finishedAt: string | null;
   expiresAt: string;

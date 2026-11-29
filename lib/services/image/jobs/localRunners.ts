@@ -163,6 +163,8 @@ function getPngDimensions(image: Buffer): { width: number; height: number } {
   return { width: image.readUInt32BE(16), height: image.readUInt32BE(20) };
 }
 
+// 편집 결과는 원본 비율을 그대로 따른다(자르지 않는다). ratio는 갤러리 비율 필터용 분류라서
+// 1:1·9:16·16:9 중 가장 가까운 값을 넣고, 실제 모양은 size에 둔다. 화면 틀은 size로 잡는다.
 function closestRatio(width: number, height: number): ImageRatio {
   const ratio = width / height;
   return (Object.values(ImageRatio) as ImageRatio[]).reduce((best, current) => {

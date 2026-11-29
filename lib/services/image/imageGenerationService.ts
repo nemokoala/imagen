@@ -249,7 +249,7 @@ export const imageGenerationService = {
       ];
 
       const response = await nanoBananaAI.models.generateContentStream({
-        model: "gemini-2.5-flash-image",
+        model: "gemini-nano-banana-2.1",
         config,
         contents,
       });
@@ -257,21 +257,14 @@ export const imageGenerationService = {
       let imageData: string | null = null;
       let fileExtension = "png";
 
+      // Nano Banana 2.1은 생각 단계에서 구도를 잡는 중간 이미지를 먼저 만들고 마지막 이미지가 최종 결과다.
+      // 텍스트 파트가 이미지보다 앞에 올 수도 있어서 모든 파트를 보고, 생각 파트를 건너뛴 마지막 이미지를 쓴다.
       for await (const chunk of response) {
-        if (
-          !chunk.candidates ||
-          !chunk.candidates[0].content ||
-          !chunk.candidates[0].content.parts
-        ) {
-          continue;
-        }
-
-        if (chunk.candidates?.[0]?.content?.parts?.[0]?.inlineData) {
-          const inlineData = chunk.candidates[0].content.parts[0].inlineData;
+        for (const part of chunk.candidates?.[0]?.content?.parts ?? []) {
+          if (part.thought || !part.inlineData?.data) continue;
           fileExtension =
-            mime.getExtension(inlineData.mimeType || "image/png") || "png";
-          imageData = inlineData.data || "";
-          break; // 첫 번째 이미지만 사용
+            mime.getExtension(part.inlineData.mimeType || "image/png") || "png";
+          imageData = part.inlineData.data;
         }
       }
 

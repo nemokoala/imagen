@@ -46,10 +46,10 @@ export function ImageFullscreenViewer({
         <div className="relative flex h-full w-full items-center justify-center p-4 md:p-8">
           <Button
             type="button"
-            variant="ghost"
+            variant="overlay"
             size="icon"
             onClick={() => onOpenChange(false)}
-            className="absolute top-4 right-4 z-20 text-white hover:bg-white/10 hover:text-white"
+            className="absolute top-4 right-4 z-20 text-white"
             aria-label="닫기"
           >
             <X className="h-6 w-6" />

@@ -43,11 +43,11 @@ import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer
 import { ImageEditForm } from "@/components/image-gen/ImageEditForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  CHECKED_RADIO_SELECTOR,
-  SEGMENT_ACTIVE_FALLBACK,
-  SlidingIndicator,
-  useSlidingIndicator,
-} from "@/components/ui/sliding-indicator";
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
+import { RatioShape } from "@/components/common/RatioShape";
+import { PlainButton } from "@/components/ui/plain-button";
 import { GenerationLoader } from "@/components/image-gen/GenerationLoader";
 import { ImageJobQueue } from "@/components/image-gen/ImageJobQueue";
 import {
@@ -79,7 +79,6 @@ export default function ImageGenPage() {
     ImageRatio.RATIO_1_1,
   );
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
-  const ratioGroupRef = useSlidingIndicator(CHECKED_RADIO_SELECTOR);
 
   const queryClient = useQueryClient();
   const { setScrollPos } = useScrollStore();
@@ -477,51 +476,29 @@ export default function ImageGenPage() {
                 {/* 비율 선택 */}
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-subtitle">비율</p>
-                  <div
-                    ref={ratioGroupRef}
-                    role="radiogroup"
+                  <SegmentedControl
                     aria-label="비율"
-                    className="group/segment relative grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
+                    value={ratio}
+                    onValueChange={setRatio}
+                    className="grid w-full grid-cols-3"
                   >
-                    <SlidingIndicator />
                     {Object.values(ImageRatio).map((r) => {
                       const supported =
                         MODEL_RATIO_CONFIG[model]?.supportedRatios.includes(
                           r,
                         ) ?? true;
-                      const isActive = ratio === r;
                       return (
-                        <button
+                        <SegmentedControlItem
                           key={r}
-                          type="button"
-                          role="radio"
-                          aria-checked={isActive}
-                          onClick={() => setRatio(r)}
+                          value={r}
                           disabled={isPending || !supported}
-                          className={cn(
-                            "relative flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                            isActive
-                              ? cn("text-foreground", SEGMENT_ACTIVE_FALLBACK)
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
                         >
-                          {/* 비율 모양 아이콘 */}
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "rounded-[3px] border-[1.5px] border-current",
-                              r === ImageRatio.RATIO_16_9
-                                ? "h-2.5 w-4"
-                                : r === ImageRatio.RATIO_9_16
-                                  ? "h-4 w-2.5"
-                                  : "size-3.5",
-                            )}
-                          />
+                          <RatioShape ratio={r} />
                           {r}
-                        </button>
+                        </SegmentedControlItem>
                       );
                     })}
-                  </div>
+                  </SegmentedControl>
                 </div>
 
                 {/* 카테고리 선택 */}
@@ -641,8 +618,7 @@ export default function ImageGenPage() {
                 style={frameStyle}
               />
             ) : imageUrl ? (
-              <button
-                type="button"
+              <PlainButton
                 onClick={() => setIsFullscreenOpen(true)}
                 aria-label="크게 보기"
                 className={cn(
@@ -660,7 +636,7 @@ export default function ImageGenPage() {
                   }
                   unoptimized
                 />
-              </button>
+              </PlainButton>
             ) : (
               <div
                 className={cn(

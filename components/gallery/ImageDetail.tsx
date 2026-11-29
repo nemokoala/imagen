@@ -32,6 +32,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageCard } from "./ImageCard";
 import { useMarkAsReadByImageIdMutation } from "@/queries/notification/mutations";
 import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer";
+import { PlainButton } from "@/components/ui/plain-button";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { Model } from "@/types/model.interfaces";
 
@@ -155,8 +156,7 @@ export function ImageDetail({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
           {/* 이미지: 틀 없이 화면 높이에 맞춰 보여준다 */}
           <div className="lg:sticky lg:top-0 lg:self-start">
-            <button
-              type="button"
+            <PlainButton
               onClick={() => setIsFullscreenOpen(true)}
               aria-label="이미지 크게 보기"
               className={cn(
@@ -182,7 +182,7 @@ export function ImageDetail({
               <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Maximize2 className="size-4" />
               </span>
-            </button>
+            </PlainButton>
             <ImageFullscreenViewer
               open={isFullscreenOpen}
               onOpenChange={setIsFullscreenOpen}

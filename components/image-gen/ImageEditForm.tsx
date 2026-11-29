@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FileInput } from "@/components/ui/file-input";
+import { PlainButton } from "@/components/ui/plain-button";
 import { Textarea } from "@/components/ui/textarea";
 import { MaskCanvas, type MaskCanvasHandle } from "@/components/image-gen/MaskCanvas";
 import { useGetPromptTranslationQuery } from "@/queries/admin/llmSettings";
@@ -32,8 +34,6 @@ interface ImageEditFormProps {
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
-const SOURCE_INPUT_ID = "edit-source";
-const REFERENCE_INPUT_ID = "edit-reference";
 
 interface ReferenceImage {
   file: File;
@@ -54,6 +54,8 @@ export function ImageEditForm({
   const [maskEnabled, setMaskEnabled] = useState(false);
   const [hasMask, setHasMask] = useState(false);
   const maskRef = useRef<MaskCanvasHandle>(null);
+  const sourceInputRef = useRef<HTMLInputElement>(null);
+  const referenceInputRef = useRef<HTMLInputElement>(null);
 
   const { data: promptTranslation } = useGetPromptTranslationQuery();
   // 번역이 꺼져 있으면 지시문이 원문 그대로 모델에 전달된다. Qwen은 한국어 지시문을
@@ -140,11 +142,9 @@ export function ImageEditForm({
     await onSubmit(form);
   };
 
-  const openPicker = (id: string) => document.getElementById(id)?.click();
-
   /** 여러 장을 한 번에 고를 수 있게 하되, 읽기 완료 순서가 아니라 고른 순서대로 붙인다. */
-  const selectReferenceFiles = async (files: FileList) => {
-    for (const file of Array.from(files)) {
+  const selectReferenceFiles = async (files: File[]) => {
+    for (const file of files) {
       if (references.length >= MAX_REFERENCE_IMAGES) break;
       if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
         toast.error("PNG, JPEG, WebP 형식의 10MB 이하 이미지를 선택해주세요.");
@@ -162,25 +162,6 @@ export function ImageEditForm({
       );
     }
   };
-
-  const fileInput = (id: string, isReference: boolean) => (
-    <input
-      id={id}
-      type="file"
-      accept="image/png,image/jpeg,image/webp"
-      multiple={isReference}
-      className="sr-only"
-      disabled={isPending}
-      onChange={(event) => {
-        const { files } = event.target;
-        if (files?.length) {
-          if (isReference) void selectReferenceFiles(files);
-          else selectFile(files[0], false);
-        }
-        event.target.value = "";
-      }}
-    />
-  );
 
   const sectionLabel = (text: string, hint?: string) => (
     <span className="text-sm font-medium text-subtitle">
@@ -213,7 +194,7 @@ export function ImageEditForm({
                   size="sm"
                   variant="ghost"
                   disabled={isPending}
-                  onClick={() => openPicker(SOURCE_INPUT_ID)}
+                  onClick={() => sourceInputRef.current?.click()}
                 >
                   <ImagePlus className="h-4 w-4" /> 변경
                 </Button>
@@ -231,22 +212,26 @@ export function ImageEditForm({
                 setMaskEnabled(checked);
                 if (!checked) setHasMask(false);
               }}
-              onPick={() => openPicker(SOURCE_INPUT_ID)}
+              onPick={() => sourceInputRef.current?.click()}
               disabled={isPending}
               onPaintedChange={setHasMask}
             />
           ) : (
-            <button
-              type="button"
+            <PlainButton
               disabled={isPending}
-              onClick={() => openPicker(SOURCE_INPUT_ID)}
-              className="flex min-h-32 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 py-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
+              onClick={() => sourceInputRef.current?.click()}
+              className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 py-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
             >
               <Upload className="h-6 w-6" />
               이미지 선택
-            </button>
+            </PlainButton>
           )}
-          {fileInput(SOURCE_INPUT_ID, false)}
+          <FileInput
+            ref={sourceInputRef}
+            accept={ALLOWED_TYPES.join(",")}
+            disabled={isPending}
+            onFilesSelected={([file]) => selectFile(file, false)}
+          />
         </section>
 
         {/* 참고 이미지 (선택, 최대 MAX_REFERENCE_IMAGES장) */}
@@ -306,14 +291,20 @@ export function ImageEditForm({
               variant="outline"
               size="sm"
               disabled={isPending}
-              onClick={() => openPicker(REFERENCE_INPUT_ID)}
+              onClick={() => referenceInputRef.current?.click()}
               className="w-full border-dashed text-muted-foreground"
             >
               <Plus className="h-4 w-4" />
               참고 이미지 추가
             </Button>
           )}
-          {fileInput(REFERENCE_INPUT_ID, true)}
+          <FileInput
+            ref={referenceInputRef}
+            accept={ALLOWED_TYPES.join(",")}
+            multiple
+            disabled={isPending}
+            onFilesSelected={(files) => void selectReferenceFiles(files)}
+          />
         </section>
 
         {/* 편집 지시문 */}

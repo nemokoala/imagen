@@ -5,6 +5,11 @@ import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGetCategories } from "@/queries/category/queries";
 import { Skeleton } from "../ui/skeleton";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
+import { RatioShape } from "@/components/common/RatioShape";
 
 const RATIO_OPTIONS = ["1:1", "16:9", "9:16"] as const;
 type RatioOption = (typeof RATIO_OPTIONS)[number];
@@ -19,19 +24,6 @@ interface CategoryFilterProps {
   onToggleRatio?: (ratio: RatioOption) => void;
   /** 스크롤 컨테이너 여백만큼 툴바를 넓힐 때 등 바깥에서 덧붙이는 클래스 */
   className?: string;
-}
-
-/** 비율 모양을 그리는 작은 아이콘 */
-function RatioShape({ ratio }: { ratio: RatioOption }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "rounded-[2px] border-[1.5px] border-current",
-        ratio === "16:9" ? "h-2 w-3.5" : ratio === "9:16" ? "h-3.5 w-2" : "size-3",
-      )}
-    />
-  );
 }
 
 /** 갤러리 위에 붙는 한 줄 필터 툴바 (카테고리 · 비율 · 검색) */
@@ -49,6 +41,8 @@ export function CategoryFilter({
   const [localSearch, setLocalSearch] = useState(search);
 
   const { data: categories = [], isLoading } = useGetCategories();
+  // selectedRatio는 URL에서 온 문자열이라 고를 수 있는 비율일 때만 선택으로 본다.
+  const activeRatio = RATIO_OPTIONS.find((r) => r === selectedRatio) ?? null;
 
   // 외부 search 값이 변경되면 로컬 값도 업데이트
   useEffect(() => {
@@ -162,33 +156,28 @@ export function CategoryFilter({
 
         <div className="flex shrink-0 items-center justify-between gap-2 md:justify-end">
           {onToggleRatio && (
-            <div
-              role="group"
+            <SegmentedControl<RatioOption>
+              size="sm"
+              allowDeselect
               aria-label="비율 필터"
-              className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5"
+              value={activeRatio}
+              // 바깥 API는 "누른 비율을 토글"이다. 해제(null)는 지금 고른 비율을 다시 누른 것과 같다.
+              onValueChange={(next) => {
+                const toggled = next ?? activeRatio;
+                if (toggled) onToggleRatio(toggled);
+              }}
             >
-              {RATIO_OPTIONS.map((r) => {
-                const active = selectedRatio === r;
-                return (
-                  <button
-                    key={r}
-                    type="button"
-                    aria-pressed={active}
-                    title={active ? "다시 누르면 해제돼요" : `${r} 비율만 보기`}
-                    onClick={() => onToggleRatio(r)}
-                    className={cn(
-                      "flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
-                      active
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <RatioShape ratio={r} />
-                    {r}
-                  </button>
-                );
-              })}
-            </div>
+              {RATIO_OPTIONS.map((r) => (
+                <SegmentedControlItem
+                  key={r}
+                  value={r}
+                  title={r === activeRatio ? "다시 누르면 해제돼요" : `${r} 비율만 보기`}
+                >
+                  <RatioShape ratio={r} size="sm" />
+                  {r}
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControl>
           )}
 
           {!isSearchOpen && setSearch && (

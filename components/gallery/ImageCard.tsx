@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 // import { Badge } from "@/components/ui/badge";
 import { Share2, Heart, MessageCircle } from "lucide-react";
@@ -132,26 +133,30 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
               <p className="hidden min-w-0 flex-1 truncate text-xs font-medium [@media(hover:hover)]:block">
                 {image.prompt}
               </p>
-              <div className="flex shrink-0 items-center gap-3">
-                <button
+              {/* 버튼은 누르기 쉽게 여백(px-1.5, h-6)을 두고, 줄 높이·오른쪽 끝은 음수 여백으로 예전과 맞춘다 */}
+              <div className="-my-1 -mr-1.5 flex shrink-0 items-center gap-1.5">
+                <Button
+                  variant="overlay"
+                  size="xs"
                   onClick={handleLike}
                   aria-label={liked ? "좋아요 취소" : "좋아요"}
-                  className="flex items-center gap-1 text-white/90 transition-colors hover:cursor-pointer hover:text-white"
                 >
                   <Heart
-                    className={`h-3.5 w-3.5 ${liked ? "fill-like text-like" : ""}`}
+                    className={`size-3.5 ${liked ? "fill-like text-like" : ""}`}
                   />
-                  <span className="text-xs font-medium">{likeCount}</span>
-                </button>
-                <div className="flex items-center gap-1 text-white/90">
-                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span className="font-medium">{likeCount}</span>
+                </Button>
+                <div className="flex items-center gap-1 px-1.5 text-white/90">
+                  <MessageCircle className="size-3.5" />
                   <span className="text-xs font-medium">
                     {image.commentCount}
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="overlay"
+                  size="icon-xs"
                   aria-label="링크 복사"
-                  className="text-white/70 transition-colors hover:cursor-pointer hover:text-white"
+                  className="text-white/70"
                   onClick={(e) => {
                     e.stopPropagation();
                     e.preventDefault();
@@ -161,8 +166,8 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
                     toast.success("링크가 복사되었습니다.");
                   }}
                 >
-                  <Share2 className="h-3.5 w-3.5" />
-                </button>
+                  <Share2 className="size-3.5" />
+                </Button>
               </div>
             </div>
           </div>

@@ -21,12 +21,18 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // 사진·검은 스크림 위에 얹는 버튼(카드 좋아요·공유, 전체화면 닫기).
+        // 사진은 테마와 상관없으므로 토큰 대신 흰색을 쓴다(design-system.md 예외).
+        overlay: "text-white/90 hover:bg-white/10 hover:text-white",
       },
       size: {
         default: "h-10 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-12 px-6 has-[>svg]:px-4 text-base",
         icon: "size-9",
+        // 카드 하단처럼 촘촘한 줄에 들어가는 작은 버튼
+        xs: "h-6 gap-1 rounded-md px-1.5 text-xs",
+        "icon-xs": "size-6 rounded-md",
       },
     },
     defaultVariants: {

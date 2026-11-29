@@ -4,6 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "r
 import Image from "next/image";
 import { Brush, Eraser, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlainButton } from "@/components/ui/plain-button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -357,12 +358,11 @@ export function MaskCanvas({
         </div>
 
         {!enabled && (
-          <button
-            type="button"
+          <PlainButton
             disabled={disabled}
             onClick={onPick}
             aria-label="원본 이미지 변경"
-            className="absolute inset-0 cursor-pointer transition-colors hover:bg-primary-soft/20 disabled:cursor-not-allowed"
+            className="absolute inset-0 transition-colors hover:bg-primary-soft/20"
           />
         )}
       </div>

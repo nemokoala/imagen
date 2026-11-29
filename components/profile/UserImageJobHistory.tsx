@@ -12,11 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  CHECKED_RADIO_SELECTOR,
-  SEGMENT_ACTIVE_FALLBACK,
-  SlidingIndicator,
-  useSlidingIndicator,
-} from "@/components/ui/sliding-indicator";
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 import type {
   ImageJob,
@@ -137,7 +135,6 @@ export function UserImageJobHistory() {
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useImageJobHistoryInfiniteQuery(filter);
   const { ref, inView } = useInView();
-  const filterGroupRef = useSlidingIndicator(CHECKED_RADIO_SELECTOR);
 
   useEffect(() => {
     if (inView && hasNextPage) fetchNextPage();
@@ -178,34 +175,22 @@ export function UserImageJobHistory() {
         </div>
       )}
 
-      <div
-        ref={filterGroupRef}
-        role="radiogroup"
+      <SegmentedControl
         aria-label="요청 상태"
-        className="group/segment relative mb-4 flex gap-1 overflow-x-auto rounded-lg bg-muted p-1"
+        value={filter}
+        onValueChange={setFilter}
+        // 휴대폰 폭에서 다섯 칸이 넘치면 가로로 스크롤한다.
+        className="mb-4 flex w-full overflow-x-auto"
       >
-        <SlidingIndicator />
         {FILTERS.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            role="radio"
-            aria-checked={filter === item.value}
-            onClick={() => setFilter(item.value)}
-            className={cn(
-              "relative flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
-              filter === item.value
-                ? cn("text-foreground", SEGMENT_ACTIVE_FALLBACK)
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
+          <SegmentedControlItem key={item.value} value={item.value}>
             {item.label}
             {summary && (
               <span className="text-xs tabular-nums opacity-70">{item.count(summary)}</span>
             )}
-          </button>
+          </SegmentedControlItem>
         ))}
-      </div>
+      </SegmentedControl>
 
       {isLoading ? (
         <ul className="space-y-3" aria-busy="true" aria-label="요청 기록 로딩 중">

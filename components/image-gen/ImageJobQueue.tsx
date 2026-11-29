@@ -6,6 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, PanelRightClose, PanelRightOpen, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlainButton } from "@/components/ui/plain-button";
 import { cn } from "@/lib/utils";
 import type { ImageJob } from "@/types/imageJob.interfaces";
 import { useCancelImageJobMutation, useImageJobsQuery } from "@/queries/image/jobs";
@@ -105,15 +106,14 @@ export function ImageJobQueue() {
           <ul className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto border-t border-border px-2 pt-2">
             {jobs.map((job) => (
               <li key={job.id}>
-                <button
-                  type="button"
+                <PlainButton
                   onClick={toggleCollapsed}
                   title={`${job.prompt}\n${describeImageJob(job)}`}
                   aria-label={`${job.prompt} — ${describeImageJob(job)}`}
                   className="block cursor-pointer rounded-md ring-primary transition-shadow hover:ring-2"
                 >
                   <JobThumbnail job={job} className="size-10" />
-                </button>
+                </PlainButton>
               </li>
             ))}
           </ul>

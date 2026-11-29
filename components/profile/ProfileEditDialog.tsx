@@ -12,9 +12,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FileInput } from "@/components/ui/file-input";
+import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { useUpdateProfile } from "@/queries/auth/mutations";
 import { Camera, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 interface ProfileEditDialogProps {
   user: User;
@@ -41,7 +44,7 @@ export function ProfileEditDialog({
       // Optional: Success feedback
     },
     (error) => {
-      alert(error.message);
+      toast.error(error.message);
     },
   );
 
@@ -53,11 +56,10 @@ export function ProfileEditDialog({
     }
   }, [open, user]);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleImageFiles = ([file]: File[]) => {
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        alert("이미지 크기는 5MB 이하여야 합니다.");
+        toast.error("이미지 크기는 5MB 이하여야 합니다.");
         return;
       }
       setImageFile(file);
@@ -71,7 +73,7 @@ export function ProfileEditDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nickname.trim()) {
-      alert("닉네임을 입력해주세요.");
+      toast.error("닉네임을 입력해주세요.");
       return;
     }
 
@@ -97,8 +99,9 @@ export function ProfileEditDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="grid gap-6 py-4">
           <div className="flex flex-col items-center gap-4">
-            <div
-              className="relative group cursor-pointer rounded-full overflow-hidden"
+            <PlainButton
+              aria-label="프로필 이미지 변경"
+              className="group relative overflow-hidden rounded-full"
               onClick={() => fileInputRef.current?.click()}
             >
               <ProfileAvatar
@@ -106,20 +109,21 @@ export function ProfileEditDialog({
                 nickname={user.nickname}
                 size="large"
               />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+              {/* 키보드로 포커스했을 때도 카메라 표시가 보이게 한다 */}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Camera className="w-8 h-8 text-white" />
               </div>
-            </div>
-            <input
-              type="file"
+            </PlainButton>
+            <FileInput
+              id="profile-image"
               ref={fileInputRef}
-              className="hidden"
               accept="image/*"
-              onChange={handleImageChange}
+              onFilesSelected={handleImageFiles}
             />
+            {/* label을 input에 연결해 두면 눌렀을 때 브라우저가 파일 선택 창을 연다 */}
             <Label
-              className="text-sm text-center text-muted-foreground cursor-pointer"
-              onClick={() => fileInputRef.current?.click()}
+              htmlFor="profile-image"
+              className="cursor-pointer text-center text-sm text-muted-foreground"
             >
               클릭하여 이미지 변경
             </Label>

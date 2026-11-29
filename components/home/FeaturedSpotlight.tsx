@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PlainButton } from "@/components/ui/plain-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileAvatar } from "@/components/auth/ProfileAvatar";
 import { useGetTopLikedImagesQuery } from "@/queries/image/queries";
@@ -162,15 +164,18 @@ export function FeaturedSpotlight() {
               { label: "이전 이미지", step: -1, Icon: ChevronLeft },
               { label: "다음 이미지", step: 1, Icon: ChevronRight },
             ].map(({ label, step, Icon }) => (
-              <button
+              <Button
                 key={label}
                 type="button"
+                variant="secondary"
+                size="icon"
                 aria-label={label}
                 onClick={() => go(active + step)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-card/70 text-foreground ring-1 ring-border backdrop-blur transition-colors hover:bg-card"
+                // 스포트라이트 배경 위에 뜨는 반투명 원이라 배경·테두리만 덮는다.
+                className="rounded-full bg-card/70 text-foreground shadow-none ring-1 ring-border backdrop-blur hover:bg-card"
               >
                 <Icon className="size-4" />
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -290,13 +295,12 @@ export function FeaturedSpotlight() {
             {spotlight.map((image, index) => {
               const isActive = index === active;
               return (
-                <button
+                <PlainButton
                   key={image.id}
-                  type="button"
                   aria-label={`${index + 1}위로 이동`}
                   onClick={() => go(index)}
                   className={cn(
-                    "relative h-2 cursor-pointer overflow-hidden rounded-full bg-foreground/20 transition-[width] duration-300",
+                    "relative h-2 overflow-hidden rounded-full bg-foreground/20 transition-[width] duration-300",
                     isActive ? "w-9" : "w-2 hover:bg-foreground/35",
                   )}
                 >
@@ -310,7 +314,7 @@ export function FeaturedSpotlight() {
                       }}
                     />
                   )}
-                </button>
+                </PlainButton>
               );
             })}
           </div>

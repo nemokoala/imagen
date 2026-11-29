@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { PlainButton } from "@/components/ui/plain-button";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -64,35 +65,34 @@ export function DataTable<TData, TValue>({
                 const canSort = header.column.getCanSort();
                 return (
                   <TableHead key={header.id} className="px-3 group">
-                    {!header.isPlaceholder && (
-                      <div
-                        className={`flex items-center gap-1 ${
-                          canSort
-                            ? "cursor-pointer select-none hover:text-foreground rounded-sm transition-colors"
-                            : ""
-                        }`}
-                        onClick={
-                          canSort
-                            ? header.column.getToggleSortingHandler()
-                            : undefined
-                        }
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        {canSort && (
-                          <div className="w-4 flex-shrink-0 flex items-center justify-center">
+                    {/* 정렬할 수 있는 열은 키보드로도 누를 수 있게 버튼으로 둔다 */}
+                    {!header.isPlaceholder &&
+                      (canSort ? (
+                        <PlainButton
+                          onClick={header.column.getToggleSortingHandler()}
+                          className="flex items-center gap-1 rounded-sm select-none transition-colors hover:text-foreground"
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                          <span className="flex w-4 flex-shrink-0 items-center justify-center">
                             {{
                               asc: <ArrowUp className="w-3 h-3" />,
                               desc: <ArrowDown className="w-3 h-3" />,
                             }[header.column.getIsSorted() as string] ?? (
-                              <ArrowUpDown className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+                              <ArrowUpDown className="w-3 h-3 opacity-0 transition-opacity group-hover:opacity-50 group-focus-within:opacity-50" />
                             )}
-                          </div>
-                        )}
-                      </div>
-                    )}
+                          </span>
+                        </PlainButton>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                        </div>
+                      ))}
                   </TableHead>
                 );
               })}

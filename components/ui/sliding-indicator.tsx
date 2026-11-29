@@ -4,11 +4,12 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-// 세그먼트 컨트롤(탭·비율 선택·상태 필터)의 선택 알약을 항목 사이로 미끄러뜨린다.
+// 세그먼트 모양 컨트롤의 선택 알약을 항목 사이로 미끄러뜨린다. Tabs와 SegmentedControl이 쓴다.
+// 화면에서 직접 쓰지 말고 이 두 컴포넌트를 쓴다.
 //
-// 쓰는 법: 컨테이너에 `group/segment relative`와 이 훅이 돌려준 ref를 달고,
+// 컴포넌트 쪽 규칙: 컨테이너에 `group/segment relative`와 이 훅이 돌려준 ref를 달고,
 // 첫 자식으로 <SlidingIndicator />를 둔다. 항목은 `relative`로 알약 위에 그려지게 하고,
-// 선택 항목의 배경은 SEGMENT_ACTIVE_FALLBACK(탭은 data-state 변형)으로 둔다.
+// 선택 항목 배경은 알약이 준비되기 전에만 그린다(`group-data-[indicator]/segment:`로 끈다).
 //
 // - 선택 항목은 DOM 속성(탭의 data-state, 라디오의 aria-checked)을 지켜보고 찾는다.
 //   선택 값을 따로 복제하지 않아 상태의 기준은 늘 그 컴포넌트다.
@@ -89,9 +90,5 @@ export function SlidingIndicator({ className }: { className?: string }) {
   );
 }
 
-/** role="radiogroup"으로 만든 세그먼트 컨트롤의 선택 항목 */
+/** 항목이 role="radio"로 그려지는 컨트롤(SegmentedControl)의 선택 항목 */
 export const CHECKED_RADIO_SELECTOR = '[role="radio"][aria-checked="true"]';
-
-/** 선택 항목이 알약이 준비되기 전(SSR·하이드레이션 전)에만 직접 그리는 배경 */
-export const SEGMENT_ACTIVE_FALLBACK =
-  "bg-card shadow-sm group-data-[indicator]/segment:bg-transparent group-data-[indicator]/segment:shadow-none";

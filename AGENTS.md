@@ -41,6 +41,10 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - **클라이언트 데이터**는 `queries/<도메인>/`의 TanStack Query 훅으로 가져온다. 요청은 `FetchUtil`(`lib/Fetch.util.ts`, 401이면 토큰을 갱신해 한 번 재시도)을 쓴다.
 - 타입은 `types/*.interfaces.ts`, 상수는 `constants/*.constants.ts`에 둔다. 로컬 모델인지는 `isLocalModel()`·`LOCAL_MODELS`(`constants/model.constants.ts`)로 판별하고, 모델 비교를 여러 곳에 늘어놓지 않는다.
 - 사용자에게 보이는 문구·에러 메시지와 코드 주석은 한국어로 쓴다. 주석에는 코드가 왜 그렇게 생겼는지를 적는다.
+- **색은 디자인 토큰으로만 쓴다.** `bg-destructive`, `text-success`, `text-muted-foreground`처럼 `styles/tokens.css`의 의미 토큰을 쓰고, `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 같은 임의 색, 원시 토큰(`--palette-*`) 직접 참조는 쓰지 않는다(ESLint `no-restricted-syntax`가 막는다).
+  - 맞는 역할이 없으면 토큰을 추가한다. 순서는 원시 → 의미(`:root`·`.dark`) → `@theme inline`이고, `docs/design-system.md` 표에도 적는다.
+  - 색 때문에 `dark:`를 쓰지 않는다. 늘 어두운 영역은 컨테이너에 `dark` 클래스를 붙인다. shadcn 변형의 `dark:` 값을 덮을 때만 같은 접두사로 토큰을 쓴다.
+  - 예외는 사진 위 `text-white`·`bg-black/*`, 사용자가 고르는 콘텐츠 색, 외부 브랜드 색(토큰으로 둔다)이다.
 - `next.config.ts`에서 `reactCompiler: true`다. `react-hooks` 규칙을 `eslint-disable`로 끄지 않는다. 끄면 컴파일러가 그 컴포넌트를 최적화하지 않는다. 의존성 경고는 `useCallback` 등으로 맞춘다.
 - 크레딧을 차감할 때는 잔액 확인과 차감을 한 문장으로 한다(`user.updateMany({ where: { id, credits: { gte: cost } }, data: { credits: { decrement: cost } } })`, `count === 0`이면 부족). 먼저 조회하고 나중에 깎으면 동시 요청에서 잔액이 음수가 될 수 있다.
 

@@ -23,7 +23,7 @@ export function KakaoLoginButton({
       type="button"
       onClick={handleKakaoLogin}
       className={cn(
-        "w-full rounded-lg bg-[#FEE500] text-[#000000] hover:bg-[#FEE500]/90",
+        "w-full rounded-lg bg-kakao text-kakao-foreground hover:bg-kakao/90",
         className,
       )}
       disabled={disabled}

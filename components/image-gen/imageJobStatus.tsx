@@ -56,14 +56,14 @@ export function ImageJobStatusIcon({
   switch (job.status) {
     case "PENDING":
       return job.waitingForServer ? (
-        <PowerOff className={cn(className, "text-amber-500")} />
+        <PowerOff className={cn(className, "text-warning")} />
       ) : (
         <Clock className={cn(className, "text-muted-foreground")} />
       );
     case "RUNNING":
       return <Loader2 className={cn(className, "animate-spin text-primary")} />;
     case "SUCCEEDED":
-      return <CheckCircle2 className={cn(className, "text-emerald-500")} />;
+      return <CheckCircle2 className={cn(className, "text-success")} />;
     case "CANCELED":
       return <Ban className={cn(className, "text-muted-foreground")} />;
     case "FAILED":

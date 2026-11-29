@@ -139,7 +139,7 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
                   className="flex items-center gap-1 text-white/90 transition-colors hover:cursor-pointer hover:text-white"
                 >
                   <Heart
-                    className={`h-3.5 w-3.5 ${liked ? "fill-rose-500 text-rose-500" : ""}`}
+                    className={`h-3.5 w-3.5 ${liked ? "fill-like text-like" : ""}`}
                   />
                   <span className="text-xs font-medium">{likeCount}</span>
                 </button>

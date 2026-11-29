@@ -40,7 +40,7 @@ export function UserGeneratedImages({
       userImagesData.pages[0]?.images.length === 0 ? (
         <div className="w-full flex-shrink-0">
           <Card className="p-12 text-center bg-card/80 backdrop-blur-sm border-0 shadow-xl">
-            <UserIcon className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+            <UserIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
             <p className="text-muted-foreground mb-4">
               {isOwnProfile
                 ? "아직 생성한 이미지가 없습니다."

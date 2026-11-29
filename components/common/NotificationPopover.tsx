@@ -168,7 +168,7 @@ export function NotificationPopover() {
                           {notification.type === "GENERATION_FAILED" ? (
                             <XCircle className="h-4 w-4 text-destructive" />
                           ) : (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                            <CheckCircle2 className="h-4 w-4 text-success" />
                           )}
                         </div>
                       )}

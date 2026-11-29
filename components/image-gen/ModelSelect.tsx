@@ -88,7 +88,7 @@ export const ModelSelect = ({
     if (isCreditSettingsLoading) {
       return (
         <Badge variant="outline" className="text-xs">
-          <MiniDot color="gray" />
+          <MiniDot tone="muted" />
           설정 확인 중
         </Badge>
       );
@@ -97,7 +97,7 @@ export const ModelSelect = ({
     if (creditSettingsError || !creditSettings) {
       return (
         <Badge variant="outline" className="text-xs">
-          <MiniDot color="red" />
+          <MiniDot tone="destructive" />
           설정 오류
         </Badge>
       );
@@ -106,7 +106,7 @@ export const ModelSelect = ({
     if (!option.isEnabled) {
       return (
         <Badge variant="outline" className="text-xs">
-          <MiniDot color="red" />
+          <MiniDot tone="destructive" />
           중지됨
         </Badge>
       );
@@ -115,7 +115,7 @@ export const ModelSelect = ({
     if (!option.isHealthy) {
       return (
         <Badge variant="outline" className="text-xs">
-          <MiniDot color={isLocalModel(option.model) ? "orange" : "red"} />
+          <MiniDot tone={isLocalModel(option.model) ? "warning" : "destructive"} />
           {isLocalModel(option.model) ? "오프라인 · 예약" : "오프라인"}
         </Badge>
       );

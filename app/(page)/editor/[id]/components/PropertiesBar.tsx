@@ -5,6 +5,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ChevronUp, ChevronDown, Trash2 } from "lucide-react";
 import { useEditor } from "../editor-context";
 import { LabelTextbox } from "../label-textbox";
+import { cn } from "@/lib/utils";
+
+// 편집 메뉴바는 캔버스(EditorCanvas)와 한 덩어리로 보이도록 테마와 상관없이 어둡게 둔다.
+// 색을 따로 고정하지 않고 `dark`로 이 영역만 다크 토큰을 받게 해서, 안쪽 클래스는 모두 의미 토큰을 쓴다.
+// `color`는 계산된 값으로 상속되므로 글자색(text-popover-foreground)을 여기서 다시 지정한다.
+const EDITOR_BAR_CLASS =
+  "dark flex items-center rounded-2xl bg-popover/95 text-popover-foreground ring-1 ring-border backdrop-blur";
 
 // 인스타 감성 프리셋 팔레트
 const PRESET_COLORS = [
@@ -49,8 +56,8 @@ function IconButton({
       onClick={onClick}
       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
         danger
-          ? "bg-red-500/15 text-red-400 hover:bg-red-500/25"
-          : "bg-white/10 text-white hover:bg-white/20"
+          ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
+          : "bg-foreground/10 text-foreground hover:bg-foreground/20"
       }`}
     >
       {children}
@@ -78,15 +85,15 @@ function ColorSwatches({
             style={{ background: c }}
             className={`h-6 w-6 rounded-full transition ${
               active
-                ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900"
-                : "ring-1 ring-white/20 hover:ring-white/50"
+                ? "ring-2 ring-foreground ring-offset-2 ring-offset-popover"
+                : "ring-1 ring-foreground/20 hover:ring-foreground/50"
             }`}
           />
         );
       })}
       {/* 커스텀 색상 (무지개 원 → 네이티브 피커) */}
       <label
-        className="relative h-6 w-6 cursor-pointer overflow-hidden rounded-full ring-1 ring-white/20 hover:ring-white/50"
+        className="relative h-6 w-6 cursor-pointer overflow-hidden rounded-full ring-1 ring-foreground/20 hover:ring-foreground/50"
         style={{
           background:
             "conic-gradient(red, orange, yellow, lime, aqua, blue, magenta, red)",
@@ -119,7 +126,7 @@ function SliderField({
 }) {
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span className="whitespace-nowrap text-xs font-medium text-white/60">
+      <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
         {label}
       </span>
       <input
@@ -128,9 +135,9 @@ function SliderField({
         max={max}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-28 cursor-pointer rounded-full accent-pink-500"
+        className="h-1.5 w-28 cursor-pointer rounded-full accent-primary"
       />
-      <span className="w-6 text-right text-xs tabular-nums text-white/80">
+      <span className="w-6 text-right text-xs tabular-nums text-foreground/80">
         {value}
       </span>
     </div>
@@ -138,7 +145,7 @@ function SliderField({
 }
 
 function Divider() {
-  return <div className="h-6 w-px shrink-0 bg-white/10" />;
+  return <div className="h-6 w-px shrink-0 bg-border" />;
 }
 
 // 선택 객체의 편집 가능한 값을 로컬 state 초기값으로 추출
@@ -179,7 +186,7 @@ function ObjectProperties({ obj }: { obj: fabric.FabricObject }) {
   const isShape = obj instanceof fabric.Rect || obj instanceof fabric.Circle;
 
   return (
-    <div className="flex items-center gap-4 overflow-x-auto rounded-2xl bg-neutral-900/95 p-2.5 text-white shadow-xl ring-1 ring-white/10 backdrop-blur [scrollbar-width:none]">
+    <div className={cn(EDITOR_BAR_CLASS, "gap-4 overflow-x-auto p-2.5 shadow-xl [scrollbar-width:none]")}>
       {/* 공통 액션 */}
       <div className="flex shrink-0 items-center gap-1.5">
         <IconButton label="앞으로" onClick={bringForward}>
@@ -221,7 +228,7 @@ function ObjectProperties({ obj }: { obj: fabric.FabricObject }) {
       {isLabel && (
         <>
           <Divider />
-          <span className="shrink-0 text-xs font-medium text-white/60">
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
             배경
           </span>
           <ColorSwatches
@@ -258,7 +265,7 @@ function ObjectProperties({ obj }: { obj: fabric.FabricObject }) {
       {isShape && (
         <>
           <Divider />
-          <span className="shrink-0 text-xs font-medium text-white/60">
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
             채움
           </span>
           <ColorSwatches
@@ -268,7 +275,7 @@ function ObjectProperties({ obj }: { obj: fabric.FabricObject }) {
               updateActiveObject({ fill: v });
             }}
           />
-          <span className="shrink-0 text-xs font-medium text-white/60">선</span>
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">선</span>
           <ColorSwatches
             value={vals.stroke}
             onChange={(v) => {
@@ -297,7 +304,7 @@ export function PropertiesBar() {
 
   if (!activeObject) {
     return (
-      <div className="flex h-14 items-center justify-center rounded-2xl bg-neutral-900/95 text-sm text-white/50 ring-1 ring-white/10 backdrop-blur">
+      <div className={cn(EDITOR_BAR_CLASS, "h-14 justify-center text-sm text-muted-foreground")}>
         편집할 요소를 선택하세요
       </div>
     );

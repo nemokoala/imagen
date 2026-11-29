@@ -113,7 +113,7 @@ export function UserManagement() {
   );
 
   if (error) {
-    return <div className="p-4 text-red-500">에러가 발생했습니다.</div>;
+    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
   }
 
   return (
@@ -165,7 +165,7 @@ export function UserManagement() {
         </div>
       )}
 
-      <div className="text-sm text-gray-500">
+      <div className="text-sm text-muted-foreground">
         총 {data?.pagination.total || 0}명의 유저
       </div>
     </div>

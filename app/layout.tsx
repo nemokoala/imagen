@@ -20,6 +20,7 @@ const pretendard = localFont({
 export const metadata: Metadata = defaultMetadata;
 
 export const viewport: Viewport = {
+  // 메타 태그는 CSS 변수를 못 읽어 hex로 둔다. styles/tokens.css의 --background(라이트 zinc-50, 다크 ink-16)와 맞춘다.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
     { media: "(prefers-color-scheme: dark)", color: "#0e0d12" },

@@ -92,7 +92,7 @@ export function ImageManagement() {
         cell: ({ row }) => (
           <div>
             <div className="font-medium">{row.original.user.nickname}</div>
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-muted-foreground">
               ID: {row.original.user.id}
             </div>
           </div>
@@ -151,7 +151,7 @@ export function ImageManagement() {
   );
 
   if (error) {
-    return <div className="p-4 text-red-500">에러가 발생했습니다.</div>;
+    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
   }
 
   return (
@@ -190,7 +190,7 @@ export function ImageManagement() {
         </div>
       )}
 
-      <div className="text-sm text-gray-500">
+      <div className="text-sm text-muted-foreground">
         총 {data?.totalCount || 0}개의 이미지
       </div>
     </div>

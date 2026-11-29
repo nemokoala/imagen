@@ -43,7 +43,10 @@ const DEFAULT_RATIO: Record<Tool, number> = { brush: 12, eraser: 18 };
 /** 서버가 마스크를 약 1MP로 줄이므로 그 이상은 픽셀 처리 비용만 늘어난다. */
 const MAX_MASK_PIXELS = 1_300_000;
 
-/** 오버레이 색 (#ef4444) */
+/**
+ * 마스크 오버레이 색 (#ef4444). 캔버스 픽셀과 브러시 커서가 같은 값을 쓴다.
+ * 테마 토큰이 아니라 "칠한 곳" 표시용 고정색이라 원본 사진 위에서 어느 테마든 같게 보여야 한다.
+ */
 const OVERLAY_RGB = [239, 68, 68] as const;
 
 function maskSize(width: number, height: number) {
@@ -342,11 +345,13 @@ export function MaskCanvas({
             aria-hidden
             className={cn(
               "pointer-events-none absolute top-0 left-0 rounded-full border-2 border-white opacity-0",
-              tool === "eraser" ? "border-dashed" : "bg-red-500/30",
+              tool === "eraser" && "border-dashed",
             )}
             // 흰 테두리 양쪽에 검은 선을 덧대 밝은 배경과 어두운 배경 모두에서 보이게 한다.
             style={{
               boxShadow: "0 0 0 1px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(0,0,0,0.85)",
+              backgroundColor:
+                tool === "eraser" ? undefined : `rgb(${OVERLAY_RGB.join(" ")} / 0.3)`,
             }}
           />
         </div>

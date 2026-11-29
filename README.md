@@ -57,6 +57,15 @@ Next.js와 여러 이미지 모델을 사용한 AI 이미지 생성 웹 애플�
 - **Authentication**: JWT, bcryptjs
 - **State Management**: TanStack Query, Zustand
 
+### 디자인 토큰
+
+UI 색은 `styles/tokens.css` 한 파일에서 나옵니다. 자세한 내용은 [디자인 시스템 문서](docs/design-system.md)에 있습니다.
+
+- **3단계 토큰**: 원시(`--palette-*`) → 의미(`--primary`, `--success`, `--like` …) → 컴포넌트·브랜드(`--kakao`). 원시 값은 Tailwind 클래스로 노출하지 않고, 변수를 직접 부르는 것도 lint가 막습니다.
+- **테마는 토큰이 맡습니다**: 라이트·다크는 의미 토큰이 가리키는 값만 바꿉니다. 늘 어두워야 하는 사진 편집기는 컨테이너에 `dark`를 붙여 그 영역에만 다크 토큰을 적용합니다.
+- **lint로 강제합니다**: `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 임의 색, `--palette-*` 직접 참조는 ESLint 오류입니다(`eslint-rules/design-tokens.mjs`).
+- **결과**: 팔레트·임의 색 클래스가 119곳에서 0곳이 됐습니다. 72곳은 쓰지 않던 옛 컴포넌트 8개를 지워서, 47곳은 토큰으로 바꿔서 없앴습니다. 기존 의미 토큰 36개를 라이트·다크 계산값으로 리팩터링 전후 비교했고 차이는 없었습니다.
+
 ### JEV 카테고리 추천
 
 서버 환경에 `TYPESAFE_API_KEY`를 설정하면 카테고리 추천 API가 JEV를 사용합니다. 로컬 개발은 `.env.local`, 배포 서버는 배포 워크플로가 읽는 `~/.env.next`에 설정합니다. 키가 없거나 JEV 요청이 실패하면 기존 Gemini/Ollama 추천으로 전환됩니다. 이미지 생성용 프롬프트 변환은 기존 LLM 설정을 계속 사용합니다.

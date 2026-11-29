@@ -3,6 +3,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import nextPlugin from "@next/eslint-plugin-next";
 import tsParser from "@typescript-eslint/parser";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
+import { designTokenRestrictions } from "./eslint-rules/design-tokens.mjs";
 
 export default [
   {
@@ -83,6 +84,13 @@ export default [
           varsIgnorePattern: "^_",
         },
       ],
+    },
+  },
+  {
+    // UI 코드는 디자인 토큰만 쓴다. 규칙 정의와 예외 기준은 eslint-rules/design-tokens.mjs
+    files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", ...designTokenRestrictions],
     },
   },
 ];

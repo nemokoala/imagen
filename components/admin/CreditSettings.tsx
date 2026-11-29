@@ -165,7 +165,7 @@ export function CreditSettingsComponent() {
   }
 
   if (error) {
-    return <div className="p-4 text-red-500">에러가 발생했습니다.</div>;
+    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
   }
 
   return (
@@ -189,7 +189,7 @@ export function CreditSettingsComponent() {
       <DataTable columns={columns} data={tableData} />
 
       {isEditing && (
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-muted-foreground">
           * 변경사항은 저장 후 즉시 적용됩니다.
         </div>
       )}

@@ -42,7 +42,8 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
       variant="outline"
       className={`flex items-center gap-2 ${
         liked
-          ? "bg-rose-500/10 text-rose-600 ring-rose-500/30 hover:bg-rose-500/15 hover:text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 dark:ring-rose-500/30"
+          ? // outline 변형이 다크에서 배경·링을 `dark:`로 다시 정하므로 같은 접두사로 덮는다(색 값은 토큰 그대로).
+            "bg-like/10 text-like ring-like/30 hover:bg-like/15 hover:text-like dark:bg-like/15 dark:ring-like/30"
           : ""
       }`}
     >

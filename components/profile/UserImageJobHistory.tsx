@@ -43,7 +43,7 @@ const FILTERS: {
 const STATUS_BADGE_CLASS: Record<ImageJob["status"], string> = {
   PENDING: "border-border text-muted-foreground",
   RUNNING: "border-primary/40 text-primary",
-  SUCCEEDED: "border-emerald-500/40 text-emerald-600 dark:text-emerald-400",
+  SUCCEEDED: "border-success/40 text-success",
   FAILED: "border-destructive/40 text-destructive",
   EXPIRED: "border-destructive/40 text-destructive",
   CANCELED: "border-border text-muted-foreground",

@@ -1,25 +1,26 @@
+import { cn } from "@/lib/utils";
+
+/** 상태 점의 색은 의미 토큰으로만 고른다. 임의 색 문자열은 받지 않는다. */
+const TONE_CLASS = {
+  success: "bg-success",
+  warning: "bg-warning",
+  destructive: "bg-destructive",
+  muted: "bg-muted-foreground",
+} as const;
+
+export type MiniDotTone = keyof typeof TONE_CLASS;
+
 export const MiniDot = ({
   size = 8,
-  color,
+  tone = "success",
 }: {
   size?: number;
-  color?: string;
+  tone?: MiniDotTone;
 }) => {
   return (
     <div
-      className={`rounded-full animate-pulse bg-green-400`}
-      style={
-        color
-          ? {
-              width: `${size}px`,
-              height: `${size}px`,
-              backgroundColor: color,
-            }
-          : {
-              width: `${size}px`,
-              height: `${size}px`,
-            }
-      }
+      className={cn("rounded-full animate-pulse", TONE_CLASS[tone])}
+      style={{ width: `${size}px`, height: `${size}px` }}
     />
   );
 };

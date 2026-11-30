@@ -1,16 +1,20 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import { Search } from "lucide-react";
 import { useGetUsersQuery } from "@/queries/admin/queries";
 import { useUpdateUserCreditMutation } from "@/queries/admin/mutations";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
 import { User } from "@/types/user.interfaces";
 import { DataTable } from "@/components/ui/data-table";
 import { CreditCell } from "@/components/admin/CreditCell";
+import {
+  AdminSectionHeader,
+  AdminTableFooter,
+} from "@/components/admin/AdminSection";
 
 export function UserManagement() {
   const [page, setPage] = useState(1);
@@ -22,12 +26,19 @@ export function UserManagement() {
   const sortBy = sorting.length > 0 ? sorting[0].id : "";
   const order = sorting.length > 0 ? (sorting[0].desc ? "desc" : "asc") : "";
 
-  const { data, error } = useGetUsersQuery(page, limit, search, sortBy, order);
+  const { data, isLoading, error } = useGetUsersQuery(
+    page,
+    limit,
+    search,
+    sortBy,
+    order,
+  );
   const updateCreditMutation = useUpdateUserCreditMutation();
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (page !== 1) setPage(1);
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearch(e.target.value);
+    // 검색 결과가 지금 페이지 수보다 적을 수 있으므로 첫 페이지부터 보여준다.
+    setPage(1);
   };
 
   const handleCancelEdit = useCallback(() => {
@@ -50,14 +61,32 @@ export function UserManagement() {
       {
         accessorKey: "id",
         header: "ID",
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.id}
+          </span>
+        ),
       },
       {
         accessorKey: "email",
         header: "이메일",
+        cell: ({ row }) => (
+          <div className="max-w-64 truncate" title={row.original.email}>
+            {row.original.email}
+          </div>
+        ),
       },
       {
         accessorKey: "nickname",
         header: "닉네임",
+        cell: ({ row }) => (
+          <div
+            className="max-w-40 truncate font-medium"
+            title={row.original.nickname}
+          >
+            {row.original.nickname}
+          </div>
+        ),
       },
       {
         accessorKey: "credits",
@@ -79,34 +108,32 @@ export function UserManagement() {
       {
         accessorKey: "role",
         header: "역할",
-        cell: ({ row }) => (
-          <Badge
-            variant={row.original.role === "admin" ? "default" : "secondary"}
-          >
-            {row.original.role === "admin" ? "관리자" : "사용자"}
-          </Badge>
-        ),
+        cell: ({ row }) =>
+          row.original.role === "admin" ? (
+            <Badge className="border-transparent bg-primary-soft text-primary-soft-foreground">
+              관리자
+            </Badge>
+          ) : (
+            <span className="text-muted-foreground">사용자</span>
+          ),
       },
       {
         accessorKey: "provider",
         header: "로그인 방식",
         cell: ({ row }) => (
-          <Badge variant="outline">
+          <span className="text-muted-foreground">
             {row.original.provider === "kakao" ? "카카오" : "로컬"}
-          </Badge>
+          </span>
         ),
       },
       {
         accessorKey: "createdAt",
         header: "가입일",
-        cell: ({ row }) =>
-          new Date(row.original.createdAt).toLocaleDateString("ko-KR"),
-      },
-      {
-        id: "actions",
-        header: "작업",
-        cell: () => "-",
-        enableSorting: false,
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {new Date(row.original.createdAt).toLocaleDateString("ko-KR")}
+          </span>
+        ),
       },
     ],
     [editingUserId, handleSaveCredit, handleCancelEdit, updateCreditMutation.isPending],
@@ -118,19 +145,22 @@ export function UserManagement() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">유저 관리</h2>
-      </div>
+      <AdminSectionHeader
+        title="유저 관리"
+        description="크레딧은 연필 버튼으로 바로 고칠 수 있습니다. Enter로 저장, Esc로 취소합니다."
+      />
 
-      <form onSubmit={handleSearch} className="flex gap-2">
+      {/* 입력할 때마다 목록을 다시 받는다. 이전 결과를 보여 주는 동안 표가 접히지 않는다. */}
+      <form onSubmit={(e) => e.preventDefault()} className="relative max-w-md">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          type="text"
-          placeholder="이메일 또는 닉네임으로 검색..."
+          type="search"
+          placeholder="이메일 또는 닉네임으로 검색"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-md"
+          onChange={handleSearchChange}
+          className="pl-9"
+          aria-label="유저 검색"
         />
-        <Button type="submit">검색</Button>
       </form>
 
       <DataTable
@@ -139,35 +169,15 @@ export function UserManagement() {
         sorting={sorting}
         onSortingChange={setSorting}
         manualSorting={true}
+        isLoading={isLoading}
       />
 
-      {data && data.pagination.totalPages > 1 && (
-        <div className="flex justify-center gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-          >
-            이전
-          </Button>
-          <span className="flex items-center px-4">
-            {page} / {data.pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            onClick={() =>
-              setPage((p) => Math.min(data.pagination.totalPages, p + 1))
-            }
-            disabled={page === data.pagination.totalPages}
-          >
-            다음
-          </Button>
-        </div>
-      )}
-
-      <div className="text-sm text-muted-foreground">
-        총 {data?.pagination.total || 0}명의 유저
-      </div>
+      <AdminTableFooter
+        summary={`총 ${(data?.pagination.total ?? 0).toLocaleString()}명`}
+        page={page}
+        totalPages={data?.pagination.totalPages ?? 1}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

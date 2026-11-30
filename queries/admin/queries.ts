@@ -1,5 +1,5 @@
 import { FetchUtil } from "@/lib/Fetch.util";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { UsersListResponse } from "@/types/user.interfaces";
 
 export const useGetUsersQuery = (
@@ -20,5 +20,7 @@ export const useGetUsersQuery = (
       const response = await FetchUtil.get(url);
       return response as UsersListResponse;
     },
+    // 페이지·정렬·검색어가 바뀌는 동안 이전 목록을 그대로 보여 표가 접혔다 펴지지 않게 한다.
+    placeholderData: keepPreviousData,
   });
 };

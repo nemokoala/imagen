@@ -1,15 +1,21 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { format } from "date-fns";
+import { Trash2 } from "lucide-react";
 import { useGetGalleryImagesQuery } from "@/queries/image/queries";
 import { useDeleteImageMutation } from "@/queries/image/mutations";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import Image from "next/image";
 import { useModal } from "@/providers/ModalProvider";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
 import { DataTable } from "@/components/ui/data-table";
-import { useRouter } from "next/navigation";
+import {
+  AdminSectionHeader,
+  AdminTableFooter,
+} from "@/components/admin/AdminSection";
 
 // TImage type inference from query hook
 type TImage = NonNullable<
@@ -21,45 +27,52 @@ export function ImageManagement() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const limit = 20;
   const { changeModalContent } = useModal();
-  const router = useRouter();
 
   const sortBy = sorting.length > 0 ? sorting[0].id : undefined;
   const order =
     sorting.length > 0 ? (sorting[0].desc ? "desc" : "asc") : undefined;
 
-  const { data, error } = useGetGalleryImagesQuery(
+  const { data, isLoading, error } = useGetGalleryImagesQuery(
     page,
     limit,
     undefined,
     sortBy,
     order,
   );
-  const deleteImageMutation = useDeleteImageMutation();
+  const { mutateAsync: deleteImage, isPending: isDeleting } =
+    useDeleteImageMutation();
 
-  const showDeleteModal = (imageId: number) => {
-    changeModalContent(
-      {
-        title: "이미지 삭제 확인",
-        content: "정말로 이 이미지를 삭제하시겠습니까?",
-        cancelable: true,
-        confirmText: "삭제",
-      },
-      () => handleDelete(imageId),
-    );
-  };
-
-  const handleDelete = async (imageId: number) => {
-    try {
-      await deleteImageMutation.mutateAsync(imageId);
-      toast.success("이미지가 삭제되었습니다.");
-      if (data && data.images?.length === 1 && page > 1) {
-        setPage(page - 1);
+  const handleDelete = useCallback(
+    async (imageId: number) => {
+      try {
+        await deleteImage(imageId);
+        toast.success("이미지가 삭제되었습니다.");
+        // 마지막 페이지의 마지막 한 장을 지우면 빈 페이지가 되므로 앞 페이지로 간다.
+        if (data && data.images?.length === 1 && page > 1) {
+          setPage(page - 1);
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("이미지 삭제에 실패했습니다.");
       }
-    } catch (error) {
-      console.error(error);
-      toast.error("이미지 삭제에 실패했습니다.");
-    }
-  };
+    },
+    [deleteImage, data, page],
+  );
+
+  const showDeleteModal = useCallback(
+    (imageId: number) => {
+      changeModalContent(
+        {
+          title: "이미지 삭제 확인",
+          content: "정말로 이 이미지를 삭제하시겠습니까?",
+          cancelable: true,
+          confirmText: "삭제",
+        },
+        () => handleDelete(imageId),
+      );
+    },
+    [changeModalContent, handleDelete],
+  );
 
   const columns = useMemo<ColumnDef<TImage>[]>(
     () => [
@@ -68,32 +81,40 @@ export function ImageManagement() {
         header: "이미지",
         enableSorting: false,
         cell: ({ row }) => (
-          <Button
-            className="relative w-16 h-16"
-            onClick={() => router.push(`/image/${row.original.id}`)}
+          <Link
+            href={`/image/${row.original.id}`}
+            aria-label={`${row.original.id}번 이미지 보기`}
+            className="relative block size-10 overflow-hidden rounded-md bg-muted outline-none ring-offset-2 ring-offset-card transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Image
               src={row.original.imageUrl}
-              alt={row.original.prompt.substring(0, 50)}
+              alt=""
               fill
-              className="object-cover rounded"
-              sizes="64px"
+              className="object-cover"
+              sizes="40px"
             />
-          </Button>
+          </Link>
         ),
       },
       {
         accessorKey: "id",
         header: "ID",
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.id}
+          </span>
+        ),
       },
       {
         accessorKey: "user",
         header: "사용자",
         cell: ({ row }) => (
-          <div>
-            <div className="font-medium">{row.original.user.nickname}</div>
-            <div className="text-sm text-muted-foreground">
-              ID: {row.original.user.id}
+          <div className="max-w-36">
+            <div className="truncate font-medium" title={row.original.user.nickname}>
+              {row.original.user.nickname}
+            </div>
+            <div className="text-xs tabular-nums text-muted-foreground">
+              ID {row.original.user.id}
             </div>
           </div>
         ),
@@ -101,53 +122,62 @@ export function ImageManagement() {
       {
         accessorKey: "prompt",
         header: "프롬프트",
+        // 긴 프롬프트가 표를 옆으로 늘리지 않게 한 줄로 자르고, 전체는 마우스를 올리면 보인다.
+        cell: ({ row }) => (
+          <div className="max-w-md truncate" title={row.original.prompt}>
+            {row.original.prompt}
+          </div>
+        ),
       },
       {
         accessorKey: "model",
         header: "모델",
         cell: ({ row }) => (
-          <span className="text-sm">{row.original.model}</span>
+          <span className="text-muted-foreground">{row.original.model}</span>
         ),
       },
       {
         accessorKey: "likeCount",
         header: "좋아요",
-        cell: ({ row }) => row.original.likeCount || 0,
+        cell: ({ row }) => (
+          <span className="tabular-nums">{row.original.likeCount || 0}</span>
+        ),
       },
       {
         accessorKey: "commentCount",
         header: "댓글",
-        cell: ({ row }) => row.original.commentCount || 0,
+        cell: ({ row }) => (
+          <span className="tabular-nums">{row.original.commentCount || 0}</span>
+        ),
       },
       {
         accessorKey: "createdAt",
         header: "생성일",
-        cell: ({ row }) =>
-          new Date(row.original.createdAt).toLocaleDateString("ko-KR", {
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {format(new Date(row.original.createdAt), "yyyy.MM.dd HH:mm")}
+          </span>
+        ),
       },
       {
         id: "actions",
-        header: "작업",
+        header: () => <span className="sr-only">작업</span>,
         enableSorting: false,
         cell: ({ row }) => (
           <Button
-            size="sm"
-            variant="destructive"
-            disabled={deleteImageMutation.isPending}
+            size="icon-sm"
+            variant="ghost"
+            aria-label={`${row.original.id}번 이미지 삭제`}
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            disabled={isDeleting}
             onClick={() => showDeleteModal(row.original.id)}
           >
-            삭제
+            <Trash2 />
           </Button>
         ),
       },
     ],
-    [deleteImageMutation.isPending],
+    [isDeleting, showDeleteModal],
   );
 
   if (error) {
@@ -156,9 +186,10 @@ export function ImageManagement() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">이미지 관리</h2>
-      </div>
+      <AdminSectionHeader
+        title="이미지 관리"
+        description="갤러리에 올라간 이미지입니다. 썸네일을 누르면 상세 화면으로 갑니다."
+      />
 
       <DataTable
         columns={columns}
@@ -166,33 +197,15 @@ export function ImageManagement() {
         sorting={sorting}
         onSortingChange={setSorting}
         manualSorting={true}
+        isLoading={isLoading}
       />
 
-      {data && data.totalPages > 1 && (
-        <div className="flex justify-center gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-          >
-            이전
-          </Button>
-          <span className="flex items-center px-4">
-            {page} / {data.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
-            disabled={page === data.totalPages}
-          >
-            다음
-          </Button>
-        </div>
-      )}
-
-      <div className="text-sm text-muted-foreground">
-        총 {data?.totalCount || 0}개의 이미지
-      </div>
+      <AdminTableFooter
+        summary={`총 ${(data?.totalCount ?? 0).toLocaleString()}개`}
+        page={page}
+        totalPages={data?.totalPages ?? 1}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

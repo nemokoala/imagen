@@ -21,6 +21,7 @@ import {
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { PlainButton } from "@/components/ui/plain-button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -28,7 +29,14 @@ interface DataTableProps<TData, TValue> {
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
   manualSorting?: boolean;
+  /** 첫 데이터를 받기 전이면 "결과가 없습니다" 대신 자리 표시 행을 그린다. */
+  isLoading?: boolean;
+  loadingRows?: number;
 }
+
+// 본문 셀의 최소 높이. 셀 안 입력칸·버튼은 모두 h-8로 맞추므로(h-8 + 위아래 패딩)
+// 글자만 있는 읽기 상태와 입력칸이 들어간 편집 상태의 행 높이가 같다.
+const BODY_CELL_CLASS = "h-12 px-3";
 
 export function DataTable<TData, TValue>({
   columns,
@@ -36,6 +44,8 @@ export function DataTable<TData, TValue>({
   sorting: externalSorting,
   onSortingChange: externalOnSortingChange,
   manualSorting = false,
+  isLoading = false,
+  loadingRows = 5,
 }: DataTableProps<TData, TValue>) {
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
 
@@ -55,16 +65,21 @@ export function DataTable<TData, TValue>({
     },
   });
 
+  const rows = table.getRowModel().rows;
+
   return (
-    <div className="border rounded-lg overflow-x-auto relative w-full bg-card">
+    <div className="relative w-full overflow-x-auto rounded-xl border border-border bg-card">
       <Table>
-        <TableHeader className="bg-muted/70">
+        <TableHeader className="bg-muted/50">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => {
                 const canSort = header.column.getCanSort();
                 return (
-                  <TableHead key={header.id} className="px-3 group">
+                  <TableHead
+                    key={header.id}
+                    className="group px-3 text-xs text-muted-foreground"
+                  >
                     {/* 정렬할 수 있는 열은 키보드로도 누를 수 있게 버튼으로 둔다 */}
                     {!header.isPlaceholder &&
                       (canSort ? (
@@ -78,8 +93,8 @@ export function DataTable<TData, TValue>({
                           )}
                           <span className="flex w-4 flex-shrink-0 items-center justify-center">
                             {{
-                              asc: <ArrowUp className="w-3 h-3" />,
-                              desc: <ArrowDown className="w-3 h-3" />,
+                              asc: <ArrowUp className="w-3 h-3 text-foreground" />,
+                              desc: <ArrowDown className="w-3 h-3 text-foreground" />,
                             }[header.column.getIsSorted() as string] ?? (
                               <ArrowUpDown className="w-3 h-3 opacity-0 transition-opacity group-hover:opacity-50 group-focus-within:opacity-50" />
                             )}
@@ -100,23 +115,36 @@ export function DataTable<TData, TValue>({
           ))}
         </TableHeader>
         <TableBody>
-          {table.getRowModel().rows?.length ? (
-            table.getRowModel().rows.map((row) => (
+          {rows.length ? (
+            rows.map((row) => (
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
-                className="odd:bg-muted/25 hover:bg-accent/60"
+                className="hover:bg-accent/40"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="px-3">
+                  <TableCell key={cell.id} className={BODY_CELL_CLASS}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
               </TableRow>
             ))
+          ) : isLoading ? (
+            Array.from({ length: loadingRows }, (_, index) => (
+              <TableRow key={index} className="hover:bg-transparent">
+                {columns.map((_, columnIndex) => (
+                  <TableCell key={columnIndex} className={BODY_CELL_CLASS}>
+                    <Skeleton className="h-4 w-full max-w-24" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
           ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
+            <TableRow className="hover:bg-transparent">
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
                 결과가 없습니다.
               </TableCell>
             </TableRow>

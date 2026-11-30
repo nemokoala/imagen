@@ -30,6 +30,8 @@ const buttonVariants = cva(
         sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-12 px-6 has-[>svg]:px-4 text-base",
         icon: "size-9",
+        // 표 셀처럼 h-8 입력칸과 나란히 놓이는 아이콘 버튼
+        "icon-sm": "size-8",
         // 카드 하단처럼 촘촘한 줄에 들어가는 작은 버튼
         xs: "h-6 gap-1 rounded-md px-1.5 text-xs",
         "icon-xs": "size-6 rounded-md",

@@ -12,7 +12,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/ui/data-table";
 import { CreditSettingCell } from "@/components/admin/CreditSettingCell";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
+import { AdminSectionHeader } from "@/components/admin/AdminSection";
+import { cn } from "@/lib/utils";
+import { isLocalModel } from "@/constants/model.constants";
 import {
   CREDIT_MODEL_SETTING_OPTIONS,
   CreditModelEnabledKey,
@@ -23,6 +25,7 @@ type SettingRow = {
   creditKey: CreditModelKey;
   enabledKey: CreditModelEnabledKey;
   name: string;
+  isLocal: boolean;
   cost: number;
   enabled: boolean;
 };
@@ -42,26 +45,35 @@ function ModelEnabledCell({
     setChecked(initialValue);
   }, [initialValue, isEditing]);
 
-  if (!isEditing) {
-    return (
-      <Badge variant={initialValue ? "default" : "destructive"}>
-        {initialValue ? "사용" : "중지"}
-      </Badge>
-    );
-  }
-
+  // 읽기·편집 두 상태가 같은 크기(w-24 × h-8) 상자를 차지해 행 높이와 열 너비가 그대로다.
   return (
-    <div className="flex items-center gap-2">
-      <Switch
-        checked={checked}
-        onCheckedChange={(value) => {
-          setChecked(value);
-          onChange(value);
-        }}
-      />
-      <span className="text-sm text-muted-foreground">
-        {checked ? "사용" : "중지"}
-      </span>
+    <div className="flex h-8 w-24 items-center">
+      {isEditing ? (
+        <label className="flex items-center gap-2">
+          <Switch
+            checked={checked}
+            onCheckedChange={(next) => {
+              setChecked(next);
+              onChange(next);
+            }}
+          />
+          <span className={checked ? "text-foreground" : "text-muted-foreground"}>
+            {checked ? "사용" : "중지"}
+          </span>
+        </label>
+      ) : (
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
+            initialValue
+              ? "bg-success/10 text-success"
+              : "bg-muted text-muted-foreground",
+          )}
+        >
+          <span className="size-1.5 rounded-full bg-current" />
+          {initialValue ? "사용" : "중지"}
+        </span>
+      )}
     </div>
   );
 }
@@ -116,6 +128,7 @@ export function CreditSettingsComponent() {
       creditKey: option.creditKey,
       enabledKey: option.enabledKey,
       name: option.label,
+      isLocal: isLocalModel(option.model),
       cost: data?.[option.creditKey] ?? option.defaultCost,
       enabled: data?.[option.enabledKey] ?? true,
     }));
@@ -127,7 +140,13 @@ export function CreditSettingsComponent() {
         accessorKey: "name",
         header: "모델",
         cell: ({ row }) => (
-          <span className="font-medium">{row.original.name}</span>
+          <div className="flex items-center gap-2">
+            <span className="font-medium">{row.original.name}</span>
+            {/* 로컬 모델은 집 AI 서버가 켜져야 대기열에서 생성된다 */}
+            {row.original.isLocal && (
+              <span className="text-xs text-muted-foreground">로컬</span>
+            )}
+          </div>
         ),
       },
       {
@@ -145,7 +164,7 @@ export function CreditSettingsComponent() {
       },
       {
         accessorKey: "cost",
-        header: "크레딧 비용",
+        header: "비용(크레딧)",
         cell: ({ row }) => (
           <CreditSettingCell
             initialValue={row.original.cost}
@@ -160,39 +179,42 @@ export function CreditSettingsComponent() {
     [isEditing, handleCreditChange, handleEnabledChange],
   );
 
-  if (isLoading) {
-    return <div className="p-4">로딩 중...</div>;
-  }
-
   if (error) {
     return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">크레딧 비용 설정</h2>
-        {!isEditing ? (
-          <Button onClick={handleEdit}>수정</Button>
-        ) : (
-          <div className="flex gap-2">
-            <Button onClick={handleSave} disabled={updateMutation.isPending}>
-              저장
+      {/* 저장하면 바로 적용된다는 안내는 편집할 때만 끼워 넣지 않고 늘 제목 아래에 둔다.
+          끼워 넣으면 편집을 여닫을 때마다 아래 내용이 밀린다. */}
+      <AdminSectionHeader
+        title="크레딧 비용 설정"
+        description="모델별 사용 여부와 생성 1회에 차감할 크레딧입니다. 저장하면 바로 적용됩니다."
+        actions={
+          !isEditing ? (
+            <Button onClick={handleEdit} disabled={!data}>
+              수정
             </Button>
-            <Button variant="outline" onClick={handleCancel}>
-              취소
-            </Button>
-          </div>
-        )}
-      </div>
+          ) : (
+            // "수정"이 있던 맨 오른쪽 자리에 "취소"가 온다. 수정을 두 번 눌러도 저장되지 않는다.
+            <>
+              <Button onClick={handleSave} disabled={updateMutation.isPending}>
+                저장
+              </Button>
+              <Button variant="outline" onClick={handleCancel}>
+                취소
+              </Button>
+            </>
+          )
+        }
+      />
 
-      <DataTable columns={columns} data={tableData} />
-
-      {isEditing && (
-        <div className="text-sm text-muted-foreground">
-          * 변경사항은 저장 후 즉시 적용됩니다.
-        </div>
-      )}
+      <DataTable
+        columns={columns}
+        data={isLoading ? [] : tableData}
+        isLoading={isLoading}
+        loadingRows={CREDIT_MODEL_SETTING_OPTIONS.length}
+      />
     </div>
   );
 }

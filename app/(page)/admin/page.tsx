@@ -49,7 +49,8 @@ export default function AdminPage() {
 
   return (
     <Layout.Content className="h-[calc(100dvh-60px)] overflow-y-auto">
-      <div className="p-6">
+      {/* 넓은 화면에서 표 열이 끝없이 벌어지지 않게 프로필과 같은 읽는 폭(max-w-6xl)으로 둔다. */}
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           {/* 탭 4개가 휴대폰 폭보다 넓어서 넘치면 가로로 스크롤한다.
               가운데 정렬이면 넘친 왼쪽 끝이 잘려 스크롤로도 닿지 않으므로 왼쪽 정렬로 둔다.
@@ -60,16 +61,16 @@ export default function AdminPage() {
             <TabsTrigger value="credits">크레딧 비용 설정</TabsTrigger>
             <TabsTrigger value="llm">LLM 모델 설정</TabsTrigger>
           </TabsList>
-          <TabsContent value="users" className="mt-4">
+          <TabsContent value="users" className="mt-6">
             <UserManagement />
           </TabsContent>
-          <TabsContent value="images" className="mt-4">
+          <TabsContent value="images" className="mt-6">
             <ImageManagement />
           </TabsContent>
-          <TabsContent value="credits" className="mt-4">
+          <TabsContent value="credits" className="mt-6">
             <CreditSettingsComponent />
           </TabsContent>
-          <TabsContent value="llm" className="mt-4">
+          <TabsContent value="llm" className="mt-6">
             <LlmSettingsComponent />
           </TabsContent>
         </Tabs>

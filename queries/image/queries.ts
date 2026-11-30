@@ -77,6 +77,8 @@ export const useGetGalleryImagesQuery = (
       const response = (await FetchUtil.get(url)) as GalleryResponse;
       return response;
     },
+    // 관리자 이미지 표에서 페이지·정렬을 바꾸는 동안 이전 목록을 그대로 보여 표가 접혔다 펴지지 않게 한다.
+    placeholderData: keepPreviousData,
   });
 };
 

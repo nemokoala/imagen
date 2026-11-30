@@ -131,6 +131,8 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           setIsEditOpen={setIsEditOpen}
         />
 
+        {/* 상단 카드와 모든 탭을 같은 폭으로 둔다. 탭마다 폭이 다르면 탭을 바꿀 때
+            가장자리가 들쭉날쭉해 보인다. 댓글·대기열 기록은 한 줄 목록이라 넓어도 읽기 괜찮다. */}
         <Tabs
           value={activeTab}
           onValueChange={handleTabChange}
@@ -152,7 +154,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
             />
           </TabsContent>
 
-          <TabsContent value="comments" className="w-full max-w-6xl pb-8">
+          <TabsContent value="comments" className="w-full pb-8">
             {/* 생성한 이미지 탭과 같은 머리말 모양 */}
             <div className="mb-4 w-full">
               <h2 className="mb-2 text-2xl font-bold text-foreground">
@@ -172,7 +174,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           </TabsContent>
 
           {isOwnProfile && (
-            <TabsContent value="jobs" className="w-full max-w-6xl pb-8">
+            <TabsContent value="jobs" className="w-full pb-8">
               <UserImageJobHistory />
             </TabsContent>
           )}

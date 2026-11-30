@@ -1,10 +1,13 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { LogOut, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { User, PublicUser } from "@/types/user.interfaces";
+import { useLogoutMutation } from "@/queries/auth/mutations";
+import { useUserStore } from "@/stores/userStore";
 import Link from "next/link";
 
 interface ProfileHeaderProps {
@@ -22,6 +25,20 @@ export function ProfileHeader({
   userCommentsCount,
   setIsEditOpen,
 }: ProfileHeaderProps) {
+  const logout = useUserStore((state) => state.logout);
+  const logoutMutation = useLogoutMutation(
+    () => {
+      logout();
+      toast.success("로그아웃이 완료되었습니다.");
+      // 사용자별로 캐시한 쿼리가 남지 않게 새로 불러온다
+      window.location.href = "/";
+    },
+    (error) => {
+      toast.error("로그아웃 중 오류가 발생했습니다.");
+      console.error("로그아웃 에러:", error);
+    },
+  );
+
   return (
     <Card className="relative w-full overflow-hidden mb-10 border border-border bg-card shadow-none py-0">
       <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6 px-8 py-8">
@@ -94,7 +111,7 @@ export function ProfileHeader({
 
         {/* Action Buttons */}
         {isOwnProfile && (
-          <div className="pt-4 md:pt-0">
+          <div className="flex items-center gap-2 pt-4 md:pt-0">
             <Button
               variant="outline"
               onClick={() => setIsEditOpen(true)}
@@ -102,6 +119,15 @@ export function ProfileHeader({
             >
               <Pencil className="w-4 h-4" />
               프로필 수정
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+              className="flex items-center gap-2 text-muted-foreground hover:text-destructive"
+            >
+              <LogOut className="w-4 h-4" />
+              {logoutMutation.isPending ? "로그아웃 중..." : "로그아웃"}
             </Button>
           </div>
         )}

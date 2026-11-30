@@ -6,24 +6,15 @@ import { Button } from "../ui/button";
 import { useUserStore } from "@/stores/userStore";
 import { Skeleton } from "../ui/skeleton";
 import { Logo } from "./Logo";
-import { useLogoutMutation } from "@/queries/auth/mutations";
-import { toast } from "sonner";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationPopover } from "./NotificationPopover";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { User, LogOut, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { useHeaderStore } from "@/stores/headerStore";
 
 export const Header = () => {
-  const { isAuthenticated, isLoading, logout, user } = useUserStore();
+  const { isAuthenticated, isLoading, user } = useUserStore();
   const pathname = usePathname();
   const isPageScrolled = useHeaderStore((state) => state.isPageScrolled);
   // 랜딩은 흐린 이미지 배경이 헤더 뒤까지 깔리므로, 경계선 없는 반투명 헤더로 배경을 비친다.
@@ -42,22 +33,6 @@ export const Header = () => {
       active: pathname === "/generate",
     },
   ];
-
-  const logoutMutation = useLogoutMutation(
-    () => {
-      logout();
-      toast.success("로그아웃이 완료되었습니다.");
-      window.location.href = "/";
-    },
-    (error) => {
-      toast.error("로그아웃 중 오류가 발생했습니다.");
-      console.error("로그아웃 에러:", error);
-    },
-  );
-
-  const handleLogout = () => {
-    logoutMutation.mutate();
-  };
 
   return (
     <header
@@ -133,55 +108,24 @@ export const Header = () => {
             {/* 테마 토글 */}
             <ThemeToggle />
 
-            {/* 유저 드롭다운 메뉴 */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="relative h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-primary/20 transition-all"
-                >
-                  <ProfileAvatar
-                    profileImageUrl={user?.profileImageUrl || ""}
-                    nickname={user?.nickname || ""}
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
-                <div className="flex items-center gap-3 p-2">
-                  <ProfileAvatar
-                    profileImageUrl={user?.profileImageUrl || ""}
-                    nickname={user?.nickname || ""}
-                    size="small"
-                  />
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">
-                      {user?.nickname}
-                    </p>
-                    <p className="text-xs leading-none text-muted-foreground truncate max-w-[150px]">
-                      {user?.email}
-                    </p>
-                  </div>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/profile" className="cursor-pointer">
-                    <User className="mr-2 h-4 w-4" />
-                    <span>프로필</span>
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={handleLogout}
-                  disabled={logoutMutation.isPending}
-                  className="cursor-pointer text-destructive focus:text-destructive"
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>
-                    {logoutMutation.isPending ? "로그아웃 중..." : "로그아웃"}
-                  </span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* 메뉴가 프로필과 로그아웃뿐이라 드롭다운 없이 바로 프로필로 간다.
+                로그아웃은 프로필 상단 카드에 있다. */}
+            <Button
+              asChild
+              variant="ghost"
+              className="relative h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-primary/20 transition-all"
+            >
+              <Link
+                href="/profile"
+                aria-label="내 프로필"
+                aria-current={pathname === "/profile" ? "page" : undefined}
+              >
+                <ProfileAvatar
+                  profileImageUrl={user?.profileImageUrl || ""}
+                  nickname={user?.nickname || ""}
+                />
+              </Link>
+            </Button>
           </div>
         )}
       </div>

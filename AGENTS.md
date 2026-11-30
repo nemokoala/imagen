@@ -38,6 +38,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ## 코드 구조와 관례
 
 - **API 라우트**(`app/api/**/route.ts`)는 얇게 둔다. `export const runtime = "nodejs"`를 두고, 인증은 `authService.getUserIdFromCookie(await cookies())`, 관리자 API는 `checkAdminRole()`(`lib/server-utils.ts`)로 한다. 실패는 `throw new ApiError(메시지, 상태, 코드)`로 던지고 `catch`에서 `errorHandler(error)`를 돌려준다.
+  - `route.ts`에는 HTTP 메서드 핸들러(`GET`·`POST` 등)와 설정(`runtime` 등)만 두고 도우미 함수를 만들지 않는다. 판단·파일 처리 같은 로직은 서비스로 옮기고, 라우트는 서비스 결과로 응답만 만든다.
 - **비즈니스 로직**은 `lib/services/<도메인>/<이름>Service.ts`에 객체 리터럴(`export const xService = { ... }`)로 둔다.
 - **클라이언트 데이터**는 `queries/<도메인>/`의 TanStack Query 훅으로 가져온다. 요청은 `FetchUtil`(`lib/Fetch.util.ts`, 401이면 토큰을 갱신해 한 번 재시도)을 쓴다.
 - 타입은 `types/*.interfaces.ts`, 상수는 `constants/*.constants.ts`에 둔다. 로컬 모델인지는 `isLocalModel()`·`LOCAL_MODELS`(`constants/model.constants.ts`)로 판별하고, 모델 비교를 여러 곳에 늘어놓지 않는다.

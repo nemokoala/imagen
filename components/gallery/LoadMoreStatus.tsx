@@ -10,7 +10,8 @@ interface LoadMoreStatusProps {
   totalImages: number;
   onRetry: () => void;
   loadMoreRef: (node?: Element | null) => void;
-  rowHeight: number;
+  /** 감지 요소 높이(px). 미리 불러오는 거리는 InfiniteImageGallery가 정한다. */
+  detectHeight: number;
 }
 
 export function LoadMoreStatus({
@@ -21,17 +22,22 @@ export function LoadMoreStatus({
   totalImages,
   onRetry,
   loadMoreRef,
-  rowHeight,
+  detectHeight,
 }: LoadMoreStatusProps) {
   return (
     <>
+      {/*
+        다음 페이지 감지 요소. 목록 맨 아래에 붙여, 이 높이 + rootMargin 안으로 바닥이
+        가까워지면 다음 페이지를 부른다. 바닥에 붙여 두어야 스크롤바를 끌어 곧바로 바닥으로
+        가도 감지 요소를 건너뛰지 않는다.
+      */}
       <div
         ref={loadMoreRef}
         style={{
           backgroundColor: "transparent",
           position: "absolute",
-          height: `${rowHeight}px`,
-          bottom: `${rowHeight * 6}px`, // 여유 있는 탐지 높이
+          height: `${detectHeight}px`,
+          bottom: 0,
           left: 0,
           right: 0,
           pointerEvents: "none",

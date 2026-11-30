@@ -22,6 +22,15 @@ const TARGET_COLUMN_WIDTH = 300;
 const MIN_COLUMNS = 2;
 const MAX_COLUMNS = 5;
 
+/**
+ * 바닥까지 남은 거리가 "페이지 평균 높이 × 이 비율"보다 짧아지면 다음 페이지를 부른다.
+ * 이 거리가 한 페이지가 늘리는 높이보다 길면 바닥까지 한 번에 내렸을 때 받은 페이지로
+ * 거리를 다 못 채워 한 페이지를 더 부른다. 다음 페이지 높이는 모르므로 평균보다 짧게 잡는다.
+ */
+const LOAD_AHEAD_PAGE_RATIO = 0.8;
+/** 다음 페이지 감지에 쓰는 IntersectionObserver rootMargin(px). 미리 불러오는 거리에 포함된다. */
+const LOAD_MORE_ROOT_MARGIN = 200;
+
 interface InfiniteImageGalleryProps {
   userId?: number;
   onScrollChange?: (scrollTop: number) => void;
@@ -110,9 +119,22 @@ export function InfiniteImageGallery({
     setScrollEl(scrollElement.current);
   }, [scrollElement]);
 
-  const { ref: inViewRef, inView } = useInView({
+  // 다음 페이지는 감지 요소가 보인다고 IntersectionObserver가 알려 온 순간(onChange)에만 부른다.
+  // inView 상태를 effect에서 읽으면, 새 페이지가 그려진 직후에도 그리기 전에 잰 true가 남아 있어
+  // 감지 요소가 이미 화면 밖으로 밀려났는데 한 페이지를 더 부르는 일이 있었다.
+  // 받는 중·이전 필터 결과를 보여 주는 중·실패한 뒤·끝까지 받은 뒤에는 관찰을 멈춘다(skip).
+  // 관찰을 다시 시작하면 새 레이아웃 기준으로 첫 결과를 다시 알려 주므로, 받은 뒤에도
+  // 감지 요소가 보이면(화면이 아직 덜 찼으면) 이어서 다음 페이지를 부른다.
+  // 실패하면 자동으로 다시 부르지 않고 LoadMoreStatus의 "다시 시도"를 기다린다.
+  const canFetchNextPage =
+    !!hasNextPage && !isFetchingNextPage && !isPlaceholderData && !error;
+  const { ref: inViewRef } = useInView({
     root: scrollEl,
-    rootMargin: "200px",
+    rootMargin: `${LOAD_MORE_ROOT_MARGIN}px`,
+    skip: !canFetchNextPage,
+    onChange: (inView) => {
+      if (inView && canFetchNextPage) fetchNextPage();
+    },
   });
 
   // 모든 페이지의 이미지를 하나의 배열로 합치기
@@ -267,19 +289,19 @@ export function InfiniteImageGallery({
     },
   });
 
-  // useInView로 다음 페이지 로드
-  // 이전 필터 결과를 보여주는 동안에는 다음 페이지를 불러오지 않는다.
-  useEffect(() => {
-    if (inView && hasNextPage && !isFetchingNextPage && !isPlaceholderData) {
-      fetchNextPage();
-    }
-  }, [inView, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage]);
-
-  // LoadMore 감지용 기본 높이
+  // 다음 페이지 감지 요소의 높이. rootMargin과 합친 값이 미리 불러오는 거리가 된다.
+  // 페이지 평균 높이로 잡아, 세로가 낮은 이미지가 많거나 열이 많아 한 페이지가 짧아지면 함께 줄어든다.
+  const pageCount = data?.pages.length ?? 0;
   const loadMoreDetectHeight = useMemo(() => {
-    if (columnWidth === 0) return 350;
-    return Math.floor(columnWidth);
-  }, [columnWidth]);
+    if (pageCount === 0 || maxColumnHeight === 0) return 1;
+    const averagePageHeight = maxColumnHeight / pageCount;
+    return Math.max(
+      1,
+      Math.round(
+        averagePageHeight * LOAD_AHEAD_PAGE_RATIO - LOAD_MORE_ROOT_MARGIN,
+      ),
+    );
+  }, [maxColumnHeight, pageCount]);
 
   const hasStatus =
     isFetchingNextPage || error || (!hasNextPage && images.length > 0);
@@ -357,7 +379,7 @@ export function InfiniteImageGallery({
         totalImages={totalImages}
         onRetry={refetch}
         loadMoreRef={inViewRef}
-        rowHeight={loadMoreDetectHeight}
+        detectHeight={loadMoreDetectHeight}
       />
     </div>
   );

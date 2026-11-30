@@ -13,6 +13,7 @@ import { Skeleton } from "../ui/skeleton";
 import { useToggleLikeMutation } from "@/queries/image/mutations";
 import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
+import { getThumbnailUrl } from "@/lib/utils";
 
 interface ImageCardProps {
   image: ImageType;
@@ -37,6 +38,18 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
 
   const isPriority =
     priority ?? (index !== undefined && index < AUTO_PRIORITY_COUNT);
+
+  // 로컬에 저장한 생성 이미지는 미리 만든 썸네일을 변환 없이(unoptimized) 그대로 받는다.
+  // 서버 CPU가 약해 스크롤할 때마다 Next 이미지 최적화로 변환하면 스켈레톤이 오래 남는다.
+  // 썸네일을 받지 못하면 원본을 Next 이미지 최적화로 받는다.
+  const thumbnailUrl = getThumbnailUrl(image.imageUrl);
+  const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(
+    null,
+  );
+  const thumbnailSrc =
+    thumbnailUrl !== null && thumbnailUrl !== failedThumbnailUrl
+      ? thumbnailUrl
+      : null;
 
   const [liked, setLiked] = useState(image.isLiked);
   const [likeCount, setLikeCount] = useState(image.likeCount);
@@ -109,13 +122,19 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
           <div className="relative h-full">
             {!isLoaded && <Skeleton className="absolute inset-0 z-10" />}
             <Image
-              src={image.imageUrl}
+              src={thumbnailSrc ?? image.imageUrl}
+              unoptimized={thumbnailSrc !== null}
               alt={image.prompt}
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               priority={isPriority}
               sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               onLoad={() => setIsLoaded(true)}
+              onError={
+                thumbnailSrc !== null
+                  ? () => setFailedThumbnailUrl(thumbnailSrc)
+                  : undefined
+              }
             />
 
             {/* 모델 종류 */}

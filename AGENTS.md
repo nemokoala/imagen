@@ -79,7 +79,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 지시문 번역과 ComfyUI 업로드는 AI 서버가 켜져 있어야 하므로 실행할 때 한다. `<imageN>` 슬롯 검증처럼 사용자가 고칠 수 있는 오류는 접수할 때 막는다.
   - 편집 결과는 원본 비율을 그대로 따른다. 자르거나 정해진 비율로 맞추지 않는다. 접수할 때는 `ratio`를 1:1로 두고, 완성할 때 실제 크기를 `size`에, 1:1·9:16·16:9 중 가장 가까운 값을 `ratio`에 넣는다(`closestRatio`).
   - 그래서 `ratio`는 갤러리 비율 필터용 분류일 뿐이다. 3:4 사진은 "9:16"으로 걸러진다. 이미지 틀(갤러리 카드·상세·생성 결과)은 `ratio`가 아니라 `size`로 잡는다(`parseAspectRatio`). 생성 페이지는 결과가 나오기 전에는 원본 비율로 틀을 그린다.
-- `/api/uploads/[...path]`는 `images/`·`profiles/` 안의 파일만 내보낸다. 새 공개 폴더가 필요하면 `SERVED_DIRS`에 추가하고, 내부용 파일은 그 밖에 둔다.
+- `/api/uploads/[...path]`는 `images/`·`profiles/` 안의 파일만 내보낸다. 새 공개 폴더가 필요하면 `SERVED_DIRS`(`lib/services/upload/uploadService.ts`)에 추가하고, 내부용 파일은 그 밖에 둔다.
 - 환경 변수(모두 선택)는 다음과 같다.
 
 | 변수 | 기본값 |
@@ -90,6 +90,20 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 | `IMAGE_JOB_MAX_ATTEMPTS` | 3 |
 | `COMFY_JOB_MAX_WAIT_MS` | 30분 |
 | `IMAGE_JOB_WORKER_ENABLED` | 켜짐(`false`로 끔) |
+
+## 갤러리 썸네일
+
+- 갤러리 카드(`ImageCard`)는 Next 이미지 최적화를 거치지 않고 미리 만든 썸네일을 그대로(`unoptimized`) 받는다. 서버 CPU가 약해서 스크롤할 때마다 원본 PNG를 변환하면 스켈레톤이 오래 남기 때문이다.
+- 썸네일은 원본 옆의 `<원본 파일 이름>.thumb.webp`다(폭 640px, WebP 품질 80, `constants/image.constants.ts`). 코드는 `lib/services/image/thumbnailService.ts`에 있다.
+  - `saveImageBufferToFileSystem`이 원본을 저장할 때 만든다. 실패해도 저장은 그대로 둔다.
+  - 빠진 썸네일은 `/api/uploads`가 처음 요청될 때 만든다. 공개 GET이 파일을 쓰므로 `images/` 안이고 원본이 있을 때만 만든다.
+  - 이미지를 지울 때 썸네일도 지운다.
+- 썸네일을 만들지 못하면 `/api/uploads`는 캐시하지 않는 500을 주고, 카드는 원본을 Next 이미지 최적화로 받는다. 원본을 썸네일 주소로 대신 보내지 않는다. 1MB가 넘는 PNG가 1년 동안 캐시되기 때문이다.
+- `unoptimized`는 카드에만 쓴다. `next.config`에서 전체로 켜면 상세·프로필·스포트라이트에서 원본 PNG가 그대로 나간다.
+- 기존 이미지의 썸네일은 스크립트로 채운다. 이미 있는 것은 건너뛴다.
+  - 로컬: `npm run thumbnails:local`
+  - 서버: `UPLOAD_PATH=<업로드 폴더> npm run thumbnails`
+  - 크기나 품질을 바꾸면 `-- --force`를 붙여 모두 다시 만든다.
 
 ## JEV 카테고리 추천
 

@@ -7,6 +7,7 @@ import { prisma } from "../../prisma";
 import { authService } from "../auth/authService";
 import { creditSettingsService } from "../admin/creditSettingsService";
 import { ApiError } from "@/lib/errors/AppError";
+import { thumbnailService } from "./thumbnailService";
 import { ImageRatio } from "@/types/image.interfaces";
 import { MODEL_RATIO_CONFIG, getResolution } from "@/constants/model.constants";
 import { Model } from "@/types/model.interfaces";
@@ -378,6 +379,14 @@ export const imageGenerationService = {
     // 파일 저장
     await writeFile(filePath, imageBuffer);
     console.log("🔍 [DEBUG] Saved file to:", filePath);
+
+    // 갤러리 카드용 썸네일을 저장할 때 한 번 만든다(카드를 볼 때마다 서버에서 변환하지 않도록).
+    // 실패해도 이미지 저장은 그대로 두고, 썸네일은 처음 요청될 때 /api/uploads가 다시 만든다.
+    await thumbnailService
+      .create(imageBuffer, thumbnailService.thumbnailPathOf(filePath))
+      .catch((error) =>
+        console.error("썸네일 생성 실패(첫 요청 때 다시 만든다):", filePath, error),
+      );
     // API 라우트를 통한 접근 경로 반환
     return `/api/uploads/images/${userId}/${fileName}`;
   },

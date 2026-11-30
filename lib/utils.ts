@@ -1,4 +1,8 @@
 import { ImageRatio } from "@/types/image.interfaces";
+import {
+  LOCAL_IMAGE_URL_PREFIX,
+  THUMBNAIL_SUFFIX,
+} from "@/constants/image.constants";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -38,6 +42,16 @@ export function parseAspectRatio(
     if (w > 0 && h > 0) return w / h;
   }
   return fallback;
+}
+
+/**
+ * 갤러리 카드용 썸네일 주소. 로컬에 저장한 생성 이미지만 썸네일이 있으므로 그 밖은 null이다.
+ * 썸네일이 아직 없으면 /api/uploads가 처음 요청될 때 만든다.
+ */
+export function getThumbnailUrl(imageUrl: string): string | null {
+  return imageUrl.startsWith(LOCAL_IMAGE_URL_PREFIX)
+    ? imageUrl + THUMBNAIL_SUFFIX
+    : null;
 }
 
 export function getRatio(ratio: ImageRatio) {

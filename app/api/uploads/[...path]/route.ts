@@ -1,57 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile } from "fs/promises";
-import { join, resolve, sep } from "path";
-import { existsSync } from "fs";
+import { uploadService } from "@/lib/services/upload/uploadService";
 
-// 공개로 내보내는 폴더. 편집 대기열 입력(job-inputs) 같은 나머지 폴더는 내보내지 않는다.
-const SERVED_DIRS = ["images", "profiles"];
+export const runtime = "nodejs";
 
+// 없는 파일은 흔한 요청(지운 이미지, 봇)이라 ApiError·errorHandler로 보내지 않는다.
+// errorHandler는 운영에서 오류마다 Discord로 알린다.
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
   try {
-    const resolvedParams = await params;
-    // 환경 변수로 설정된 업로드 경로 사용 (기본값: process.cwd()/uploads)
-    const uploadBaseDir =
-      process.env.UPLOAD_PATH || join(process.cwd(), "uploads");
-    // 최종 경로를 풀어서 허용한 폴더 안인지 본다. ".."이나 인코딩된 "/"로 다른 폴더를 읽지 못하게 한다.
-    const baseDir = resolve(uploadBaseDir);
-    const filePath = resolve(baseDir, ...resolvedParams.path);
-    const isServed = SERVED_DIRS.some((dir) =>
-      filePath.startsWith(join(baseDir, dir) + sep),
-    );
+    const file = await uploadService.readServedFile((await params).path);
 
-    if (!isServed || !existsSync(filePath)) {
+    if (file.status === "not-found") {
       return new NextResponse("File not found", { status: 404 });
     }
-
-    const fileBuffer = await readFile(filePath);
-    const fileName = resolvedParams.path[resolvedParams.path.length - 1];
-    const fileExtension = fileName.split(".").pop()?.toLowerCase();
-
-    let contentType = "image/png"; // 기본값
-
-    // 파일 확장자에 따른 MIME 타입 설정
-    switch (fileExtension) {
-      case "jpg":
-      case "jpeg":
-        contentType = "image/jpeg";
-        break;
-      case "png":
-        contentType = "image/png";
-        break;
-      case "gif":
-        contentType = "image/gif";
-        break;
-      case "webp":
-        contentType = "image/webp";
-        break;
+    if (file.status === "thumbnail-failed") {
+      // 캐시하지 않는 오류를 돌려 카드가 원본을 Next 이미지 최적화로 받게 한다.
+      // 원본을 썸네일 주소로 대신 보내면 카드마다 1MB가 넘는 PNG가 1년 동안 캐시된다.
+      return new NextResponse("Thumbnail unavailable", {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
 
-    return new NextResponse(Buffer.from(fileBuffer), {
+    return new NextResponse(new Uint8Array(file.body), {
       headers: {
-        "Content-Type": contentType,
+        "Content-Type": file.contentType,
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });

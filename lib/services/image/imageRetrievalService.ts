@@ -3,6 +3,7 @@ import { Prisma } from "@/lib/generated/prisma";
 import type { Image as ImageType } from "@/types/image.interfaces";
 import { ImageRatio } from "@/types/image.interfaces";
 import { ApiError } from "@/lib/errors/AppError";
+import { thumbnailService } from "./thumbnailService";
 import { unlink } from "fs/promises";
 import { existsSync } from "fs";
 import { join } from "path";
@@ -307,6 +308,7 @@ export const imageRetrievalService = {
         } else {
           console.warn(`⚠️ 이미지 파일을 찾을 수 없습니다: ${filePath}`);
         }
+        await thumbnailService.removeFor(filePath);
       }
 
       // 데이터베이스에서 이미지 삭제 (Cascade로 좋아요와 댓글도 자동 삭제됨)

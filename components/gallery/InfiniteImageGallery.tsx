@@ -23,6 +23,13 @@ const MIN_COLUMNS = 2;
 const MAX_COLUMNS = 5;
 
 /**
+ * 한 번에 불러오는 이미지 수. 미리 불러오는 거리가 페이지 높이에 비례하므로 이 값이 작으면
+ * PC(5열)에서 빠르게 내릴 때 바닥에 자주 막힌다. 카드는 화면 근처만 그리므로(가상 스크롤)
+ * 늘려도 이미지 다운로드는 늘지 않는다.
+ */
+const GALLERY_PAGE_SIZE = 30;
+
+/**
  * 바닥까지 남은 거리가 "페이지 평균 높이 × 이 비율"보다 짧아지면 다음 페이지를 부른다.
  * 이 거리가 한 페이지가 늘리는 높이보다 길면 바닥까지 한 번에 내렸을 때 받은 페이지로
  * 거리를 다 못 채워 한 페이지를 더 부른다. 다음 페이지 높이는 모르므로 평균보다 짧게 잡는다.
@@ -85,7 +92,7 @@ export function InfiniteImageGallery({
     selectedCategories.length > 0 ? selectedCategories.join(",") : undefined;
 
   const galleryQuery = useGetGalleryImagesInfiniteQuery(
-    20,
+    GALLERY_PAGE_SIZE,
     Boolean(!userId),
     categoryParam,
     search || undefined,
@@ -93,7 +100,7 @@ export function InfiniteImageGallery({
   );
   const userQuery = useGetUserImagesInfiniteQuery(
     userId || 0,
-    20,
+    GALLERY_PAGE_SIZE,
     categoryParam,
     search || undefined,
     ratio,

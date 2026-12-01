@@ -120,7 +120,9 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
           }}
         >
           <div className="relative h-full">
-            {!isLoaded && <Skeleton className="absolute inset-0 z-10" />}
+            {/* 스켈레톤은 이미지 아래에 깐다. 위에 덮으면 가상 스크롤로 카드가 다시 마운트될 때
+                캐시된 이미지도 onLoad가 올 때까지 한 번 회색으로 깜빡인다. */}
+            {!isLoaded && <Skeleton className="absolute inset-0" />}
             <Image
               src={thumbnailSrc ?? image.imageUrl}
               unoptimized={thumbnailSrc !== null}
@@ -128,6 +130,9 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               priority={isPriority}
+              // 카드는 가상 스크롤이 화면 근처(overscan)만 마운트하므로 마운트되면 바로 받는다.
+              // 브라우저 지연 로딩은 화면에 꽤 가까워져야 받기 시작해서 빠르게 내리면 빈칸이 보였다.
+              loading="eager"
               sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               onLoad={() => setIsLoaded(true)}
               onError={

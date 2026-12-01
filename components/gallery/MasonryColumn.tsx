@@ -30,6 +30,8 @@ export function MasonryColumn({
     count: items.length,
     getScrollElement: () => scrollElement.current,
     estimateSize: (index) => items[index].height,
+    // 카드는 마운트되면 이미지를 바로 받으므로(ImageCard loading="eager") 이 값이 곧 미리 받는 거리다.
+    // 줄이면 빠르게 내릴 때 빈칸이 보이고, 늘리면 처음 열 때 한꺼번에 받는 이미지가 는다.
     overscan: 10,
     gap,
     initialOffset,

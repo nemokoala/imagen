@@ -11,6 +11,8 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "thumbnails": "tsx scripts/generate-thumbnails.ts",
     "thumbnails:local": "env-cmd -f .env.local tsx scripts/generate-thumbnails.ts",
     "prepare": "husky"
@@ -100,10 +102,12 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9",
     "eslint-config-next": "^16.1.6",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
     "prisma": "^6.8.2",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
@@ -111,6 +115,10 @@
     "typescript": "^5"
   },
   "lint-staged": {
-    "*.{js,jsx,mjs,cjs,ts,tsx}": "eslint --no-warn-ignored"
+    "*.{js,jsx,mjs,cjs,ts,tsx}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write --ignore-unknown"
+    ],
+    "*.{json,css,yml,yaml}": "prettier --write --ignore-unknown"
   }
 }

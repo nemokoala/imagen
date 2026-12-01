@@ -129,7 +129,8 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 
 - 정적 검사(`npx tsc --noEmit`, ESLint, Prisma 스키마/마이그레이션 확인)와 실제 외부 API 호출, 화면·이미지 생성 흐름 검증은 각각 별개의 결과로 보고한다. 돌리지 못한 검증은 돌리지 못했다고 적는다.
 - 훅이 두 개 있다.
-  - `git commit` 때 husky pre-commit 훅이 스테이징한 파일에 ESLint(`lint-staged`)를 돌린다. 실패하면 원인을 고친다. `--no-verify`로 건너뛰지 않는다.
+  - `git commit` 때 husky pre-commit 훅이 스테이징한 파일에 `lint-staged`로 ESLint(`--fix`)와 Prettier를 돌린다. 고칠 수 없는 lint 오류가 남으면 커밋이 막힌다. 실패하면 원인을 고친다. `--no-verify`로 건너뛰지 않는다.
+  - 포맷은 Prettier 기본값(`.prettierrc.json`)이다. 전체 포맷은 `npm run format`, 확인만 할 때는 `npm run format:check`를 쓴다. 문서(`*.md`)·`public`·`lib/generated`는 `.prettierignore`로 뺀다.
   - Claude Code는 파일을 수정할 때마다 `.claude/hooks/check-design-tokens.mjs`가 디자인 토큰 규칙을 검사한다(`.claude/settings.json`). 위반 메시지를 받으면 바로 고친다.
   - `.claude/settings.json`과 `.claude/hooks/`는 팀 공유용이라 커밋한다. 개인 권한 설정은 `.claude/settings.local.json`(커밋 안 함)에 둔다.
 - 이 개발 PC는 AI 서버를 겸한다. `npm run local-dev`도 워커를 돌리고 `.env.local`의 `COMFYUI_URL`은 실제 ComfyUI를 가리킨다. 로컬 `imagen` DB에 PENDING 작업을 넣으면 실제 GPU로 생성된다. 대기열 테스트는 별도 DB(예: `imagen_e2e`를 `prisma migrate deploy`로 만들고 끝나면 DROP)와 가짜 ComfyUI로 한다.

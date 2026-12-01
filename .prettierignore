@@ -1,0 +1,7 @@
+# .gitignore 에 있는 경로(node_modules, .next, uploads 등)는 Prettier 가 알아서 건너뛴다.
+package-lock.json
+public
+# 손으로 쓰는 문서. 표 칸 맞춤이 한글 너비와 맞지 않아 diff 만 커진다.
+*.md
+# prisma generate 가 만드는 클라이언트. git 이 추적해서 .gitignore 로는 빠지지 않는다.
+lib/generated

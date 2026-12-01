@@ -110,7 +110,7 @@ flowchart LR
 |---|---|---|---|
 | 1. AI 규칙 문서 | 코드를 쓰기 전 | AI가 처음부터 토큰을 쓰도록 안내한다. Claude·Codex·Cursor가 모두 읽는다 | `AGENTS.md` "코드 구조와 관례" |
 | 2. Claude Code 훅 | 파일을 수정한 직후 | 방금 고친 파일만 토큰 규칙으로 검사한다. 위반이 있으면 Claude에게 바로 돌려줘 그 자리에서 고치게 한다 | `.claude/settings.json`의 `PostToolUse` → `.claude/hooks/check-design-tokens.mjs` |
-| 3. pre-commit | `git commit` | 스테이징한 파일 전체를 ESLint로 검사하고, 오류가 있으면 커밋을 막는다. 사람과 다른 AI 도구도 걸린다 | `.husky/pre-commit` → `lint-staged` |
+| 3. pre-commit | `git commit` | 스테이징한 파일 전체에 ESLint(`--fix`)와 Prettier를 돌린다. 고칠 수 없는 오류(토큰 위반 포함)가 남으면 커밋을 막는다. 사람과 다른 AI 도구도 걸린다 | `.husky/pre-commit` → `lint-staged` |
 | 4. CI | `main` 푸시 → 배포 | `npm run lint`가 실패하면 배포를 멈춘다. `--no-verify`로 훅을 건너뛴 커밋도 여기서 걸린다 | `.github/workflows/deploy.yml`의 `Lint` |
 
 - **2단계는 빠르게 돈다.** 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸린다. 그래서 훅은 토큰 규칙만 타입 정보 없이 돌리고, 한 번에 0.7초쯤 걸린다. 다른 규칙은 3·4단계가 본다.

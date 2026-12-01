@@ -3,6 +3,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import nextPlugin from "@next/eslint-plugin-next";
 import tsParser from "@typescript-eslint/parser";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
+import prettier from "eslint-config-prettier/flat";
 import { designTokenRestrictions } from "./eslint-rules/design-tokens.mjs";
 
 export default [
@@ -44,8 +45,8 @@ export default [
           ([key, value]) => [
             key.startsWith("react/") ? key : `react/${key}`,
             value,
-          ]
-        )
+          ],
+        ),
       ),
       // React Hooks rules
       ...reactHooks.configs.recommended.rules,
@@ -93,4 +94,6 @@ export default [
       "no-restricted-syntax": ["error", ...designTokenRestrictions],
     },
   },
+  // 포맷팅은 Prettier 가 맡는다. Prettier 와 겹치는 ESLint 스타일 규칙을 끈다(항상 마지막 규칙 묶음).
+  prettier,
 ];

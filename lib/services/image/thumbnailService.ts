@@ -30,7 +30,10 @@ export const thumbnailService = {
    * 같은 썸네일을 동시에 만들 수 있으므로(저장 직후 첫 요청, 스크립트) 임시 파일에 쓴 뒤
    * 이름을 바꿔, 반쯤 쓴 파일이 내보내지지 않게 한다.
    */
-  async create(original: Buffer | string, thumbnailPath: string): Promise<Buffer> {
+  async create(
+    original: Buffer | string,
+    thumbnailPath: string,
+  ): Promise<Buffer> {
     const output = await sharp(original)
       .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
       .webp({ quality: THUMBNAIL_QUALITY })

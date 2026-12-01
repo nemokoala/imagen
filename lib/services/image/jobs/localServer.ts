@@ -5,7 +5,10 @@
 
 /** 서버에 닿지 않는다(꺼짐·네트워크·중간에 끊김). 작업을 대기열로 되돌린다. */
 export class LocalServerUnavailableError extends Error {
-  constructor(message = "로컬 AI 서버에 연결할 수 없습니다.", options?: ErrorOptions) {
+  constructor(
+    message = "로컬 AI 서버에 연결할 수 없습니다.",
+    options?: ErrorOptions,
+  ) {
     super(message, options);
     this.name = "LocalServerUnavailableError";
   }

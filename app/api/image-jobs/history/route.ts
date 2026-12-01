@@ -19,7 +19,10 @@ export async function GET(req: NextRequest) {
     const userId = await authService.getUserIdFromCookie(cookieStore);
 
     const params = req.nextUrl.searchParams;
-    const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
+    const page = Math.max(
+      1,
+      Number.parseInt(params.get("page") ?? "1", 10) || 1,
+    );
     const limit = Math.min(
       MAX_LIMIT,
       Math.max(1, Number.parseInt(params.get("limit") ?? "20", 10) || 20),
@@ -27,7 +30,11 @@ export async function GET(req: NextRequest) {
     const filterParam = params.get("filter") ?? "all";
     const filter = isImageJobHistoryFilter(filterParam) ? filterParam : "all";
 
-    const history = await imageJobService.historyForUser(userId, { page, limit, filter });
+    const history = await imageJobService.historyForUser(userId, {
+      page,
+      limit,
+      filter,
+    });
     return NextResponse.json({ success: true, ...history });
   } catch (error: unknown) {
     return errorHandler(error);

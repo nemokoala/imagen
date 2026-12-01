@@ -36,7 +36,8 @@ export const uploadService = {
       return {
         status: "ok",
         body: await readFile(filePath),
-        contentType: CONTENT_TYPES[extname(filePath).toLowerCase()] ?? "image/png",
+        contentType:
+          CONTENT_TYPES[extname(filePath).toLowerCase()] ?? "image/png",
       };
     }
 

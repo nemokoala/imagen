@@ -239,51 +239,51 @@ export default async function LandingPage() {
             )}
 
             <div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-primary" />
-              AI Image Studio
-            </span>
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <span className="size-1.5 rounded-full bg-primary" />
+                AI Image Studio
+              </span>
 
-            <h1 className="mt-3 break-keep text-[34px] font-bold leading-[1.15] tracking-tight text-foreground sm:text-[40px] lg:text-[52px] lg:leading-[1.1]">
-              AI로 만드는
-              <br />
-              <span className="text-primary">특별한 사진</span>
-            </h1>
+              <h1 className="mt-3 break-keep text-[34px] font-bold leading-[1.15] tracking-tight text-foreground sm:text-[40px] lg:text-[52px] lg:leading-[1.1]">
+                AI로 만드는
+                <br />
+                <span className="text-primary">특별한 사진</span>
+              </h1>
 
-            <p className="mt-4 max-w-md break-keep text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-              여러 AI 모델로 원하는 이미지를 만들고,{" "}
-              <br className="hidden sm:block" />
-              갤러리에 공유해 좋아요와 댓글을 받아 보세요.
-            </p>
+              <p className="mt-4 max-w-md break-keep text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
+                여러 AI 모델로 원하는 이미지를 만들고,{" "}
+                <br className="hidden sm:block" />
+                갤러리에 공유해 좋아요와 댓글을 받아 보세요.
+              </p>
 
-            <div className="mt-7 flex gap-3 sm:mt-8">
-              <Button asChild size="lg" className="flex-1 sm:flex-none">
-                <Link href="/auth/register">
-                  무료로 시작하기
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="bg-background/70 backdrop-blur"
-              >
-                <Link href="/explore">
-                  <span className="sm:hidden">갤러리</span>
-                  <span className="hidden sm:inline">갤러리 둘러보기</span>
-                </Link>
-              </Button>
-            </div>
+              <div className="mt-7 flex gap-3 sm:mt-8">
+                <Button asChild size="lg" className="flex-1 sm:flex-none">
+                  <Link href="/auth/register">
+                    무료로 시작하기
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="bg-background/70 backdrop-blur"
+                >
+                  <Link href="/explore">
+                    <span className="sm:hidden">갤러리</span>
+                    <span className="hidden sm:inline">갤러리 둘러보기</span>
+                  </Link>
+                </Button>
+              </div>
 
-            <div className="mt-10 hidden flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-5 text-sm text-muted-foreground sm:flex">
-              <span>지원 모델</span>
-              {SUPPORTED_MODEL_LABELS.map((label) => (
-                <span key={label} className="font-medium text-foreground">
-                  {label}
-                </span>
-              ))}
-            </div>
+              <div className="mt-10 hidden flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-5 text-sm text-muted-foreground sm:flex">
+                <span>지원 모델</span>
+                {SUPPORTED_MODEL_LABELS.map((label) => (
+                  <span key={label} className="font-medium text-foreground">
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 

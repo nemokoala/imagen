@@ -178,11 +178,7 @@ export default function RegisterPage() {
               />
             </CardContent>
             <CardFooter className="mt-8 flex flex-col space-y-4">
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={loading}
-              >
+              <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "처리 중..." : "회원가입"}
               </Button>
 

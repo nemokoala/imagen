@@ -55,6 +55,6 @@ export const useUserStore = create<UserState>()(
           state.setLoading(false);
         }
       },
-    }
-  )
+    },
+  ),
 );

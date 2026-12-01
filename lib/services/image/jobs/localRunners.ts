@@ -11,7 +11,11 @@ import {
   uploadComfyImage,
 } from "./comfyClient";
 import { loadEditInputs, parseEditInputs } from "./jobInputs";
-import { GenerationFailedError, localFetch, readLocalJson } from "./localServer";
+import {
+  GenerationFailedError,
+  localFetch,
+  readLocalJson,
+} from "./localServer";
 
 export interface LocalRunInput {
   kind: ImageJobKind;
@@ -111,7 +115,9 @@ async function runStableDiffusionXl(
 ): Promise<LocalRunResult> {
   const baseUrl = process.env.STABLE_DIFFUSION_API_URL?.replace(/\/$/, "");
   if (!baseUrl) {
-    throw new GenerationFailedError("Stable Diffusion 서버 주소가 설정되지 않았습니다.");
+    throw new GenerationFailedError(
+      "Stable Diffusion 서버 주소가 설정되지 않았습니다.",
+    );
   }
 
   const resolution = getResolution(Model.STABLE_DIFFUSION_XL, input.ratio);
@@ -150,7 +156,10 @@ async function runStableDiffusionXl(
   if (!base64) throw new GenerationFailedError("생성된 이미지가 없습니다.");
 
   return {
-    buffer: Buffer.from(base64.replace(/^data:image\/\w+;base64,/, ""), "base64"),
+    buffer: Buffer.from(
+      base64.replace(/^data:image\/\w+;base64,/, ""),
+      "base64",
+    ),
     size: resolution.size,
     translatedPrompt: translated !== input.prompt ? translated : undefined,
   };
@@ -170,7 +179,9 @@ function closestRatio(width: number, height: number): ImageRatio {
   return (Object.values(ImageRatio) as ImageRatio[]).reduce((best, current) => {
     const [w, h] = current.split(":").map(Number);
     const [bestW, bestH] = best.split(":").map(Number);
-    return Math.abs(ratio - w / h) < Math.abs(ratio - bestW / bestH) ? current : best;
+    return Math.abs(ratio - w / h) < Math.abs(ratio - bestW / bestH)
+      ? current
+      : best;
   }, ImageRatio.RATIO_1_1);
 }
 
@@ -180,7 +191,8 @@ async function runQwenImage21Edit(
   ctx: LocalRunContext,
 ): Promise<LocalRunResult> {
   const stored = parseEditInputs(input.inputs);
-  if (!stored) throw new GenerationFailedError("편집 입력 정보가 올바르지 않습니다.");
+  if (!stored)
+    throw new GenerationFailedError("편집 입력 정보가 올바르지 않습니다.");
 
   const buffer = await runComfyWorkflow({
     ...ctx,
@@ -193,7 +205,10 @@ async function runQwenImage21Edit(
       await ctx.onProgress("편집 지시문을 정리하는 중입니다...");
       let instruction = input.prompt.trim();
       try {
-        instruction = await llmService.translateEditInstruction(instruction, Boolean(mask));
+        instruction = await llmService.translateEditInstruction(
+          instruction,
+          Boolean(mask),
+        );
       } catch {
         // 변환 실패는 치명적이지 않으므로 원문 지시문을 그대로 사용한다.
         console.error("[image-job] 편집 지시문 변환 실패, 원문 사용");
@@ -205,10 +220,14 @@ async function runQwenImage21Edit(
       for (const reference of references) {
         referenceNames.push(await uploadComfyImage(comfyUrl, reference));
       }
-      const maskName = mask ? await uploadComfyImage(comfyUrl, mask) : undefined;
+      const maskName = mask
+        ? await uploadComfyImage(comfyUrl, mask)
+        : undefined;
 
       const workflow = await loadWorkflow(
-        maskName ? "qwen-image-21-mask-edit-workflow.json" : "qwen-image-21-edit-workflow.json",
+        maskName
+          ? "qwen-image-21-mask-edit-workflow.json"
+          : "qwen-image-21-edit-workflow.json",
       );
       workflow["4"].inputs.image = sourceName;
       const editPrompt = instruction.includes("<image1>")

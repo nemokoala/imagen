@@ -144,7 +144,8 @@ export function CategoryFilter({
                       aria-pressed={selected}
                       className={cn(
                         chipClass,
-                        !selected && "text-muted-foreground hover:text-foreground",
+                        !selected &&
+                          "text-muted-foreground hover:text-foreground",
                       )}
                     >
                       {cat.name}
@@ -171,7 +172,11 @@ export function CategoryFilter({
                 <SegmentedControlItem
                   key={r}
                   value={r}
-                  title={r === activeRatio ? "다시 누르면 해제돼요" : `${r} 비율만 보기`}
+                  title={
+                    r === activeRatio
+                      ? "다시 누르면 해제돼요"
+                      : `${r} 비율만 보기`
+                  }
                 >
                   <RatioShape ratio={r} size="sm" />
                   {r}

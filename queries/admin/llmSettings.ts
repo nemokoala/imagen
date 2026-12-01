@@ -17,13 +17,8 @@ export const useUpdateLlmSettingsMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (
-      data: Partial<LlmSettings>,
-    ): Promise<LlmSettings> => {
-      const response = await FetchUtil.patch(
-        "/api/admin/llm-settings",
-        data,
-      );
+    mutationFn: async (data: Partial<LlmSettings>): Promise<LlmSettings> => {
+      const response = await FetchUtil.patch("/api/admin/llm-settings", data);
       return response as LlmSettings;
     },
     onSuccess: () => {

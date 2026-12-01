@@ -21,7 +21,7 @@ export function useUrlParams() {
     (key: string): string | null => {
       return searchParams.get(key);
     },
-    [searchParams]
+    [searchParams],
   );
 
   /**
@@ -56,7 +56,7 @@ export function useUrlParams() {
 
       router.replace(newUrl, { scroll: false });
     },
-    [searchParams, pathname, router]
+    [searchParams, pathname, router],
   );
 
   /**
@@ -67,7 +67,7 @@ export function useUrlParams() {
     (key: string) => {
       setParam(key, null);
     },
-    [setParam]
+    [setParam],
   );
 
   /**
@@ -91,7 +91,7 @@ export function useUrlParams() {
 
       router.replace(newUrl, { scroll: false });
     },
-    [searchParams, pathname, router]
+    [searchParams, pathname, router],
   );
 
   /**

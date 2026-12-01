@@ -25,10 +25,15 @@ async function listOriginals(imagesDir: string): Promise<string[]> {
     for (const file of await readdir(dir, { withFileTypes: true })) {
       const name = file.name.toLowerCase();
       // 썸네일과 만들다 남은 임시 파일은 원본이 아니다.
-      if (!file.isFile() || name.endsWith(THUMBNAIL_SUFFIX) || name.endsWith(".tmp")) {
+      if (
+        !file.isFile() ||
+        name.endsWith(THUMBNAIL_SUFFIX) ||
+        name.endsWith(".tmp")
+      ) {
         continue;
       }
-      if (IMAGE_EXTENSIONS.has(extname(name))) originals.push(join(dir, file.name));
+      if (IMAGE_EXTENSIONS.has(extname(name)))
+        originals.push(join(dir, file.name));
     }
   }
   return originals;
@@ -40,7 +45,9 @@ async function main() {
     process.env.UPLOAD_PATH || join(process.cwd(), "uploads"),
   );
   const imagesDir = join(uploadBaseDir, "images");
-  console.log(`대상 폴더: ${imagesDir}${force ? " (--force: 모두 다시 만든다)" : ""}`);
+  console.log(
+    `대상 폴더: ${imagesDir}${force ? " (--force: 모두 다시 만든다)" : ""}`,
+  );
   if (!existsSync(imagesDir)) {
     console.error("대상 폴더가 없습니다. UPLOAD_PATH를 확인하세요.");
     process.exit(1);
@@ -68,7 +75,8 @@ async function main() {
         });
       }
     }
-    if ((index + 1) % 100 === 0) console.log(`  ${index + 1}/${originals.length}`);
+    if ((index + 1) % 100 === 0)
+      console.log(`  ${index + 1}/${originals.length}`);
   }
 
   const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
@@ -77,7 +85,8 @@ async function main() {
   );
   // 실패한 이미지는 카드가 원본을 Next 이미지 최적화로 받으므로 화면은 깨지지 않는다.
   // 그래서 실패가 있어도 성공으로 끝내고, 무엇이 실패했는지만 남긴다.
-  for (const { file, reason } of failed) console.log(`  실패 ${file}: ${reason}`);
+  for (const { file, reason } of failed)
+    console.log(`  실패 ${file}: ${reason}`);
 }
 
 main().catch((error) => {

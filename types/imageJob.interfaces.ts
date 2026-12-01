@@ -1,12 +1,7 @@
 import { ImageRatio } from "./image.interfaces";
 
 export type ImageJobStatus =
-  | "PENDING"
-  | "RUNNING"
-  | "SUCCEEDED"
-  | "FAILED"
-  | "CANCELED"
-  | "EXPIRED";
+  "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "EXPIRED";
 
 export type ImageJobKind = "GENERATE" | "EDIT";
 
@@ -25,7 +20,12 @@ export interface ImageJob {
   /** AI 서버가 꺼져 있어 기다리는 중이다. */
   waitingForServer: boolean;
   /** size는 실제 크기("864x1216"). 편집 결과는 ratio(가장 가까운 비율)와 모양이 다를 수 있다. */
-  image: { id: number; imageUrl: string; ratio: ImageRatio; size: string } | null;
+  image: {
+    id: number;
+    imageUrl: string;
+    ratio: ImageRatio;
+    size: string;
+  } | null;
   createdAt: string;
   finishedAt: string | null;
   expiresAt: string;
@@ -37,11 +37,7 @@ export interface ImageJobsResponse {
 }
 
 export type ImageJobHistoryFilter =
-  | "all"
-  | "active"
-  | "succeeded"
-  | "failed"
-  | "canceled";
+  "all" | "active" | "succeeded" | "failed" | "canceled";
 
 export interface ImageJobHistorySummary {
   total: number;

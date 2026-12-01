@@ -75,11 +75,15 @@ function jobDetail(job: ImageJob): string | null {
 }
 
 function JobRow({ job }: { job: ImageJob }) {
-  const { mutate: cancelJob, isPending: isCanceling } = useCancelImageJobMutation();
+  const { mutate: cancelJob, isPending: isCanceling } =
+    useCancelImageJobMutation();
 
   const handleCancel = () =>
     cancelJob(job.id, {
-      onSuccess: () => toast.success(`예약을 취소하고 ${job.creditCost} 크레딧을 돌려드렸어요.`),
+      onSuccess: () =>
+        toast.success(
+          `예약을 취소하고 ${job.creditCost} 크레딧을 돌려드렸어요.`,
+        ),
       onError: (error) => toast.error(error.message),
     });
 
@@ -111,7 +115,10 @@ function JobRow({ job }: { job: ImageJob }) {
           {" · "}
           {imageJobModelLabel(job)}
           {" · "}
-          {formatDistanceToNow(new Date(job.createdAt), { addSuffix: true, locale: ko })}
+          {formatDistanceToNow(new Date(job.createdAt), {
+            addSuffix: true,
+            locale: ko,
+          })}
           {detail && ` · ${detail}`}
         </p>
       </div>
@@ -183,16 +190,25 @@ export function UserImageJobHistory() {
           좁은 화면에서는 제목 아래로 내려 왼쪽에 붙인다. */}
       <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h2 className="mb-2 text-2xl font-bold text-foreground">대기열 기록</h2>
+          <h2 className="mb-2 text-2xl font-bold text-foreground">
+            대기열 기록
+          </h2>
           <p className="text-muted-foreground">
             대기열로 보낸 요청과 크레딧 내역이에요.
             {summary && (
               <span className="ml-1.5 text-sm">
-                사용 <span className="font-medium text-foreground">{summary.spentCredits}</span>
+                사용{" "}
+                <span className="font-medium text-foreground">
+                  {summary.spentCredits}
+                </span>
                 {" · "}예약 중{" "}
-                <span className="font-medium text-foreground">{summary.reservedCredits}</span>
+                <span className="font-medium text-foreground">
+                  {summary.reservedCredits}
+                </span>
                 {" · "}환불{" "}
-                <span className="font-medium text-foreground">{summary.refundedCredits}</span>
+                <span className="font-medium text-foreground">
+                  {summary.refundedCredits}
+                </span>
               </span>
             )}
           </p>
@@ -210,7 +226,9 @@ export function UserImageJobHistory() {
             <SegmentedControlItem key={item.value} value={item.value}>
               {item.label}
               {summary && (
-                <span className="tabular-nums opacity-70">{item.count(summary)}</span>
+                <span className="tabular-nums opacity-70">
+                  {item.count(summary)}
+                </span>
               )}
             </SegmentedControlItem>
           ))}
@@ -223,7 +241,11 @@ export function UserImageJobHistory() {
         className={cn("transition-opacity", isPlaceholderData && "opacity-50")}
       >
         {isLoading ? (
-          <ul className={LIST_CLASS} aria-busy="true" aria-label="요청 기록 로딩 중">
+          <ul
+            className={LIST_CLASS}
+            aria-busy="true"
+            aria-label="요청 기록 로딩 중"
+          >
             {[...Array(4)].map((_, i) => (
               <li key={i} className="flex items-center gap-3 px-4 py-2.5">
                 <Skeleton className="size-10 shrink-0 rounded-md" />
@@ -239,12 +261,16 @@ export function UserImageJobHistory() {
             <p className="text-sm font-medium text-destructive">
               요청 기록을 불러오지 못했습니다.
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              잠시 후 다시 시도해 주세요.
+            </p>
           </Card>
         ) : jobs.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
             <p className="text-sm font-medium text-foreground">
-              {filter === "all" ? "아직 대기열로 보낸 요청이 없어요." : "이 상태의 요청이 없어요."}
+              {filter === "all"
+                ? "아직 대기열로 보낸 요청이 없어요."
+                : "이 상태의 요청이 없어요."}
             </p>
             {filter === "all" && (
               <Button asChild size="sm" className="mt-4">

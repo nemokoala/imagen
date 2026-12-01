@@ -80,11 +80,13 @@ export const llmService = {
 
     if (!config.categoryEnabled) {
       // 번역도 꺼져있으면 원본 반환, 켜져있으면 번역만 수행
-      if (!config.translateEnabled) return { prompt: userPrompt, categories: [] };
+      if (!config.translateEnabled)
+        return { prompt: userPrompt, categories: [] };
 
-      const translated = config.provider === "gemini"
-        ? await geminiLlmService.translateText(userPrompt, config.geminiModel)
-        : await ollamaService.translateText(userPrompt, config.ollamaModel);
+      const translated =
+        config.provider === "gemini"
+          ? await geminiLlmService.translateText(userPrompt, config.geminiModel)
+          : await ollamaService.translateText(userPrompt, config.ollamaModel);
       return { prompt: translated, categories: [] };
     }
 

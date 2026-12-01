@@ -17,11 +17,11 @@ export const useUpdateCreditSettingsMutation = () => {
 
   return useMutation({
     mutationFn: async (
-      data: Partial<CreditSettings>
+      data: Partial<CreditSettings>,
     ): Promise<CreditSettings> => {
       const response = await FetchUtil.patch(
         "/api/admin/credit-settings",
-        data
+        data,
       );
       return response as CreditSettings;
     },

@@ -43,10 +43,12 @@ const EXTENSIONS: Record<EditImageMime, string> = {
   "image/webp": "webp",
 };
 // DB 값으로 경로를 만들기 때문에, 우리가 만든 이름 모양만 받아 경로 조작을 막는다.
-const DIR_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DIR_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FILE_PATTERN = /^[a-z0-9-]+\.(png|jpg|webp)$/;
 
-const uploadBaseDir = () => process.env.UPLOAD_PATH || join(process.cwd(), "uploads");
+const uploadBaseDir = () =>
+  process.env.UPLOAD_PATH || join(process.cwd(), "uploads");
 export const JOB_INPUTS_DIR_NAME = "job-inputs";
 const inputsRoot = () => join(uploadBaseDir(), JOB_INPUTS_DIR_NAME);
 
@@ -88,12 +90,17 @@ export function parseEditInputs(value: unknown): EditJobInputs | null {
   };
 }
 
-export async function saveEditInputs(uploads: EditUploads): Promise<EditJobInputs> {
+export async function saveEditInputs(
+  uploads: EditUploads,
+): Promise<EditJobInputs> {
   const dir = randomUUID();
   const path = join(inputsRoot(), dir);
   await mkdir(path, { recursive: true });
 
-  const save = async (name: string, upload: EditUpload): Promise<StoredFile> => {
+  const save = async (
+    name: string,
+    upload: EditUpload,
+  ): Promise<StoredFile> => {
     const file = `${name}.${EXTENSIONS[upload.mimeType]}`;
     await writeFile(join(path, file), upload.data);
     return { file, mimeType: upload.mimeType };
@@ -113,7 +120,9 @@ export async function saveEditInputs(uploads: EditUploads): Promise<EditJobInput
   }
 }
 
-export async function loadEditInputs(inputs: EditJobInputs): Promise<EditUploads> {
+export async function loadEditInputs(
+  inputs: EditJobInputs,
+): Promise<EditUploads> {
   const path = join(inputsRoot(), inputs.dir);
   const load = async ({ file, mimeType }: StoredFile): Promise<EditUpload> => {
     try {

@@ -110,7 +110,10 @@ export function ImageManagement() {
         header: "사용자",
         cell: ({ row }) => (
           <div className="max-w-36">
-            <div className="truncate font-medium" title={row.original.user.nickname}>
+            <div
+              className="truncate font-medium"
+              title={row.original.user.nickname}
+            >
               {row.original.user.nickname}
             </div>
             <div className="text-xs tabular-nums text-muted-foreground">

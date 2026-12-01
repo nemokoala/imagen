@@ -206,7 +206,10 @@ export function CommentItem({
           {comment.replies.length > 0 && (
             <div className="mt-3 space-y-4">
               {comment.replies.map((reply) => (
-                <div key={reply.id} className="group/reply flex items-start gap-3">
+                <div
+                  key={reply.id}
+                  className="group/reply flex items-start gap-3"
+                >
                   <ProfileAvatar
                     profileImageUrl={reply.user.profileImageUrl || ""}
                     nickname={reply.user.nickname || ""}
@@ -224,7 +227,7 @@ export function CommentItem({
                             "yyyy.MM.dd HH:mm",
                             {
                               locale: ko,
-                            }
+                            },
                           )}
                         </p>
                       </div>

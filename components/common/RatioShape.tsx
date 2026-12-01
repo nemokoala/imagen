@@ -34,7 +34,11 @@ export function RatioShape({
       className={cn(
         "border-[1.5px] border-current",
         shape.radius,
-        ratio === "16:9" ? shape["16:9"] : ratio === "9:16" ? shape["9:16"] : shape.square,
+        ratio === "16:9"
+          ? shape["16:9"]
+          : ratio === "9:16"
+            ? shape["9:16"]
+            : shape.square,
         className,
       )}
     />

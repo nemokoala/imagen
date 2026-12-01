@@ -1,6 +1,13 @@
 import { formatDistanceToNow } from "date-fns";
 import { ko } from "date-fns/locale";
-import { Ban, CheckCircle2, Clock, Loader2, PowerOff, XCircle } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  PowerOff,
+  XCircle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { Model } from "@/types/model.interfaces";
@@ -31,7 +38,9 @@ export function describeImageJob(job: ImageJob): string {
       if (job.waitingForServer) {
         return `AI 서버가 켜지면 자동으로 ${job.kind === "EDIT" ? "편집" : "생성"}돼요`;
       }
-      return job.position ? `앞에 ${job.position}개 작업이 있어요` : "곧 시작해요";
+      return job.position
+        ? `앞에 ${job.position}개 작업이 있어요`
+        : "곧 시작해요";
     case "RUNNING":
       return job.progress ?? "생성 중이에요";
     case "SUCCEEDED":

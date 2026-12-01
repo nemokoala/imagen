@@ -35,9 +35,24 @@ const PRIMITIVE_MESSAGE =
 /** `no-restricted-syntax`에 그대로 넘기는 항목 목록 */
 export const designTokenRestrictions = [
   { selector: `Literal[value=/${PALETTE_CLASS}/]`, message: PALETTE_MESSAGE },
-  { selector: `TemplateElement[value.raw=/${PALETTE_CLASS}/]`, message: PALETTE_MESSAGE },
-  { selector: `Literal[value=/${ARBITRARY_COLOR}/]`, message: ARBITRARY_MESSAGE },
-  { selector: `TemplateElement[value.raw=/${ARBITRARY_COLOR}/]`, message: ARBITRARY_MESSAGE },
-  { selector: `Literal[value=/${PRIMITIVE_TOKEN}/]`, message: PRIMITIVE_MESSAGE },
-  { selector: `TemplateElement[value.raw=/${PRIMITIVE_TOKEN}/]`, message: PRIMITIVE_MESSAGE },
+  {
+    selector: `TemplateElement[value.raw=/${PALETTE_CLASS}/]`,
+    message: PALETTE_MESSAGE,
+  },
+  {
+    selector: `Literal[value=/${ARBITRARY_COLOR}/]`,
+    message: ARBITRARY_MESSAGE,
+  },
+  {
+    selector: `TemplateElement[value.raw=/${ARBITRARY_COLOR}/]`,
+    message: ARBITRARY_MESSAGE,
+  },
+  {
+    selector: `Literal[value=/${PRIMITIVE_TOKEN}/]`,
+    message: PRIMITIVE_MESSAGE,
+  },
+  {
+    selector: `TemplateElement[value.raw=/${PRIMITIVE_TOKEN}/]`,
+    message: PRIMITIVE_MESSAGE,
+  },
 ];

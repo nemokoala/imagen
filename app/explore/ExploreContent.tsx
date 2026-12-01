@@ -31,7 +31,10 @@ export function ExploreContent() {
     // 카테고리 바(top-0)도 헤더 바로 아래에 붙는다. scroll-pt-15 는 헤더에 가려지는 높이를
     // 갤러리 스크롤 계산(카테고리를 바꿨을 때 갤러리 맨 위로 올리기)에 알려 준다.
     <Layout.Content
-      className={cn("-mt-15 h-dvh max-h-dvh scroll-pt-15 pt-15", WIDE_PAGE_GUTTER)}
+      className={cn(
+        "-mt-15 h-dvh max-h-dvh scroll-pt-15 pt-15",
+        WIDE_PAGE_GUTTER,
+      )}
       ref={scrollContainerRef}
       onScrollChange={(scrollTop) => {
         handleScrollChange(scrollTop);

@@ -59,7 +59,12 @@ export function useSlidingIndicator(activeSelector: string) {
         subtree: true,
         childList: true,
         attributes: true,
-        attributeFilter: ["data-state", "aria-checked", "disabled", "data-disabled"],
+        attributeFilter: [
+          "data-state",
+          "aria-checked",
+          "disabled",
+          "data-disabled",
+        ],
       });
       // 창 크기·글꼴 로딩으로 항목 너비가 바뀌는 경우
       const resizeObserver = new ResizeObserver(place);

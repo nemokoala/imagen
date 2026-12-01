@@ -4,7 +4,11 @@ export const DEFAULT_OLLAMA_MODEL = "gemma3:4b";
 
 export const LLM_PROVIDER_OPTIONS = [
   { value: "ollama", label: "Ollama (로컬)", description: "로컬 서버 (무료)" },
-  { value: "gemini", label: "Gemini Flash Lite", description: "Google API (유료)" },
+  {
+    value: "gemini",
+    label: "Gemini Flash Lite",
+    description: "Google API (유료)",
+  },
 ] as const;
 
 // 2.5 Flash Lite가 가장 싸서 기본값으로 둔다. 2.5 모델은 Google이 접근을 기존 사용자로 좁혔고
@@ -54,5 +58,4 @@ export function isValidGeminiModel(value: string): value is GeminiModel {
 export const REMOVAL_INSTRUCTION =
   "Remove the subject and seamlessly fill the area with the surrounding background, matching its lighting, texture and perspective.";
 
-export const REMOVAL_FALLBACK_RULE =
-  `If the user did not say what should replace it, answer exactly: "${REMOVAL_INSTRUCTION}"`;
+export const REMOVAL_FALLBACK_RULE = `If the user did not say what should replace it, answer exactly: "${REMOVAL_INSTRUCTION}"`;

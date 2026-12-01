@@ -11,4 +11,3 @@ export async function GET() {
     return errorHandler(error);
   }
 }
-

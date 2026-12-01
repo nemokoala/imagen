@@ -4,12 +4,21 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, PanelRightClose, PanelRightOpen, X } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  PanelRightClose,
+  PanelRightOpen,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
 import { cn } from "@/lib/utils";
 import type { ImageJob } from "@/types/imageJob.interfaces";
-import { useCancelImageJobMutation, useImageJobsQuery } from "@/queries/image/jobs";
+import {
+  useCancelImageJobMutation,
+  useImageJobsQuery,
+} from "@/queries/image/jobs";
 import {
   ImageJobStatusIcon,
   describeImageJob,
@@ -19,7 +28,13 @@ import {
 
 const COLLAPSED_STORAGE_KEY = "imageJobQueue.collapsed";
 
-function JobThumbnail({ job, className }: { job: ImageJob; className?: string }) {
+function JobThumbnail({
+  job,
+  className,
+}: {
+  job: ImageJob;
+  className?: string;
+}) {
   return (
     <div
       className={cn(
@@ -28,7 +43,13 @@ function JobThumbnail({ job, className }: { job: ImageJob; className?: string })
       )}
     >
       {job.image ? (
-        <Image src={job.image.imageUrl} alt="" fill className="object-cover" unoptimized />
+        <Image
+          src={job.image.imageUrl}
+          alt=""
+          fill
+          className="object-cover"
+          unoptimized
+        />
       ) : (
         <ImageJobStatusIcon job={job} />
       )}
@@ -43,8 +64,11 @@ function JobThumbnail({ job, className }: { job: ImageJob; className?: string })
  */
 export function ImageJobQueue() {
   const { data: jobs = [] } = useImageJobsQuery();
-  const { mutate: cancelJob, isPending: isCanceling, variables: cancelingId } =
-    useCancelImageJobMutation();
+  const {
+    mutate: cancelJob,
+    isPending: isCanceling,
+    variables: cancelingId,
+  } = useCancelImageJobMutation();
   const [collapsed, setCollapsed] = useState(false);
 
   // 서버 렌더와 첫 렌더를 맞추려고 저장된 값은 마운트 뒤에 읽는다. 저장소가 막혀 있으면 펼친 채로 둔다.
@@ -69,7 +93,10 @@ export function ImageJobQueue() {
 
   const handleCancel = (job: ImageJob) => {
     cancelJob(job.id, {
-      onSuccess: () => toast.success(`예약을 취소하고 ${job.creditCost} 크레딧을 돌려드렸어요.`),
+      onSuccess: () =>
+        toast.success(
+          `예약을 취소하고 ${job.creditCost} 크레딧을 돌려드렸어요.`,
+        ),
       onError: (error) => toast.error(error.message),
     });
   };
@@ -129,7 +156,9 @@ export function ImageJobQueue() {
       >
         <div className="flex min-w-0 items-baseline gap-2">
           <h3 className="text-sm font-semibold text-foreground">내 대기열</h3>
-          <span className="truncate text-xs text-muted-foreground">{summary}</span>
+          <span className="truncate text-xs text-muted-foreground">
+            {summary}
+          </span>
         </div>
         <div className="flex flex-shrink-0 items-center gap-1">
           {!collapsed && (

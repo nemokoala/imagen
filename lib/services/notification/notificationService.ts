@@ -62,7 +62,12 @@ export const notificationService = {
     });
 
     fcmService
-      .sendFCM(userId, type, message, imageId ? `/image/${imageId}` : "/generate")
+      .sendFCM(
+        userId,
+        type,
+        message,
+        imageId ? `/image/${imageId}` : "/generate",
+      )
       .catch((err) => console.error("FCM 전송 실패:", err));
   },
 

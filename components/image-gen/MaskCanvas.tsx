@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import { Brush, Eraser, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -72,7 +78,9 @@ export function MaskCanvas({
   const cursorRef = useRef<HTMLDivElement>(null);
   const strokesRef = useRef<Stroke[]>([]);
   const activeStrokeRef = useRef<Stroke | null>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(
+    null,
+  );
   const [tool, setTool] = useState<Tool>("brush");
   const [ratios, setRatios] = useState<Record<Tool, number>>(DEFAULT_RATIO);
   const [strokeCount, setStrokeCount] = useState(0);
@@ -80,12 +88,17 @@ export function MaskCanvas({
   const [painted, setPainted] = useState(false);
 
   const brushSize = size
-    ? Math.max(4, Math.round((Math.min(size.width, size.height) * ratios[tool]) / 100))
+    ? Math.max(
+        4,
+        Math.round((Math.min(size.width, size.height) * ratios[tool]) / 100),
+      )
     : 0;
 
   const getContext = useCallback(() => {
     // 획마다 픽셀을 읽으므로 항상 같은 옵션으로 컨텍스트를 얻어야 한다.
-    return canvasRef.current?.getContext("2d", { willReadFrequently: true }) ?? null;
+    return (
+      canvasRef.current?.getContext("2d", { willReadFrequently: true }) ?? null
+    );
   }, []);
 
   useEffect(() => {
@@ -125,7 +138,13 @@ export function MaskCanvas({
       context.lineJoin = "round";
       if (stroke.points.length === 1) {
         context.beginPath();
-        context.arc(stroke.points[0].x, stroke.points[0].y, stroke.size / 2, 0, Math.PI * 2);
+        context.arc(
+          stroke.points[0].x,
+          stroke.points[0].y,
+          stroke.size / 2,
+          0,
+          Math.PI * 2,
+        );
         context.fill();
       } else {
         const start = stroke.points[Math.max(0, from - 1)];
@@ -262,7 +281,12 @@ export function MaskCanvas({
         const context = getContext();
         if (!canvas || !context || !canvas.width || !canvas.height) return null;
 
-        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        const { data } = context.getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
         const output = document.createElement("canvas");
         output.width = canvas.width;
         output.height = canvas.height;
@@ -285,7 +309,9 @@ export function MaskCanvas({
         const blob = await new Promise<Blob | null>((resolve) =>
           output.toBlob(resolve, "image/png"),
         );
-        return blob ? new File([blob], "edit-mask.png", { type: "image/png" }) : null;
+        return blob
+          ? new File([blob], "edit-mask.png", { type: "image/png" })
+          : null;
       },
     }),
     [clear, getContext],
@@ -350,9 +376,12 @@ export function MaskCanvas({
             )}
             // 흰 테두리 양쪽에 검은 선을 덧대 밝은 배경과 어두운 배경 모두에서 보이게 한다.
             style={{
-              boxShadow: "0 0 0 1px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(0,0,0,0.85)",
+              boxShadow:
+                "0 0 0 1px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(0,0,0,0.85)",
               backgroundColor:
-                tool === "eraser" ? undefined : `rgb(${OVERLAY_RGB.join(" ")} / 0.3)`,
+                tool === "eraser"
+                  ? undefined
+                  : `rgb(${OVERLAY_RGB.join(" ")} / 0.3)`,
             }}
           />
         </div>
@@ -411,7 +440,9 @@ export function MaskCanvas({
                 max={BRUSH_RATIO_MAX}
                 step={1}
                 disabled={disabled}
-                onValueChange={([value]) => setRatios((prev) => ({ ...prev, [tool]: value }))}
+                onValueChange={([value]) =>
+                  setRatios((prev) => ({ ...prev, [tool]: value }))
+                }
                 aria-label={tool === "eraser" ? "지우개 크기" : "브러시 크기"}
               />
               <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">

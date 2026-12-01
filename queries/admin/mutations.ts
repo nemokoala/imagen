@@ -17,7 +17,7 @@ export const useUpdateUserCreditMutation = () => {
         `/api/admin/users/${userId}/credit`,
         {
           credits,
-        }
+        },
       );
       return response as User;
     },

@@ -16,7 +16,7 @@ export const ProfileAvatar = ({
         size === "icon" && "h-6 w-6",
         size === "small" && "h-8 w-8",
         size === "medium" && "h-10 w-10",
-        size === "large" && "h-24 w-24"
+        size === "large" && "h-24 w-24",
       )}
     >
       <AvatarImage

@@ -5,9 +5,15 @@ import { creditSettingsService } from "../../admin/creditSettingsService";
 import { discordService } from "../../logs/logService";
 import { StaleImageJobError, imageJobService } from "./imageJobService";
 import { sweepOrphanEditInputs } from "./jobInputs";
-import { checkLocalModelHealth, markLocalModelUnavailable } from "./localHealth";
+import {
+  checkLocalModelHealth,
+  markLocalModelUnavailable,
+} from "./localHealth";
 import { runLocalModel } from "./localRunners";
-import { GenerationFailedError, LocalServerUnavailableError } from "./localServer";
+import {
+  GenerationFailedError,
+  LocalServerUnavailableError,
+} from "./localServer";
 
 // 대기 작업이 없을 때는 만료 처리만 하면 되므로 길게 쉰다. 새 접수는 wake()로 바로 깨운다.
 const IDLE_DELAY_MS = 60_000;
@@ -40,9 +46,12 @@ class ImageJobWorker {
     imageJobService
       .recoverInterrupted()
       .then((count) => {
-        if (count > 0) console.log(`[image-job] 중단된 작업 ${count}개를 대기열로 되돌림`);
+        if (count > 0)
+          console.log(`[image-job] 중단된 작업 ${count}개를 대기열로 되돌림`);
       })
-      .catch((error) => console.error("[image-job] 중단 작업 복구 실패:", error))
+      .catch((error) =>
+        console.error("[image-job] 중단 작업 복구 실패:", error),
+      )
       .finally(() => this.schedule(0));
   }
 
@@ -88,7 +97,8 @@ class ImageJobWorker {
         await imageJobService.activeInputDirs(),
         ORPHAN_MIN_AGE_MS,
       );
-      if (removed > 0) console.log(`[image-job] 남은 편집 입력 폴더 ${removed}개 정리`);
+      if (removed > 0)
+        console.log(`[image-job] 남은 편집 입력 폴더 ${removed}개 정리`);
     }
 
     const models = (await imageJobService.pendingModels()).filter(isLocalModel);
@@ -103,8 +113,12 @@ class ImageJobWorker {
         healthy: await checkLocalModelHealth(model),
       })),
     );
-    const online = health.filter((item) => item.healthy).map((item) => item.model);
-    const offline = health.filter((item) => !item.healthy).map((item) => item.model);
+    const online = health
+      .filter((item) => item.healthy)
+      .map((item) => item.model);
+    const offline = health
+      .filter((item) => !item.healthy)
+      .map((item) => item.model);
     if (offline.length > 0) await imageJobService.markWaitingForServer(offline);
 
     if (online.length === 0) {
@@ -136,7 +150,10 @@ class ImageJobWorker {
       () => false,
     );
     if (!enabled) {
-      await imageJobService.failRunning(job, "관리자가 모델을 중지해 예약을 취소했습니다.");
+      await imageJobService.failRunning(
+        job,
+        "관리자가 모델을 중지해 예약을 취소했습니다.",
+      );
       return;
     }
 
@@ -153,10 +170,15 @@ class ImageJobWorker {
         },
         {
           externalId: job.externalId,
-          onSubmitted: (externalId) => imageJobService.setExternalId(job, externalId),
+          onSubmitted: (externalId) =>
+            imageJobService.setExternalId(job, externalId),
           // 같은 메시지는 건너뛰되, 살아 있다는 표시(updatedAt)는 1분마다 남겨 recoverStale에 걸리지 않게 한다.
           onProgress: async (message) => {
-            if (message === lastProgress && Date.now() - lastWriteAt < HEARTBEAT_MS) return;
+            if (
+              message === lastProgress &&
+              Date.now() - lastWriteAt < HEARTBEAT_MS
+            )
+              return;
             lastProgress = message;
             lastWriteAt = Date.now();
             await imageJobService.updateProgress(job, message);
@@ -171,17 +193,28 @@ class ImageJobWorker {
       );
     } catch (error) {
       if (error instanceof StaleImageJobError) {
-        console.warn(`[image-job] #${job.id} 다른 워커가 가져간 작업이라 결과를 버림`);
+        console.warn(
+          `[image-job] #${job.id} 다른 워커가 가져간 작업이라 결과를 버림`,
+        );
         return;
       }
 
       if (error instanceof LocalServerUnavailableError) {
         markLocalModelUnavailable(model);
-        console.warn(`[image-job] #${job.id} 서버 연결 끊김 (시도 ${job.attempts}회):`, error.message);
+        console.warn(
+          `[image-job] #${job.id} 서버 연결 끊김 (시도 ${job.attempts}회):`,
+          error.message,
+        );
         if (job.attempts >= MAX_ATTEMPTS) {
-          await imageJobService.failRunning(job, "AI 서버 연결이 계속 끊겨 생성하지 못했습니다.");
+          await imageJobService.failRunning(
+            job,
+            "AI 서버 연결이 계속 끊겨 생성하지 못했습니다.",
+          );
         } else {
-          await imageJobService.requeue(job, "AI 서버 연결이 끊겨 다시 대기 중입니다.");
+          await imageJobService.requeue(
+            job,
+            "AI 서버 연결이 끊겨 다시 대기 중입니다.",
+          );
         }
         return;
       }
@@ -196,7 +229,10 @@ class ImageJobWorker {
       discordService.sendError(
         `대기열 이미지 생성 오류 #${job.id}: ${error instanceof Error ? error.message : String(error)}`,
       );
-      await imageJobService.failRunning(job, "이미지 생성 중 오류가 발생했습니다.");
+      await imageJobService.failRunning(
+        job,
+        "이미지 생성 중 오류가 발생했습니다.",
+      );
     }
   }
 }
@@ -206,4 +242,5 @@ const globalForWorker = globalThis as typeof globalThis & {
   __imageJobWorker?: ImageJobWorker;
 };
 
-export const imageJobWorker = (globalForWorker.__imageJobWorker ??= new ImageJobWorker());
+export const imageJobWorker = (globalForWorker.__imageJobWorker ??=
+  new ImageJobWorker());

@@ -32,7 +32,9 @@ export const useImageJobsQuery = () =>
   useQuery({
     queryKey: imageJobsQueryKey,
     queryFn: async (): Promise<ImageJob[]> => {
-      const response = (await FetchUtil.get("/api/image-jobs")) as ImageJobsResponse;
+      const response = (await FetchUtil.get(
+        "/api/image-jobs",
+      )) as ImageJobsResponse;
       return response.jobs;
     },
     refetchInterval: (query) => pollInterval(query.state.data),
@@ -109,7 +111,10 @@ export const useCancelImageJobMutation = () => {
 
   return useMutation({
     mutationFn: async (jobId: number): Promise<ImageJob> => {
-      const response = (await FetchUtil.delete(`/api/image-jobs/${jobId}`, {})) as {
+      const response = (await FetchUtil.delete(
+        `/api/image-jobs/${jobId}`,
+        {},
+      )) as {
         job: ImageJob;
       };
       return response.job;

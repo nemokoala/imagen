@@ -71,8 +71,12 @@ export async function loadWorkflow(fileName: string): Promise<ComfyWorkflow> {
 export const randomSeed = () => Math.floor(Math.random() * 2 ** 48);
 
 /** 편집 입력 이미지를 ComfyUI input 폴더에 올리고, 워크플로에서 쓸 파일 이름을 돌려준다. */
-export async function uploadComfyImage(comfyUrl: string, image: EditUpload): Promise<string> {
-  const extension = image.mimeType === "image/jpeg" ? "jpg" : image.mimeType.split("/")[1];
+export async function uploadComfyImage(
+  comfyUrl: string,
+  image: EditUpload,
+): Promise<string> {
+  const extension =
+    image.mimeType === "image/jpeg" ? "jpg" : image.mimeType.split("/")[1];
   const form = new FormData();
   form.append(
     "image",
@@ -89,7 +93,9 @@ export async function uploadComfyImage(comfyUrl: string, image: EditUpload): Pro
   const result = await readLocalJson<{ name?: unknown }>(response);
   if (!response.ok || typeof result.name !== "string") {
     console.error("[comfy] 이미지 업로드 거부:", response.status, result);
-    throw new GenerationFailedError("AI 서버에 편집할 이미지를 올리지 못했습니다.");
+    throw new GenerationFailedError(
+      "AI 서버에 편집할 이미지를 올리지 못했습니다.",
+    );
   }
   return result.name;
 }
@@ -104,11 +110,16 @@ async function submit(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ client_id: clientId, prompt: workflow }),
   });
-  const data = await readLocalJson<{ prompt_id?: string; node_errors?: unknown }>(
-    response,
-  );
+  const data = await readLocalJson<{
+    prompt_id?: string;
+    node_errors?: unknown;
+  }>(response);
   if (!response.ok || typeof data.prompt_id !== "string") {
-    console.error("[comfy] 작업 등록 거부:", response.status, data.node_errors ?? data);
+    console.error(
+      "[comfy] 작업 등록 거부:",
+      response.status,
+      data.node_errors ?? data,
+    );
     throw new GenerationFailedError("AI 서버가 작업을 받지 못했습니다.");
   }
   return data.prompt_id;
@@ -120,18 +131,25 @@ async function getHistoryEntry(
 ): Promise<ComfyHistoryEntry | undefined> {
   const response = await localFetch(`${comfyUrl}/api/history/${promptId}`);
   if (!response.ok) return undefined;
-  const history = await readLocalJson<Record<string, ComfyHistoryEntry>>(response);
+  const history =
+    await readLocalJson<Record<string, ComfyHistoryEntry>>(response);
   return history[promptId];
 }
 
-async function getQueueState(comfyUrl: string, promptId: string): Promise<QueueState> {
+async function getQueueState(
+  comfyUrl: string,
+  promptId: string,
+): Promise<QueueState> {
   const response = await localFetch(`${comfyUrl}/queue`);
   if (!response.ok) {
-    throw new LocalServerUnavailableError("AI 서버 대기열을 확인하지 못했습니다.");
+    throw new LocalServerUnavailableError(
+      "AI 서버 대기열을 확인하지 못했습니다.",
+    );
   }
   const queue = await readLocalJson<ComfyQueue>(response);
   // 대기열 항목은 [번호, prompt_id, workflow, extra, outputs] 모양이다.
-  const has = (items?: unknown[][]) => items?.some((item) => item[1] === promptId);
+  const has = (items?: unknown[][]) =>
+    items?.some((item) => item[1] === promptId);
   if (has(queue.queue_running)) return "running";
   if (has(queue.queue_pending)) return "pending";
   return "missing";
@@ -166,7 +184,9 @@ async function waitForOutput(
     const entry = await getHistoryEntry(comfyUrl, promptId);
     if (entry?.status?.status_str === "error") {
       console.error("[comfy] 실행 실패:", promptId, entry.status.messages);
-      throw new GenerationFailedError("AI 서버에서 이미지 생성이 실패했습니다.");
+      throw new GenerationFailedError(
+        "AI 서버에서 이미지 생성이 실패했습니다.",
+      );
     }
     const image = entry?.outputs?.[outputNodeId]?.images?.[0];
     if (image) return image;
@@ -178,7 +198,9 @@ async function waitForOutput(
       const state = await getQueueState(comfyUrl, promptId);
       // 대기열 확인 사이에 끝났을 수 있으므로 기록을 한 번 더 본 뒤에 판단한다.
       if (state === "missing" && !(await getHistoryEntry(comfyUrl, promptId))) {
-        throw new LocalServerUnavailableError("AI 서버 대기열에서 작업이 사라졌습니다.");
+        throw new LocalServerUnavailableError(
+          "AI 서버 대기열에서 작업이 사라졌습니다.",
+        );
       }
       const elapsed = Math.round((Date.now() - startedAt) / 1000);
       await onProgress(
@@ -205,7 +227,9 @@ async function isKnown(comfyUrl: string, promptId: string): Promise<boolean> {
  * 워크플로를 실행해 결과 이미지를 받는다.
  * 재시작 뒤에는 저장해 둔 prompt_id로 이어서 기다리고, ComfyUI도 재시작돼 기록이 없을 때만 다시 제출한다.
  */
-export async function runComfyWorkflow(options: ComfyRunOptions): Promise<Buffer> {
+export async function runComfyWorkflow(
+  options: ComfyRunOptions,
+): Promise<Buffer> {
   const comfyUrl = getComfyUrl();
   let promptId = options.externalId;
 
@@ -215,7 +239,9 @@ export async function runComfyWorkflow(options: ComfyRunOptions): Promise<Buffer
   }
 
   if (promptId) {
-    await options.onProgress("이전에 등록한 작업의 결과를 기다리는 중입니다...");
+    await options.onProgress(
+      "이전에 등록한 작업의 결과를 기다리는 중입니다...",
+    );
   } else {
     const workflow = await options.buildWorkflow();
     await options.onProgress("AI 서버에 작업을 등록하는 중입니다...");

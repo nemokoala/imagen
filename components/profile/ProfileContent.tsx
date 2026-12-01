@@ -18,10 +18,7 @@ import { UserGeneratedImages } from "./UserGeneratedImages";
 import { UserImageJobHistory } from "./UserImageJobHistory";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { cn } from "@/lib/utils";
-import {
-  WIDE_CONTAINER,
-  WIDE_PAGE_GUTTER,
-} from "@/constants/layout.constants";
+import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
 
 interface ProfileContentProps {
   targetUserId?: number | null;
@@ -68,7 +65,12 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
   if ((isOwnProfile && storeLoading) || userInfoLoading) {
     return (
       <Layout.Content className={cn("flex items-center", WIDE_PAGE_GUTTER)}>
-        <div className={cn(WIDE_CONTAINER, "flex flex-col items-center pt-6 md:pt-8")}>
+        <div
+          className={cn(
+            WIDE_CONTAINER,
+            "flex flex-col items-center pt-6 md:pt-8",
+          )}
+        >
           <Card className="relative w-full overflow-hidden mb-12 border-none shadow-xl bg-muted/20">
             <div className="h-32 bg-muted/10" />
             <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6 px-8 pb-8 pt-16">
@@ -103,9 +105,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
     return (
       <Layout.Content className="flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <p className="text-muted-foreground">
-            사용자를 찾을 수 없습니다.
-          </p>
+          <p className="text-muted-foreground">사용자를 찾을 수 없습니다.</p>
           <Link href="/">
             <Button variant="outline">홈으로 돌아가기</Button>
           </Link>
@@ -120,7 +120,10 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
       className={cn("h-[calc(100dvh-60px)] items-center", WIDE_PAGE_GUTTER)}
     >
       <div
-        className={cn(WIDE_CONTAINER, "z-10 flex flex-col items-center pt-6 md:pt-8")}
+        className={cn(
+          WIDE_CONTAINER,
+          "z-10 flex flex-col items-center pt-6 md:pt-8",
+        )}
       >
         {/* 프로필 헤더 */}
         <ProfileHeader
@@ -141,7 +144,9 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           <TabsList className="mb-8 h-11 w-full max-w-md">
             <TabsTrigger value="images">생성한 이미지</TabsTrigger>
             <TabsTrigger value="comments">작성한 댓글</TabsTrigger>
-            {isOwnProfile && <TabsTrigger value="jobs">대기열 기록</TabsTrigger>}
+            {isOwnProfile && (
+              <TabsTrigger value="jobs">대기열 기록</TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="images" className="w-full pb-8">

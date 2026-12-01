@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
         message: "로그인이 완료되었습니다.",
         user,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     console.error("로그인 에러:", error);

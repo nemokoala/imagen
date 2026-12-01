@@ -81,9 +81,10 @@ export async function generateMetadata({
     // 고유한 title/description 생성
     const modelLabel = image.model || "AI";
     const pageTitle = `${truncatedPrompt} | ${modelLabel} 이미지 by ${creator}`;
-    const pageDescription = prompt.length > 100
-      ? `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${prompt.substring(0, 150)}..."`
-      : `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${prompt}"`;
+    const pageDescription =
+      prompt.length > 100
+        ? `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${prompt.substring(0, 150)}..."`
+        : `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${prompt}"`;
 
     return {
       title: pageTitle,

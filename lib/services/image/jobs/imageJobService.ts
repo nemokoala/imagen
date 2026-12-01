@@ -25,7 +25,10 @@ import {
   type EditJobInputs,
   type EditUploads,
 } from "./jobInputs";
-import { checkLocalModelHealth, getCachedLocalModelHealth } from "./localHealth";
+import {
+  checkLocalModelHealth,
+  getCachedLocalModelHealth,
+} from "./localHealth";
 import type { LocalRunResult } from "./localRunners";
 
 const positiveIntEnv = (name: string, fallback: number) => {
@@ -50,7 +53,10 @@ const REFUNDED_STATUSES = [
   ImageJobStatus.EXPIRED,
 ];
 
-const HISTORY_FILTER_STATUSES: Record<ImageJobHistoryFilter, ImageJobStatus[] | null> = {
+const HISTORY_FILTER_STATUSES: Record<
+  ImageJobHistoryFilter,
+  ImageJobStatus[] | null
+> = {
   all: null,
   active: ACTIVE_STATUSES,
   succeeded: [ImageJobStatus.SUCCEEDED],
@@ -58,8 +64,9 @@ const HISTORY_FILTER_STATUSES: Record<ImageJobHistoryFilter, ImageJobStatus[] | 
   canceled: [ImageJobStatus.CANCELED],
 };
 
-export const isImageJobHistoryFilter = (value: string): value is ImageJobHistoryFilter =>
-  value in HISTORY_FILTER_STATUSES;
+export const isImageJobHistoryFilter = (
+  value: string,
+): value is ImageJobHistoryFilter => value in HISTORY_FILTER_STATUSES;
 
 // size: 편집 결과는 원본 비율을 따라 ratio(가장 가까운 비율)와 실제 모양이 다를 수 있다.
 // 결과 화면 틀은 실제 크기로 잡아야 하므로 같이 내려준다.
@@ -185,7 +192,15 @@ interface CreateJobParams {
 
 /** 한도 확인 → 크레딧 선차감 → 작업 생성. 생성과 편집 접수가 함께 쓴다. */
 async function createJob(params: CreateJobParams): Promise<ImageJobDto> {
-  const { userId, kind, model, prompt, ratio, categorySlugs = [], inputs } = params;
+  const {
+    userId,
+    kind,
+    model,
+    prompt,
+    ratio,
+    categorySlugs = [],
+    inputs,
+  } = params;
 
   const [userActive, totalActive] = await Promise.all([
     prisma.imageJob.count({
@@ -210,7 +225,10 @@ async function createJob(params: CreateJobParams): Promise<ImageJobDto> {
 
   const settings = await creditSettingsService.getCreditSettings();
   const creditCost = settings[MODEL_CREDIT_SETTINGS[model].creditKey];
-  const serverOnline = await checkLocalModelHealth(model, ENQUEUE_HEALTH_MAX_AGE_MS);
+  const serverOnline = await checkLocalModelHealth(
+    model,
+    ENQUEUE_HEALTH_MAX_AGE_MS,
+  );
 
   // 크레딧을 먼저 잡아 둔다. 잔액 확인과 차감이 한 문장이라 동시 요청에도 음수가 되지 않는다.
   const job = await prisma.$transaction(async (tx) => {
@@ -324,7 +342,11 @@ export const imageJobService = {
   /** 프로필의 대기열 기록 탭: 내 요청 전체를 최신순으로, 상태별 개수·크레딧 합계와 함께 돌려준다. */
   async historyForUser(
     userId: number,
-    { page, limit, filter }: { page: number; limit: number; filter: ImageJobHistoryFilter },
+    {
+      page,
+      limit,
+      filter,
+    }: { page: number; limit: number; filter: ImageJobHistoryFilter },
   ): Promise<Omit<ImageJobHistoryResponse, "success">> {
     const statuses = HISTORY_FILTER_STATUSES[filter];
     const where: Prisma.ImageJobWhereInput = {
@@ -377,9 +399,15 @@ export const imageJobService = {
   },
 
   async cancel(userId: number, jobId: number): Promise<ImageJobDto> {
-    const job = await prisma.imageJob.findFirst({ where: { id: jobId, userId } });
+    const job = await prisma.imageJob.findFirst({
+      where: { id: jobId, userId },
+    });
     if (!job) {
-      throw new ApiError("작업을 찾을 수 없습니다.", 404, "IMAGE_JOB_NOT_FOUND");
+      throw new ApiError(
+        "작업을 찾을 수 없습니다.",
+        404,
+        "IMAGE_JOB_NOT_FOUND",
+      );
     }
 
     const canceled = await closeWithRefund(
@@ -458,7 +486,10 @@ export const imageJobService = {
   },
 
   async setExternalId(job: ImageJob, externalId: string): Promise<void> {
-    await prisma.imageJob.updateMany({ where: ownedBy(job), data: { externalId } });
+    await prisma.imageJob.updateMany({
+      where: ownedBy(job),
+      data: { externalId },
+    });
   },
 
   /** 이미지 저장과 작업 완료를 한 트랜잭션으로 묶어, 완료된 작업에 이미지가 없거나 이미지가 두 번 생기지 않게 한다. */
@@ -510,7 +541,9 @@ export const imageJobService = {
       await notify(
         job,
         NotificationType.GENERATION_DONE,
-        isEdit(job) ? "예약한 이미지 편집이 끝났어요." : "예약한 이미지가 완성됐어요.",
+        isEdit(job)
+          ? "예약한 이미지 편집이 끝났어요."
+          : "예약한 이미지가 완성됐어요.",
         image.id,
       );
     }
@@ -518,7 +551,12 @@ export const imageJobService = {
   },
 
   async failRunning(job: ImageJob, reason: string): Promise<void> {
-    const failed = await closeWithRefund(job, ownedBy(job), ImageJobStatus.FAILED, reason);
+    const failed = await closeWithRefund(
+      job,
+      ownedBy(job),
+      ImageJobStatus.FAILED,
+      reason,
+    );
     if (failed && job.notifyOnFinish) {
       await notify(
         job,

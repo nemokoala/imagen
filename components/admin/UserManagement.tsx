@@ -45,16 +45,19 @@ export function UserManagement() {
     setEditingUserId(null);
   }, []);
 
-  const handleSaveCredit = useCallback(async (userId: number, credits: number) => {
-    try {
-      await updateCreditMutation.mutateAsync({ userId, credits });
-      toast.success("크레딧이 수정되었습니다.");
-      setEditingUserId(null);
-    } catch (error) {
-      console.error(error);
-      toast.error("크레딧 수정에 실패했습니다.");
-    }
-  }, [updateCreditMutation]);
+  const handleSaveCredit = useCallback(
+    async (userId: number, credits: number) => {
+      try {
+        await updateCreditMutation.mutateAsync({ userId, credits });
+        toast.success("크레딧이 수정되었습니다.");
+        setEditingUserId(null);
+      } catch (error) {
+        console.error(error);
+        toast.error("크레딧 수정에 실패했습니다.");
+      }
+    },
+    [updateCreditMutation],
+  );
 
   const columns = useMemo<ColumnDef<User>[]>(
     () => [
@@ -136,7 +139,12 @@ export function UserManagement() {
         ),
       },
     ],
-    [editingUserId, handleSaveCredit, handleCancelEdit, updateCreditMutation.isPending],
+    [
+      editingUserId,
+      handleSaveCredit,
+      handleCancelEdit,
+      updateCreditMutation.isPending,
+    ],
   );
 
   if (error) {

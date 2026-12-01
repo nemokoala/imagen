@@ -1,7 +1,10 @@
 import { prisma } from "../prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { TranslateAndClassifyResult } from "./ollamaService";
-import { DEFAULT_GEMINI_MODEL, REMOVAL_FALLBACK_RULE } from "@/constants/llm.constants";
+import {
+  DEFAULT_GEMINI_MODEL,
+  REMOVAL_FALLBACK_RULE,
+} from "@/constants/llm.constants";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -114,10 +117,10 @@ Input: ${userPrompt}`;
   ): Promise<string> {
     const systemPrompt = `Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
 ${
-      masked
-        ? "The user painted a region of the image and the instruction applies only to that region."
-        : "The instruction applies to the whole image."
-    }
+  masked
+    ? "The user painted a region of the image and the instruction applies only to that region."
+    : "The instruction applies to the whole image."
+}
 Rules:
 - Describe the desired RESULT, not the act of editing. Never use the words edit, select, selected, region, area, mask or painted.
 - To delete, remove, erase or hide something, name what should be there instead. ${REMOVAL_FALLBACK_RULE}

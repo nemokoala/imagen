@@ -12,10 +12,7 @@ import { ProfileAvatar } from "@/components/auth/ProfileAvatar";
 import { useGetTopLikedImagesQuery } from "@/queries/image/queries";
 import { SHOWCASE_IMAGE_LIMIT } from "@/constants/image.constants";
 import { cn } from "@/lib/utils";
-import {
-  WIDE_CONTAINER,
-  WIDE_PAGE_BLEED,
-} from "@/constants/layout.constants";
+import { WIDE_CONTAINER, WIDE_PAGE_BLEED } from "@/constants/layout.constants";
 
 /** 캐러셀에서 돌아가며 보여줄 상위 이미지 수 */
 const SPOTLIGHT_COUNT = 10;
@@ -154,192 +151,196 @@ export function FeaturedSpotlight() {
       </div>
 
       <div className={WIDE_CONTAINER}>
-      <div className="mb-6 flex items-end justify-between gap-4 px-1">
-        <div>
-          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-primary" />
-            Top {count}
-          </span>
-          <h2
-            id="featured-heading"
-            className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl"
-          >
-            지금 가장 사랑받는 이미지
-          </h2>
-        </div>
-        {count > 1 && (
-          <div className="flex gap-2">
-            {[
-              { label: "이전 이미지", step: -1, Icon: ChevronLeft },
-              { label: "다음 이미지", step: 1, Icon: ChevronRight },
-            ].map(({ label, step, Icon }) => (
-              <Button
-                key={label}
-                type="button"
-                variant="secondary"
-                size="icon"
-                aria-label={label}
-                onClick={() => go(active + step)}
-                // 스포트라이트 배경 위에 뜨는 반투명 원이라 배경·테두리만 덮는다.
-                className="rounded-full bg-card/70 text-foreground shadow-none ring-1 ring-border backdrop-blur hover:bg-card"
-              >
-                <Icon className="size-4" />
-              </Button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onTouchStart={(e) => {
-          touchStartX.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
-        }}
-      >
-        {/* 카드 트랙: 보이지 않는 자리 표시 요소가 높이를 잡고, 카드는 그 위에 겹친다 */}
-        <div className={cn("relative", FAN_REVEAL_CLASS)}>
-          <div aria-hidden className={cn("invisible mx-auto", CARD_CLASS)} />
-          {spotlight.map((image, index) => {
-            const offset = offsetOf(index);
-            const isActive = offset === 0;
-            // 진입 지연은 처음(active 0) 자리 기준으로 고정한다. 넘길 때마다 지연이 바뀌면
-            // 이미 끝난 진입 애니메이션이 다시 돌 수 있다.
-            const fanInDistance = Math.min(
-              index,
-              count - index,
-              MAX_VISIBLE_DISTANCE,
-            );
-            return (
-              <Link
-                key={image.id}
-                href={`/image/${image.id}`}
-                prefetch={false}
-                onClick={(e) => handleCardClick(e, index)}
-                aria-label={isActive ? image.prompt : `${index + 1}위 이미지 보기`}
-                aria-current={isActive || undefined}
-                style={{
-                  ...cardStyle(offset),
-                  animationDelay: `${fanInDistance * FAN_IN_STAGGER_MS}ms`,
-                }}
-                className={cn(
-                  "absolute left-1/2 top-0 overflow-hidden rounded-3xl bg-background-plus shadow-2xl shadow-black/30 ring-1 ring-white/10 transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  CARD_CLASS,
-                  FAN_IN_CLASS,
-                  !isActive && "saturate-[0.75]",
-                  visibilityClass(Math.abs(offset)),
-                )}
-              >
-                <Image
-                  src={image.imageUrl}
-                  alt=""
-                  fill
-                  priority={index === 0}
-                  sizes="(max-width: 768px) 64vw, 340px"
-                  className={cn(
-                    "object-cover",
-                    isActive &&
-                      "motion-safe:animate-[spotlight-zoom_7s_ease-out_forwards]",
-                  )}
-                />
-                <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur-md">
-                  #{index + 1}
-                </span>
-                {/* 바깥 카드일수록 배경색으로 덮어 뒤로 물러나 보이게 한다 (투명하게 비치지 않음) */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-background transition-opacity duration-700"
-                  style={{
-                    opacity:
-                      CARD_VEIL[Math.min(Math.abs(offset), MAX_VISIBLE_DISTANCE)],
-                  }}
-                />
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* 캡션 */}
-        <div className="mx-auto mt-6 max-w-2xl px-4 text-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        <div className="mb-6 flex items-end justify-between gap-4 px-1">
+          <div>
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-primary" />
+              Top {count}
+            </span>
+            <h2
+              id="featured-heading"
+              className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl"
             >
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                No.{active + 1}
-              </span>
-              <Link
-                href={`/image/${current.id}`}
-                prefetch={false}
-                className="mt-1.5 block line-clamp-1 text-lg font-bold tracking-tight text-foreground hover:underline md:text-xl"
-              >
-                {current.prompt}
-              </Link>
-              <div className="mt-2 flex items-center justify-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-2">
-                  <ProfileAvatar
-                    profileImageUrl={current.user.profileImageUrl}
-                    nickname={current.user.nickname}
-                    size="icon"
-                  />
-                  <span className="font-medium text-foreground">
-                    {current.user.nickname}
-                  </span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <Heart className="size-4" />
-                  {current.likeCount}
-                </span>
-                <span className="flex items-center gap-1">
-                  <MessageCircle className="size-4" />
-                  {current.commentCount}
-                </span>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+              지금 가장 사랑받는 이미지
+            </h2>
+          </div>
+          {count > 1 && (
+            <div className="flex gap-2">
+              {[
+                { label: "이전 이미지", step: -1, Icon: ChevronLeft },
+                { label: "다음 이미지", step: 1, Icon: ChevronRight },
+              ].map(({ label, step, Icon }) => (
+                <Button
+                  key={label}
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  aria-label={label}
+                  onClick={() => go(active + step)}
+                  // 스포트라이트 배경 위에 뜨는 반투명 원이라 배경·테두리만 덮는다.
+                  className="rounded-full bg-card/70 text-foreground shadow-none ring-1 ring-border backdrop-blur hover:bg-card"
+                >
+                  <Icon className="size-4" />
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* 진행 점: 가운데 점의 막대가 다 차면 다음으로 넘어간다 */}
-        {count > 1 && (
-          <div className="mt-5 flex justify-center gap-1.5">
+        <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchStartX.current;
+            touchStartX.current = null;
+            if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+          }}
+        >
+          {/* 카드 트랙: 보이지 않는 자리 표시 요소가 높이를 잡고, 카드는 그 위에 겹친다 */}
+          <div className={cn("relative", FAN_REVEAL_CLASS)}>
+            <div aria-hidden className={cn("invisible mx-auto", CARD_CLASS)} />
             {spotlight.map((image, index) => {
-              const isActive = index === active;
+              const offset = offsetOf(index);
+              const isActive = offset === 0;
+              // 진입 지연은 처음(active 0) 자리 기준으로 고정한다. 넘길 때마다 지연이 바뀌면
+              // 이미 끝난 진입 애니메이션이 다시 돌 수 있다.
+              const fanInDistance = Math.min(
+                index,
+                count - index,
+                MAX_VISIBLE_DISTANCE,
+              );
               return (
-                <PlainButton
+                <Link
                   key={image.id}
-                  aria-label={`${index + 1}위로 이동`}
-                  onClick={() => go(index)}
+                  href={`/image/${image.id}`}
+                  prefetch={false}
+                  onClick={(e) => handleCardClick(e, index)}
+                  aria-label={
+                    isActive ? image.prompt : `${index + 1}위 이미지 보기`
+                  }
+                  aria-current={isActive || undefined}
+                  style={{
+                    ...cardStyle(offset),
+                    animationDelay: `${fanInDistance * FAN_IN_STAGGER_MS}ms`,
+                  }}
                   className={cn(
-                    "relative h-2 overflow-hidden rounded-full bg-foreground/20 transition-[width] duration-300",
-                    isActive ? "w-9" : "w-2 hover:bg-foreground/35",
+                    "absolute left-1/2 top-0 overflow-hidden rounded-3xl bg-background-plus shadow-2xl shadow-black/30 ring-1 ring-white/10 transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    CARD_CLASS,
+                    FAN_IN_CLASS,
+                    !isActive && "saturate-[0.75]",
+                    visibilityClass(Math.abs(offset)),
                   )}
                 >
-                  {isActive && (
-                    <span
-                      key={active}
-                      onAnimationEnd={() => go(active + 1)}
-                      className="absolute inset-0 origin-left scale-x-0 rounded-full bg-primary motion-safe:animate-[spotlight-progress_6s_linear_forwards]"
-                      style={{
-                        animationPlayState: isHovered ? "paused" : "running",
-                      }}
-                    />
-                  )}
-                </PlainButton>
+                  <Image
+                    src={image.imageUrl}
+                    alt=""
+                    fill
+                    priority={index === 0}
+                    sizes="(max-width: 768px) 64vw, 340px"
+                    className={cn(
+                      "object-cover",
+                      isActive &&
+                        "motion-safe:animate-[spotlight-zoom_7s_ease-out_forwards]",
+                    )}
+                  />
+                  <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur-md">
+                    #{index + 1}
+                  </span>
+                  {/* 바깥 카드일수록 배경색으로 덮어 뒤로 물러나 보이게 한다 (투명하게 비치지 않음) */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-background transition-opacity duration-700"
+                    style={{
+                      opacity:
+                        CARD_VEIL[
+                          Math.min(Math.abs(offset), MAX_VISIBLE_DISTANCE)
+                        ],
+                    }}
+                  />
+                </Link>
               );
             })}
           </div>
-        )}
-      </div>
+
+          {/* 캡션 */}
+          <div className="mx-auto mt-6 max-w-2xl px-4 text-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                  No.{active + 1}
+                </span>
+                <Link
+                  href={`/image/${current.id}`}
+                  prefetch={false}
+                  className="mt-1.5 block line-clamp-1 text-lg font-bold tracking-tight text-foreground hover:underline md:text-xl"
+                >
+                  {current.prompt}
+                </Link>
+                <div className="mt-2 flex items-center justify-center gap-4 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-2">
+                    <ProfileAvatar
+                      profileImageUrl={current.user.profileImageUrl}
+                      nickname={current.user.nickname}
+                      size="icon"
+                    />
+                    <span className="font-medium text-foreground">
+                      {current.user.nickname}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Heart className="size-4" />
+                    {current.likeCount}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <MessageCircle className="size-4" />
+                    {current.commentCount}
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* 진행 점: 가운데 점의 막대가 다 차면 다음으로 넘어간다 */}
+          {count > 1 && (
+            <div className="mt-5 flex justify-center gap-1.5">
+              {spotlight.map((image, index) => {
+                const isActive = index === active;
+                return (
+                  <PlainButton
+                    key={image.id}
+                    aria-label={`${index + 1}위로 이동`}
+                    onClick={() => go(index)}
+                    className={cn(
+                      "relative h-2 overflow-hidden rounded-full bg-foreground/20 transition-[width] duration-300",
+                      isActive ? "w-9" : "w-2 hover:bg-foreground/35",
+                    )}
+                  >
+                    {isActive && (
+                      <span
+                        key={active}
+                        onAnimationEnd={() => go(active + 1)}
+                        className="absolute inset-0 origin-left scale-x-0 rounded-full bg-primary motion-safe:animate-[spotlight-progress_6s_linear_forwards]"
+                        style={{
+                          animationPlayState: isHovered ? "paused" : "running",
+                        }}
+                      />
+                    )}
+                  </PlainButton>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

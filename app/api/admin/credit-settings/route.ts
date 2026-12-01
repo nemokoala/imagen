@@ -21,12 +21,10 @@ export async function PATCH(request: Request) {
     await checkAdminRole();
 
     const body = await request.json();
-    const updatedSettings = await creditSettingsService.updateCreditSettings(
-      body
-    );
+    const updatedSettings =
+      await creditSettingsService.updateCreditSettings(body);
     return NextResponse.json(updatedSettings);
   } catch (error) {
     return errorHandler(error);
   }
 }
-

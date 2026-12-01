@@ -72,7 +72,10 @@ export const authService = {
     }
   },
 
-  async register(data: CreateUserData, baseUrl: string): Promise<RegisterResult> {
+  async register(
+    data: CreateUserData,
+    baseUrl: string,
+  ): Promise<RegisterResult> {
     // 데이터 검증
     await this.validateRegisterData(data);
 

@@ -14,9 +14,9 @@ export const qwenImageService = {
       const vaes = nodes.VAELoader?.input?.required?.vae_name?.[0];
       return Boolean(
         nodes.TextEncodeQwenImage21 &&
-          models?.includes("qwen_image_2.1_int8_convrot.safetensors") &&
-          clips?.includes("qwen3vl_8b_int8_convrot.safetensors") &&
-          vaes?.includes("qwen_image_2.1_vae_bf16.safetensors"),
+        models?.includes("qwen_image_2.1_int8_convrot.safetensors") &&
+        clips?.includes("qwen3vl_8b_int8_convrot.safetensors") &&
+        vaes?.includes("qwen_image_2.1_vae_bf16.safetensors"),
       );
     } catch {
       return false;

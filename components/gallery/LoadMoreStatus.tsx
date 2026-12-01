@@ -67,9 +67,7 @@ export function LoadMoreStatus({
                 ? error.message
                 : "이미지를 불러오는데 실패했습니다."}
             </p>
-            <Button onClick={onRetry}>
-              다시 시도
-            </Button>
+            <Button onClick={onRetry}>다시 시도</Button>
           </div>
         ) : !hasNextPage && imagesLength > 0 ? (
           <div className="text-center text-sm text-muted-foreground">

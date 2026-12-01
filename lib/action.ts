@@ -1,6 +1,6 @@
-'use server';
+"use server";
 
-import { cookies } from 'next/headers';
+import { cookies } from "next/headers";
 
 export const getCookie = async (key: string) => {
   const cookieStore = await cookies();
@@ -23,7 +23,7 @@ export const setCookie = async (
     domain?: string;
     secure?: boolean;
     httpOnly?: boolean;
-    sameSite?: 'strict' | 'lax' | 'none';
+    sameSite?: "strict" | "lax" | "none";
   },
 ) => {
   const cookieStore = await cookies();

@@ -23,13 +23,19 @@ try {
 const filePath = input?.tool_input?.file_path;
 if (!filePath) process.exit(0);
 
-const rel = path.relative(projectDir, path.resolve(projectDir, filePath)).split(path.sep).join("/");
+const rel = path
+  .relative(projectDir, path.resolve(projectDir, filePath))
+  .split(path.sep)
+  .join("/");
 if (!/^(app|components)\/.+\.tsx?$/.test(rel)) process.exit(0);
 
 try {
   // 훅은 프로젝트 밖 경로에서 실행될 수 있어 패키지를 프로젝트 기준으로 찾는다.
-  const requireFromProject = createRequire(path.join(projectDir, "package.json"));
-  const load = (name) => import(pathToFileURL(requireFromProject.resolve(name)).href);
+  const requireFromProject = createRequire(
+    path.join(projectDir, "package.json"),
+  );
+  const load = (name) =>
+    import(pathToFileURL(requireFromProject.resolve(name)).href);
   const { ESLint } = await load("eslint");
   const tsParser = (await load("@typescript-eslint/parser")).default;
   const { designTokenRestrictions } = await import(
@@ -42,17 +48,29 @@ try {
     overrideConfig: [
       {
         files: ["**/*.{ts,tsx}"],
-        languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: true } } },
-        rules: { "no-restricted-syntax": ["error", ...designTokenRestrictions] },
+        languageOptions: {
+          parser: tsParser,
+          parserOptions: { ecmaFeatures: { jsx: true } },
+        },
+        rules: {
+          "no-restricted-syntax": ["error", ...designTokenRestrictions],
+        },
       },
     ],
   });
 
-  const [result] = await eslint.lintText(readFileSync(path.join(projectDir, rel), "utf8"), { filePath: rel });
-  const violations = (result?.messages ?? []).filter((m) => m.ruleId === "no-restricted-syntax");
+  const [result] = await eslint.lintText(
+    readFileSync(path.join(projectDir, rel), "utf8"),
+    { filePath: rel },
+  );
+  const violations = (result?.messages ?? []).filter(
+    (m) => m.ruleId === "no-restricted-syntax",
+  );
   if (violations.length === 0) process.exit(0);
 
-  const lines = violations.map((m) => `  ${rel}:${m.line}:${m.column} ${m.message}`);
+  const lines = violations.map(
+    (m) => `  ${rel}:${m.line}:${m.column} ${m.message}`,
+  );
   process.stderr.write(
     `디자인 토큰 규칙 위반 ${violations.length}건. 의미 토큰으로 고쳐라(docs/design-system.md).\n${lines.join("\n")}\n`,
   );

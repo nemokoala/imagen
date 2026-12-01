@@ -36,7 +36,9 @@ export async function checkLocalModelHealth(
   return healthy;
 }
 
-export function getCachedLocalModelHealth(model: LocalModel): boolean | undefined {
+export function getCachedLocalModelHealth(
+  model: LocalModel,
+): boolean | undefined {
   return cache.get(model)?.healthy;
 }
 

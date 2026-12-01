@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/errors/AppError";
 
 export async function PATCH(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     // 어드민 권한 확인
@@ -18,7 +18,7 @@ export async function PATCH(
       throw new ApiError(
         "유효하지 않은 사용자 ID입니다.",
         400,
-        "INVALID_USER_ID"
+        "INVALID_USER_ID",
       );
     }
 
@@ -33,7 +33,7 @@ export async function PATCH(
       throw new ApiError(
         "크레딧은 0 이상이어야 합니다.",
         400,
-        "INVALID_CREDITS"
+        "INVALID_CREDITS",
       );
     }
 

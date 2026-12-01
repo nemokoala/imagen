@@ -50,10 +50,7 @@ export const llmSettingsService = {
   },
 
   async updateLlmSettings(data: Partial<LlmSettings>): Promise<LlmSettings> {
-    if (
-      data.provider !== undefined &&
-      !isValidLlmProvider(data.provider)
-    ) {
+    if (data.provider !== undefined && !isValidLlmProvider(data.provider)) {
       throw new ApiError(
         `유효하지 않은 프로바이더입니다. (${LLM_PROVIDER_OPTIONS.map((option) => option.value).join(", ")})`,
         400,

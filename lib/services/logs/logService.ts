@@ -1,7 +1,7 @@
 const sendDiscordMessage = async (
   webhookUrl: string | undefined,
   message: string,
-  webhookType: "normal" | "error"
+  webhookType: "normal" | "error",
 ): Promise<boolean> => {
   const NODE_ENV = process.env.NODE_ENV || "unknown";
   const envVarName =
@@ -26,7 +26,7 @@ const sendDiscordMessage = async (
       const errorText = await response.text();
       console.error(
         `Discord ${webhookName} failed: ${response.status} ${response.statusText}`,
-        errorText
+        errorText,
       );
       return false;
     }
@@ -43,7 +43,7 @@ export const discordService = {
     return sendDiscordMessage(
       process.env.DISCORD_NORMAL_URL,
       message,
-      "normal"
+      "normal",
     );
   },
 

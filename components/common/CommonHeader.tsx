@@ -26,7 +26,11 @@ export const Header = () => {
 
   // 비로그인 상태에서 /generate 로 가면 프록시가 랜딩으로 돌려보내므로 로그인으로 바로 보낸다.
   const navItems = [
-    { href: "/explore", label: "갤러리", active: pathname === "/explore" || pathname.startsWith("/image/") },
+    {
+      href: "/explore",
+      label: "갤러리",
+      active: pathname === "/explore" || pathname.startsWith("/image/"),
+    },
     {
       href: isAuthenticated ? "/generate" : "/auth/login",
       label: "이미지 생성",
@@ -57,7 +61,10 @@ export const Header = () => {
           <Logo />
         </Link>
 
-        <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
+        <nav
+          aria-label="주요 메뉴"
+          className="hidden items-center gap-1 md:flex"
+        >
           {navItems.map((item) => (
             <Link
               key={item.label}
@@ -96,7 +103,12 @@ export const Header = () => {
         ) : (
           <div className="flex items-center gap-2">
             {/* 데스크톱은 상단 메뉴로, 모바일은 아이콘 버튼으로 생성 페이지에 들어간다 */}
-            <Button asChild size="icon" className="md:hidden" aria-label="이미지 생성">
+            <Button
+              asChild
+              size="icon"
+              className="md:hidden"
+              aria-label="이미지 생성"
+            >
               <Link href="/generate">
                 <Sparkles className="h-4 w-4" />
               </Link>

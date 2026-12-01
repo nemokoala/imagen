@@ -122,7 +122,10 @@ export const MODEL_RATIO_CONFIG: Record<Model, ModelRatioConfig> = {
 };
 
 /** 모델+ratio에 맞는 해상도 반환 (없으면 1024x1024 기본값) */
-export function getResolution(model: Model, ratio: ImageRatio): RatioResolution {
+export function getResolution(
+  model: Model,
+  ratio: ImageRatio,
+): RatioResolution {
   return (
     MODEL_RATIO_CONFIG[model]?.resolutions[ratio] ?? {
       width: 1024,

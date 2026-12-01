@@ -115,7 +115,9 @@ export const ModelSelect = ({
     if (!option.isHealthy) {
       return (
         <Badge variant="outline" className="text-xs">
-          <MiniDot tone={isLocalModel(option.model) ? "warning" : "destructive"} />
+          <MiniDot
+            tone={isLocalModel(option.model) ? "warning" : "destructive"}
+          />
           {isLocalModel(option.model) ? "오프라인 · 예약" : "오프라인"}
         </Badge>
       );
@@ -151,10 +153,14 @@ export const ModelSelect = ({
             {isHealthLoading || isCreditSettingsLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                <span className="text-muted-foreground">모델 설정 확인 중...</span>
+                <span className="text-muted-foreground">
+                  모델 설정 확인 중...
+                </span>
               </>
             ) : creditSettings && visibleOptions.length === 0 ? (
-              <span className="text-muted-foreground">사용 가능한 모델이 없습니다</span>
+              <span className="text-muted-foreground">
+                사용 가능한 모델이 없습니다
+              </span>
             ) : (
               <>
                 {getCreditText(model)}

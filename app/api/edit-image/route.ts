@@ -4,7 +4,10 @@ import { authService } from "@/lib/services/auth/authService";
 import { creditSettingsService } from "@/lib/services/admin/creditSettingsService";
 import { imageJobService } from "@/lib/services/image/jobs/imageJobService";
 import { imageJobWorker } from "@/lib/services/image/jobs/imageJobWorker";
-import type { EditImageMime, EditUpload } from "@/lib/services/image/jobs/jobInputs";
+import type {
+  EditImageMime,
+  EditUpload,
+} from "@/lib/services/image/jobs/jobInputs";
 import { Model } from "@/types/model.interfaces";
 import { MAX_REFERENCE_IMAGES } from "@/constants/model.constants";
 import { ApiError } from "@/lib/errors/AppError";
@@ -15,7 +18,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES: readonly EditImageMime[] = ["image/png", "image/jpeg", "image/webp"];
+const ALLOWED_IMAGE_TYPES: readonly EditImageMime[] = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+];
 
 async function readImage(
   value: FormDataEntryValue | null,
@@ -26,10 +33,18 @@ async function readImage(
     throw new ApiError("이미지 파일을 선택해주세요.", 400, "IMAGE_REQUIRED");
   }
   if (value.size > MAX_IMAGE_BYTES) {
-    throw new ApiError("이미지는 파일당 10MB 이하여야 합니다.", 400, "IMAGE_TOO_LARGE");
+    throw new ApiError(
+      "이미지는 파일당 10MB 이하여야 합니다.",
+      400,
+      "IMAGE_TOO_LARGE",
+    );
   }
   if (!ALLOWED_IMAGE_TYPES.includes(value.type as EditImageMime)) {
-    throw new ApiError("PNG, JPEG, WebP 이미지만 사용할 수 있습니다.", 400, "INVALID_IMAGE_TYPE");
+    throw new ApiError(
+      "PNG, JPEG, WebP 이미지만 사용할 수 있습니다.",
+      400,
+      "INVALID_IMAGE_TYPE",
+    );
   }
   return {
     data: Buffer.from(await value.arrayBuffer()),
@@ -55,7 +70,9 @@ export async function POST(req: NextRequest) {
     if (!source) {
       throw new ApiError("원본 이미지가 필요합니다.", 400, "IMAGE_REQUIRED");
     }
-    const referenceEntries = form.getAll("reference").filter((value) => value !== null);
+    const referenceEntries = form
+      .getAll("reference")
+      .filter((value) => value !== null);
     if (referenceEntries.length > MAX_REFERENCE_IMAGES) {
       throw new ApiError(
         `참고 이미지는 최대 ${MAX_REFERENCE_IMAGES}장까지 사용할 수 있습니다.`,
@@ -68,7 +85,11 @@ export async function POST(req: NextRequest) {
     ).filter((item) => item !== undefined);
     const mask = await readImage(form.get("mask"), false);
     if (mask && mask.mimeType !== "image/png") {
-      throw new ApiError("편집 영역 마스크는 PNG여야 합니다.", 400, "INVALID_MASK_TYPE");
+      throw new ApiError(
+        "편집 영역 마스크는 PNG여야 합니다.",
+        400,
+        "INVALID_MASK_TYPE",
+      );
     }
 
     // <image1>은 원본이므로 참고 이미지는 <image2>부터 번호가 붙는다.

@@ -160,7 +160,8 @@ export function LlmSettingsComponent() {
     }
   };
 
-  if (error) return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+  if (error)
+    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
 
   // 읽기 상태에서도 편집 때와 같은 컨트롤을 잠가서 그린다.
   // 글자로 바꿔 그리면 Select·입력칸 높이만큼 줄 높이가 달라져 수정을 누를 때마다 화면이 밀린다.
@@ -253,7 +254,10 @@ export function LlmSettingsComponent() {
                 }
                 disabled={locked}
               >
-                <SelectTrigger className={cn("w-full", locked && LOCKED_FIELD_CLASS)} aria-label="프로바이더">
+                <SelectTrigger
+                  className={cn("w-full", locked && LOCKED_FIELD_CLASS)}
+                  aria-label="프로바이더"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -274,11 +278,17 @@ export function LlmSettingsComponent() {
                 <Select
                   value={currentGeminiModel}
                   onValueChange={(value) =>
-                    setEditingValues((prev) => ({ ...prev, geminiModel: value }))
+                    setEditingValues((prev) => ({
+                      ...prev,
+                      geminiModel: value,
+                    }))
                   }
                   disabled={locked}
                 >
-                  <SelectTrigger className={cn("w-full", locked && LOCKED_FIELD_CLASS)} aria-label="Gemini 모델">
+                  <SelectTrigger
+                    className={cn("w-full", locked && LOCKED_FIELD_CLASS)}
+                    aria-label="Gemini 모델"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -312,7 +322,10 @@ export function LlmSettingsComponent() {
                     }}
                     disabled={locked}
                   >
-                    <SelectTrigger className={cn("w-full", locked && LOCKED_FIELD_CLASS)} aria-label="Ollama 모델">
+                    <SelectTrigger
+                      className={cn("w-full", locked && LOCKED_FIELD_CLASS)}
+                      aria-label="Ollama 모델"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

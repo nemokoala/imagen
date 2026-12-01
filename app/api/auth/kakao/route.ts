@@ -8,13 +8,13 @@ export async function GET(_req: NextRequest) {
     if (!kakaoClientId || !kakaoRedirectUri) {
       return NextResponse.json(
         { error: "카카오 OAuth 설정이 완료되지 않았습니다." },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
     // 카카오 OAuth 인증 URL 생성
     const kakaoAuthUrl = `https://kauth.kakao.com/oauth/authorize?client_id=${kakaoClientId}&redirect_uri=${encodeURIComponent(
-      kakaoRedirectUri
+      kakaoRedirectUri,
     )}&response_type=code`;
 
     // 카카오 인증 페이지로 리다이렉트
@@ -23,7 +23,7 @@ export async function GET(_req: NextRequest) {
     console.error("카카오 로그인 시작 오류:", error);
     return NextResponse.json(
       { error: "카카오 로그인을 시작할 수 없습니다." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

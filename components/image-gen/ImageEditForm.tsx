@@ -16,7 +16,10 @@ import { Button } from "@/components/ui/button";
 import { FileInput } from "@/components/ui/file-input";
 import { PlainButton } from "@/components/ui/plain-button";
 import { Textarea } from "@/components/ui/textarea";
-import { MaskCanvas, type MaskCanvasHandle } from "@/components/image-gen/MaskCanvas";
+import {
+  MaskCanvas,
+  type MaskCanvasHandle,
+} from "@/components/image-gen/MaskCanvas";
 import { useGetPromptTranslationQuery } from "@/queries/admin/llmSettings";
 import { MAX_REFERENCE_IMAGES } from "@/constants/model.constants";
 import { toast } from "sonner";
@@ -39,7 +42,6 @@ interface ImageEditFormProps {
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
-
 
 interface ReferenceImage {
   file: File;
@@ -108,11 +110,15 @@ export function ImageEditForm({
 
   const pasteFromClipboard = async (isReference: boolean) => {
     if (isReference && references.length >= MAX_REFERENCE_IMAGES) {
-      toast.error(`참고 이미지는 최대 ${MAX_REFERENCE_IMAGES}장까지 추가할 수 있습니다.`);
+      toast.error(
+        `참고 이미지는 최대 ${MAX_REFERENCE_IMAGES}장까지 추가할 수 있습니다.`,
+      );
       return;
     }
     if (!navigator.clipboard?.read) {
-      toast.error("이 브라우저에서는 클립보드 이미지 읽기를 지원하지 않습니다.");
+      toast.error(
+        "이 브라우저에서는 클립보드 이미지 읽기를 지원하지 않습니다.",
+      );
       return;
     }
 
@@ -132,7 +138,9 @@ export function ImageEditForm({
       }
       toast.error("클립보드에 PNG, JPEG 또는 WebP 이미지가 없습니다.");
     } catch {
-      toast.error("클립보드 이미지를 읽지 못했습니다. 브라우저 권한을 확인해주세요.");
+      toast.error(
+        "클립보드 이미지를 읽지 못했습니다. 브라우저 권한을 확인해주세요.",
+      );
     }
   };
 
@@ -179,7 +187,9 @@ export function ImageEditForm({
       }).catch(() => null);
       if (!preview) continue;
       setReferences((prev) =>
-        prev.length >= MAX_REFERENCE_IMAGES ? prev : [...prev, { file, preview }],
+        prev.length >= MAX_REFERENCE_IMAGES
+          ? prev
+          : [...prev, { file, preview }],
       );
     }
   };
@@ -187,7 +197,11 @@ export function ImageEditForm({
   const sectionLabel = (text: string, hint?: string) => (
     <span className="text-sm font-medium text-subtitle">
       {text}
-      {hint && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{hint}</span>}
+      {hint && (
+        <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+          {hint}
+        </span>
+      )}
     </span>
   );
 
@@ -260,7 +274,10 @@ export function ImageEditForm({
           {references.length > 0 && (
             <>
               <div className="flex items-center justify-between gap-2">
-                {sectionLabel("참고 이미지", `${references.length}/${MAX_REFERENCE_IMAGES}`)}
+                {sectionLabel(
+                  "참고 이미지",
+                  `${references.length}/${MAX_REFERENCE_IMAGES}`,
+                )}
                 <Button
                   type="button"
                   size="sm"
@@ -296,7 +313,9 @@ export function ImageEditForm({
                       disabled={isPending}
                       aria-label={`참고 이미지 ${index + 2} 제거`}
                       onClick={() =>
-                        setReferences((prev) => prev.filter((_, i) => i !== index))
+                        setReferences((prev) =>
+                          prev.filter((_, i) => i !== index),
+                        )
                       }
                     >
                       <X className="h-4 w-4" />
@@ -330,7 +349,10 @@ export function ImageEditForm({
 
         {/* 편집 지시문 */}
         <section className="space-y-2">
-          <label htmlFor="edit-prompt" className="block text-sm font-medium text-subtitle">
+          <label
+            htmlFor="edit-prompt"
+            className="block text-sm font-medium text-subtitle"
+          >
             편집 지시문
           </label>
           <Textarea
@@ -354,7 +376,9 @@ export function ImageEditForm({
             disabled={isPending}
           />
           {recommendEnglish && (
-            <p className="text-xs text-muted-foreground">영어로 적으면 더 잘 따라요.</p>
+            <p className="text-xs text-muted-foreground">
+              영어로 적으면 더 잘 따라요.
+            </p>
           )}
         </section>
       </div>
@@ -374,10 +398,17 @@ export function ImageEditForm({
           className="h-11 w-full text-base font-semibold"
         >
           {isPending ? (
-            <><Loader2 className="h-4 w-4 animate-spin" />편집 중...</>
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              편집 중...
+            </>
           ) : (
             <>
-              {isOffline ? <Clock className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+              {isOffline ? (
+                <Clock className="h-4 w-4" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
               {isOffline ? "대기열에 추가" : "이미지 편집"}
               {creditCost !== undefined && (
                 <span className="text-sm font-normal opacity-80">

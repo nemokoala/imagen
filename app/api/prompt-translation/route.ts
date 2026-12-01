@@ -11,7 +11,9 @@ export interface PromptTranslationSettings {
 export async function GET() {
   try {
     const { translateEnabled } = await llmSettingsService.getLlmSettings();
-    return NextResponse.json({ translateEnabled } satisfies PromptTranslationSettings);
+    return NextResponse.json({
+      translateEnabled,
+    } satisfies PromptTranslationSettings);
   } catch (error) {
     return errorHandler(error);
   }

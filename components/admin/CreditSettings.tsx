@@ -57,7 +57,9 @@ function ModelEnabledCell({
               onChange(next);
             }}
           />
-          <span className={checked ? "text-foreground" : "text-muted-foreground"}>
+          <span
+            className={checked ? "text-foreground" : "text-muted-foreground"}
+          >
             {checked ? "사용" : "중지"}
           </span>
         </label>

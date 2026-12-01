@@ -98,9 +98,7 @@ function buildVerificationEmailText({
 }
 
 export const mailService = {
-  async sendVerificationEmail(
-    input: VerificationEmailInput,
-  ): Promise<void> {
+  async sendVerificationEmail(input: VerificationEmailInput): Promise<void> {
     if (!hasMailConfig()) {
       throw new ApiError(
         "메일 서버 설정이 완료되지 않았습니다.",

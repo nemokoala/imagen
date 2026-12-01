@@ -11,7 +11,7 @@ export const fetchCache = "force-no-store";
 // 댓글 수정
 export async function PUT(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; commentId: string }> }
+  { params }: { params: Promise<{ id: string; commentId: string }> },
 ) {
   try {
     const cookieStore = await cookies();
@@ -23,7 +23,7 @@ export async function PUT(
     const updatedComment = await commentService.updateComment(
       commentId,
       userId,
-      { content }
+      { content },
     );
 
     return NextResponse.json({
@@ -40,7 +40,7 @@ export async function PUT(
 // 댓글 삭제
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; commentId: string }> }
+  { params }: { params: Promise<{ id: string; commentId: string }> },
 ) {
   try {
     const cookieStore = await cookies();

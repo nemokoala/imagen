@@ -1,6 +1,9 @@
 import { prisma } from "../prisma";
 import { ApiError } from "@/lib/errors/AppError";
-import { DEFAULT_OLLAMA_MODEL, REMOVAL_FALLBACK_RULE } from "@/constants/llm.constants";
+import {
+  DEFAULT_OLLAMA_MODEL,
+  REMOVAL_FALLBACK_RULE,
+} from "@/constants/llm.constants";
 
 export interface TranslateAndClassifyResult {
   prompt: string;
@@ -48,19 +51,16 @@ export const ollamaService = {
     const timeoutId = setTimeout(() => controller.abort(), 60000); // 60초 타임아웃
 
     try {
-      const response = await fetch(
-        `${getOllamaApiUrl()}/api/generate`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model,
-            prompt: systemPrompt,
-            stream: false,
-          }),
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: systemPrompt,
+          stream: false,
+        }),
+        signal: controller.signal,
+      });
       clearTimeout(timeoutId);
 
       if (!response.ok) {
@@ -110,10 +110,10 @@ export const ollamaService = {
     const systemPrompt = `
 Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
 ${
-      masked
-        ? "The user painted a region of the image and the instruction applies only to that region."
-        : "The instruction applies to the whole image."
-    }
+  masked
+    ? "The user painted a region of the image and the instruction applies only to that region."
+    : "The instruction applies to the whole image."
+}
 
 Rules:
 - Describe the desired RESULT, not the act of editing. Never use the words edit, select, selected, region, area, mask or painted.
@@ -151,7 +151,8 @@ ${userPrompt}
 
       try {
         const parsed = JSON.parse(jsonMatch[0]);
-        return typeof parsed.instruction === "string" && parsed.instruction.trim()
+        return typeof parsed.instruction === "string" &&
+          parsed.instruction.trim()
           ? parsed.instruction.trim()
           : userPrompt;
       } catch (parseError) {
@@ -214,19 +215,16 @@ ${userPrompt}
     const timeoutId = setTimeout(() => controller.abort(), 60000); // 60초 타임아웃
 
     try {
-      const response = await fetch(
-        `${getOllamaApiUrl()}/api/generate`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model,
-            prompt: systemPrompt,
-            stream: false,
-          }),
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: systemPrompt,
+          stream: false,
+        }),
+        signal: controller.signal,
+      });
       clearTimeout(timeoutId);
 
       if (!response.ok) {
@@ -283,12 +281,9 @@ ${userPrompt}
 
   async healthCheck(): Promise<boolean> {
     try {
-      const response = await fetch(
-        getOllamaApiUrl(),
-        {
-          signal: AbortSignal.timeout(1000),
-        },
-      );
+      const response = await fetch(getOllamaApiUrl(), {
+        signal: AbortSignal.timeout(1000),
+      });
 
       if (!response.ok) {
         throw new ApiError(

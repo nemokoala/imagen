@@ -11,7 +11,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Sparkles, Download, Eye, Maximize2, Clock } from "lucide-react";
+import {
+  Loader2,
+  Sparkles,
+  Download,
+  Eye,
+  Maximize2,
+  Clock,
+} from "lucide-react";
 import Image from "next/image";
 import { Layout } from "@/components/layout/Layout";
 import { useGenerateImageMutation } from "@/queries/image/mutations";
@@ -55,10 +62,7 @@ import {
   useEnqueueImageJobMutation,
   useImageJobsQuery,
 } from "@/queries/image/jobs";
-import {
-  WIDE_CONTAINER,
-  WIDE_PAGE_GUTTER,
-} from "@/constants/layout.constants";
+import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -168,28 +172,39 @@ export default function ImageGenPage() {
     setPrompt(prompt);
   };
 
-  const showResult = useCallback((
-    result: { imageUrl: string; id: number; ratio?: ImageRatio; size?: string },
-    mode: "generate" | "edit",
-  ) => {
-    const resultRatio = result.ratio ?? ratio;
-    setImageUrl(result.imageUrl);
-    setImageId(result.id);
-    setDisplayRatio(resultRatio);
-    setDisplayAspect(parseAspectRatio(result.size, RATIO_VALUE[resultRatio]));
-    toast.success(mode === "edit" ? "이미지 편집 완료!" : "이미지 생성 완료!", {
-      description:
-        mode === "edit"
-          ? "편집한 이미지가 갤러리에 저장됐습니다."
-          : "AI가 이미지를 생성했습니다.",
-    });
-    recommendPromptRef.current?.refresh(); // 추천 프롬프트 새로고침
-    resultImageRef.current?.scrollIntoView({ behavior: "smooth" });
-    queryClient.invalidateQueries({ queryKey: ["credit"] });
-    queryClient.removeQueries({ queryKey: ["galleryImagesInfinite"] });
-    queryClient.removeQueries({ queryKey: ["userImagesInfinite"] });
-    setScrollPos(0);
-  }, [ratio, queryClient, setScrollPos]);
+  const showResult = useCallback(
+    (
+      result: {
+        imageUrl: string;
+        id: number;
+        ratio?: ImageRatio;
+        size?: string;
+      },
+      mode: "generate" | "edit",
+    ) => {
+      const resultRatio = result.ratio ?? ratio;
+      setImageUrl(result.imageUrl);
+      setImageId(result.id);
+      setDisplayRatio(resultRatio);
+      setDisplayAspect(parseAspectRatio(result.size, RATIO_VALUE[resultRatio]));
+      toast.success(
+        mode === "edit" ? "이미지 편집 완료!" : "이미지 생성 완료!",
+        {
+          description:
+            mode === "edit"
+              ? "편집한 이미지가 갤러리에 저장됐습니다."
+              : "AI가 이미지를 생성했습니다.",
+        },
+      );
+      recommendPromptRef.current?.refresh(); // 추천 프롬프트 새로고침
+      resultImageRef.current?.scrollIntoView({ behavior: "smooth" });
+      queryClient.invalidateQueries({ queryKey: ["credit"] });
+      queryClient.removeQueries({ queryKey: ["galleryImagesInfinite"] });
+      queryClient.removeQueries({ queryKey: ["userImagesInfinite"] });
+      setScrollPos(0);
+    },
+    [ratio, queryClient, setScrollPos],
+  );
 
   const { mutate: generateImage, isPending: isMutationPending } =
     useGenerateImageMutation(
@@ -256,7 +271,9 @@ export default function ImageGenPage() {
       setTrackedJobId(null);
       toast.error(
         trackedJob.error ??
-          (mode === "edit" ? "이미지를 편집하지 못했습니다." : "이미지를 생성하지 못했습니다."),
+          (mode === "edit"
+            ? "이미지를 편집하지 못했습니다."
+            : "이미지를 생성하지 못했습니다."),
         {
           description: `${trackedJob.creditCost} 크레딧을 돌려드렸어요.`,
         },
@@ -352,7 +369,10 @@ export default function ImageGenPage() {
   }, [prompt, selectedCategories]);
 
   const isPending =
-    isMutationPending || isEnqueuing || isEnqueuingEdit || trackedJobId !== null;
+    isMutationPending ||
+    isEnqueuing ||
+    isEnqueuingEdit ||
+    trackedJobId !== null;
   const handleImageEdit = (form: FormData) =>
     enqueueAndTrack("edit", () => enqueueEditJob(form));
   const isGenerateDisabled =
@@ -404,7 +424,9 @@ export default function ImageGenPage() {
       : "미리보기";
 
   return (
-    <Layout.Content className={cn("py-4 md:py-6 lg:overflow-hidden", WIDE_PAGE_GUTTER)}>
+    <Layout.Content
+      className={cn("py-4 md:py-6 lg:overflow-hidden", WIDE_PAGE_GUTTER)}
+    >
       <div
         className={cn(
           WIDE_CONTAINER,
@@ -432,7 +454,9 @@ export default function ImageGenPage() {
 
           <Tabs
             value={activeTab}
-            onValueChange={(value) => setActiveTab(value as "generate" | "edit")}
+            onValueChange={(value) =>
+              setActiveTab(value as "generate" | "edit")
+            }
             className="flex min-h-0 flex-1 flex-col gap-0"
           >
             <div className="px-5 pt-4">
@@ -446,7 +470,10 @@ export default function ImageGenPage() {
               </TabsList>
             </div>
 
-            <TabsContent value="generate" className="mt-0 flex min-h-0 flex-col">
+            <TabsContent
+              value="generate"
+              className="mt-0 flex min-h-0 flex-col"
+            >
               <div className="space-y-6 px-5 py-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <div className="space-y-3">
                   <label
@@ -641,7 +668,9 @@ export default function ImageGenPage() {
               >
                 <Image
                   src={imageUrl}
-                  alt={resultMode === "edit" ? "편집된 이미지" : "생성된 이미지"}
+                  alt={
+                    resultMode === "edit" ? "편집된 이미지" : "생성된 이미지"
+                  }
                   fill
                   className={
                     resultMode === "edit" ? "object-contain" : "object-cover"

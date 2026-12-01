@@ -19,8 +19,7 @@ export const CREDIT_MODEL_ENABLED_KEYS = [
 ] as const;
 
 export type CreditModelKey = (typeof CREDIT_MODEL_KEYS)[number];
-export type CreditModelEnabledKey =
-  (typeof CREDIT_MODEL_ENABLED_KEYS)[number];
+export type CreditModelEnabledKey = (typeof CREDIT_MODEL_ENABLED_KEYS)[number];
 
 export type CreditSettingsShape = Record<CreditModelKey, number> &
   Record<CreditModelEnabledKey, boolean>;
@@ -93,14 +92,15 @@ export const CREDIT_MODEL_SETTING_OPTIONS: CreditModelSettingOption[] = [
   },
 ];
 
-export const MODEL_CREDIT_SETTINGS =
-  CREDIT_MODEL_SETTING_OPTIONS.reduce<Record<Model, CreditModelSettingOption>>(
-    (acc, option) => {
-      acc[option.model] = option;
-      return acc;
-    },
-    {} as Record<Model, CreditModelSettingOption>,
-  );
+export const MODEL_CREDIT_SETTINGS = CREDIT_MODEL_SETTING_OPTIONS.reduce<
+  Record<Model, CreditModelSettingOption>
+>(
+  (acc, option) => {
+    acc[option.model] = option;
+    return acc;
+  },
+  {} as Record<Model, CreditModelSettingOption>,
+);
 
 export const creditConstants = {
   DALL_E_3: DEFAULT_CREDIT_SETTINGS.dallE3,

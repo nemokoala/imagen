@@ -24,7 +24,7 @@ interface ModalContextType {
       cancelText?: string;
     },
     confirmAction?: VoidFunction,
-    closeAction?: VoidFunction
+    closeAction?: VoidFunction,
   ) => void;
 }
 
@@ -64,7 +64,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
       cancelText?: string;
     },
     confirmAction?: VoidFunction,
-    closeAction?: VoidFunction
+    closeAction?: VoidFunction,
   ) => {
     setModalContent({
       ...modalContent,

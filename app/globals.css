@@ -256,14 +256,19 @@ html [data-sonner-toaster] {
   letter-spacing: -0.01em;
 }
 
-[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-description] {
   color: var(--muted-foreground);
 }
 
 /* X 버튼: 기본(왼쪽 위 모서리 걸침)은 overflow: hidden에 잘리므로
    토스트 안쪽 오른쪽 중앙으로 이동 + 고스트 스타일.
    html 프리픽스: sonner의 다크 테마 규칙([data-sonner-theme="dark"])보다 우선 */
-html [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+html
+  [data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-close-button] {
   position: absolute;
   left: auto;
   right: 8px;

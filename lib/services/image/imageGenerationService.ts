@@ -385,7 +385,11 @@ export const imageGenerationService = {
     await thumbnailService
       .create(imageBuffer, thumbnailService.thumbnailPathOf(filePath))
       .catch((error) =>
-        console.error("썸네일 생성 실패(첫 요청 때 다시 만든다):", filePath, error),
+        console.error(
+          "썸네일 생성 실패(첫 요청 때 다시 만든다):",
+          filePath,
+          error,
+        ),
       );
     // API 라우트를 통한 접근 경로 반환
     return `/api/uploads/images/${userId}/${fileName}`;

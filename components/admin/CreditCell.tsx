@@ -96,7 +96,12 @@ function CreditEditor({
         min="0"
         autoFocus
       />
-      <Button type="submit" size="icon-sm" aria-label="저장" disabled={isPending}>
+      <Button
+        type="submit"
+        size="icon-sm"
+        aria-label="저장"
+        disabled={isPending}
+      >
         {isPending ? <Loader2 className="animate-spin" /> : <Check />}
       </Button>
       <Button

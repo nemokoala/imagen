@@ -181,7 +181,10 @@ export function NotificationPopover() {
                               {notification.message.split("님")[0]}
                             </span>
                             님이{" "}
-                            {notification.message.split("님").slice(1).join("님")}
+                            {notification.message
+                              .split("님")
+                              .slice(1)
+                              .join("님")}
                           </span>
                         ) : (
                           <span className="text-foreground">

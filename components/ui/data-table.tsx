@@ -93,8 +93,12 @@ export function DataTable<TData, TValue>({
                           )}
                           <span className="flex w-4 flex-shrink-0 items-center justify-center">
                             {{
-                              asc: <ArrowUp className="w-3 h-3 text-foreground" />,
-                              desc: <ArrowDown className="w-3 h-3 text-foreground" />,
+                              asc: (
+                                <ArrowUp className="w-3 h-3 text-foreground" />
+                              ),
+                              desc: (
+                                <ArrowDown className="w-3 h-3 text-foreground" />
+                              ),
                             }[header.column.getIsSorted() as string] ?? (
                               <ArrowUpDown className="w-3 h-3 opacity-0 transition-opacity group-hover:opacity-50 group-focus-within:opacity-50" />
                             )}

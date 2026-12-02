@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/providers/ThemeProvider";
 import AuthProvider from "@/providers/AuthProviders";
 import { ModalProvider } from "@/providers/ModalProvider";
 import { NotificationProvider } from "@/providers/NotificationProvider";
+import { AttendanceChecker } from "@/components/attendance/AttendanceChecker";
 import { Suspense } from "react";
 import { defaultMetadata } from "@/lib/metadata";
 import { StructuredData } from "@/components/seo/StructuredData";
@@ -47,6 +48,7 @@ export default function RootLayout({
           <QueryProviders>
             <AuthProvider>
               <ModalProvider>
+                <AttendanceChecker />
                 <NotificationProvider>
                   <Suspense fallback={null}>
                     <Header />

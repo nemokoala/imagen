@@ -12,6 +12,9 @@ interface ModalContextType {
     cancelable: boolean;
     confirmText?: string;
     cancelText?: string;
+    // CommonModal 기본 w-fit은 fixed + left-1/2 배치에서 shrink-to-fit 폭이 화면 절반으로 제한되므로,
+    // 넓은 콘텐츠가 잘리지 않도록 다이얼로그에 정해진 폭을 넘길 때 사용한다.
+    className?: string;
   };
   confirmActionRef: React.RefObject<VoidFunction>;
   closeActionRef: React.RefObject<VoidFunction>;
@@ -22,6 +25,7 @@ interface ModalContextType {
       cancelable?: boolean;
       confirmText?: string;
       cancelText?: string;
+      className?: string;
     },
     confirmAction?: VoidFunction,
     closeAction?: VoidFunction,
@@ -45,6 +49,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
     cancelable: boolean;
     confirmText?: string;
     cancelText?: string;
+    className?: string;
   }>({
     title: "",
     content: null as React.ReactNode,
@@ -62,6 +67,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
       cancelable?: boolean;
       confirmText?: string;
       cancelText?: string;
+      className?: string;
     },
     confirmAction?: VoidFunction,
     closeAction?: VoidFunction,

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { useModal } from "@/providers/ModalProvider";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
@@ -42,7 +43,10 @@ export const CommonModal = () => {
       }}
     >
       <DialogContent
-        className="w-fit max-w-screen-sm bg-popover rounded-[20px] p-6 px-8 gap-1.5 z-[999]"
+        className={cn(
+          "w-fit max-w-screen-sm bg-popover rounded-[20px] p-6 px-8 gap-1.5 z-[999]",
+          modalContent.className,
+        )}
         aria-describedby={undefined}
       >
         <DialogHeader>

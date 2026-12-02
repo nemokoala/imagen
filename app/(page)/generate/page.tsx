@@ -25,6 +25,7 @@ import { useGenerateImageMutation } from "@/queries/image/mutations";
 import { useLocalModelHealthQuery } from "@/queries/image/queries";
 import { ModelSelect } from "@/components/image-gen/ModelSelect";
 import { CreditDisplay } from "@/components/image-gen/CreditDisplay";
+import { AttendanceChip } from "@/components/attendance/AttendanceChip";
 import { useGetUserCredit } from "@/queries/auth/queries";
 import { useGetCreditSettingsQuery } from "@/queries/admin/creditSettings";
 import { useQueryClient } from "@tanstack/react-query";
@@ -449,7 +450,10 @@ export default function ImageGenPage() {
                 프롬프트를 쓰고 모델과 비율을 골라주세요
               </p>
             </div>
-            <CreditDisplay credit={credit ?? 0} isLoading={isCreditLoading} />
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              <CreditDisplay credit={credit ?? 0} isLoading={isCreditLoading} />
+              <AttendanceChip />
+            </div>
           </div>
 
           <Tabs

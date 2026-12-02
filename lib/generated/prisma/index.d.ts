@@ -73,6 +73,16 @@ export type Category = $Result.DefaultSelection<Prisma.$CategoryPayload>
  * 
  */
 export type Notification = $Result.DefaultSelection<Prisma.$NotificationPayload>
+/**
+ * Model AttendanceSettings
+ * 
+ */
+export type AttendanceSettings = $Result.DefaultSelection<Prisma.$AttendanceSettingsPayload>
+/**
+ * Model AttendanceCheckIn
+ * 
+ */
+export type AttendanceCheckIn = $Result.DefaultSelection<Prisma.$AttendanceCheckInPayload>
 
 /**
  * Enums
@@ -389,6 +399,26 @@ export class PrismaClient<
     * ```
     */
   get notification(): Prisma.NotificationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.attendanceSettings`: Exposes CRUD operations for the **AttendanceSettings** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AttendanceSettings
+    * const attendanceSettings = await prisma.attendanceSettings.findMany()
+    * ```
+    */
+  get attendanceSettings(): Prisma.AttendanceSettingsDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.attendanceCheckIn`: Exposes CRUD operations for the **AttendanceCheckIn** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AttendanceCheckIns
+    * const attendanceCheckIns = await prisma.attendanceCheckIn.findMany()
+    * ```
+    */
+  get attendanceCheckIn(): Prisma.AttendanceCheckInDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -840,7 +870,9 @@ export namespace Prisma {
     CreditSettings: 'CreditSettings',
     LlmSettings: 'LlmSettings',
     Category: 'Category',
-    Notification: 'Notification'
+    Notification: 'Notification',
+    AttendanceSettings: 'AttendanceSettings',
+    AttendanceCheckIn: 'AttendanceCheckIn'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -859,7 +891,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "emailVerificationToken" | "refreshToken" | "loginAttempt" | "generatedImage" | "imageJob" | "imageLike" | "imageComment" | "creditSettings" | "llmSettings" | "category" | "notification"
+      modelProps: "user" | "emailVerificationToken" | "refreshToken" | "loginAttempt" | "generatedImage" | "imageJob" | "imageLike" | "imageComment" | "creditSettings" | "llmSettings" | "category" | "notification" | "attendanceSettings" | "attendanceCheckIn"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1655,6 +1687,138 @@ export namespace Prisma {
           }
         }
       }
+      AttendanceSettings: {
+        payload: Prisma.$AttendanceSettingsPayload<ExtArgs>
+        fields: Prisma.AttendanceSettingsFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AttendanceSettingsFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AttendanceSettingsFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>
+          }
+          findFirst: {
+            args: Prisma.AttendanceSettingsFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AttendanceSettingsFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>
+          }
+          findMany: {
+            args: Prisma.AttendanceSettingsFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>[]
+          }
+          create: {
+            args: Prisma.AttendanceSettingsCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>
+          }
+          createMany: {
+            args: Prisma.AttendanceSettingsCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.AttendanceSettingsDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>
+          }
+          update: {
+            args: Prisma.AttendanceSettingsUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>
+          }
+          deleteMany: {
+            args: Prisma.AttendanceSettingsDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AttendanceSettingsUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AttendanceSettingsUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSettingsPayload>
+          }
+          aggregate: {
+            args: Prisma.AttendanceSettingsAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAttendanceSettings>
+          }
+          groupBy: {
+            args: Prisma.AttendanceSettingsGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceSettingsGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AttendanceSettingsCountArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceSettingsCountAggregateOutputType> | number
+          }
+        }
+      }
+      AttendanceCheckIn: {
+        payload: Prisma.$AttendanceCheckInPayload<ExtArgs>
+        fields: Prisma.AttendanceCheckInFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AttendanceCheckInFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AttendanceCheckInFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>
+          }
+          findFirst: {
+            args: Prisma.AttendanceCheckInFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AttendanceCheckInFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>
+          }
+          findMany: {
+            args: Prisma.AttendanceCheckInFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>[]
+          }
+          create: {
+            args: Prisma.AttendanceCheckInCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>
+          }
+          createMany: {
+            args: Prisma.AttendanceCheckInCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.AttendanceCheckInDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>
+          }
+          update: {
+            args: Prisma.AttendanceCheckInUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>
+          }
+          deleteMany: {
+            args: Prisma.AttendanceCheckInDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AttendanceCheckInUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AttendanceCheckInUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceCheckInPayload>
+          }
+          aggregate: {
+            args: Prisma.AttendanceCheckInAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAttendanceCheckIn>
+          }
+          groupBy: {
+            args: Prisma.AttendanceCheckInGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceCheckInGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AttendanceCheckInCountArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceCheckInCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1751,6 +1915,8 @@ export namespace Prisma {
     llmSettings?: LlmSettingsOmit
     category?: CategoryOmit
     notification?: NotificationOmit
+    attendanceSettings?: AttendanceSettingsOmit
+    attendanceCheckIn?: AttendanceCheckInOmit
   }
 
   /* Types for Logging */
@@ -1854,6 +2020,7 @@ export namespace Prisma {
     imageJobs: number
     notifications: number
     triggeredNotifications: number
+    attendanceCheckIns: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -1866,6 +2033,7 @@ export namespace Prisma {
     imageJobs?: boolean | UserCountOutputTypeCountImageJobsArgs
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
     triggeredNotifications?: boolean | UserCountOutputTypeCountTriggeredNotificationsArgs
+    attendanceCheckIns?: boolean | UserCountOutputTypeCountAttendanceCheckInsArgs
   }
 
   // Custom InputTypes
@@ -1940,6 +2108,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountTriggeredNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: NotificationWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountAttendanceCheckInsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceCheckInWhereInput
   }
 
 
@@ -2359,6 +2534,7 @@ export namespace Prisma {
     imageJobs?: boolean | User$imageJobsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     triggeredNotifications?: boolean | User$triggeredNotificationsArgs<ExtArgs>
+    attendanceCheckIns?: boolean | User$attendanceCheckInsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -2392,6 +2568,7 @@ export namespace Prisma {
     imageJobs?: boolean | User$imageJobsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     triggeredNotifications?: boolean | User$triggeredNotificationsArgs<ExtArgs>
+    attendanceCheckIns?: boolean | User$attendanceCheckInsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -2407,6 +2584,7 @@ export namespace Prisma {
       imageJobs: Prisma.$ImageJobPayload<ExtArgs>[]
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       triggeredNotifications: Prisma.$NotificationPayload<ExtArgs>[]
+      attendanceCheckIns: Prisma.$AttendanceCheckInPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -2772,6 +2950,7 @@ export namespace Prisma {
     imageJobs<T extends User$imageJobsArgs<ExtArgs> = {}>(args?: Subset<T, User$imageJobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImageJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     triggeredNotifications<T extends User$triggeredNotificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$triggeredNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    attendanceCheckIns<T extends User$attendanceCheckInsArgs<ExtArgs> = {}>(args?: Subset<T, User$attendanceCheckInsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3371,6 +3550,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
+  }
+
+  /**
+   * User.attendanceCheckIns
+   */
+  export type User$attendanceCheckInsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    where?: AttendanceCheckInWhereInput
+    orderBy?: AttendanceCheckInOrderByWithRelationInput | AttendanceCheckInOrderByWithRelationInput[]
+    cursor?: AttendanceCheckInWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceCheckInScalarFieldEnum | AttendanceCheckInScalarFieldEnum[]
   }
 
   /**
@@ -14782,6 +14985,1901 @@ export namespace Prisma {
 
 
   /**
+   * Model AttendanceSettings
+   */
+
+  export type AggregateAttendanceSettings = {
+    _count: AttendanceSettingsCountAggregateOutputType | null
+    _avg: AttendanceSettingsAvgAggregateOutputType | null
+    _sum: AttendanceSettingsSumAggregateOutputType | null
+    _min: AttendanceSettingsMinAggregateOutputType | null
+    _max: AttendanceSettingsMaxAggregateOutputType | null
+  }
+
+  export type AttendanceSettingsAvgAggregateOutputType = {
+    id: number | null
+    rewardPerDay: number | null
+    weeklyBonus: number | null
+  }
+
+  export type AttendanceSettingsSumAggregateOutputType = {
+    id: number | null
+    rewardPerDay: number | null
+    weeklyBonus: number | null
+  }
+
+  export type AttendanceSettingsMinAggregateOutputType = {
+    id: number | null
+    enabled: boolean | null
+    rewardPerDay: number | null
+    weeklyBonus: number | null
+    updatedAt: Date | null
+  }
+
+  export type AttendanceSettingsMaxAggregateOutputType = {
+    id: number | null
+    enabled: boolean | null
+    rewardPerDay: number | null
+    weeklyBonus: number | null
+    updatedAt: Date | null
+  }
+
+  export type AttendanceSettingsCountAggregateOutputType = {
+    id: number
+    enabled: number
+    rewardPerDay: number
+    weeklyBonus: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AttendanceSettingsAvgAggregateInputType = {
+    id?: true
+    rewardPerDay?: true
+    weeklyBonus?: true
+  }
+
+  export type AttendanceSettingsSumAggregateInputType = {
+    id?: true
+    rewardPerDay?: true
+    weeklyBonus?: true
+  }
+
+  export type AttendanceSettingsMinAggregateInputType = {
+    id?: true
+    enabled?: true
+    rewardPerDay?: true
+    weeklyBonus?: true
+    updatedAt?: true
+  }
+
+  export type AttendanceSettingsMaxAggregateInputType = {
+    id?: true
+    enabled?: true
+    rewardPerDay?: true
+    weeklyBonus?: true
+    updatedAt?: true
+  }
+
+  export type AttendanceSettingsCountAggregateInputType = {
+    id?: true
+    enabled?: true
+    rewardPerDay?: true
+    weeklyBonus?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AttendanceSettingsAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceSettings to aggregate.
+     */
+    where?: AttendanceSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSettings to fetch.
+     */
+    orderBy?: AttendanceSettingsOrderByWithRelationInput | AttendanceSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AttendanceSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AttendanceSettings
+    **/
+    _count?: true | AttendanceSettingsCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AttendanceSettingsAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AttendanceSettingsSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AttendanceSettingsMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AttendanceSettingsMaxAggregateInputType
+  }
+
+  export type GetAttendanceSettingsAggregateType<T extends AttendanceSettingsAggregateArgs> = {
+        [P in keyof T & keyof AggregateAttendanceSettings]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAttendanceSettings[P]>
+      : GetScalarType<T[P], AggregateAttendanceSettings[P]>
+  }
+
+
+
+
+  export type AttendanceSettingsGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSettingsWhereInput
+    orderBy?: AttendanceSettingsOrderByWithAggregationInput | AttendanceSettingsOrderByWithAggregationInput[]
+    by: AttendanceSettingsScalarFieldEnum[] | AttendanceSettingsScalarFieldEnum
+    having?: AttendanceSettingsScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AttendanceSettingsCountAggregateInputType | true
+    _avg?: AttendanceSettingsAvgAggregateInputType
+    _sum?: AttendanceSettingsSumAggregateInputType
+    _min?: AttendanceSettingsMinAggregateInputType
+    _max?: AttendanceSettingsMaxAggregateInputType
+  }
+
+  export type AttendanceSettingsGroupByOutputType = {
+    id: number
+    enabled: boolean
+    rewardPerDay: number
+    weeklyBonus: number
+    updatedAt: Date
+    _count: AttendanceSettingsCountAggregateOutputType | null
+    _avg: AttendanceSettingsAvgAggregateOutputType | null
+    _sum: AttendanceSettingsSumAggregateOutputType | null
+    _min: AttendanceSettingsMinAggregateOutputType | null
+    _max: AttendanceSettingsMaxAggregateOutputType | null
+  }
+
+  type GetAttendanceSettingsGroupByPayload<T extends AttendanceSettingsGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AttendanceSettingsGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AttendanceSettingsGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AttendanceSettingsGroupByOutputType[P]>
+            : GetScalarType<T[P], AttendanceSettingsGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AttendanceSettingsSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enabled?: boolean
+    rewardPerDay?: boolean
+    weeklyBonus?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["attendanceSettings"]>
+
+
+
+  export type AttendanceSettingsSelectScalar = {
+    id?: boolean
+    enabled?: boolean
+    rewardPerDay?: boolean
+    weeklyBonus?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AttendanceSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "enabled" | "rewardPerDay" | "weeklyBonus" | "updatedAt", ExtArgs["result"]["attendanceSettings"]>
+
+  export type $AttendanceSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AttendanceSettings"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      enabled: boolean
+      rewardPerDay: number
+      weeklyBonus: number
+      updatedAt: Date
+    }, ExtArgs["result"]["attendanceSettings"]>
+    composites: {}
+  }
+
+  type AttendanceSettingsGetPayload<S extends boolean | null | undefined | AttendanceSettingsDefaultArgs> = $Result.GetResult<Prisma.$AttendanceSettingsPayload, S>
+
+  type AttendanceSettingsCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AttendanceSettingsFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AttendanceSettingsCountAggregateInputType | true
+    }
+
+  export interface AttendanceSettingsDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AttendanceSettings'], meta: { name: 'AttendanceSettings' } }
+    /**
+     * Find zero or one AttendanceSettings that matches the filter.
+     * @param {AttendanceSettingsFindUniqueArgs} args - Arguments to find a AttendanceSettings
+     * @example
+     * // Get one AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AttendanceSettingsFindUniqueArgs>(args: SelectSubset<T, AttendanceSettingsFindUniqueArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AttendanceSettings that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AttendanceSettingsFindUniqueOrThrowArgs} args - Arguments to find a AttendanceSettings
+     * @example
+     * // Get one AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AttendanceSettingsFindUniqueOrThrowArgs>(args: SelectSubset<T, AttendanceSettingsFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AttendanceSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsFindFirstArgs} args - Arguments to find a AttendanceSettings
+     * @example
+     * // Get one AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AttendanceSettingsFindFirstArgs>(args?: SelectSubset<T, AttendanceSettingsFindFirstArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AttendanceSettings that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsFindFirstOrThrowArgs} args - Arguments to find a AttendanceSettings
+     * @example
+     * // Get one AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AttendanceSettingsFindFirstOrThrowArgs>(args?: SelectSubset<T, AttendanceSettingsFindFirstOrThrowArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AttendanceSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.findMany()
+     * 
+     * // Get first 10 AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const attendanceSettingsWithIdOnly = await prisma.attendanceSettings.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AttendanceSettingsFindManyArgs>(args?: SelectSubset<T, AttendanceSettingsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AttendanceSettings.
+     * @param {AttendanceSettingsCreateArgs} args - Arguments to create a AttendanceSettings.
+     * @example
+     * // Create one AttendanceSettings
+     * const AttendanceSettings = await prisma.attendanceSettings.create({
+     *   data: {
+     *     // ... data to create a AttendanceSettings
+     *   }
+     * })
+     * 
+     */
+    create<T extends AttendanceSettingsCreateArgs>(args: SelectSubset<T, AttendanceSettingsCreateArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AttendanceSettings.
+     * @param {AttendanceSettingsCreateManyArgs} args - Arguments to create many AttendanceSettings.
+     * @example
+     * // Create many AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AttendanceSettingsCreateManyArgs>(args?: SelectSubset<T, AttendanceSettingsCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a AttendanceSettings.
+     * @param {AttendanceSettingsDeleteArgs} args - Arguments to delete one AttendanceSettings.
+     * @example
+     * // Delete one AttendanceSettings
+     * const AttendanceSettings = await prisma.attendanceSettings.delete({
+     *   where: {
+     *     // ... filter to delete one AttendanceSettings
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AttendanceSettingsDeleteArgs>(args: SelectSubset<T, AttendanceSettingsDeleteArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AttendanceSettings.
+     * @param {AttendanceSettingsUpdateArgs} args - Arguments to update one AttendanceSettings.
+     * @example
+     * // Update one AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AttendanceSettingsUpdateArgs>(args: SelectSubset<T, AttendanceSettingsUpdateArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AttendanceSettings.
+     * @param {AttendanceSettingsDeleteManyArgs} args - Arguments to filter AttendanceSettings to delete.
+     * @example
+     * // Delete a few AttendanceSettings
+     * const { count } = await prisma.attendanceSettings.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AttendanceSettingsDeleteManyArgs>(args?: SelectSubset<T, AttendanceSettingsDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AttendanceSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AttendanceSettingsUpdateManyArgs>(args: SelectSubset<T, AttendanceSettingsUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AttendanceSettings.
+     * @param {AttendanceSettingsUpsertArgs} args - Arguments to update or create a AttendanceSettings.
+     * @example
+     * // Update or create a AttendanceSettings
+     * const attendanceSettings = await prisma.attendanceSettings.upsert({
+     *   create: {
+     *     // ... data to create a AttendanceSettings
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AttendanceSettings we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AttendanceSettingsUpsertArgs>(args: SelectSubset<T, AttendanceSettingsUpsertArgs<ExtArgs>>): Prisma__AttendanceSettingsClient<$Result.GetResult<Prisma.$AttendanceSettingsPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AttendanceSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsCountArgs} args - Arguments to filter AttendanceSettings to count.
+     * @example
+     * // Count the number of AttendanceSettings
+     * const count = await prisma.attendanceSettings.count({
+     *   where: {
+     *     // ... the filter for the AttendanceSettings we want to count
+     *   }
+     * })
+    **/
+    count<T extends AttendanceSettingsCountArgs>(
+      args?: Subset<T, AttendanceSettingsCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AttendanceSettingsCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AttendanceSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AttendanceSettingsAggregateArgs>(args: Subset<T, AttendanceSettingsAggregateArgs>): Prisma.PrismaPromise<GetAttendanceSettingsAggregateType<T>>
+
+    /**
+     * Group by AttendanceSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSettingsGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AttendanceSettingsGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AttendanceSettingsGroupByArgs['orderBy'] }
+        : { orderBy?: AttendanceSettingsGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AttendanceSettingsGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAttendanceSettingsGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AttendanceSettings model
+   */
+  readonly fields: AttendanceSettingsFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AttendanceSettings.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AttendanceSettingsClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AttendanceSettings model
+   */
+  interface AttendanceSettingsFieldRefs {
+    readonly id: FieldRef<"AttendanceSettings", 'Int'>
+    readonly enabled: FieldRef<"AttendanceSettings", 'Boolean'>
+    readonly rewardPerDay: FieldRef<"AttendanceSettings", 'Int'>
+    readonly weeklyBonus: FieldRef<"AttendanceSettings", 'Int'>
+    readonly updatedAt: FieldRef<"AttendanceSettings", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AttendanceSettings findUnique
+   */
+  export type AttendanceSettingsFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSettings to fetch.
+     */
+    where: AttendanceSettingsWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSettings findUniqueOrThrow
+   */
+  export type AttendanceSettingsFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSettings to fetch.
+     */
+    where: AttendanceSettingsWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSettings findFirst
+   */
+  export type AttendanceSettingsFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSettings to fetch.
+     */
+    where?: AttendanceSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSettings to fetch.
+     */
+    orderBy?: AttendanceSettingsOrderByWithRelationInput | AttendanceSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceSettings.
+     */
+    cursor?: AttendanceSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceSettings.
+     */
+    distinct?: AttendanceSettingsScalarFieldEnum | AttendanceSettingsScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSettings findFirstOrThrow
+   */
+  export type AttendanceSettingsFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSettings to fetch.
+     */
+    where?: AttendanceSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSettings to fetch.
+     */
+    orderBy?: AttendanceSettingsOrderByWithRelationInput | AttendanceSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceSettings.
+     */
+    cursor?: AttendanceSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceSettings.
+     */
+    distinct?: AttendanceSettingsScalarFieldEnum | AttendanceSettingsScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSettings findMany
+   */
+  export type AttendanceSettingsFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSettings to fetch.
+     */
+    where?: AttendanceSettingsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSettings to fetch.
+     */
+    orderBy?: AttendanceSettingsOrderByWithRelationInput | AttendanceSettingsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AttendanceSettings.
+     */
+    cursor?: AttendanceSettingsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSettings.
+     */
+    skip?: number
+    distinct?: AttendanceSettingsScalarFieldEnum | AttendanceSettingsScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSettings create
+   */
+  export type AttendanceSettingsCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AttendanceSettings.
+     */
+    data: XOR<AttendanceSettingsCreateInput, AttendanceSettingsUncheckedCreateInput>
+  }
+
+  /**
+   * AttendanceSettings createMany
+   */
+  export type AttendanceSettingsCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AttendanceSettings.
+     */
+    data: AttendanceSettingsCreateManyInput | AttendanceSettingsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AttendanceSettings update
+   */
+  export type AttendanceSettingsUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AttendanceSettings.
+     */
+    data: XOR<AttendanceSettingsUpdateInput, AttendanceSettingsUncheckedUpdateInput>
+    /**
+     * Choose, which AttendanceSettings to update.
+     */
+    where: AttendanceSettingsWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSettings updateMany
+   */
+  export type AttendanceSettingsUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AttendanceSettings.
+     */
+    data: XOR<AttendanceSettingsUpdateManyMutationInput, AttendanceSettingsUncheckedUpdateManyInput>
+    /**
+     * Filter which AttendanceSettings to update
+     */
+    where?: AttendanceSettingsWhereInput
+    /**
+     * Limit how many AttendanceSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AttendanceSettings upsert
+   */
+  export type AttendanceSettingsUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AttendanceSettings to update in case it exists.
+     */
+    where: AttendanceSettingsWhereUniqueInput
+    /**
+     * In case the AttendanceSettings found by the `where` argument doesn't exist, create a new AttendanceSettings with this data.
+     */
+    create: XOR<AttendanceSettingsCreateInput, AttendanceSettingsUncheckedCreateInput>
+    /**
+     * In case the AttendanceSettings was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AttendanceSettingsUpdateInput, AttendanceSettingsUncheckedUpdateInput>
+  }
+
+  /**
+   * AttendanceSettings delete
+   */
+  export type AttendanceSettingsDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+    /**
+     * Filter which AttendanceSettings to delete.
+     */
+    where: AttendanceSettingsWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSettings deleteMany
+   */
+  export type AttendanceSettingsDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceSettings to delete
+     */
+    where?: AttendanceSettingsWhereInput
+    /**
+     * Limit how many AttendanceSettings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AttendanceSettings without action
+   */
+  export type AttendanceSettingsDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSettings
+     */
+    select?: AttendanceSettingsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceSettings
+     */
+    omit?: AttendanceSettingsOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AttendanceCheckIn
+   */
+
+  export type AggregateAttendanceCheckIn = {
+    _count: AttendanceCheckInCountAggregateOutputType | null
+    _avg: AttendanceCheckInAvgAggregateOutputType | null
+    _sum: AttendanceCheckInSumAggregateOutputType | null
+    _min: AttendanceCheckInMinAggregateOutputType | null
+    _max: AttendanceCheckInMaxAggregateOutputType | null
+  }
+
+  export type AttendanceCheckInAvgAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    reward: number | null
+  }
+
+  export type AttendanceCheckInSumAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    reward: number | null
+  }
+
+  export type AttendanceCheckInMinAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    dateKey: string | null
+    reward: number | null
+    createdAt: Date | null
+  }
+
+  export type AttendanceCheckInMaxAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    dateKey: string | null
+    reward: number | null
+    createdAt: Date | null
+  }
+
+  export type AttendanceCheckInCountAggregateOutputType = {
+    id: number
+    userId: number
+    dateKey: number
+    reward: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AttendanceCheckInAvgAggregateInputType = {
+    id?: true
+    userId?: true
+    reward?: true
+  }
+
+  export type AttendanceCheckInSumAggregateInputType = {
+    id?: true
+    userId?: true
+    reward?: true
+  }
+
+  export type AttendanceCheckInMinAggregateInputType = {
+    id?: true
+    userId?: true
+    dateKey?: true
+    reward?: true
+    createdAt?: true
+  }
+
+  export type AttendanceCheckInMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    dateKey?: true
+    reward?: true
+    createdAt?: true
+  }
+
+  export type AttendanceCheckInCountAggregateInputType = {
+    id?: true
+    userId?: true
+    dateKey?: true
+    reward?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AttendanceCheckInAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceCheckIn to aggregate.
+     */
+    where?: AttendanceCheckInWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceCheckIns to fetch.
+     */
+    orderBy?: AttendanceCheckInOrderByWithRelationInput | AttendanceCheckInOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AttendanceCheckInWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceCheckIns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceCheckIns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AttendanceCheckIns
+    **/
+    _count?: true | AttendanceCheckInCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AttendanceCheckInAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AttendanceCheckInSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AttendanceCheckInMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AttendanceCheckInMaxAggregateInputType
+  }
+
+  export type GetAttendanceCheckInAggregateType<T extends AttendanceCheckInAggregateArgs> = {
+        [P in keyof T & keyof AggregateAttendanceCheckIn]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAttendanceCheckIn[P]>
+      : GetScalarType<T[P], AggregateAttendanceCheckIn[P]>
+  }
+
+
+
+
+  export type AttendanceCheckInGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceCheckInWhereInput
+    orderBy?: AttendanceCheckInOrderByWithAggregationInput | AttendanceCheckInOrderByWithAggregationInput[]
+    by: AttendanceCheckInScalarFieldEnum[] | AttendanceCheckInScalarFieldEnum
+    having?: AttendanceCheckInScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AttendanceCheckInCountAggregateInputType | true
+    _avg?: AttendanceCheckInAvgAggregateInputType
+    _sum?: AttendanceCheckInSumAggregateInputType
+    _min?: AttendanceCheckInMinAggregateInputType
+    _max?: AttendanceCheckInMaxAggregateInputType
+  }
+
+  export type AttendanceCheckInGroupByOutputType = {
+    id: number
+    userId: number
+    dateKey: string
+    reward: number
+    createdAt: Date
+    _count: AttendanceCheckInCountAggregateOutputType | null
+    _avg: AttendanceCheckInAvgAggregateOutputType | null
+    _sum: AttendanceCheckInSumAggregateOutputType | null
+    _min: AttendanceCheckInMinAggregateOutputType | null
+    _max: AttendanceCheckInMaxAggregateOutputType | null
+  }
+
+  type GetAttendanceCheckInGroupByPayload<T extends AttendanceCheckInGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AttendanceCheckInGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AttendanceCheckInGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AttendanceCheckInGroupByOutputType[P]>
+            : GetScalarType<T[P], AttendanceCheckInGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AttendanceCheckInSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    dateKey?: boolean
+    reward?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["attendanceCheckIn"]>
+
+
+
+  export type AttendanceCheckInSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    dateKey?: boolean
+    reward?: boolean
+    createdAt?: boolean
+  }
+
+  export type AttendanceCheckInOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "dateKey" | "reward" | "createdAt", ExtArgs["result"]["attendanceCheckIn"]>
+  export type AttendanceCheckInInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $AttendanceCheckInPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AttendanceCheckIn"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      userId: number
+      dateKey: string
+      reward: number
+      createdAt: Date
+    }, ExtArgs["result"]["attendanceCheckIn"]>
+    composites: {}
+  }
+
+  type AttendanceCheckInGetPayload<S extends boolean | null | undefined | AttendanceCheckInDefaultArgs> = $Result.GetResult<Prisma.$AttendanceCheckInPayload, S>
+
+  type AttendanceCheckInCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AttendanceCheckInFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AttendanceCheckInCountAggregateInputType | true
+    }
+
+  export interface AttendanceCheckInDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AttendanceCheckIn'], meta: { name: 'AttendanceCheckIn' } }
+    /**
+     * Find zero or one AttendanceCheckIn that matches the filter.
+     * @param {AttendanceCheckInFindUniqueArgs} args - Arguments to find a AttendanceCheckIn
+     * @example
+     * // Get one AttendanceCheckIn
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AttendanceCheckInFindUniqueArgs>(args: SelectSubset<T, AttendanceCheckInFindUniqueArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AttendanceCheckIn that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AttendanceCheckInFindUniqueOrThrowArgs} args - Arguments to find a AttendanceCheckIn
+     * @example
+     * // Get one AttendanceCheckIn
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AttendanceCheckInFindUniqueOrThrowArgs>(args: SelectSubset<T, AttendanceCheckInFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AttendanceCheckIn that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInFindFirstArgs} args - Arguments to find a AttendanceCheckIn
+     * @example
+     * // Get one AttendanceCheckIn
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AttendanceCheckInFindFirstArgs>(args?: SelectSubset<T, AttendanceCheckInFindFirstArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AttendanceCheckIn that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInFindFirstOrThrowArgs} args - Arguments to find a AttendanceCheckIn
+     * @example
+     * // Get one AttendanceCheckIn
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AttendanceCheckInFindFirstOrThrowArgs>(args?: SelectSubset<T, AttendanceCheckInFindFirstOrThrowArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AttendanceCheckIns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AttendanceCheckIns
+     * const attendanceCheckIns = await prisma.attendanceCheckIn.findMany()
+     * 
+     * // Get first 10 AttendanceCheckIns
+     * const attendanceCheckIns = await prisma.attendanceCheckIn.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const attendanceCheckInWithIdOnly = await prisma.attendanceCheckIn.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AttendanceCheckInFindManyArgs>(args?: SelectSubset<T, AttendanceCheckInFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AttendanceCheckIn.
+     * @param {AttendanceCheckInCreateArgs} args - Arguments to create a AttendanceCheckIn.
+     * @example
+     * // Create one AttendanceCheckIn
+     * const AttendanceCheckIn = await prisma.attendanceCheckIn.create({
+     *   data: {
+     *     // ... data to create a AttendanceCheckIn
+     *   }
+     * })
+     * 
+     */
+    create<T extends AttendanceCheckInCreateArgs>(args: SelectSubset<T, AttendanceCheckInCreateArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AttendanceCheckIns.
+     * @param {AttendanceCheckInCreateManyArgs} args - Arguments to create many AttendanceCheckIns.
+     * @example
+     * // Create many AttendanceCheckIns
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AttendanceCheckInCreateManyArgs>(args?: SelectSubset<T, AttendanceCheckInCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a AttendanceCheckIn.
+     * @param {AttendanceCheckInDeleteArgs} args - Arguments to delete one AttendanceCheckIn.
+     * @example
+     * // Delete one AttendanceCheckIn
+     * const AttendanceCheckIn = await prisma.attendanceCheckIn.delete({
+     *   where: {
+     *     // ... filter to delete one AttendanceCheckIn
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AttendanceCheckInDeleteArgs>(args: SelectSubset<T, AttendanceCheckInDeleteArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AttendanceCheckIn.
+     * @param {AttendanceCheckInUpdateArgs} args - Arguments to update one AttendanceCheckIn.
+     * @example
+     * // Update one AttendanceCheckIn
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AttendanceCheckInUpdateArgs>(args: SelectSubset<T, AttendanceCheckInUpdateArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AttendanceCheckIns.
+     * @param {AttendanceCheckInDeleteManyArgs} args - Arguments to filter AttendanceCheckIns to delete.
+     * @example
+     * // Delete a few AttendanceCheckIns
+     * const { count } = await prisma.attendanceCheckIn.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AttendanceCheckInDeleteManyArgs>(args?: SelectSubset<T, AttendanceCheckInDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AttendanceCheckIns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AttendanceCheckIns
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AttendanceCheckInUpdateManyArgs>(args: SelectSubset<T, AttendanceCheckInUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AttendanceCheckIn.
+     * @param {AttendanceCheckInUpsertArgs} args - Arguments to update or create a AttendanceCheckIn.
+     * @example
+     * // Update or create a AttendanceCheckIn
+     * const attendanceCheckIn = await prisma.attendanceCheckIn.upsert({
+     *   create: {
+     *     // ... data to create a AttendanceCheckIn
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AttendanceCheckIn we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AttendanceCheckInUpsertArgs>(args: SelectSubset<T, AttendanceCheckInUpsertArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AttendanceCheckIns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInCountArgs} args - Arguments to filter AttendanceCheckIns to count.
+     * @example
+     * // Count the number of AttendanceCheckIns
+     * const count = await prisma.attendanceCheckIn.count({
+     *   where: {
+     *     // ... the filter for the AttendanceCheckIns we want to count
+     *   }
+     * })
+    **/
+    count<T extends AttendanceCheckInCountArgs>(
+      args?: Subset<T, AttendanceCheckInCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AttendanceCheckInCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AttendanceCheckIn.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AttendanceCheckInAggregateArgs>(args: Subset<T, AttendanceCheckInAggregateArgs>): Prisma.PrismaPromise<GetAttendanceCheckInAggregateType<T>>
+
+    /**
+     * Group by AttendanceCheckIn.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceCheckInGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AttendanceCheckInGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AttendanceCheckInGroupByArgs['orderBy'] }
+        : { orderBy?: AttendanceCheckInGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AttendanceCheckInGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAttendanceCheckInGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AttendanceCheckIn model
+   */
+  readonly fields: AttendanceCheckInFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AttendanceCheckIn.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AttendanceCheckInClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AttendanceCheckIn model
+   */
+  interface AttendanceCheckInFieldRefs {
+    readonly id: FieldRef<"AttendanceCheckIn", 'Int'>
+    readonly userId: FieldRef<"AttendanceCheckIn", 'Int'>
+    readonly dateKey: FieldRef<"AttendanceCheckIn", 'String'>
+    readonly reward: FieldRef<"AttendanceCheckIn", 'Int'>
+    readonly createdAt: FieldRef<"AttendanceCheckIn", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AttendanceCheckIn findUnique
+   */
+  export type AttendanceCheckInFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceCheckIn to fetch.
+     */
+    where: AttendanceCheckInWhereUniqueInput
+  }
+
+  /**
+   * AttendanceCheckIn findUniqueOrThrow
+   */
+  export type AttendanceCheckInFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceCheckIn to fetch.
+     */
+    where: AttendanceCheckInWhereUniqueInput
+  }
+
+  /**
+   * AttendanceCheckIn findFirst
+   */
+  export type AttendanceCheckInFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceCheckIn to fetch.
+     */
+    where?: AttendanceCheckInWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceCheckIns to fetch.
+     */
+    orderBy?: AttendanceCheckInOrderByWithRelationInput | AttendanceCheckInOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceCheckIns.
+     */
+    cursor?: AttendanceCheckInWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceCheckIns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceCheckIns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceCheckIns.
+     */
+    distinct?: AttendanceCheckInScalarFieldEnum | AttendanceCheckInScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceCheckIn findFirstOrThrow
+   */
+  export type AttendanceCheckInFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceCheckIn to fetch.
+     */
+    where?: AttendanceCheckInWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceCheckIns to fetch.
+     */
+    orderBy?: AttendanceCheckInOrderByWithRelationInput | AttendanceCheckInOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceCheckIns.
+     */
+    cursor?: AttendanceCheckInWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceCheckIns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceCheckIns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceCheckIns.
+     */
+    distinct?: AttendanceCheckInScalarFieldEnum | AttendanceCheckInScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceCheckIn findMany
+   */
+  export type AttendanceCheckInFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceCheckIns to fetch.
+     */
+    where?: AttendanceCheckInWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceCheckIns to fetch.
+     */
+    orderBy?: AttendanceCheckInOrderByWithRelationInput | AttendanceCheckInOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AttendanceCheckIns.
+     */
+    cursor?: AttendanceCheckInWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceCheckIns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceCheckIns.
+     */
+    skip?: number
+    distinct?: AttendanceCheckInScalarFieldEnum | AttendanceCheckInScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceCheckIn create
+   */
+  export type AttendanceCheckInCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AttendanceCheckIn.
+     */
+    data: XOR<AttendanceCheckInCreateInput, AttendanceCheckInUncheckedCreateInput>
+  }
+
+  /**
+   * AttendanceCheckIn createMany
+   */
+  export type AttendanceCheckInCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AttendanceCheckIns.
+     */
+    data: AttendanceCheckInCreateManyInput | AttendanceCheckInCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AttendanceCheckIn update
+   */
+  export type AttendanceCheckInUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AttendanceCheckIn.
+     */
+    data: XOR<AttendanceCheckInUpdateInput, AttendanceCheckInUncheckedUpdateInput>
+    /**
+     * Choose, which AttendanceCheckIn to update.
+     */
+    where: AttendanceCheckInWhereUniqueInput
+  }
+
+  /**
+   * AttendanceCheckIn updateMany
+   */
+  export type AttendanceCheckInUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AttendanceCheckIns.
+     */
+    data: XOR<AttendanceCheckInUpdateManyMutationInput, AttendanceCheckInUncheckedUpdateManyInput>
+    /**
+     * Filter which AttendanceCheckIns to update
+     */
+    where?: AttendanceCheckInWhereInput
+    /**
+     * Limit how many AttendanceCheckIns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AttendanceCheckIn upsert
+   */
+  export type AttendanceCheckInUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AttendanceCheckIn to update in case it exists.
+     */
+    where: AttendanceCheckInWhereUniqueInput
+    /**
+     * In case the AttendanceCheckIn found by the `where` argument doesn't exist, create a new AttendanceCheckIn with this data.
+     */
+    create: XOR<AttendanceCheckInCreateInput, AttendanceCheckInUncheckedCreateInput>
+    /**
+     * In case the AttendanceCheckIn was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AttendanceCheckInUpdateInput, AttendanceCheckInUncheckedUpdateInput>
+  }
+
+  /**
+   * AttendanceCheckIn delete
+   */
+  export type AttendanceCheckInDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    /**
+     * Filter which AttendanceCheckIn to delete.
+     */
+    where: AttendanceCheckInWhereUniqueInput
+  }
+
+  /**
+   * AttendanceCheckIn deleteMany
+   */
+  export type AttendanceCheckInDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceCheckIns to delete
+     */
+    where?: AttendanceCheckInWhereInput
+    /**
+     * Limit how many AttendanceCheckIns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AttendanceCheckIn without action
+   */
+  export type AttendanceCheckInDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -14978,6 +17076,28 @@ export namespace Prisma {
   export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
+  export const AttendanceSettingsScalarFieldEnum: {
+    id: 'id',
+    enabled: 'enabled',
+    rewardPerDay: 'rewardPerDay',
+    weeklyBonus: 'weeklyBonus',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AttendanceSettingsScalarFieldEnum = (typeof AttendanceSettingsScalarFieldEnum)[keyof typeof AttendanceSettingsScalarFieldEnum]
+
+
+  export const AttendanceCheckInScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    dateKey: 'dateKey',
+    reward: 'reward',
+    createdAt: 'createdAt'
+  };
+
+  export type AttendanceCheckInScalarFieldEnum = (typeof AttendanceCheckInScalarFieldEnum)[keyof typeof AttendanceCheckInScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -15110,6 +17230,13 @@ export namespace Prisma {
   export type NotificationOrderByRelevanceFieldEnum = (typeof NotificationOrderByRelevanceFieldEnum)[keyof typeof NotificationOrderByRelevanceFieldEnum]
 
 
+  export const AttendanceCheckInOrderByRelevanceFieldEnum: {
+    dateKey: 'dateKey'
+  };
+
+  export type AttendanceCheckInOrderByRelevanceFieldEnum = (typeof AttendanceCheckInOrderByRelevanceFieldEnum)[keyof typeof AttendanceCheckInOrderByRelevanceFieldEnum]
+
+
   /**
    * Field references
    */
@@ -15229,6 +17356,7 @@ export namespace Prisma {
     imageJobs?: ImageJobListRelationFilter
     notifications?: NotificationListRelationFilter
     triggeredNotifications?: NotificationListRelationFilter
+    attendanceCheckIns?: AttendanceCheckInListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -15255,6 +17383,7 @@ export namespace Prisma {
     imageJobs?: ImageJobOrderByRelationAggregateInput
     notifications?: NotificationOrderByRelationAggregateInput
     triggeredNotifications?: NotificationOrderByRelationAggregateInput
+    attendanceCheckIns?: AttendanceCheckInOrderByRelationAggregateInput
     _relevance?: UserOrderByRelevanceInput
   }
 
@@ -15285,6 +17414,7 @@ export namespace Prisma {
     imageJobs?: ImageJobListRelationFilter
     notifications?: NotificationListRelationFilter
     triggeredNotifications?: NotificationListRelationFilter
+    attendanceCheckIns?: AttendanceCheckInListRelationFilter
   }, "id" | "email" | "nickname" | "kakaoId">
 
   export type UserOrderByWithAggregationInput = {
@@ -16212,6 +18342,119 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Notification"> | Date | string
   }
 
+  export type AttendanceSettingsWhereInput = {
+    AND?: AttendanceSettingsWhereInput | AttendanceSettingsWhereInput[]
+    OR?: AttendanceSettingsWhereInput[]
+    NOT?: AttendanceSettingsWhereInput | AttendanceSettingsWhereInput[]
+    id?: IntFilter<"AttendanceSettings"> | number
+    enabled?: BoolFilter<"AttendanceSettings"> | boolean
+    rewardPerDay?: IntFilter<"AttendanceSettings"> | number
+    weeklyBonus?: IntFilter<"AttendanceSettings"> | number
+    updatedAt?: DateTimeFilter<"AttendanceSettings"> | Date | string
+  }
+
+  export type AttendanceSettingsOrderByWithRelationInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceSettingsWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: AttendanceSettingsWhereInput | AttendanceSettingsWhereInput[]
+    OR?: AttendanceSettingsWhereInput[]
+    NOT?: AttendanceSettingsWhereInput | AttendanceSettingsWhereInput[]
+    enabled?: BoolFilter<"AttendanceSettings"> | boolean
+    rewardPerDay?: IntFilter<"AttendanceSettings"> | number
+    weeklyBonus?: IntFilter<"AttendanceSettings"> | number
+    updatedAt?: DateTimeFilter<"AttendanceSettings"> | Date | string
+  }, "id">
+
+  export type AttendanceSettingsOrderByWithAggregationInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AttendanceSettingsCountOrderByAggregateInput
+    _avg?: AttendanceSettingsAvgOrderByAggregateInput
+    _max?: AttendanceSettingsMaxOrderByAggregateInput
+    _min?: AttendanceSettingsMinOrderByAggregateInput
+    _sum?: AttendanceSettingsSumOrderByAggregateInput
+  }
+
+  export type AttendanceSettingsScalarWhereWithAggregatesInput = {
+    AND?: AttendanceSettingsScalarWhereWithAggregatesInput | AttendanceSettingsScalarWhereWithAggregatesInput[]
+    OR?: AttendanceSettingsScalarWhereWithAggregatesInput[]
+    NOT?: AttendanceSettingsScalarWhereWithAggregatesInput | AttendanceSettingsScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"AttendanceSettings"> | number
+    enabled?: BoolWithAggregatesFilter<"AttendanceSettings"> | boolean
+    rewardPerDay?: IntWithAggregatesFilter<"AttendanceSettings"> | number
+    weeklyBonus?: IntWithAggregatesFilter<"AttendanceSettings"> | number
+    updatedAt?: DateTimeWithAggregatesFilter<"AttendanceSettings"> | Date | string
+  }
+
+  export type AttendanceCheckInWhereInput = {
+    AND?: AttendanceCheckInWhereInput | AttendanceCheckInWhereInput[]
+    OR?: AttendanceCheckInWhereInput[]
+    NOT?: AttendanceCheckInWhereInput | AttendanceCheckInWhereInput[]
+    id?: IntFilter<"AttendanceCheckIn"> | number
+    userId?: IntFilter<"AttendanceCheckIn"> | number
+    dateKey?: StringFilter<"AttendanceCheckIn"> | string
+    reward?: IntFilter<"AttendanceCheckIn"> | number
+    createdAt?: DateTimeFilter<"AttendanceCheckIn"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type AttendanceCheckInOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    dateKey?: SortOrder
+    reward?: SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    _relevance?: AttendanceCheckInOrderByRelevanceInput
+  }
+
+  export type AttendanceCheckInWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    userId_dateKey?: AttendanceCheckInUserIdDateKeyCompoundUniqueInput
+    AND?: AttendanceCheckInWhereInput | AttendanceCheckInWhereInput[]
+    OR?: AttendanceCheckInWhereInput[]
+    NOT?: AttendanceCheckInWhereInput | AttendanceCheckInWhereInput[]
+    userId?: IntFilter<"AttendanceCheckIn"> | number
+    dateKey?: StringFilter<"AttendanceCheckIn"> | string
+    reward?: IntFilter<"AttendanceCheckIn"> | number
+    createdAt?: DateTimeFilter<"AttendanceCheckIn"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId_dateKey">
+
+  export type AttendanceCheckInOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    dateKey?: SortOrder
+    reward?: SortOrder
+    createdAt?: SortOrder
+    _count?: AttendanceCheckInCountOrderByAggregateInput
+    _avg?: AttendanceCheckInAvgOrderByAggregateInput
+    _max?: AttendanceCheckInMaxOrderByAggregateInput
+    _min?: AttendanceCheckInMinOrderByAggregateInput
+    _sum?: AttendanceCheckInSumOrderByAggregateInput
+  }
+
+  export type AttendanceCheckInScalarWhereWithAggregatesInput = {
+    AND?: AttendanceCheckInScalarWhereWithAggregatesInput | AttendanceCheckInScalarWhereWithAggregatesInput[]
+    OR?: AttendanceCheckInScalarWhereWithAggregatesInput[]
+    NOT?: AttendanceCheckInScalarWhereWithAggregatesInput | AttendanceCheckInScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"AttendanceCheckIn"> | number
+    userId?: IntWithAggregatesFilter<"AttendanceCheckIn"> | number
+    dateKey?: StringWithAggregatesFilter<"AttendanceCheckIn"> | string
+    reward?: IntWithAggregatesFilter<"AttendanceCheckIn"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"AttendanceCheckIn"> | Date | string
+  }
+
   export type UserCreateInput = {
     email: string
     password?: string | null
@@ -16235,6 +18478,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -16261,6 +18505,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -16286,6 +18531,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -16312,6 +18558,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -17264,6 +19511,114 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AttendanceSettingsCreateInput = {
+    id?: number
+    enabled?: boolean
+    rewardPerDay?: number
+    weeklyBonus?: number
+    updatedAt?: Date | string
+  }
+
+  export type AttendanceSettingsUncheckedCreateInput = {
+    id?: number
+    enabled?: boolean
+    rewardPerDay?: number
+    weeklyBonus?: number
+    updatedAt?: Date | string
+  }
+
+  export type AttendanceSettingsUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    rewardPerDay?: IntFieldUpdateOperationsInput | number
+    weeklyBonus?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSettingsUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    rewardPerDay?: IntFieldUpdateOperationsInput | number
+    weeklyBonus?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSettingsCreateManyInput = {
+    id?: number
+    enabled?: boolean
+    rewardPerDay?: number
+    weeklyBonus?: number
+    updatedAt?: Date | string
+  }
+
+  export type AttendanceSettingsUpdateManyMutationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    rewardPerDay?: IntFieldUpdateOperationsInput | number
+    weeklyBonus?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSettingsUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    rewardPerDay?: IntFieldUpdateOperationsInput | number
+    weeklyBonus?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInCreateInput = {
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutAttendanceCheckInsInput
+  }
+
+  export type AttendanceCheckInUncheckedCreateInput = {
+    id?: number
+    userId: number
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCheckInUpdateInput = {
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutAttendanceCheckInsNestedInput
+  }
+
+  export type AttendanceCheckInUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInCreateManyInput = {
+    id?: number
+    userId: number
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCheckInUpdateManyMutationInput = {
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[]
@@ -17394,6 +19749,12 @@ export namespace Prisma {
     none?: NotificationWhereInput
   }
 
+  export type AttendanceCheckInListRelationFilter = {
+    every?: AttendanceCheckInWhereInput
+    some?: AttendanceCheckInWhereInput
+    none?: AttendanceCheckInWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -17428,6 +19789,10 @@ export namespace Prisma {
   }
 
   export type NotificationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AttendanceCheckInOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -18352,6 +20717,89 @@ export namespace Prisma {
     _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
   }
 
+  export type AttendanceSettingsCountOrderByAggregateInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceSettingsAvgOrderByAggregateInput = {
+    id?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+  }
+
+  export type AttendanceSettingsMaxOrderByAggregateInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceSettingsMinOrderByAggregateInput = {
+    id?: SortOrder
+    enabled?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceSettingsSumOrderByAggregateInput = {
+    id?: SortOrder
+    rewardPerDay?: SortOrder
+    weeklyBonus?: SortOrder
+  }
+
+  export type AttendanceCheckInOrderByRelevanceInput = {
+    fields: AttendanceCheckInOrderByRelevanceFieldEnum | AttendanceCheckInOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type AttendanceCheckInUserIdDateKeyCompoundUniqueInput = {
+    userId: number
+    dateKey: string
+  }
+
+  export type AttendanceCheckInCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    dateKey?: SortOrder
+    reward?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendanceCheckInAvgOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    reward?: SortOrder
+  }
+
+  export type AttendanceCheckInMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    dateKey?: SortOrder
+    reward?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendanceCheckInMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    dateKey?: SortOrder
+    reward?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendanceCheckInSumOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    reward?: SortOrder
+  }
+
   export type LoginAttemptCreateNestedManyWithoutUserInput = {
     create?: XOR<LoginAttemptCreateWithoutUserInput, LoginAttemptUncheckedCreateWithoutUserInput> | LoginAttemptCreateWithoutUserInput[] | LoginAttemptUncheckedCreateWithoutUserInput[]
     connectOrCreate?: LoginAttemptCreateOrConnectWithoutUserInput | LoginAttemptCreateOrConnectWithoutUserInput[]
@@ -18415,6 +20863,13 @@ export namespace Prisma {
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
   }
 
+  export type AttendanceCheckInCreateNestedManyWithoutUserInput = {
+    create?: XOR<AttendanceCheckInCreateWithoutUserInput, AttendanceCheckInUncheckedCreateWithoutUserInput> | AttendanceCheckInCreateWithoutUserInput[] | AttendanceCheckInUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutUserInput | AttendanceCheckInCreateOrConnectWithoutUserInput[]
+    createMany?: AttendanceCheckInCreateManyUserInputEnvelope
+    connect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+  }
+
   export type LoginAttemptUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<LoginAttemptCreateWithoutUserInput, LoginAttemptUncheckedCreateWithoutUserInput> | LoginAttemptCreateWithoutUserInput[] | LoginAttemptUncheckedCreateWithoutUserInput[]
     connectOrCreate?: LoginAttemptCreateOrConnectWithoutUserInput | LoginAttemptCreateOrConnectWithoutUserInput[]
@@ -18476,6 +20931,13 @@ export namespace Prisma {
     connectOrCreate?: NotificationCreateOrConnectWithoutActorInput | NotificationCreateOrConnectWithoutActorInput[]
     createMany?: NotificationCreateManyActorInputEnvelope
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+  }
+
+  export type AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<AttendanceCheckInCreateWithoutUserInput, AttendanceCheckInUncheckedCreateWithoutUserInput> | AttendanceCheckInCreateWithoutUserInput[] | AttendanceCheckInUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutUserInput | AttendanceCheckInCreateOrConnectWithoutUserInput[]
+    createMany?: AttendanceCheckInCreateManyUserInputEnvelope
+    connect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -18640,6 +21102,20 @@ export namespace Prisma {
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
   }
 
+  export type AttendanceCheckInUpdateManyWithoutUserNestedInput = {
+    create?: XOR<AttendanceCheckInCreateWithoutUserInput, AttendanceCheckInUncheckedCreateWithoutUserInput> | AttendanceCheckInCreateWithoutUserInput[] | AttendanceCheckInUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutUserInput | AttendanceCheckInCreateOrConnectWithoutUserInput[]
+    upsert?: AttendanceCheckInUpsertWithWhereUniqueWithoutUserInput | AttendanceCheckInUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: AttendanceCheckInCreateManyUserInputEnvelope
+    set?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    disconnect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    delete?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    connect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    update?: AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput | AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: AttendanceCheckInUpdateManyWithWhereWithoutUserInput | AttendanceCheckInUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: AttendanceCheckInScalarWhereInput | AttendanceCheckInScalarWhereInput[]
+  }
+
   export type LoginAttemptUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<LoginAttemptCreateWithoutUserInput, LoginAttemptUncheckedCreateWithoutUserInput> | LoginAttemptCreateWithoutUserInput[] | LoginAttemptUncheckedCreateWithoutUserInput[]
     connectOrCreate?: LoginAttemptCreateOrConnectWithoutUserInput | LoginAttemptCreateOrConnectWithoutUserInput[]
@@ -18764,6 +21240,20 @@ export namespace Prisma {
     update?: NotificationUpdateWithWhereUniqueWithoutActorInput | NotificationUpdateWithWhereUniqueWithoutActorInput[]
     updateMany?: NotificationUpdateManyWithWhereWithoutActorInput | NotificationUpdateManyWithWhereWithoutActorInput[]
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+  }
+
+  export type AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<AttendanceCheckInCreateWithoutUserInput, AttendanceCheckInUncheckedCreateWithoutUserInput> | AttendanceCheckInCreateWithoutUserInput[] | AttendanceCheckInUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutUserInput | AttendanceCheckInCreateOrConnectWithoutUserInput[]
+    upsert?: AttendanceCheckInUpsertWithWhereUniqueWithoutUserInput | AttendanceCheckInUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: AttendanceCheckInCreateManyUserInputEnvelope
+    set?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    disconnect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    delete?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    connect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+    update?: AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput | AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: AttendanceCheckInUpdateManyWithWhereWithoutUserInput | AttendanceCheckInUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: AttendanceCheckInScalarWhereInput | AttendanceCheckInScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutEmailVerificationTokensInput = {
@@ -19322,6 +21812,20 @@ export namespace Prisma {
     delete?: ImageCommentWhereInput | boolean
     connect?: ImageCommentWhereUniqueInput
     update?: XOR<XOR<ImageCommentUpdateToOneWithWhereWithoutNotificationsInput, ImageCommentUpdateWithoutNotificationsInput>, ImageCommentUncheckedUpdateWithoutNotificationsInput>
+  }
+
+  export type UserCreateNestedOneWithoutAttendanceCheckInsInput = {
+    create?: XOR<UserCreateWithoutAttendanceCheckInsInput, UserUncheckedCreateWithoutAttendanceCheckInsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAttendanceCheckInsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutAttendanceCheckInsNestedInput = {
+    create?: XOR<UserCreateWithoutAttendanceCheckInsInput, UserUncheckedCreateWithoutAttendanceCheckInsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAttendanceCheckInsInput
+    upsert?: UserUpsertWithoutAttendanceCheckInsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAttendanceCheckInsInput, UserUpdateWithoutAttendanceCheckInsInput>, UserUncheckedUpdateWithoutAttendanceCheckInsInput>
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -19926,6 +22430,29 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AttendanceCheckInCreateWithoutUserInput = {
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCheckInUncheckedCreateWithoutUserInput = {
+    id?: number
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCheckInCreateOrConnectWithoutUserInput = {
+    where: AttendanceCheckInWhereUniqueInput
+    create: XOR<AttendanceCheckInCreateWithoutUserInput, AttendanceCheckInUncheckedCreateWithoutUserInput>
+  }
+
+  export type AttendanceCheckInCreateManyUserInputEnvelope = {
+    data: AttendanceCheckInCreateManyUserInput | AttendanceCheckInCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type LoginAttemptUpsertWithWhereUniqueWithoutUserInput = {
     where: LoginAttemptWhereUniqueInput
     update: XOR<LoginAttemptUpdateWithoutUserInput, LoginAttemptUncheckedUpdateWithoutUserInput>
@@ -20188,6 +22715,33 @@ export namespace Prisma {
     data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyWithoutActorInput>
   }
 
+  export type AttendanceCheckInUpsertWithWhereUniqueWithoutUserInput = {
+    where: AttendanceCheckInWhereUniqueInput
+    update: XOR<AttendanceCheckInUpdateWithoutUserInput, AttendanceCheckInUncheckedUpdateWithoutUserInput>
+    create: XOR<AttendanceCheckInCreateWithoutUserInput, AttendanceCheckInUncheckedCreateWithoutUserInput>
+  }
+
+  export type AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput = {
+    where: AttendanceCheckInWhereUniqueInput
+    data: XOR<AttendanceCheckInUpdateWithoutUserInput, AttendanceCheckInUncheckedUpdateWithoutUserInput>
+  }
+
+  export type AttendanceCheckInUpdateManyWithWhereWithoutUserInput = {
+    where: AttendanceCheckInScalarWhereInput
+    data: XOR<AttendanceCheckInUpdateManyMutationInput, AttendanceCheckInUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type AttendanceCheckInScalarWhereInput = {
+    AND?: AttendanceCheckInScalarWhereInput | AttendanceCheckInScalarWhereInput[]
+    OR?: AttendanceCheckInScalarWhereInput[]
+    NOT?: AttendanceCheckInScalarWhereInput | AttendanceCheckInScalarWhereInput[]
+    id?: IntFilter<"AttendanceCheckIn"> | number
+    userId?: IntFilter<"AttendanceCheckIn"> | number
+    dateKey?: StringFilter<"AttendanceCheckIn"> | string
+    reward?: IntFilter<"AttendanceCheckIn"> | number
+    createdAt?: DateTimeFilter<"AttendanceCheckIn"> | Date | string
+  }
+
   export type UserCreateWithoutEmailVerificationTokensInput = {
     email: string
     password?: string | null
@@ -20210,6 +22764,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -20235,6 +22790,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -20275,6 +22831,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -20300,6 +22857,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRefreshTokensInput = {
@@ -20324,6 +22882,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -20349,6 +22908,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -20389,6 +22949,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -20414,6 +22975,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutLoginAttemptsInput = {
@@ -20438,6 +23000,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutLoginAttemptsInput = {
@@ -20463,6 +23026,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutLoginAttemptsInput = {
@@ -20503,6 +23067,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLoginAttemptsInput = {
@@ -20528,6 +23093,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutGeneratedImagesInput = {
@@ -20552,6 +23118,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutGeneratedImagesInput = {
@@ -20577,6 +23144,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutGeneratedImagesInput = {
@@ -20770,6 +23338,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutGeneratedImagesInput = {
@@ -20795,6 +23364,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ImageLikeUpsertWithWhereUniqueWithoutImageInput = {
@@ -20950,6 +23520,7 @@ export namespace Prisma {
     imageComments?: ImageCommentCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutImageJobsInput = {
@@ -20975,6 +23546,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutImageJobsInput = {
@@ -21057,6 +23629,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutImageJobsInput = {
@@ -21082,6 +23655,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type GeneratedImageUpsertWithoutImageJobInput = {
@@ -21154,6 +23728,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutImageLikesInput = {
@@ -21179,6 +23754,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutImageLikesInput = {
@@ -21261,6 +23837,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutImageLikesInput = {
@@ -21286,6 +23863,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type GeneratedImageUpsertWithoutLikesInput = {
@@ -21358,6 +23936,7 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutImageCommentsInput = {
@@ -21383,6 +23962,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutImageCommentsInput = {
@@ -21553,6 +24133,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutImageCommentsInput = {
@@ -21578,6 +24159,7 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type GeneratedImageUpsertWithoutCommentsInput = {
@@ -21772,6 +24354,7 @@ export namespace Prisma {
     imageComments?: ImageCommentCreateNestedManyWithoutUserInput
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -21797,6 +24380,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUncheckedCreateNestedManyWithoutUserInput
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -21826,6 +24410,7 @@ export namespace Prisma {
     imageComments?: ImageCommentCreateNestedManyWithoutUserInput
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
@@ -21851,6 +24436,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUncheckedCreateNestedManyWithoutUserInput
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutTriggeredNotificationsInput = {
@@ -21959,6 +24545,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUpdateManyWithoutUserNestedInput
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -21984,6 +24571,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUncheckedUpdateManyWithoutUserNestedInput
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutTriggeredNotificationsInput = {
@@ -22019,6 +24607,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUpdateManyWithoutUserNestedInput
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
@@ -22044,6 +24633,7 @@ export namespace Prisma {
     imageComments?: ImageCommentUncheckedUpdateManyWithoutUserNestedInput
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type GeneratedImageUpsertWithoutNotificationsInput = {
@@ -22124,6 +24714,124 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     replies?: ImageCommentUncheckedUpdateManyWithoutParentNestedInput
+  }
+
+  export type UserCreateWithoutAttendanceCheckInsInput = {
+    email: string
+    password?: string | null
+    nickname: string
+    credits?: number
+    role?: $Enums.UserRole
+    provider?: $Enums.AuthProvider
+    emailVerified?: boolean
+    emailVerifiedAt?: Date | string | null
+    kakaoId?: string | null
+    fcmToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileImageUrl?: string | null
+    loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
+    emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
+    imageLikes?: ImageLikeCreateNestedManyWithoutUserInput
+    imageComments?: ImageCommentCreateNestedManyWithoutUserInput
+    imageJobs?: ImageJobCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+  }
+
+  export type UserUncheckedCreateWithoutAttendanceCheckInsInput = {
+    id?: number
+    email: string
+    password?: string | null
+    nickname: string
+    credits?: number
+    role?: $Enums.UserRole
+    provider?: $Enums.AuthProvider
+    emailVerified?: boolean
+    emailVerifiedAt?: Date | string | null
+    kakaoId?: string | null
+    fcmToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileImageUrl?: string | null
+    loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
+    emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
+    imageLikes?: ImageLikeUncheckedCreateNestedManyWithoutUserInput
+    imageComments?: ImageCommentUncheckedCreateNestedManyWithoutUserInput
+    imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+  }
+
+  export type UserCreateOrConnectWithoutAttendanceCheckInsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutAttendanceCheckInsInput, UserUncheckedCreateWithoutAttendanceCheckInsInput>
+  }
+
+  export type UserUpsertWithoutAttendanceCheckInsInput = {
+    update: XOR<UserUpdateWithoutAttendanceCheckInsInput, UserUncheckedUpdateWithoutAttendanceCheckInsInput>
+    create: XOR<UserCreateWithoutAttendanceCheckInsInput, UserUncheckedCreateWithoutAttendanceCheckInsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutAttendanceCheckInsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutAttendanceCheckInsInput, UserUncheckedUpdateWithoutAttendanceCheckInsInput>
+  }
+
+  export type UserUpdateWithoutAttendanceCheckInsInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    nickname?: StringFieldUpdateOperationsInput | string
+    credits?: IntFieldUpdateOperationsInput | number
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    provider?: EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
+    emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
+    imageLikes?: ImageLikeUpdateManyWithoutUserNestedInput
+    imageComments?: ImageCommentUpdateManyWithoutUserNestedInput
+    imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutAttendanceCheckInsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    email?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    nickname?: StringFieldUpdateOperationsInput | string
+    credits?: IntFieldUpdateOperationsInput | number
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    provider?: EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
+    emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
+    imageLikes?: ImageLikeUncheckedUpdateManyWithoutUserNestedInput
+    imageComments?: ImageCommentUncheckedUpdateManyWithoutUserNestedInput
+    imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
   }
 
   export type LoginAttemptCreateManyUserInput = {
@@ -22220,6 +24928,13 @@ export namespace Prisma {
     isRead?: boolean
     imageId?: number | null
     commentId?: number | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCheckInCreateManyUserInput = {
+    id?: number
+    dateKey: string
+    reward: number
     createdAt?: Date | string
   }
 
@@ -22516,6 +25231,26 @@ export namespace Prisma {
     isRead?: BoolFieldUpdateOperationsInput | boolean
     imageId?: NullableIntFieldUpdateOperationsInput | number | null
     commentId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInUpdateWithoutUserInput = {
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInUncheckedUpdateWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInUncheckedUpdateManyWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

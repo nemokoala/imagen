@@ -8,6 +8,7 @@ import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { User, PublicUser } from "@/types/user.interfaces";
 import { useLogoutMutation } from "@/queries/auth/mutations";
 import { useUserStore } from "@/stores/userStore";
+import { AttendanceChip } from "@/components/attendance/AttendanceChip";
 import Link from "next/link";
 
 interface ProfileHeaderProps {
@@ -75,7 +76,7 @@ export function ProfileHeader({
             </p>
           </div>
 
-          <div className="flex items-center gap-6 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-2 md:justify-start">
             <div className="flex flex-col items-center md:items-start">
               <p className="text-xl font-extrabold text-foreground">
                 {userImagesCount}
@@ -96,13 +97,16 @@ export function ProfileHeader({
             {isOwnProfile && "credits" in userInfo && (
               <>
                 <div className="h-8 w-px bg-border/50" />
-                <div className="flex flex-col items-center md:items-start">
-                  <p className="text-xl font-extrabold text-foreground">
-                    {(userInfo as User).credits.toLocaleString()}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                    Credits
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="flex flex-col items-center md:items-start">
+                    <p className="text-xl font-extrabold text-foreground">
+                      {(userInfo as User).credits.toLocaleString()}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                      Credits
+                    </p>
+                  </div>
+                  <AttendanceChip />
                 </div>
               </>
             )}

@@ -48,6 +48,7 @@ model User {
   imageJobs               ImageJob[]
   notifications           Notification[]           @relation("UserNotifications")
   triggeredNotifications  Notification[]           @relation("NotificationActor")
+  attendanceCheckIns      AttendanceCheckIn[]
 }
 
 model EmailVerificationToken {
@@ -267,4 +268,31 @@ model Notification {
 
   @@index([userId])
   @@index([isRead])
+}
+
+// 주간 출석 체크 설정 (단일 레코드로 관리, 배포 직후에는 꺼진 상태로 시작한다)
+model AttendanceSettings {
+  id           Int      @id @default(1) // 항상 1번 레코드만 사용
+  enabled      Boolean  @default(false) // 관리자가 켜기 전까지 출석 지급을 막는다
+  rewardPerDay Int      @default(50) // 하루 출석 시 지급하는 기본 크레딧
+  weeklyBonus  Int      @default(0) // 한 주 7회 개근 시 7번째 출석에 추가 지급하는 보너스(0이면 없음)
+  updatedAt    DateTime @updatedAt
+
+  @@map("attendance_settings")
+}
+
+// 주간 출석 지급 기록. 별도 크레딧 거래 테이블이 없어 지급 근거로 남기므로 삭제하지 않는다.
+model AttendanceCheckIn {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // 서버·DB 시간대에 기대지 않기 위해 KST "YYYY-MM-DD" 문자열 날짜 키로 저장한다.
+  dateKey   String   @db.VarChar(10)
+  // 보너스 포함 실제 지급 크레딧. 나중에 설정 금액이 바뀌어도 당시 지급액을 보존한다.
+  reward    Int
+  createdAt DateTime @default(now())
+
+  // 같은 사용자가 같은 KST 날짜에 두 번 지급받지 못하도록 DB 단에서 막는다.
+  @@unique([userId, dateKey])
+  @@index([dateKey])
 }

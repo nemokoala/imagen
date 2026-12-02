@@ -110,3 +110,8 @@ export const creditConstants = {
   ZIMAGE: DEFAULT_CREDIT_SETTINGS.zImage,
   QWEN_IMAGE_21: DEFAULT_CREDIT_SETTINGS.qwenImage21,
 };
+
+// 클라우드 모델(외부 API) 전체 하루 생성 한도(KST 자정마다 다시 센다). null이면 제한 없음, 0이면 막는다.
+// 기본값은 마이그레이션의 컬럼 기본값과 같다.
+export const DEFAULT_CLOUD_DAILY_LIMIT = 5;
+export const CLOUD_DAILY_LIMIT_MAX = 10_000;

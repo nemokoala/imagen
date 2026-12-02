@@ -213,6 +213,8 @@ model CreditSettings {
   nanoBananaEnabled        Boolean  @default(true)
   zImageEnabled            Boolean  @default(true)
   qwenImage21Enabled       Boolean  @default(true)
+  // 클라우드 모델(외부 API) 전체 하루 생성 한도. KST 자정마다 다시 센다. null이면 제한 없음, 0이면 막는다.
+  cloudDailyLimit          Int?     @default(5)
   updatedAt                DateTime @updatedAt
 
   @@map("credit_settings")

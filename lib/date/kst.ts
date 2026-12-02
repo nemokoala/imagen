@@ -63,3 +63,8 @@ export function formatMonthDay(dateKey: string): string {
   const [, month, day] = dateKey.split("-").map(Number);
   return `${month}/${day}`;
 }
+
+/** 날짜 키의 KST 00:00을 실제 시각(Date)으로 돌려준다. KST는 서머타임이 없어 늘 UTC+9다. */
+export function kstDayStart(dateKey: string): Date {
+  return new Date(parseDateKeyUtc(dateKey).getTime() - 9 * 60 * 60_000);
+}

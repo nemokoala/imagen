@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useUserStore } from "@/stores/userStore";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { CreditSettingsComponent } from "@/components/admin/CreditSettings";
+import { CloudLimitSettingsComponent } from "@/components/admin/CloudLimitSettings";
 import { ImageManagement } from "@/components/admin/ImageManagement";
 import { LlmSettingsComponent } from "@/components/admin/LlmSettings";
 import { AttendanceSettingsComponent } from "@/components/admin/AttendanceSettings";
@@ -69,8 +70,9 @@ export default function AdminPage() {
           <TabsContent value="images" className="mt-6">
             <ImageManagement />
           </TabsContent>
-          <TabsContent value="credits" className="mt-6">
+          <TabsContent value="credits" className="mt-6 space-y-10">
             <CreditSettingsComponent />
+            <CloudLimitSettingsComponent />
           </TabsContent>
           <TabsContent value="llm" className="mt-6">
             <LlmSettingsComponent />

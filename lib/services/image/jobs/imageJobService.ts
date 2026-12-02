@@ -15,6 +15,7 @@ import {
   type CloudModel,
   type LocalModel,
 } from "@/constants/model.constants";
+import { kstDayStart, toKstDateKey } from "@/lib/date/kst";
 import { ImageRatio } from "@/types/image.interfaces";
 import type {
   ImageJob as ImageJobDto,
@@ -54,6 +55,17 @@ const ACTIVE_STATUSES = [ImageJobStatus.PENDING, ImageJobStatus.RUNNING];
 // 클라우드 작업은 대기열에 서지 않으므로 대기 순번은 로컬 모델 작업끼리만 센다.
 const QUEUED_MODELS: string[] = [...LOCAL_MODELS];
 const CLOUD_RUNNING_PROGRESS = "이미지를 생성하는 중입니다...";
+// 클라우드 하루 한도는 공급자 비용이 나갔거나 나갈 작업만 센다. 실패한 생성은 세지 않는다.
+const CLOUD_COUNTED_STATUSES = [
+  ImageJobStatus.SUCCEEDED,
+  ImageJobStatus.RUNNING,
+];
+
+const cloudCountedSince = (since: Date): Prisma.ImageJobWhereInput => ({
+  model: { in: [...CLOUD_MODELS] },
+  status: { in: CLOUD_COUNTED_STATUSES },
+  createdAt: { gte: since },
+});
 // 이 상태로 끝난 작업은 모두 선차감한 크레딧을 돌려받았다.
 const REFUNDED_STATUSES = [
   ImageJobStatus.FAILED,
@@ -213,6 +225,32 @@ interface CreateJobParams {
 }
 
 /**
+ * 클라우드 모델 하루 한도(credit_settings.cloudDailyLimit)를 확인한다.
+ * 설정 행을 잠가 동시에 들어온 클라우드 접수를 한 줄로 세운다. 잠그지 않으면 여러 요청이 함께
+ * "아직 남음"을 보고 한도를 넘긴다. 잠근 뒤에 세므로 앞선 접수가 커밋한 작업까지 보인다.
+ * 설정 행은 createJob 앞부분의 getCreditSettings가 없으면 만들어 둔다(없는 행은 잠글 수 없다).
+ */
+async function assertCloudDailyLimit(tx: Prisma.TransactionClient) {
+  const [row] = await tx.$queryRaw<{ cloudDailyLimit: number | null }[]>`
+    SELECT cloudDailyLimit FROM credit_settings WHERE id = 1 FOR UPDATE`;
+  const limit = row?.cloudDailyLimit ?? null;
+  if (limit === null) return;
+
+  const used = await tx.imageJob.count({
+    where: cloudCountedSince(kstDayStart(toKstDateKey())),
+  });
+  if (used >= limit) {
+    throw new ApiError(
+      limit === 0
+        ? "지금은 클라우드 모델로 생성할 수 없습니다. 로컬 모델을 이용해주세요."
+        : "오늘 클라우드 모델 생성 한도에 도달했습니다. 내일 다시 시도하거나 로컬 모델을 이용해주세요.",
+      429,
+      "CLOUD_DAILY_LIMIT_EXCEEDED",
+    );
+  }
+}
+
+/**
  * 한도 확인 → 크레딧 선차감 → 작업 생성. 생성·편집 접수와 클라우드 생성이 함께 쓴다.
  * 로컬 모델은 대기(PENDING)로 만들어 워커가 가져가고, 클라우드 모델은 접수한 프로세스가 바로 실행하므로
  * 처음부터 실행 중(RUNNING, 시도 1회)으로 만든다. 워커는 클라우드 작업을 가져가지 않는다.
@@ -257,7 +295,10 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
     : true;
 
   // 크레딧을 먼저 잡아 둔다. 잔액 확인과 차감이 한 문장이라 동시 요청에도 음수가 되지 않는다.
+  // 설정 행 → 사용자 행 순서로 잠근다. 다른 트랜잭션은 둘 중 하나만 잠가 순서가 엇갈리지 않는다.
   return prisma.$transaction(async (tx) => {
+    if (!queued) await assertCloudDailyLimit(tx);
+
     const { count } = await tx.user.updateMany({
       where: { id: userId, credits: { gte: creditCost } },
       data: { credits: { decrement: creditCost } },
@@ -525,6 +566,16 @@ export const imageJobService = {
       include: imageSelect,
     });
     return toDto(updated, null);
+  },
+
+  /** since 이후 접수한 클라우드 작업 중 하루 한도에 세는 것(성공·진행 중)의 모델별 개수 */
+  async cloudUsageSince(since: Date): Promise<Record<string, number>> {
+    const rows = await prisma.imageJob.groupBy({
+      by: ["model"],
+      where: cloudCountedSince(since),
+      _count: { _all: true },
+    });
+    return Object.fromEntries(rows.map((row) => [row.model, row._count._all]));
   },
 
   /** 대기 중인 작업이 있는 모델 목록. 워커는 이 모델들의 서버만 확인한다. */

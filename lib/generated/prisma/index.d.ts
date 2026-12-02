@@ -10936,6 +10936,7 @@ export namespace Prisma {
     nanoBanana: number | null
     zImage: number | null
     qwenImage21: number | null
+    cloudDailyLimit: number | null
   }
 
   export type CreditSettingsSumAggregateOutputType = {
@@ -10946,6 +10947,7 @@ export namespace Prisma {
     nanoBanana: number | null
     zImage: number | null
     qwenImage21: number | null
+    cloudDailyLimit: number | null
   }
 
   export type CreditSettingsMinAggregateOutputType = {
@@ -10962,6 +10964,7 @@ export namespace Prisma {
     nanoBananaEnabled: boolean | null
     zImageEnabled: boolean | null
     qwenImage21Enabled: boolean | null
+    cloudDailyLimit: number | null
     updatedAt: Date | null
   }
 
@@ -10979,6 +10982,7 @@ export namespace Prisma {
     nanoBananaEnabled: boolean | null
     zImageEnabled: boolean | null
     qwenImage21Enabled: boolean | null
+    cloudDailyLimit: number | null
     updatedAt: Date | null
   }
 
@@ -10996,6 +11000,7 @@ export namespace Prisma {
     nanoBananaEnabled: number
     zImageEnabled: number
     qwenImage21Enabled: number
+    cloudDailyLimit: number
     updatedAt: number
     _all: number
   }
@@ -11009,6 +11014,7 @@ export namespace Prisma {
     nanoBanana?: true
     zImage?: true
     qwenImage21?: true
+    cloudDailyLimit?: true
   }
 
   export type CreditSettingsSumAggregateInputType = {
@@ -11019,6 +11025,7 @@ export namespace Prisma {
     nanoBanana?: true
     zImage?: true
     qwenImage21?: true
+    cloudDailyLimit?: true
   }
 
   export type CreditSettingsMinAggregateInputType = {
@@ -11035,6 +11042,7 @@ export namespace Prisma {
     nanoBananaEnabled?: true
     zImageEnabled?: true
     qwenImage21Enabled?: true
+    cloudDailyLimit?: true
     updatedAt?: true
   }
 
@@ -11052,6 +11060,7 @@ export namespace Prisma {
     nanoBananaEnabled?: true
     zImageEnabled?: true
     qwenImage21Enabled?: true
+    cloudDailyLimit?: true
     updatedAt?: true
   }
 
@@ -11069,6 +11078,7 @@ export namespace Prisma {
     nanoBananaEnabled?: true
     zImageEnabled?: true
     qwenImage21Enabled?: true
+    cloudDailyLimit?: true
     updatedAt?: true
     _all?: true
   }
@@ -11173,6 +11183,7 @@ export namespace Prisma {
     nanoBananaEnabled: boolean
     zImageEnabled: boolean
     qwenImage21Enabled: boolean
+    cloudDailyLimit: number | null
     updatedAt: Date
     _count: CreditSettingsCountAggregateOutputType | null
     _avg: CreditSettingsAvgAggregateOutputType | null
@@ -11209,6 +11220,7 @@ export namespace Prisma {
     nanoBananaEnabled?: boolean
     zImageEnabled?: boolean
     qwenImage21Enabled?: boolean
+    cloudDailyLimit?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["creditSettings"]>
 
@@ -11228,10 +11240,11 @@ export namespace Prisma {
     nanoBananaEnabled?: boolean
     zImageEnabled?: boolean
     qwenImage21Enabled?: boolean
+    cloudDailyLimit?: boolean
     updatedAt?: boolean
   }
 
-  export type CreditSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dallE3" | "stableDiffusionXl" | "googleImagen" | "nanoBanana" | "zImage" | "qwenImage21" | "dallE3Enabled" | "stableDiffusionXlEnabled" | "googleImagenEnabled" | "nanoBananaEnabled" | "zImageEnabled" | "qwenImage21Enabled" | "updatedAt", ExtArgs["result"]["creditSettings"]>
+  export type CreditSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dallE3" | "stableDiffusionXl" | "googleImagen" | "nanoBanana" | "zImage" | "qwenImage21" | "dallE3Enabled" | "stableDiffusionXlEnabled" | "googleImagenEnabled" | "nanoBananaEnabled" | "zImageEnabled" | "qwenImage21Enabled" | "cloudDailyLimit" | "updatedAt", ExtArgs["result"]["creditSettings"]>
 
   export type $CreditSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "CreditSettings"
@@ -11250,6 +11263,7 @@ export namespace Prisma {
       nanoBananaEnabled: boolean
       zImageEnabled: boolean
       qwenImage21Enabled: boolean
+      cloudDailyLimit: number | null
       updatedAt: Date
     }, ExtArgs["result"]["creditSettings"]>
     composites: {}
@@ -11633,6 +11647,7 @@ export namespace Prisma {
     readonly nanoBananaEnabled: FieldRef<"CreditSettings", 'Boolean'>
     readonly zImageEnabled: FieldRef<"CreditSettings", 'Boolean'>
     readonly qwenImage21Enabled: FieldRef<"CreditSettings", 'Boolean'>
+    readonly cloudDailyLimit: FieldRef<"CreditSettings", 'Int'>
     readonly updatedAt: FieldRef<"CreditSettings", 'DateTime'>
   }
     
@@ -17031,6 +17046,7 @@ export namespace Prisma {
     nanoBananaEnabled: 'nanoBananaEnabled',
     zImageEnabled: 'zImageEnabled',
     qwenImage21Enabled: 'qwenImage21Enabled',
+    cloudDailyLimit: 'cloudDailyLimit',
     updatedAt: 'updatedAt'
   };
 
@@ -18046,6 +18062,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolFilter<"CreditSettings"> | boolean
     zImageEnabled?: BoolFilter<"CreditSettings"> | boolean
     qwenImage21Enabled?: BoolFilter<"CreditSettings"> | boolean
+    cloudDailyLimit?: IntNullableFilter<"CreditSettings"> | number | null
     updatedAt?: DateTimeFilter<"CreditSettings"> | Date | string
   }
 
@@ -18063,6 +18080,7 @@ export namespace Prisma {
     nanoBananaEnabled?: SortOrder
     zImageEnabled?: SortOrder
     qwenImage21Enabled?: SortOrder
+    cloudDailyLimit?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
   }
 
@@ -18083,6 +18101,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolFilter<"CreditSettings"> | boolean
     zImageEnabled?: BoolFilter<"CreditSettings"> | boolean
     qwenImage21Enabled?: BoolFilter<"CreditSettings"> | boolean
+    cloudDailyLimit?: IntNullableFilter<"CreditSettings"> | number | null
     updatedAt?: DateTimeFilter<"CreditSettings"> | Date | string
   }, "id">
 
@@ -18100,6 +18119,7 @@ export namespace Prisma {
     nanoBananaEnabled?: SortOrder
     zImageEnabled?: SortOrder
     qwenImage21Enabled?: SortOrder
+    cloudDailyLimit?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: CreditSettingsCountOrderByAggregateInput
     _avg?: CreditSettingsAvgOrderByAggregateInput
@@ -18125,6 +18145,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolWithAggregatesFilter<"CreditSettings"> | boolean
     zImageEnabled?: BoolWithAggregatesFilter<"CreditSettings"> | boolean
     qwenImage21Enabled?: BoolWithAggregatesFilter<"CreditSettings"> | boolean
+    cloudDailyLimit?: IntNullableWithAggregatesFilter<"CreditSettings"> | number | null
     updatedAt?: DateTimeWithAggregatesFilter<"CreditSettings"> | Date | string
   }
 
@@ -19196,6 +19217,7 @@ export namespace Prisma {
     nanoBananaEnabled?: boolean
     zImageEnabled?: boolean
     qwenImage21Enabled?: boolean
+    cloudDailyLimit?: number | null
     updatedAt?: Date | string
   }
 
@@ -19213,6 +19235,7 @@ export namespace Prisma {
     nanoBananaEnabled?: boolean
     zImageEnabled?: boolean
     qwenImage21Enabled?: boolean
+    cloudDailyLimit?: number | null
     updatedAt?: Date | string
   }
 
@@ -19230,6 +19253,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolFieldUpdateOperationsInput | boolean
     zImageEnabled?: BoolFieldUpdateOperationsInput | boolean
     qwenImage21Enabled?: BoolFieldUpdateOperationsInput | boolean
+    cloudDailyLimit?: NullableIntFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19247,6 +19271,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolFieldUpdateOperationsInput | boolean
     zImageEnabled?: BoolFieldUpdateOperationsInput | boolean
     qwenImage21Enabled?: BoolFieldUpdateOperationsInput | boolean
+    cloudDailyLimit?: NullableIntFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19264,6 +19289,7 @@ export namespace Prisma {
     nanoBananaEnabled?: boolean
     zImageEnabled?: boolean
     qwenImage21Enabled?: boolean
+    cloudDailyLimit?: number | null
     updatedAt?: Date | string
   }
 
@@ -19281,6 +19307,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolFieldUpdateOperationsInput | boolean
     zImageEnabled?: BoolFieldUpdateOperationsInput | boolean
     qwenImage21Enabled?: BoolFieldUpdateOperationsInput | boolean
+    cloudDailyLimit?: NullableIntFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19298,6 +19325,7 @@ export namespace Prisma {
     nanoBananaEnabled?: BoolFieldUpdateOperationsInput | boolean
     zImageEnabled?: BoolFieldUpdateOperationsInput | boolean
     qwenImage21Enabled?: BoolFieldUpdateOperationsInput | boolean
+    cloudDailyLimit?: NullableIntFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -20496,6 +20524,7 @@ export namespace Prisma {
     nanoBananaEnabled?: SortOrder
     zImageEnabled?: SortOrder
     qwenImage21Enabled?: SortOrder
+    cloudDailyLimit?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -20507,6 +20536,7 @@ export namespace Prisma {
     nanoBanana?: SortOrder
     zImage?: SortOrder
     qwenImage21?: SortOrder
+    cloudDailyLimit?: SortOrder
   }
 
   export type CreditSettingsMaxOrderByAggregateInput = {
@@ -20523,6 +20553,7 @@ export namespace Prisma {
     nanoBananaEnabled?: SortOrder
     zImageEnabled?: SortOrder
     qwenImage21Enabled?: SortOrder
+    cloudDailyLimit?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -20540,6 +20571,7 @@ export namespace Prisma {
     nanoBananaEnabled?: SortOrder
     zImageEnabled?: SortOrder
     qwenImage21Enabled?: SortOrder
+    cloudDailyLimit?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -20551,6 +20583,7 @@ export namespace Prisma {
     nanoBanana?: SortOrder
     zImage?: SortOrder
     qwenImage21?: SortOrder
+    cloudDailyLimit?: SortOrder
   }
 
   export type LlmSettingsOrderByRelevanceInput = {

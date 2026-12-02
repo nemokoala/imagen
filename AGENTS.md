@@ -135,6 +135,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - **트리거 위치**: 리프레시 토큰이 14일 유지되어 사용자는 매일 로그인하지 않고, `AuthProvider`도 localStorage에 사용자 정보가 있으면 `/api/users/me`를 다시 호출하지 않는다. 따라서 로그인·토큰 갱신·GET 경로에 지급을 숨기지 않고, `app/layout.tsx`의 `AuthProvider`·`ModalProvider` 안에 마운트한 `AttendanceChecker`가 인증이 확인된 뒤 `POST /api/attendance`를 호출한다. `visibilitychange`로 탭이 다시 보일 때 KST 날짜 키가 바뀌었으면 다시 확인한다.
 - **중복 지급 방지**: 이미 받은 날은 트랜잭션 전에 이번 주 기록으로 걸러 바로 돌려주어 불필요한 쓰기와 잠금을 줄이지만, 동시에 들어온 첫 요청은 앞단 검사를 함께 통과하므로 실제 방어는 여전히 유니크 제약이다. `AttendanceCheckIn`의 `@@unique([userId, dateKey])`와 `prisma.$transaction`으로 이번 주 기존 출석 수 계산(6회면 7번째 개근 보너스 포함) → `User.credits` 증가 → 기록 생성 순서로 원자적으로 처리한다. 자식 행을 먼저 INSERT하면 InnoDB FK 검사로 부모 `User` 행에 S 잠금이 걸려 동시 요청에서 `User` X 잠금 승격 시 데드락(1213)이 발생할 수 있으므로, `User` X 잠금을 먼저 잡아 같은 사용자 요청을 직렬화한다. 이미 출석한 날이면 기록 생성의 유니크 충돌(`P2002`)로 크레딧 증가까지 함께 롤백되며, 오류로 던지지 않고 "오늘 이미 받음" 상태로 돌려준다.
 - **출석 기록 삭제 금지**: 별도 크레딧 거래 테이블이 없어 지급 근거가 `AttendanceCheckIn`뿐이다. `reward`에는 보너스를 포함한 실제 지급액을 저장하고 기록은 지우지 않는다.
+- **알림 기록**: 지급이 커밋된 뒤 `ATTENDANCE` 알림을 남겨 모달을 놓쳐도 알림 목록에서 다시 볼 수 있게 한다. 알림은 편의 기록이라 지급 트랜잭션 밖에서 만들고, 실패해도 로그만 남긴다(지급을 되돌리지 않는다). 사용자가 앱을 보고 있을 때 생기므로 FCM 푸시는 보내지 않는다(`notificationService.createSilentSystemNotification`).
 - **기본 꺼짐 및 비용 조절**: `AttendanceSettings` 설정 행(id=1)은 기본값 `enabled=false`로 생성되어 배포 직후에는 꺼져 있다. 관리자는 **출석** 탭에서 켜기/끄기(끄면 즉시 중단, 기존 지급분은 회수 안 함), 일일 보상(`rewardPerDay`), 7일 개근 보너스(`weeklyBonus`)를 조정할 수 있으며, **크레딧 비용 설정**과 함께 전체 크레딧 수급을 조절한다.
 
 ## 환경과 비밀 값

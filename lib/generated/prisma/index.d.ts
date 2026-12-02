@@ -128,7 +128,8 @@ export const NotificationType: {
   LIKE: 'LIKE',
   COMMENT: 'COMMENT',
   GENERATION_DONE: 'GENERATION_DONE',
-  GENERATION_FAILED: 'GENERATION_FAILED'
+  GENERATION_FAILED: 'GENERATION_FAILED',
+  ATTENDANCE: 'ATTENDANCE'
 };
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

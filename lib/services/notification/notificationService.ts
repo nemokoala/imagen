@@ -72,6 +72,18 @@ export const notificationService = {
   },
 
   /**
+   * 푸시 없이 알림 목록에만 남기는 시스템 알림(예: 출석 보상).
+   * 사용자가 앱을 보고 있는 순간 생기고 화면에서 이미 결과를 보여주므로 FCM을 보내지 않는다.
+   */
+  async createSilentSystemNotification(data: {
+    userId: number;
+    type: NotificationType;
+    message: string;
+  }) {
+    await prisma.notification.create({ data });
+  },
+
+  /**
    * 내 알림 목록 조회
    */
   async getNotifications(userId: number) {

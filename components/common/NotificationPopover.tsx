@@ -11,7 +11,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Bell, BellPlus, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Bell,
+  BellPlus,
+  CalendarCheck2,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Link from "next/link";
 import Image from "next/image";
@@ -167,6 +173,8 @@ export function NotificationPopover() {
                         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
                           {notification.type === "GENERATION_FAILED" ? (
                             <XCircle className="h-4 w-4 text-destructive" />
+                          ) : notification.type === "ATTENDANCE" ? (
+                            <CalendarCheck2 className="h-4 w-4 text-primary" />
                           ) : (
                             <CheckCircle2 className="h-4 w-4 text-success" />
                           )}

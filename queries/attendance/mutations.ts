@@ -21,6 +21,8 @@ export const useCheckInAttendanceMutation = () => {
         // 지급된 크레딧이 생성 페이지·프로필에 즉시 반영되도록 무효화한다.
         queryClient.invalidateQueries({ queryKey: ["credit"] });
         queryClient.invalidateQueries({ queryKey: ["userInfo"] });
+        // 출석 기록 알림이 60초 폴링을 기다리지 않고 바로 알림 목록에 보이게 한다.
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
       }
     },
   });

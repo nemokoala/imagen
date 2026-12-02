@@ -249,6 +249,7 @@ enum NotificationType {
   COMMENT
   GENERATION_DONE
   GENERATION_FAILED
+  ATTENDANCE // 주간 출석 지급 기록. 앱 안에서 받으므로 푸시는 보내지 않는다.
 }
 
 model Notification {

@@ -7,7 +7,8 @@ export interface Notification {
     nickname: string;
     profileImageUrl: string | null;
   } | null;
-  type: "LIKE" | "COMMENT" | "GENERATION_DONE" | "GENERATION_FAILED";
+  type:
+    "LIKE" | "COMMENT" | "GENERATION_DONE" | "GENERATION_FAILED" | "ATTENDANCE";
   message: string;
   isRead: boolean;
   image?: {

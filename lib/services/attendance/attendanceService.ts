@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors/AppError";
+import { NotificationType } from "@/lib/generated/prisma";
+import { notificationService } from "@/lib/services/notification/notificationService";
 import {
   addDays,
   daysUntilNextWeek,
@@ -39,6 +41,33 @@ const isUniqueConstraintError = (error: unknown): boolean =>
   error !== null &&
   "code" in error &&
   (error as { code?: unknown }).code === "P2002";
+
+/**
+ * 지급이 커밋된 뒤 알림 목록에 출석 기록을 남긴다.
+ * 지급 근거는 AttendanceCheckIn이고 알림은 사용자가 다시 보는 편의 기록이라,
+ * 알림 저장이 실패해도 지급을 되돌리거나 요청을 실패시키지 않고 로그만 남긴다.
+ */
+const recordAttendanceNotification = async (
+  userId: number,
+  reward: number,
+  bonus: number,
+  weekCount: number,
+) => {
+  const message =
+    bonus > 0
+      ? `7일 개근! 출석 보상 ${reward.toLocaleString("ko-KR")}크레딧을 받았어요(보너스 ${bonus.toLocaleString("ko-KR")} 포함)`
+      : `출석 보상 ${reward.toLocaleString("ko-KR")}크레딧을 받았어요. 이번 주 ${weekCount}/${ATTENDANCE_DAYS_PER_WEEK}`;
+
+  try {
+    await notificationService.createSilentSystemNotification({
+      userId,
+      type: NotificationType.ATTENDANCE,
+      message,
+    });
+  } catch (error) {
+    console.error("출석 알림 저장 실패:", error);
+  }
+};
 
 const findWeekCheckIns = (userId: number, weekStart: string, weekEnd: string) =>
   prisma.attendanceCheckIn.findMany({
@@ -272,6 +301,13 @@ export const attendanceService = {
 
         return reward;
       });
+
+      await recordAttendanceNotification(
+        userId,
+        grantedReward,
+        grantedReward - settings.rewardPerDay,
+        existingCheckIns.length + 1,
+      );
 
       return buildStatus(
         settings,

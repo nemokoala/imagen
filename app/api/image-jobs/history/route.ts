@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_LIMIT = 50;
 
-// 프로필 대기열 기록 탭: 내 요청 전체(최신순)와 상태별 요약
+// 프로필 생성 요청 탭: 내 요청 전체(최신순)와 상태별 요약
 export async function GET(req: NextRequest) {
   try {
     const cookieStore = await cookies();

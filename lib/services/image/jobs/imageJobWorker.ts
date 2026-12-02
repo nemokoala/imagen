@@ -44,10 +44,16 @@ class ImageJobWorker {
     console.log("[image-job] 워커 시작");
 
     imageJobService
-      .recoverInterrupted()
-      .then((count) => {
-        if (count > 0)
-          console.log(`[image-job] 중단된 작업 ${count}개를 대기열로 되돌림`);
+      .recoverInterrupted(new Date())
+      .then(({ requeued, failed }) => {
+        if (requeued > 0)
+          console.log(
+            `[image-job] 중단된 작업 ${requeued}개를 대기열로 되돌림`,
+          );
+        if (failed > 0)
+          console.log(
+            `[image-job] 중단된 클라우드 작업 ${failed}개를 실패 처리·환불`,
+          );
       })
       .catch((error) =>
         console.error("[image-job] 중단 작업 복구 실패:", error),

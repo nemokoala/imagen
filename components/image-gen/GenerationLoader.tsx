@@ -26,6 +26,8 @@ interface GenerationLoaderProps {
   /** 서버 진행 문장 (없으면 기본 문구) */
   message: string | null;
   mode: "generate" | "edit";
+  /** 요청을 접수한 시각(ISO). 새로고침 뒤에도 경과 시간을 이어서 센다. 없으면 마운트 시점부터 센다. */
+  startedAt?: string;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -34,15 +36,19 @@ interface GenerationLoaderProps {
 export function GenerationLoader({
   message,
   mode,
+  startedAt,
   className,
   style,
 }: GenerationLoaderProps) {
-  // 마운트 시점(생성 시작)부터 초를 센다. 서버 문장의 "(N초 경과)"는 대신 지운다.
-  const [elapsed, setElapsed] = useState(0);
+  // 접수 시각(없으면 마운트 시점)부터 초를 센다. 서버 문장의 "(N초 경과)"는 대신 지운다.
+  const [mountedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
+  const origin = startedAt ? Date.parse(startedAt) : mountedAt;
+  const elapsed = Math.max(0, Math.floor((now - origin) / 1000));
 
   const stage = getGenerationStage(message);
   const label =

@@ -18,6 +18,18 @@ export type LocalModel = (typeof LOCAL_MODELS)[number];
 export const isLocalModel = (model: string): model is LocalModel =>
   (LOCAL_MODELS as readonly string[]).includes(model);
 
+// 클라우드 모델: 집 AI 서버(로컬 모델)가 아니라 외부 API(OpenAI·Google)로 생성한다.
+// 생성 요청으로 기록하지만 대기열에 세우지 않고 바로 실행한다.
+export const CLOUD_MODELS = [
+  Model.DALL_E_3,
+  Model.GOOGLE_IMAGEN,
+  Model.NANO_BANANA,
+] as const;
+export type CloudModel = (typeof CLOUD_MODELS)[number];
+
+export const isCloudModel = (model: string): model is CloudModel =>
+  (CLOUD_MODELS as readonly string[]).includes(model);
+
 interface RatioResolution {
   width: number;
   height: number;

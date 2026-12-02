@@ -58,7 +58,8 @@ function JobThumbnail({
 }
 
 /**
- * 로컬 모델 생성 대기열. 진행 중인 작업과 최근 24시간 안에 끝난 작업을 보여준다.
+ * 생성 요청 목록. 진행 중인 작업과 최근 24시간 안에 끝난 작업을 보여준다.
+ * 로컬 모델의 대기열 작업과 바로 실행하는 클라우드 모델 작업이 함께 나온다.
  * 데스크톱에서는 결과 캔버스 오른쪽 컬럼에 놓여 목록이 길어져도 캔버스를 줄이지 않고,
  * 접으면 썸네일만 남은 좁은 레일이 된다. 모바일에서는 캔버스 아래에 쌓이고 접으면 머리글만 남는다.
  */
@@ -103,7 +104,7 @@ export function ImageJobQueue() {
 
   return (
     <aside
-      aria-label="내 대기열"
+      aria-label="생성 요청"
       className={cn(
         "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:transition-[width] lg:duration-200",
         collapsed ? "lg:w-16" : "lg:w-64 xl:w-80",
@@ -116,7 +117,7 @@ export function ImageJobQueue() {
             size="icon"
             variant="ghost"
             onClick={toggleCollapsed}
-            aria-label="대기열 펼치기"
+            aria-label="생성 요청 펼치기"
             aria-expanded={false}
             className="text-muted-foreground hover:text-foreground"
           >
@@ -155,7 +156,7 @@ export function ImageJobQueue() {
         )}
       >
         <div className="flex min-w-0 items-baseline gap-2">
-          <h3 className="text-sm font-semibold text-foreground">내 대기열</h3>
+          <h3 className="text-sm font-semibold text-foreground">생성 요청</h3>
           <span className="truncate text-xs text-muted-foreground">
             {summary}
           </span>
@@ -173,7 +174,7 @@ export function ImageJobQueue() {
             size="icon"
             variant="ghost"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "대기열 펼치기" : "대기열 접기"}
+            aria-label={collapsed ? "생성 요청 펼치기" : "생성 요청 접기"}
             aria-expanded={!collapsed}
             className="size-8 text-muted-foreground hover:text-foreground"
           >

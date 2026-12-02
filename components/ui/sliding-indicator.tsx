@@ -53,7 +53,7 @@ export function useSlidingIndicator(activeSelector: string) {
       };
 
       place();
-      // 선택 변경·비활성 변경·항목 추가/제거(프로필의 "대기열 기록" 탭)를 따라간다.
+      // 선택 변경·비활성 변경·항목 추가/제거(프로필의 "생성 요청" 탭)를 따라간다.
       const mutationObserver = new MutationObserver(place);
       mutationObserver.observe(container, {
         subtree: true,

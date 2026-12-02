@@ -10,6 +10,7 @@ import {
   runComfyWorkflow,
   uploadComfyImage,
 } from "./comfyClient";
+import type { ImageRunResult } from "./imageJobService";
 import { loadEditInputs, parseEditInputs } from "./jobInputs";
 import {
   GenerationFailedError,
@@ -32,16 +33,6 @@ export interface LocalRunContext {
   onProgress: (message: string) => Promise<void>;
 }
 
-export interface LocalRunResult {
-  buffer: Buffer;
-  size: string;
-  translatedPrompt?: string;
-  /** 결과 비율이 요청과 다를 때(편집은 원본 비율을 따른다) */
-  ratio?: ImageRatio;
-  /** 갤러리에 저장할 모델 이름이 작업 모델과 다를 때 */
-  model?: string;
-}
-
 // 번역 LLM(Ollama)도 같은 AI 서버에 있으므로 접수할 때가 아니라 실행할 때 번역한다.
 async function translate(
   prompt: string,
@@ -60,7 +51,7 @@ async function translate(
 async function runZImage(
   input: LocalRunInput,
   ctx: LocalRunContext,
-): Promise<LocalRunResult> {
+): Promise<ImageRunResult> {
   const resolution = getResolution(Model.Z_IMAGE, input.ratio);
   let translatedPrompt: string | undefined;
 
@@ -88,7 +79,7 @@ async function runZImage(
 async function runQwenImage21(
   input: LocalRunInput,
   ctx: LocalRunContext,
-): Promise<LocalRunResult> {
+): Promise<ImageRunResult> {
   const resolution = getResolution(Model.QWEN_IMAGE_21, input.ratio);
 
   const buffer = await runComfyWorkflow({
@@ -112,7 +103,7 @@ async function runQwenImage21(
 async function runStableDiffusionXl(
   input: LocalRunInput,
   ctx: LocalRunContext,
-): Promise<LocalRunResult> {
+): Promise<ImageRunResult> {
   const baseUrl = process.env.STABLE_DIFFUSION_API_URL?.replace(/\/$/, "");
   if (!baseUrl) {
     throw new GenerationFailedError(
@@ -189,7 +180,7 @@ function closestRatio(width: number, height: number): ImageRatio {
 async function runQwenImage21Edit(
   input: LocalRunInput,
   ctx: LocalRunContext,
-): Promise<LocalRunResult> {
+): Promise<ImageRunResult> {
   const stored = parseEditInputs(input.inputs);
   if (!stored)
     throw new GenerationFailedError("편집 입력 정보가 올바르지 않습니다.");
@@ -278,7 +269,7 @@ async function runQwenImage21Edit(
 
 const GENERATE_RUNNERS: Record<
   LocalModel,
-  (input: LocalRunInput, ctx: LocalRunContext) => Promise<LocalRunResult>
+  (input: LocalRunInput, ctx: LocalRunContext) => Promise<ImageRunResult>
 > = {
   [Model.Z_IMAGE]: runZImage,
   [Model.QWEN_IMAGE_21]: runQwenImage21,

@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { Layout } from "@/components/layout/Layout";
-import { useGenerateImageMutation } from "@/queries/image/mutations";
 import { useLocalModelHealthQuery } from "@/queries/image/queries";
 import { ModelSelect } from "@/components/image-gen/ModelSelect";
 import { CreditDisplay } from "@/components/image-gen/CreditDisplay";
@@ -38,6 +37,7 @@ import { Model } from "@/types/model.interfaces";
 import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob } from "@/types/imageJob.interfaces";
 import {
+  CLOUD_MODELS,
   LOCAL_MODELS,
   MODEL_RATIO_CONFIG,
   isLocalModel,
@@ -64,6 +64,9 @@ import {
   useImageJobsQuery,
 } from "@/queries/image/jobs";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
+
+// 새로고침하거나 다른 페이지에 다녀오면 화면 상태가 사라진다. 따라가던 작업 번호를 탭 저장소에 두었다가 이어서 따라간다.
+const TRACKED_JOB_STORAGE_KEY = "generate.trackedJobId";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -96,7 +99,7 @@ export default function ImageGenPage() {
 
   const { data: localHealth, isLoading: isLocalHealthLoading } =
     useLocalModelHealthQuery();
-  // 외부 API 모델은 상태 확인 대상이 아니므로 늘 켜져 있다고 본다.
+  // 클라우드 모델은 상태 확인 대상이 아니므로 늘 켜져 있다고 본다.
   const isModelHealthy = useCallback(
     (modelValue: Model) =>
       isLocalModel(modelValue)
@@ -130,9 +133,7 @@ export default function ImageGenPage() {
     if (onlineLocalModel) return onlineLocalModel;
 
     return (
-      [Model.DALL_E_3, Model.GOOGLE_IMAGEN, Model.NANO_BANANA].find((item) =>
-        isCreditModelEnabled(item),
-      ) ?? Model.DALL_E_3
+      CLOUD_MODELS.find((item) => isCreditModelEnabled(item)) ?? Model.DALL_E_3
     );
   }, [isModelHealthy, isCreditModelEnabled]);
 
@@ -207,21 +208,8 @@ export default function ImageGenPage() {
     [ratio, queryClient, setScrollPos],
   );
 
-  const { mutate: generateImage, isPending: isMutationPending } =
-    useGenerateImageMutation(
-      (data) => {
-        showResult(
-          { imageUrl: data.imageUrl!, id: data.id!, ratio: data.ratio },
-          "generate",
-        );
-      },
-      (error) => {
-        toast.error(error.message);
-        queryClient.invalidateQueries({ queryKey: ["credit"] });
-      },
-    );
-
-  // 로컬 모델의 생성·편집은 대기열에 접수하고, 서버가 켜져 있으면 이 화면에서 끝까지 따라간다.
+  // 생성·편집은 모두 생성 요청으로 접수하고 이 화면에서 끝까지 따라간다.
+  // 로컬 모델은 AI 서버가 꺼져 있으면 대기열에 맡기고 화면을 풀어 준다.
   const { mutateAsync: enqueueImageJob, isPending: isEnqueuing } =
     useEnqueueImageJobMutation();
   const { mutateAsync: enqueueEditJob, isPending: isEnqueuingEdit } =
@@ -230,6 +218,46 @@ export default function ImageGenPage() {
   const [trackedJobId, setTrackedJobId] = useState<number | null>(null);
   const trackedJob = imageJobs?.find((job) => job.id === trackedJobId);
   const hasImageJobs = (imageJobs?.length ?? 0) > 0;
+
+  const trackJob = useCallback((jobId: number | null) => {
+    setTrackedJobId(jobId);
+    try {
+      if (jobId === null) sessionStorage.removeItem(TRACKED_JOB_STORAGE_KEY);
+      else sessionStorage.setItem(TRACKED_JOB_STORAGE_KEY, String(jobId));
+    } catch {}
+  }, []);
+
+  // 서버 렌더와 첫 렌더를 맞추려고 저장된 번호는 마운트 뒤에 읽는다.
+  const [storedJobId, setStoredJobId] = useState<number | null>(null);
+  useEffect(() => {
+    try {
+      const value = Number(sessionStorage.getItem(TRACKED_JOB_STORAGE_KEY));
+      if (Number.isInteger(value) && value > 0) setStoredJobId(value);
+    } catch {}
+  }, []);
+
+  // 목록을 받은 뒤 그 작업이 아직 목록에 있으면 요청 내용을 폼에 되살리고 이어서 따라간다.
+  // 그사이 끝났다면 아래 추적 효과가 바로 결과(또는 실패 안내)를 보여준다.
+  useEffect(() => {
+    if (storedJobId === null || !imageJobs) return;
+    setStoredJobId(null);
+    const job = imageJobs.find((item) => item.id === storedJobId);
+    if (!job) {
+      trackJob(null);
+      return;
+    }
+    const mode = job.kind === "EDIT" ? "edit" : "generate";
+    setActiveTab(mode);
+    setResultMode(mode);
+    if (job.kind === "GENERATE") {
+      setPrompt(job.prompt);
+      setRatio(job.ratio);
+      if (MODEL_CREDIT_SETTINGS[job.model as Model]) {
+        setManualModel(job.model as Model);
+      }
+    }
+    trackJob(job.id);
+  }, [storedJobId, imageJobs, trackJob]);
 
   const enqueueAndTrack = async (
     mode: "generate" | "edit",
@@ -245,31 +273,28 @@ export default function ImageGenPage() {
           description: "서버가 켜지면 순서대로 처리하고 알림으로 알려드려요.",
         });
       } else {
-        setTrackedJobId(job.id);
+        trackJob(job.id);
       }
     } catch (error: unknown) {
-      toast.error((error as Error)?.message || "대기열에 넣지 못했습니다.");
+      toast.error(
+        (error as Error)?.message || "생성 요청을 접수하지 못했습니다.",
+      );
     }
   };
-
-  const handleQueueGenerate = (categories: string[]) =>
-    enqueueAndTrack("generate", () =>
-      enqueueImageJob({ prompt, model, ratio, categories }),
-    );
 
   // 따라가던 작업이 끝나면 결과를 보여준다. 도중에 서버가 꺼지면 대기열에 맡기고 화면을 풀어 준다.
   useEffect(() => {
     if (!trackedJob) return;
     const mode = trackedJob.kind === "EDIT" ? "edit" : "generate";
     if (trackedJob.status === "SUCCEEDED" && trackedJob.image) {
-      setTrackedJobId(null);
+      trackJob(null);
       showResult(trackedJob.image, mode);
     } else if (
       trackedJob.status === "FAILED" ||
       trackedJob.status === "EXPIRED" ||
       trackedJob.status === "CANCELED"
     ) {
-      setTrackedJobId(null);
+      trackJob(null);
       toast.error(
         trackedJob.error ??
           (mode === "edit"
@@ -281,13 +306,13 @@ export default function ImageGenPage() {
       );
       queryClient.invalidateQueries({ queryKey: ["credit"] });
     } else if (trackedJob.status === "PENDING" && trackedJob.waitingForServer) {
-      setTrackedJobId(null);
+      trackJob(null);
       toast.info("AI 서버가 꺼져 대기열에 맡겼어요", {
         description: "서버가 켜지면 이어서 처리하고 알림으로 알려드려요.",
       });
     }
     // 끝난 작업은 바로 추적을 풀므로 폴링으로 다시 불려도 결과를 한 번만 보여준다.
-  }, [trackedJob, showResult, queryClient]);
+  }, [trackedJob, showResult, queryClient, trackJob]);
 
   const trackedJobMessage = trackedJobId
     ? trackedJob?.status === "RUNNING"
@@ -349,18 +374,9 @@ export default function ImageGenPage() {
       }
     }
 
-    if (isLocalModel(model)) {
-      await handleQueueGenerate(categoriesToUse);
-    } else {
-      setImageUrl(null);
-      setImageId(null);
-      generateImage({
-        prompt,
-        model,
-        ratio,
-        categories: categoriesToUse,
-      });
-    }
+    await enqueueAndTrack("generate", () =>
+      enqueueImageJob({ prompt, model, ratio, categories: categoriesToUse }),
+    );
   };
 
   useEffect(() => {
@@ -369,11 +385,12 @@ export default function ImageGenPage() {
     }
   }, [prompt, selectedCategories]);
 
+  // 저장된 작업을 되살리는 중에도 생성 중으로 그려, 새로고침 직후 빈 미리보기가 잠깐 보이지 않게 한다.
   const isPending =
-    isMutationPending ||
     isEnqueuing ||
     isEnqueuingEdit ||
-    trackedJobId !== null;
+    trackedJobId !== null ||
+    storedJobId !== null;
   const handleImageEdit = (form: FormData) =>
     enqueueAndTrack("edit", () => enqueueEditJob(form));
   const isGenerateDisabled =
@@ -657,6 +674,7 @@ export default function ImageGenPage() {
               <GenerationLoader
                 message={trackedJobMessage}
                 mode={resultMode}
+                startedAt={trackedJob?.createdAt}
                 className={frameClass}
                 style={frameStyle}
               />

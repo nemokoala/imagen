@@ -14,21 +14,6 @@ export interface GeneratedImage {
   };
 }
 
-export interface GenerateImageRequest {
-  prompt: string;
-  model: string;
-  ratio?: ImageRatio;
-  categories?: string[]; // 카테고리 slug 배열 (선택)
-}
-
-export interface GenerateImageResponse {
-  success: boolean;
-  imageUrl: string;
-  id: number;
-  ratio?: ImageRatio;
-  remaining: number | "unlimited";
-}
-
 export interface GetUserImagesResponse {
   success: boolean;
   images: Image[];

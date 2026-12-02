@@ -8,7 +8,13 @@ import {
 } from "@/lib/generated/prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
-import { isLocalModel, type LocalModel } from "@/constants/model.constants";
+import {
+  CLOUD_MODELS,
+  LOCAL_MODELS,
+  isLocalModel,
+  type CloudModel,
+  type LocalModel,
+} from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import type {
   ImageJob as ImageJobDto,
@@ -29,7 +35,6 @@ import {
   checkLocalModelHealth,
   getCachedLocalModelHealth,
 } from "./localHealth";
-import type { LocalRunResult } from "./localRunners";
 
 const positiveIntEnv = (name: string, fallback: number) => {
   const value = Number(process.env[name]);
@@ -46,6 +51,9 @@ const LIST_LIMIT = 20;
 const ENQUEUE_HEALTH_MAX_AGE_MS = 15_000;
 
 const ACTIVE_STATUSES = [ImageJobStatus.PENDING, ImageJobStatus.RUNNING];
+// 클라우드 작업은 대기열에 서지 않으므로 대기 순번은 로컬 모델 작업끼리만 센다.
+const QUEUED_MODELS: string[] = [...LOCAL_MODELS];
+const CLOUD_RUNNING_PROGRESS = "이미지를 생성하는 중입니다...";
 // 이 상태로 끝난 작업은 모두 선차감한 크레딧을 돌려받았다.
 const REFUNDED_STATUSES = [
   ImageJobStatus.FAILED,
@@ -73,6 +81,17 @@ export const isImageJobHistoryFilter = (
 const imageSelect = {
   image: { select: { id: true, imageUrl: true, ratio: true, size: true } },
 };
+
+/** 로컬 실행(localRunners)과 클라우드 실행(cloudRunners)이 complete에 넘기는 결과 */
+export interface ImageRunResult {
+  buffer: Buffer;
+  size: string;
+  translatedPrompt?: string;
+  /** 결과 비율이 요청과 다를 때(편집은 원본 비율을 따른다) */
+  ratio?: ImageRatio;
+  /** 갤러리에 저장할 모델 이름이 작업 모델과 다를 때 */
+  model?: string;
+}
 
 /** 다른 워커가 이미 가져갔거나 끝낸 작업. 결과를 버린다. */
 export class StaleImageJobError extends Error {
@@ -130,7 +149,10 @@ async function withPositions(jobs: JobWithImage[]): Promise<ImageJobDto[]> {
   const activeIds = jobs.some((job) => job.status === ImageJobStatus.PENDING)
     ? (
         await prisma.imageJob.findMany({
-          where: { status: { in: ACTIVE_STATUSES } },
+          where: {
+            status: { in: ACTIVE_STATUSES },
+            model: { in: QUEUED_MODELS },
+          },
           select: { id: true },
           orderBy: { id: "asc" },
         })
@@ -183,15 +205,19 @@ const toJsonInputs = (inputs: EditJobInputs): Prisma.InputJsonObject => ({
 interface CreateJobParams {
   userId: number;
   kind: ImageJobKind;
-  model: LocalModel;
+  model: LocalModel | CloudModel;
   prompt: string;
   ratio: ImageRatio;
   categorySlugs?: string[];
   inputs?: EditJobInputs;
 }
 
-/** 한도 확인 → 크레딧 선차감 → 작업 생성. 생성과 편집 접수가 함께 쓴다. */
-async function createJob(params: CreateJobParams): Promise<ImageJobDto> {
+/**
+ * 한도 확인 → 크레딧 선차감 → 작업 생성. 생성·편집 접수와 클라우드 생성이 함께 쓴다.
+ * 로컬 모델은 대기(PENDING)로 만들어 워커가 가져가고, 클라우드 모델은 접수한 프로세스가 바로 실행하므로
+ * 처음부터 실행 중(RUNNING, 시도 1회)으로 만든다. 워커는 클라우드 작업을 가져가지 않는다.
+ */
+async function createJob(params: CreateJobParams): Promise<ImageJob> {
   const {
     userId,
     kind,
@@ -225,13 +251,13 @@ async function createJob(params: CreateJobParams): Promise<ImageJobDto> {
 
   const settings = await creditSettingsService.getCreditSettings();
   const creditCost = settings[MODEL_CREDIT_SETTINGS[model].creditKey];
-  const serverOnline = await checkLocalModelHealth(
-    model,
-    ENQUEUE_HEALTH_MAX_AGE_MS,
-  );
+  const queued = isLocalModel(model);
+  const serverOnline = queued
+    ? await checkLocalModelHealth(model, ENQUEUE_HEALTH_MAX_AGE_MS)
+    : true;
 
   // 크레딧을 먼저 잡아 둔다. 잔액 확인과 차감이 한 문장이라 동시 요청에도 음수가 되지 않는다.
-  const job = await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
     const { count } = await tx.user.updateMany({
       where: { id: userId, credits: { gte: creditCost } },
       data: { credits: { decrement: creditCost } },
@@ -252,14 +278,64 @@ async function createJob(params: CreateJobParams): Promise<ImageJobDto> {
         creditCost,
         notifyOnFinish: !serverOnline,
         expiresAt: new Date(Date.now() + IMAGE_JOB_TTL_HOURS * 60 * 60_000),
+        ...(queued
+          ? {}
+          : {
+              status: ImageJobStatus.RUNNING,
+              attempts: 1,
+              startedAt: new Date(),
+              progress: CLOUD_RUNNING_PROGRESS,
+            }),
       },
     });
   });
+}
 
-  const ahead = await prisma.imageJob.count({
-    where: { status: { in: ACTIVE_STATUSES }, id: { lt: job.id } },
-  });
+async function toNewJobDto(job: ImageJob): Promise<ImageJobDto> {
+  const ahead =
+    job.status === ImageJobStatus.PENDING
+      ? await prisma.imageJob.count({
+          where: {
+            status: { in: ACTIVE_STATUSES },
+            model: { in: QUEUED_MODELS },
+            id: { lt: job.id },
+          },
+        })
+      : null;
   return toDto({ ...job, image: null }, ahead);
+}
+
+const toCategorySlugs = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value
+        .filter((slug): slug is string => typeof slug === "string")
+        .slice(0, MAX_CATEGORY_SLUGS)
+    : [];
+
+/**
+ * 외부 API 호출은 이어 받을 ID(ComfyUI의 prompt_id 같은 것)가 없다. 다시 부르면 비용을 두 번 내므로
+ * 끊긴 클라우드 작업은 대기열로 되돌리지 않고 실패로 끝내 환불한다.
+ */
+async function failInterruptedCloudJobs(
+  where: Prisma.ImageJobWhereInput,
+  reason: string,
+): Promise<number> {
+  const jobs = await prisma.imageJob.findMany({
+    where: {
+      ...where,
+      status: ImageJobStatus.RUNNING,
+      model: { in: [...CLOUD_MODELS] },
+    },
+    take: 50,
+  });
+
+  let failed = 0;
+  for (const job of jobs) {
+    // 찾은 뒤 그사이 끝난 작업은 펜싱 조건에 걸려 건너뛴다.
+    if (await closeWithRefund(job, ownedBy(job), ImageJobStatus.FAILED, reason))
+      failed++;
+  }
+  return failed;
 }
 
 async function notify(
@@ -288,12 +364,31 @@ export const imageJobService = {
     ratio: ImageRatio;
     categorySlugs: unknown;
   }): Promise<ImageJobDto> {
-    const categorySlugs = Array.isArray(input.categorySlugs)
-      ? input.categorySlugs
-          .filter((slug): slug is string => typeof slug === "string")
-          .slice(0, MAX_CATEGORY_SLUGS)
-      : [];
-    return createJob({ ...input, kind: ImageJobKind.GENERATE, categorySlugs });
+    const job = await createJob({
+      ...input,
+      kind: ImageJobKind.GENERATE,
+      categorySlugs: toCategorySlugs(input.categorySlugs),
+    });
+    return toNewJobDto(job);
+  },
+
+  /**
+   * 클라우드 모델 생성 접수. 크레딧을 잡고 실행 중인 작업을 만들어 돌려준다.
+   * 실행은 호출한 쪽(cloudJobRunner)이 곧바로 시작한다. 화면은 로컬 작업처럼 작업 상태를 조회한다.
+   */
+  async startCloudJob(input: {
+    userId: number;
+    model: CloudModel;
+    prompt: string;
+    ratio: ImageRatio;
+    categorySlugs: unknown;
+  }): Promise<{ job: ImageJob; dto: ImageJobDto }> {
+    const job = await createJob({
+      ...input,
+      kind: ImageJobKind.GENERATE,
+      categorySlugs: toCategorySlugs(input.categorySlugs),
+    });
+    return { job, dto: await toNewJobDto(job) };
   },
 
   /**
@@ -308,7 +403,7 @@ export const imageJobService = {
   }): Promise<ImageJobDto> {
     const inputs = await saveEditInputs(input.uploads);
     try {
-      return await createJob({
+      const job = await createJob({
         userId: input.userId,
         kind: ImageJobKind.EDIT,
         model: input.model,
@@ -317,6 +412,7 @@ export const imageJobService = {
         ratio: ImageRatio.RATIO_1_1,
         inputs,
       });
+      return await toNewJobDto(job);
     } catch (error) {
       await deleteEditInputs(inputs);
       throw error;
@@ -493,7 +589,7 @@ export const imageJobService = {
   },
 
   /** 이미지 저장과 작업 완료를 한 트랜잭션으로 묶어, 완료된 작업에 이미지가 없거나 이미지가 두 번 생기지 않게 한다. */
-  async complete(job: ImageJob, result: LocalRunResult) {
+  async complete(job: ImageJob, result: ImageRunResult) {
     const imageUrl = await imageGenerationService.saveImageBufferToFileSystem(
       result.buffer,
       job.userId,
@@ -611,10 +707,6 @@ export const imageJobService = {
     return expired;
   },
 
-  /**
-   * 프로세스가 뜰 때 RUNNING으로 남은 작업을 되돌린다(배포·재시작으로 끊긴 작업).
-   * 워커는 프로세스 하나에서만 돈다는 전제다. 혹시 이전 프로세스가 살아 있어도 펜싱 토큰 때문에 결과를 덮어쓰지 못한다.
-   */
   /** 진행 중인 편집 작업이 쓰는 입력 폴더. 이 밖의 폴더는 정리 대상이다. */
   async activeInputDirs(): Promise<Set<string>> {
     const rows = await prisma.imageJob.findMany({
@@ -628,15 +720,27 @@ export const imageJobService = {
     );
   },
 
-  async recoverInterrupted(): Promise<number> {
-    const { count } = await prisma.imageJob.updateMany({
-      where: { status: ImageJobStatus.RUNNING },
+  /**
+   * 프로세스가 뜰 때 RUNNING으로 남은 작업을 정리한다(배포·재시작으로 끊긴 작업).
+   * 로컬 작업은 대기열로 되돌리고, 클라우드 작업은 실패로 끝내 환불한다.
+   * 워커는 프로세스 하나에서만 돈다는 전제다. 혹시 이전 프로세스가 살아 있어도 펜싱 토큰 때문에 결과를 덮어쓰지 못한다.
+   * startedBefore: 이 프로세스가 뜬 뒤 접수해 지금 실행 중인 클라우드 작업은 건드리지 않는다.
+   */
+  async recoverInterrupted(
+    startedBefore: Date,
+  ): Promise<{ requeued: number; failed: number }> {
+    const { count: requeued } = await prisma.imageJob.updateMany({
+      where: { status: ImageJobStatus.RUNNING, model: { in: QUEUED_MODELS } },
       data: {
         status: ImageJobStatus.PENDING,
         progress: "서버가 재시작돼 다시 대기 중입니다.",
       },
     });
-    return count;
+    const failed = await failInterruptedCloudJobs(
+      { startedAt: { lt: startedBefore } },
+      "서버가 재시작돼 생성이 중단됐습니다.",
+    );
+    return { requeued, failed };
   },
 
   /**
@@ -644,16 +748,23 @@ export const imageJobService = {
    * 진행 메시지가 오래 갱신되지 않은 작업만 되돌린다(A1111 한 번 요청이 최대 10분이라 그보다 길게 둔다).
    */
   async recoverStale(staleMs: number): Promise<number> {
+    const staleBefore = new Date(Date.now() - staleMs);
     const { count } = await prisma.imageJob.updateMany({
       where: {
         status: ImageJobStatus.RUNNING,
-        updatedAt: { lt: new Date(Date.now() - staleMs) },
+        model: { in: QUEUED_MODELS },
+        updatedAt: { lt: staleBefore },
       },
       data: {
         status: ImageJobStatus.PENDING,
         progress: "응답이 없어 다시 대기 중입니다.",
       },
     });
-    return count;
+    // 클라우드 호출은 제한 시간(cloudRunners)이 이 기준보다 짧아서, 여기 걸린 작업은 결과 기록에 실패해 남은 것이다.
+    const failed = await failInterruptedCloudJobs(
+      { updatedAt: { lt: staleBefore } },
+      "응답이 없어 생성을 중단했습니다.",
+    );
+    return count + failed;
   },
 };

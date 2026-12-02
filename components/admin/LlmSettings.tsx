@@ -33,7 +33,7 @@ import {
 // 화살표만 숨겨 고를 수 없는 상태임을 보인다. 화살표 자리는 남겨 두어 크기가 그대로다.
 const LOCKED_FIELD_CLASS = "disabled:opacity-100 [&>svg]:invisible";
 
-// 설정 묶음은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(대기열 기록 목록과 같은 모양).
+// 설정 묶음은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(생성 요청 목록과 같은 모양).
 const GROUP_CLASS =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
 

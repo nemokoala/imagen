@@ -35,7 +35,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
 
   // 본인 프로필인지 확인
   const isOwnProfile = !targetUserId || targetUserId === storeUser?.id;
-  // 대기열 기록 탭은 본인에게만 있으므로, 남의 프로필에서는 이미지 탭으로 돌린다.
+  // 생성 요청 탭은 본인에게만 있으므로, 남의 프로필에서는 이미지 탭으로 돌린다.
   const requestedTab = getParam("tab") || "images";
   const activeTab =
     requestedTab === "jobs" && !isOwnProfile ? "images" : requestedTab;
@@ -135,7 +135,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
         />
 
         {/* 상단 카드와 모든 탭을 같은 폭으로 둔다. 탭마다 폭이 다르면 탭을 바꿀 때
-            가장자리가 들쭉날쭉해 보인다. 댓글·대기열 기록은 한 줄 목록이라 넓어도 읽기 괜찮다. */}
+            가장자리가 들쭉날쭉해 보인다. 댓글·생성 요청은 한 줄 목록이라 넓어도 읽기 괜찮다. */}
         <Tabs
           value={activeTab}
           onValueChange={handleTabChange}
@@ -144,9 +144,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           <TabsList className="mb-8 h-11 w-full max-w-md">
             <TabsTrigger value="images">생성한 이미지</TabsTrigger>
             <TabsTrigger value="comments">작성한 댓글</TabsTrigger>
-            {isOwnProfile && (
-              <TabsTrigger value="jobs">대기열 기록</TabsTrigger>
-            )}
+            {isOwnProfile && <TabsTrigger value="jobs">생성 요청</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="images" className="w-full pb-8">

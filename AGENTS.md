@@ -68,6 +68,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - `localHealth`: 서버 상태 캐시
   - `jobInputs`: 편집 입력 이미지 저장·읽기·삭제
   - `cloudJobRunner`·`cloudRunners`: 클라우드 모델 접수 즉시 실행과 공급자 호출(아래 "클라우드 모델 생성 요청")
+- 설계 배경, 상태 흐름, 실패 시나리오 표는 `docs/generation-requests.md`에 있다. 생성 요청의 동작(상태, 크레딧, 복구, 화면 추적)을 바꾸면 그 문서도 같이 고친다.
 - 크레딧은 접수할 때 먼저 차감하고, 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 돌려준다. 생성 경로(로컬·클라우드 모두)에서 `updateUserCredit`을 다시 부르지 않는다.
 - AI 서버 호출은 `localFetch`·`readLocalJson`·`readLocalBuffer`로 한다.
   - 서버에 닿지 않으면 `LocalServerUnavailableError`다. 작업을 대기열로 되돌린다.

@@ -10,6 +10,13 @@ import {
   emailVerificationService,
   type VerificationDispatchResult,
 } from "@/lib/services/auth/emailVerificationService";
+import { refreshTokenService } from "@/lib/services/auth/refreshTokenService";
+import {
+  ACCESS_TOKEN_COOKIE,
+  ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_TOKEN_COOKIE,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from "@/constants/auth.constants";
 
 interface CreateUserData {
   email: string;
@@ -29,6 +36,30 @@ function toPublicUser(user: User): PublicUser {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { password, fcmToken, ...publicUser } = user;
   return publicUser;
+}
+
+type CookieStore = Awaited<ReturnType<typeof cookies>>;
+
+const TOKEN_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+};
+
+// type을 넣어 두어야 다른 용도로 서명한 JWT가 액세스 토큰으로 통과하지 않는다.
+function signAccessToken(userId: number): string {
+  return jwt.sign(
+    { userId, type: "access" },
+    process.env.JWT_SECRET as string,
+    { expiresIn: ACCESS_TOKEN_TTL_SECONDS },
+  );
+}
+
+function setAccessTokenCookie(cookieStore: CookieStore, userId: number) {
+  cookieStore.set(ACCESS_TOKEN_COOKIE, signAccessToken(userId), {
+    ...TOKEN_COOKIE_OPTIONS,
+    maxAge: ACCESS_TOKEN_TTL_SECONDS,
+  });
 }
 
 interface RegisterResult extends VerificationDispatchResult {
@@ -153,33 +184,18 @@ export const authService = {
     return user;
   },
 
-  async createAccessToken(user: User): Promise<void> {
-    const accessToken = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET as string,
-      { expiresIn: "15m" },
-    );
-
-    const refreshToken = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET as string,
-      { expiresIn: "7d" },
-    );
+  /** 로그인 세션을 만들고 두 토큰을 쿠키에 넣는다. 리프레시 토큰 만료 시각을 돌려준다. */
+  async issueSession(userId: number): Promise<Date> {
+    const { token, expiresAt } = await refreshTokenService.issue(userId);
 
     const cookieStore = await cookies();
-    cookieStore.set("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 15 * 60,
+    setAccessTokenCookie(cookieStore, userId);
+    cookieStore.set(REFRESH_TOKEN_COOKIE, token, {
+      ...TOKEN_COOKIE_OPTIONS,
+      maxAge: REFRESH_TOKEN_TTL_SECONDS,
     });
 
-    cookieStore.set("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60,
-    });
+    return expiresAt;
   },
 
   async findUserByEmail(email: string) {
@@ -198,17 +214,17 @@ export const authService = {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {
         userId: number;
+        type?: string;
       };
-      return decoded.userId;
+      if (decoded.type === "access") return decoded.userId;
     } catch {
-      throw new ApiError("유효하지 않은 토큰입니다.", 401, "INVALID_TOKEN");
+      // 아래에서 같은 오류로 처리한다.
     }
+    throw new ApiError("유효하지 않은 토큰입니다.", 401, "INVALID_TOKEN");
   },
 
-  async getUserIdFromCookie(
-    cookieStore: Awaited<ReturnType<typeof cookies>>,
-  ): Promise<number> {
-    const accessToken = cookieStore.get("accessToken")?.value;
+  async getUserIdFromCookie(cookieStore: CookieStore): Promise<number> {
+    const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
 
     if (!accessToken) {
       throw new ApiError("액세스 토큰이 없습니다.", 401, "NO_ACCESS_TOKEN");
@@ -217,66 +233,34 @@ export const authService = {
     return await this.verifyTokenAndGetUserId(accessToken);
   },
 
-  async verifyRefreshToken(refreshToken: string): Promise<{ userId: number }> {
-    try {
-      const decoded = jwt.verify(
-        refreshToken,
-        process.env.JWT_SECRET as string,
-      ) as {
-        userId: number;
-      };
-      return decoded;
-    } catch {
+  /**
+   * 리프레시 토큰이 DB에 살아 있으면 액세스 토큰만 새로 발급한다.
+   * 리프레시 토큰은 바꾸지 않으므로(회전 없음) 동시에 여러 번 불려도 결과가 같다.
+   */
+  async refreshAccessToken(refreshToken: string): Promise<{ userId: number }> {
+    // 행이 있으면 사용자도 있다(onDelete: Cascade).
+    const userId = await refreshTokenService.findUserId(refreshToken);
+    if (userId === null) {
       throw new ApiError(
         "유효하지 않은 리프레시 토큰입니다.",
         401,
         "INVALID_REFRESH_TOKEN",
       );
     }
-  },
 
-  async createNewAccessToken(userId: number): Promise<string> {
-    return jwt.sign({ userId }, process.env.JWT_SECRET as string, {
-      expiresIn: "30m",
-    });
-  },
-
-  async refreshAccessToken(
-    refreshToken: string,
-  ): Promise<{ accessToken: string; userId: number }> {
-    // 리프레시 토큰 검증
-    const decoded = await this.verifyRefreshToken(refreshToken);
-
-    // 사용자 존재 확인
-    const user = await this.findUserById(decoded.userId);
-    if (!user) {
-      throw new ApiError("사용자를 찾을 수 없습니다.", 404, "USER_NOT_FOUND");
-    }
-
-    // 새로운 액세스 토큰 생성
-    const newAccessToken = await this.createNewAccessToken(user.id);
-
-    // 새로운 액세스 토큰을 쿠키에 설정
-    const cookieStore = await cookies();
-    cookieStore.set("accessToken", newAccessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 30 * 60,
-    });
-
-    return { accessToken: newAccessToken, userId: user.id };
+    setAccessTokenCookie(await cookies(), userId);
+    return { userId };
   },
 
   async tryGetUserFromCookieOrRefresh(
-    cookieStore: Awaited<ReturnType<typeof cookies>>,
+    cookieStore: CookieStore,
   ): Promise<number | undefined> {
     try {
       return await this.getUserIdFromCookie(cookieStore);
     } catch {
       // 액세스 토큰 만료/오류 시 리프레시 시도
       try {
-        const refreshToken = cookieStore.get("refreshToken")?.value;
+        const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
         if (refreshToken) {
           const { userId } = await this.refreshAccessToken(refreshToken);
           return userId;
@@ -298,10 +282,7 @@ export const authService = {
     // 이메일과 비밀번호 확인
     const user = await this.checkEmailAndPassword(email, password);
 
-    // 액세스 토큰 생성 및 쿠키 설정
-    await this.createAccessToken(user);
-
-    const refreshExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const refreshExpiresAt = await this.issueSession(user.id);
     // 비밀번호·FCM 토큰을 제외한 사용자 정보 반환
     return { ...toPublicUser(user), refreshExpiresAt };
   },
@@ -345,9 +326,12 @@ export const authService = {
   async logout(): Promise<void> {
     const cookieStore = await cookies();
 
-    // 쿠키에서 토큰 제거
-    cookieStore.delete("accessToken");
-    cookieStore.delete("refreshToken");
+    // DB의 세션을 지워야 쿠키를 복사해 간 쪽도 다음 리프레시에서 막힌다.
+    const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
+    if (refreshToken) await refreshTokenService.revoke(refreshToken);
+
+    cookieStore.delete(ACCESS_TOKEN_COOKIE);
+    cookieStore.delete(REFRESH_TOKEN_COOKIE);
   },
 
   async saveProfileImageToFileSystem(
@@ -503,10 +487,7 @@ export const authService = {
       }
     }
 
-    // 액세스 토큰 생성 및 쿠키 설정
-    await this.createAccessToken(user);
-
-    const refreshExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const refreshExpiresAt = await this.issueSession(user.id);
     // 비밀번호를 제외한 사용자 정보 반환
     return { ...toPublicUser(user), refreshExpiresAt };
   },

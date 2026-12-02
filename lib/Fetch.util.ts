@@ -1,8 +1,9 @@
 import { useUserStore } from "@/stores/userStore";
 import { removeCookie } from "./action";
+import { REFRESH_TOKEN_COOKIE } from "@/constants/auth.constants";
 
-// 토큰 갱신 중인지 추적 (동시 다발적 요청 시 중복 갱신 방지)
-let isRefreshing = false;
+// 진행 중인 토큰 갱신. 동시에 401을 받은 요청들이 갱신 한 번을 함께 기다리게 한다.
+let refreshPromise: Promise<boolean> | null = null;
 
 const handleFetchResponse = async (
   endpoint: string,
@@ -61,15 +62,7 @@ const handleFetchJSON = async (
   return data;
 };
 
-// 토큰 갱신 함수 (단순화)
-const refreshToken = async (): Promise<boolean> => {
-  // 이미 갱신 중이면 대기
-  if (isRefreshing) {
-    return false;
-  }
-
-  isRefreshing = true;
-
+const requestTokenRefresh = async (): Promise<boolean> => {
   try {
     // 항상 상대 경로 사용 (크로스 오리진 CORS 문제 방지)
     const response = await fetch(`/api/auth/refresh`, {
@@ -84,15 +77,20 @@ const refreshToken = async (): Promise<boolean> => {
 
     // refresh 실패 시 쿠키 삭제
     useUserStore.getState().logout();
-    await removeCookie("refreshToken");
+    await removeCookie(REFRESH_TOKEN_COOKIE);
     return false;
   } catch (error) {
     console.error("토큰 갱신 실패:", error);
-    await removeCookie("refreshToken");
+    await removeCookie(REFRESH_TOKEN_COOKIE);
     return false;
-  } finally {
-    isRefreshing = false;
   }
+};
+
+const refreshToken = (): Promise<boolean> => {
+  refreshPromise ??= requestTokenRefresh().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
 };
 
 export const FetchUtil = {

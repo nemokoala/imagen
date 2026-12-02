@@ -41,6 +41,7 @@ model User {
   profileImageUrl         String?
   loginAttempts           LoginAttempt[]
   emailVerificationTokens EmailVerificationToken[]
+  refreshTokens           RefreshToken[]
   generatedImages         GeneratedImage[]
   imageLikes              ImageLike[]
   imageComments           ImageComment[]
@@ -50,6 +51,20 @@ model User {
 }
 
 model EmailVerificationToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// 로그인 세션마다 한 행. 원문 토큰은 쿠키에만 두고 해시만 저장한다.
+// 갱신할 때 새로 발급하지 않으므로(회전 없음) 행을 지우면 그 세션은 다음 리프레시에서 끝난다.
+model RefreshToken {
   id        Int      @id @default(autoincrement())
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

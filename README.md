@@ -4,26 +4,34 @@ Next.js와 여러 이미지 모델을 사용한 AI 이미지 생성 웹 애플�
 
 ## 주요 기능
 
-- API와 로컬 모델을 사용하여 AI 이미지 생성 (api - DALL-E 3, Google Imagen, Nano Banana | local - Stable Diffusion XL, Z Image Turbo)
-- 이미지 생성 시 공유
-- 좋아요 및 댓글 추가
+- API와 로컬 모델을 사용하여 AI 이미지 생성 (api - DALL-E 3, Google Imagen, Nano Banana | local - Stable Diffusion XL, Z-Image, Qwen Image 2.1)
+- 이미지 편집: 원본·참고 이미지와 지시문으로 편집하고, 브러시로 칠한 영역만 다시 생성 (Qwen Image 2.1)
+- 생성 요청: 생성·편집을 요청 단위로 접수하고, 새로고침해도 진행 상황과 결과를 이어서 표시. 프로필에서 요청·크레딧 내역 확인
+- 갤러리: 인기 TOP 10, 카테고리·비율 필터, 생성한 이미지 공유
+- 좋아요·댓글·답글과 알림 (댓글·답글, 예약한 이미지 완성, 출석 보상)
+- 주간 출석 체크로 크레딧 지급
 - 프로필 조회 및 수정
-- 관리자 대시보드 (유저/이미지 관리, 크레딧 비용 및 LLM 모델 설정)
-![메인 화면](docs/images/main.webp)
+- 관리자 대시보드 (유저/이미지 관리, 모델별 크레딧 비용과 클라우드 모델 하루 생성 한도, LLM 모델 설정, 출석 보상 설정)
 
-![이미지 생성](docs/images/generate.webp)
+![메인 화면](docs/images/main.webp)
 
 ![갤러리](docs/images/gallery.webp)
 
-![이미지 상세](docs/images/detail.webp)
+![이미지 생성](docs/images/generate.webp)
 
-![댓글](docs/images/comment.webp)
+![이미지 상세](docs/images/detail.webp)
 
 ![프로필](docs/images/profile.webp)
 
+![생성 요청 내역](docs/images/jobs.webp)
+
+![작성한 댓글](docs/images/comment.webp)
+
+<img src="docs/images/notification.png" alt="알림" width="392">
+
 ![관리자 - 이미지 관리](docs/images/admin1.webp)
 
-![관리자 - 크레딧 비용 설정](docs/images/admin2.webp)
+![관리자 - 크레딧 비용·클라우드 생성 한도](docs/images/admin2.webp)
 
 ## 🏗️ 인프라 아키텍처 및 특징
 

@@ -3,7 +3,7 @@ import { Metadata } from "next";
 export const siteConfig = {
   name: "ImageGen",
   description: "AI로 이미지를 생성하고 공유하는 서비스",
-  url: process.env.NEXT_PUBLIC_BASE_URL || "https://image-gen.store",
+  url: process.env.NEXT_PUBLIC_BASE_URL || "https://imagen.nemokoala.com",
   ogImage: "/images/logo.png",
   twitterHandle: "@imagegen",
   locale: "ko_KR",

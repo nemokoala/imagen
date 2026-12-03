@@ -33,7 +33,8 @@ export function StructuredData({
   image,
   imageObject,
 }: StructuredDataProps) {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://image-gen.store";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://imagen.nemokoala.com";
 
   const getStructuredData = () => {
     if (type === "ImageObject" && imageObject) {

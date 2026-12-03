@@ -9,7 +9,8 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://image-gen.store";
+const baseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL || "https://imagen.nemokoala.com";
 
 // 이미지 URL을 절대 경로로 변환
 function getAbsoluteImageUrl(imageUrl: string): string {

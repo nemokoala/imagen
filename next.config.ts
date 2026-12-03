@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "image-gen.store",
+        hostname: "imagen.nemokoala.com",
         pathname: "/api/uploads/**",
       },
       {

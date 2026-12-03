@@ -2,7 +2,8 @@ import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://image-gen.store";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL || "https://imagen.nemokoala.com";
 
   // 정적 페이지들
   const staticPages: MetadataRoute.Sitemap = [

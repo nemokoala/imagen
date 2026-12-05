@@ -154,7 +154,21 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 포맷은 Prettier 기본값(`.prettierrc.json`)이다. 전체 포맷은 `npm run format`, 확인만 할 때는 `npm run format:check`를 쓴다. 문서(`*.md`)·`public`·`lib/generated`는 `.prettierignore`로 뺀다.
   - Claude Code는 파일을 수정할 때마다 `.claude/hooks/check-design-tokens.mjs`가 디자인 토큰 규칙을 검사한다(`.claude/settings.json`). 위반 메시지를 받으면 바로 고친다.
   - `.claude/settings.json`과 `.claude/hooks/`는 팀 공유용이라 커밋한다. 개인 권한 설정은 `.claude/settings.local.json`(커밋 안 함)에 둔다.
-- 이 개발 PC는 AI 서버를 겸한다. `npm run local-dev`도 워커를 돌리고 `.env.local`의 `COMFYUI_URL`은 실제 ComfyUI를 가리킨다. 로컬 `imagen` DB에 PENDING 작업을 넣으면 실제 GPU로 생성된다. 대기열 테스트는 별도 DB(예: `imagen_e2e`를 `prisma migrate deploy`로 만들고 끝나면 DROP)와 가짜 ComfyUI로 한다.
+- 이 개발 PC는 AI 서버를 겸한다. `npm run local-dev`도 워커를 돌리고 `.env.local`의 `COMFYUI_URL`은 실제 ComfyUI를 가리킨다. 로컬 `imagen` DB에 PENDING 작업을 넣으면 실제 GPU로 생성된다. 대기열 테스트는 아래 테스트 DB와 가짜 ComfyUI로 한다.
+- 자동 테스트는 세 가지다. 컴포넌트 테스트는 두지 않는다. 화면의 분기 로직은 순수 함수로 빼서 단위 테스트한다.
+
+| 종류 | 파일 | 실행 | DB |
+|---|---|---|---|
+| 단위 (Vitest) | 소스 옆 `*.test.ts` | `npm test` (`npm run test:watch`) | 쓰지 않는다. 닿으면 닫힌 주소로 가서 실패한다. |
+| DB 통합 (Vitest) | 소스 옆 `*.db.test.ts` | `npm run test:db` | `imagen_test` |
+| E2E (Playwright) | `e2e/*.spec.ts` | `npm run test:e2e` | `imagen_e2e` |
+
+- 루트 `.env`와 `.env.local`의 `DATABASE_URL`은 실제 `imagen`이다. 테스트 DB 주소는 `test/database.ts`에서만 만든다(`.env.local` 주소에서 DB 이름만 바꾼다). DB를 만들고 지우는 명령은 이름이 `_test`·`_e2e`로 끝나고 호스트가 이 PC일 때만 실행된다.
+- 두 테스트 DB는 실행할 때 `prisma migrate reset`으로 새로 만들고 끝나면 DROP한다. 그래서 테스트가 만든 계정·행을 하나씩 지우지 않아도 된다.
+- E2E는 `imagen_e2e`를 보는 `next dev`를 `127.0.0.1:3100`에 따로 띄운다. Next 16은 같은 폴더에서 `next dev`를 두 개 띄우지 못하게 잠그므로 개발 서버를 끈 뒤 돌린다.
+- E2E 서버의 환경 변수는 `e2e/env.ts`에서 정한다. 외부로 나가는 환경 변수를 추가하면 여기에도 빈 값이나 닫힌 주소로 넣는다. 생성 대기열 워커는 꺼져 있다.
+- E2E 테스트는 `@playwright/test`가 아니라 `e2e/support/test.ts`의 `test`를 쓴다. 브라우저 코드가 Firebase·Google Analytics에 실제 측정 ID로 보내는 요청을 끊는다.
+- 처음 설치한 뒤 한 번 `npx playwright install chromium`으로 브라우저를 받는다.
 - 테스트 데이터로 외부 호출(Discord 웹훅, JEV, Gemini·OpenAI, FCM)이 나가지 않게, 테스트 프로세스에서는 해당 환경 변수를 비운다.
   - `next dev`는 `.env.local`을 스스로 읽지만 이미 있는 환경 변수는 덮지 않는다. 빈 값으로 넘겨도 비운 채로 유지된다.
   - 클라우드 모델 생성은 `OPENAI_BASE_URL`·`GOOGLE_GEMINI_BASE_URL`을 가짜 서버로 돌려 시험한다. 두 SDK가 이 변수를 읽는다. Discord 웹훅도 가짜 서버 주소로 돌려 두면 보낸 내용을 확인할 수 있다.

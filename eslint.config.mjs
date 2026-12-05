@@ -15,6 +15,9 @@ export default [
       ".next/**/*",
       "dist/**/*",
       "build/**/*",
+      // Playwright 실행 결과(트레이스·HTML 리포트). flat config는 .gitignore를 따르지 않는다.
+      "test-results/**/*",
+      "playwright-report/**/*",
     ],
   },
   {

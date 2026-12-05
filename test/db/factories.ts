@@ -46,7 +46,7 @@ export function createJobRow(
 /**
  * 생성 요청을 비우고 크레딧 설정을 기본값으로 되돌린다. 대기열 가져가기·복구·하루 한도는
  * 모든 사용자의 작업을 보므로 테스트마다 비워야 서로 섞이지 않는다.
- * 설정 행은 운영처럼 미리 만들어 둔다. 행이 없을 때 동시에 조회하면 생성이 겹쳐 P2002가 난다.
+ * 설정 행은 운영처럼 미리 만들어 둔다(행이 없을 때의 동작은 creditSettingsService 테스트가 본다).
  */
 export async function resetImageJobState() {
   await prisma.imageJob.deleteMany();

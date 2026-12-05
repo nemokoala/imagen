@@ -16,6 +16,39 @@ describe("creditSettingsService", () => {
     expect(await prisma.creditSettings.count()).toBe(1);
   });
 
+  test("행이 없을 때 동시에 조회해도 하나만 만들고 모두 기본값을 받는다", async () => {
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        creditSettingsService.getCreditSettings(),
+      ),
+    );
+
+    expect(results).toEqual(Array(5).fill(DEFAULT_CREDIT_SETTINGS));
+    expect(await prisma.creditSettings.count()).toBe(1);
+  });
+
+  test("행이 없어도 바꾼 값을 저장한다", async () => {
+    const updated = await creditSettingsService.updateCreditSettings({
+      dallE3: 30,
+    });
+
+    expect(updated).toEqual({ ...DEFAULT_CREDIT_SETTINGS, dallE3: 30 });
+    expect(await prisma.creditSettings.count()).toBe(1);
+  });
+
+  test("행이 없을 때 동시에 저장해도 두 값이 모두 남는다", async () => {
+    await Promise.all([
+      creditSettingsService.updateCreditSettings({ dallE3: 30 }),
+      creditSettingsService.updateCreditSettings({ zImage: 15 }),
+    ]);
+
+    expect(await creditSettingsService.getCreditSettings()).toEqual({
+      ...DEFAULT_CREDIT_SETTINGS,
+      dallE3: 30,
+      zImage: 15,
+    });
+  });
+
   test("바꾼 값만 저장한다", async () => {
     await creditSettingsService.getCreditSettings();
 
@@ -48,7 +81,6 @@ describe("creditSettingsService", () => {
   });
 
   test("꺼진 모델과 없는 모델을 막는다", async () => {
-    await creditSettingsService.getCreditSettings();
     await creditSettingsService.updateCreditSettings({ zImageEnabled: false });
 
     await expect(

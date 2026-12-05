@@ -26,21 +26,34 @@ const toCreditSettings = (settings: CreditSettings): CreditSettings => ({
   qwenImage21Enabled: settings.qwenImage21Enabled,
 });
 
+// Next 개발 서버에서는 라우트마다 Prisma 모듈 인스턴스가 따로 생길 수 있어
+// `instanceof Prisma.PrismaClientKnownRequestError`가 false일 수 있으므로 코드 값으로 판별한다.
+const isUniqueConstraintError = (error: unknown): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  (error as { code?: unknown }).code === "P2002";
+
+/**
+ * 설정 행이 없으면 기본값으로 만든다. 첫 조회가 동시에 겹치면 둘 다 "없음"을 보고 만들려 하므로,
+ * 먼저 만든 요청이 있으면 유니크 충돌(P2002) 뒤 그 행을 읽는다.
+ */
+async function createDefaultSettings() {
+  try {
+    return await prisma.creditSettings.create({
+      data: { id: 1, ...DEFAULT_CREDIT_SETTINGS },
+    });
+  } catch (error) {
+    if (!isUniqueConstraintError(error)) throw error;
+    return prisma.creditSettings.findUniqueOrThrow({ where: { id: 1 } });
+  }
+}
+
 export const creditSettingsService = {
   async getCreditSettings(): Promise<CreditSettings> {
-    let settings = await prisma.creditSettings.findUnique({
-      where: { id: 1 },
-    });
-
-    // 설정이 없으면 기본값으로 생성
-    if (!settings) {
-      settings = await prisma.creditSettings.create({
-        data: {
-          id: 1,
-          ...DEFAULT_CREDIT_SETTINGS,
-        },
-      });
-    }
+    const settings =
+      (await prisma.creditSettings.findUnique({ where: { id: 1 } })) ??
+      (await createDefaultSettings());
 
     return toCreditSettings(settings);
   },
@@ -82,25 +95,12 @@ export const creditSettingsService = {
       }
     }
 
-    const existing = await prisma.creditSettings.findUnique({
+    // 행이 없으면 기본값으로 먼저 만들고(동시 생성은 getCreditSettings가 처리한다) 바꾼 값만 갱신한다.
+    await this.getCreditSettings();
+    await prisma.creditSettings.update({
       where: { id: 1 },
+      data: updateData,
     });
-
-    if (!existing) {
-      const defaultSettings = await this.getCreditSettings();
-      await prisma.creditSettings.create({
-        data: {
-          id: 1,
-          ...defaultSettings,
-          ...updateData,
-        },
-      });
-    } else {
-      await prisma.creditSettings.update({
-        where: { id: 1 },
-        data: updateData,
-      });
-    }
 
     return this.getCreditSettings();
   },

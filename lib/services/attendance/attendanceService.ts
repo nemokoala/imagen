@@ -284,12 +284,20 @@ export const attendanceService = {
         // 동시 요청이 뒤이어 User UPDATE(X 잠금)를 시도할 때 상호 대기 데드락(1213)이 날 수 있다.
         // 따라서 User 행 X 잠금을 먼저 잡아 같은 사용자 요청을 직렬화한 뒤 출석 기록을 삽입한다.
         // 이미 출석한 날이면 create의 유니크 제약(P2002)으로 크레딧 증가까지 함께 롤백된다.
-        await tx.user.update({
-          where: { id: userId },
+        // deletedAt 조건: 탈퇴 직전에 인증을 통과한 요청이 탈퇴한 계정에 크레딧을 주지 않게 한다.
+        const { count } = await tx.user.updateMany({
+          where: { id: userId, deletedAt: null },
           data: {
             credits: { increment: reward },
           },
         });
+        if (count !== 1) {
+          throw new ApiError(
+            "탈퇴했거나 없는 계정입니다.",
+            401,
+            "ACCOUNT_NOT_FOUND",
+          );
+        }
 
         await tx.attendanceCheckIn.create({
           data: {

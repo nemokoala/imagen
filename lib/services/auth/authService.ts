@@ -11,6 +11,7 @@ import {
   type VerificationDispatchResult,
 } from "@/lib/services/auth/emailVerificationService";
 import { refreshTokenService } from "@/lib/services/auth/refreshTokenService";
+import { isReservedNickname } from "@/lib/user/withdrawn";
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_SECONDS,
@@ -84,6 +85,14 @@ export const authService = {
 
     if (password.length < 6) {
       throw new ApiError("비밀번호는 최소 6자 이상이어야 합니다.", 400);
+    }
+
+    if (isReservedNickname(nickname)) {
+      throw new ApiError(
+        "사용할 수 없는 닉네임입니다.",
+        400,
+        "RESERVED_NICKNAME",
+      );
     }
   },
 
@@ -230,7 +239,23 @@ export const authService = {
       throw new ApiError("액세스 토큰이 없습니다.", 401, "NO_ACCESS_TOKEN");
     }
 
-    return await this.verifyTokenAndGetUserId(accessToken);
+    const userId = await this.verifyTokenAndGetUserId(accessToken);
+
+    // 액세스 토큰은 서명만 보므로 탈퇴한 뒤에도 만료 전까지 통과한다. 다른 기기에 남은 토큰으로
+    // 탈퇴한 계정에 닉네임을 다시 쓰거나 출석 크레딧을 받지 못하게, 여기서 계정 행을 한 번 본다(PK 조회).
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { deletedAt: true },
+    });
+    if (!user || user.deletedAt) {
+      throw new ApiError(
+        "탈퇴했거나 없는 계정입니다.",
+        401,
+        "ACCOUNT_NOT_FOUND",
+      );
+    }
+
+    return userId;
   },
 
   /**
@@ -453,8 +478,10 @@ export const authService = {
           "EMAIL_ALREADY_EXISTS",
         );
       } else {
-        // 닉네임 중복 확인 및 처리
-        let finalNickname = nickname;
+        // 닉네임 중복 확인 및 처리. 카카오 닉네임이 탈퇴 표시용 이름이면 기본 이름으로 바꾼다.
+        let finalNickname = isReservedNickname(nickname)
+          ? `카카오_${kakaoId}`
+          : nickname;
         let nicknameExists = await prisma.user.findFirst({
           where: { nickname: finalNickname },
         });
@@ -522,6 +549,14 @@ export const authService = {
     userId: number,
     data: { nickname?: string; profileImageUrl?: string },
   ): Promise<PublicUser> {
+    if (data.nickname && isReservedNickname(data.nickname)) {
+      throw new ApiError(
+        "사용할 수 없는 닉네임입니다.",
+        400,
+        "RESERVED_NICKNAME",
+      );
+    }
+
     // 닉네임 중복 확인 (본인 닉네임 제외)
     if (data.nickname) {
       const existingUser = await prisma.user.findFirst({
@@ -557,14 +592,29 @@ export const authService = {
       await this.deleteProfileImage(currentUser.profileImageUrl);
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
+    // deletedAt 조건: 사진을 올리는 동안 다른 기기에서 탈퇴가 커밋되면, 익명화한 행에
+    // 닉네임·사진을 다시 쓰지 않는다. 탈퇴 쪽 폴더 삭제는 이미 지나갔으므로 방금 저장한 사진도 지운다.
+    const { count } = await prisma.user.updateMany({
+      where: { id: userId, deletedAt: null },
       data: {
         ...(data.nickname && { nickname: data.nickname }),
         ...(data.profileImageUrl && { profileImageUrl: data.profileImageUrl }),
       },
     });
+    if (count !== 1) {
+      if (data.profileImageUrl) {
+        await this.deleteProfileImage(data.profileImageUrl);
+      }
+      throw new ApiError(
+        "탈퇴했거나 없는 계정입니다.",
+        401,
+        "ACCOUNT_NOT_FOUND",
+      );
+    }
 
+    const updatedUser = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+    });
     return toPublicUser(updatedUser);
   },
 };

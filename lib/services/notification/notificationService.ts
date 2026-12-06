@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { fcmService } from "./fcmService";
 import { NotificationType } from "@/lib/generated/prisma";
+import { AUTHOR_SELECT, toPublicAuthor } from "@/lib/user/withdrawn";
 
 interface CreateNotificationData {
   userId: number;
@@ -21,6 +22,15 @@ export const notificationService = {
 
     // 본인에게는 알림을 보내지 않음
     if (userId === actorId) {
+      return;
+    }
+
+    // 탈퇴한 사람의 이미지·댓글은 남으므로 좋아요·댓글이 계속 달린다. 읽을 사람이 없는 알림은 만들지 않는다.
+    const recipient = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { deletedAt: true },
+    });
+    if (!recipient || recipient.deletedAt) {
       return;
     }
 
@@ -95,13 +105,7 @@ export const notificationService = {
         createdAt: "desc",
       },
       include: {
-        actor: {
-          select: {
-            id: true,
-            nickname: true,
-            profileImageUrl: true,
-          },
-        },
+        actor: { select: AUTHOR_SELECT },
         image: {
           select: {
             id: true,
@@ -111,7 +115,11 @@ export const notificationService = {
       },
     });
 
-    return notifications;
+    // 탈퇴한 사람이 보낸 알림은 남으므로 보낸 사람을 "탈퇴한 사용자"로 바꿔 보낸다.
+    return notifications.map(({ actor, ...notification }) => ({
+      ...notification,
+      actor: actor ? toPublicAuthor(actor) : null,
+    }));
   },
 
   /**

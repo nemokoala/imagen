@@ -46,6 +46,15 @@ export async function PATCH(
       throw new ApiError("사용자를 찾을 수 없습니다.", 404, "USER_NOT_FOUND");
     }
 
+    // 탈퇴한 계정은 로그인할 수 없어 크레딧을 쓸 사람이 없다. 탈퇴 때 0으로 만든 기록도 그대로 둔다.
+    if (user.deletedAt) {
+      throw new ApiError(
+        "탈퇴한 계정의 크레딧은 바꿀 수 없습니다.",
+        409,
+        "USER_WITHDRAWN",
+      );
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: { credits },
@@ -59,6 +68,7 @@ export async function PATCH(
         createdAt: true,
         updatedAt: true,
         profileImageUrl: true,
+        deletedAt: true,
       },
     });
 

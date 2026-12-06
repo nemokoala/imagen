@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
 import { errorHandler } from "@/lib/errors/errorHandler";
+import { toPublicAuthor } from "@/lib/user/withdrawn";
 
 export async function GET(
   _req: NextRequest,
@@ -18,14 +19,8 @@ export async function GET(
 
     const user = await authService.getUserInfoById(userId);
 
-    // 민감한 정보 제거 (크레딧은 본인만 볼 수 있도록)
-    const publicUserInfo = {
-      id: user.id,
-      profileImageUrl: user.profileImageUrl,
-      nickname: user.nickname,
-    };
-
-    return NextResponse.json(publicUserInfo);
+    // 민감한 정보 제거 (크레딧은 본인만 볼 수 있도록). 탈퇴한 계정은 "탈퇴한 사용자"로 보낸다.
+    return NextResponse.json(toPublicAuthor(user));
   } catch (error) {
     return errorHandler(error);
   }

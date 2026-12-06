@@ -23,7 +23,11 @@ const activeJobError = () =>
 
 /**
  * 대기 중인 생성 요청을 취소한다. 크레딧은 돌려주지 않는다. 같은 트랜잭션에서 잔액을 0으로 만들기 때문이다.
- * 작업 행 → 사용자 행 순서로 잠근다. closeWithRefund·워커의 실패 처리와 같은 순서라 서로 엇갈려 잠그지 않는다.
+ * 작업 행 → 사용자 행 순서로 잠근다. closeWithRefund·워커의 실패 처리(failRunning)와 같은 순서다.
+ * 생성 접수(createJob)는 반대로 사용자 행 → 작업 insert 순서라, 같은 사용자의 접수와 탈퇴가 동시에 들면
+ * MySQL이 한쪽을 데드락(P2034)으로 되돌릴 수 있다. 한쪽만 실패하고 상태는 어긋나지 않으며,
+ * 응답은 errorHandler가 409 "잠시 후 다시 시도"로 바꾼다. 순서를 뒤집으면 closeWithRefund·failRunning과
+ * 엇갈리므로 그대로 둔다.
  */
 async function cancelPendingJobs(tx: Prisma.TransactionClient, userId: number) {
   const pending = await tx.imageJob.findMany({

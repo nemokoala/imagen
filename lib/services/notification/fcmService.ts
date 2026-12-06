@@ -72,10 +72,17 @@ export const fcmService = {
       data: { fcmToken: null },
     });
 
-    // 토큰 업데이트
-    await prisma.user.update({
-      where: { id: userId },
+    // 토큰 업데이트. deletedAt 조건: 탈퇴와 겹쳐도 익명화한 행에 기기 토큰을 다시 쓰지 않는다.
+    const { count } = await prisma.user.updateMany({
+      where: { id: userId, deletedAt: null },
       data: { fcmToken: token },
     });
+    if (count !== 1) {
+      throw new ApiError(
+        "탈퇴했거나 없는 계정입니다.",
+        401,
+        "ACCOUNT_NOT_FOUND",
+      );
+    }
   },
 };

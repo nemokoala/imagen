@@ -592,14 +592,29 @@ export const authService = {
       await this.deleteProfileImage(currentUser.profileImageUrl);
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
+    // deletedAt 조건: 사진을 올리는 동안 다른 기기에서 탈퇴가 커밋되면, 익명화한 행에
+    // 닉네임·사진을 다시 쓰지 않는다. 탈퇴 쪽 폴더 삭제는 이미 지나갔으므로 방금 저장한 사진도 지운다.
+    const { count } = await prisma.user.updateMany({
+      where: { id: userId, deletedAt: null },
       data: {
         ...(data.nickname && { nickname: data.nickname }),
         ...(data.profileImageUrl && { profileImageUrl: data.profileImageUrl }),
       },
     });
+    if (count !== 1) {
+      if (data.profileImageUrl) {
+        await this.deleteProfileImage(data.profileImageUrl);
+      }
+      throw new ApiError(
+        "탈퇴했거나 없는 계정입니다.",
+        401,
+        "ACCOUNT_NOT_FOUND",
+      );
+    }
 
+    const updatedUser = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+    });
     return toPublicUser(updatedUser);
   },
 };

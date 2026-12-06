@@ -28,6 +28,7 @@ import { imageJobService } from "@/lib/services/image/jobs/imageJobService";
 import { likeService } from "@/lib/services/image/likeService";
 import { saveEditInputs } from "@/lib/services/image/jobs/jobInputs";
 import { notificationService } from "@/lib/services/notification/notificationService";
+import { fcmService } from "@/lib/services/notification/fcmService";
 import { authService } from "./authService";
 import {
   WITHDRAWAL_CANCEL_REASON,
@@ -464,6 +465,38 @@ describe("탈퇴한 계정에 남은 요청", () => {
       }),
     ).rejects.toMatchObject({ code: "INSUFFICIENT_CREDITS" });
     expect(await activeJobCount(user.id)).toBe(0);
+  });
+
+  test("탈퇴와 겹친 프로필 수정은 닉네임·사진을 다시 쓰지 않고 저장한 사진을 지운다", async () => {
+    const user = await createKakaoUser();
+    await withdrawalService.withdraw(user.id, {});
+    const withdrawn = await userOf(user.id);
+    // 인증을 통과한 뒤 사진을 저장하는 사이에 탈퇴가 커밋된 상황
+    const profileDir = join(DB_TEST_UPLOAD_PATH, "profiles", String(user.id));
+    await mkdir(profileDir, { recursive: true });
+    await writeFile(join(profileDir, "new.png"), "x");
+
+    await expect(
+      authService.updateUserProfile(user.id, {
+        nickname: `새닉네임-${randomUUID().slice(0, 8)}`,
+        profileImageUrl: `/api/uploads/profiles/${user.id}/new.png`,
+      }),
+    ).rejects.toMatchObject({ statusCode: 401, code: "ACCOUNT_NOT_FOUND" });
+
+    const after = await userOf(user.id);
+    expect(after.nickname).toBe(withdrawn.nickname);
+    expect(after.profileImageUrl).toBeNull();
+    expect(existsSync(join(profileDir, "new.png"))).toBe(false);
+  });
+
+  test("탈퇴한 계정에는 FCM 토큰을 저장하지 않는다", async () => {
+    const user = await createKakaoUser();
+    await withdrawalService.withdraw(user.id, {});
+
+    await expect(
+      fcmService.updateFCMToken(user.id, `token-${randomUUID()}`),
+    ).rejects.toMatchObject({ statusCode: 401, code: "ACCOUNT_NOT_FOUND" });
+    expect((await userOf(user.id)).fcmToken).toBeNull();
   });
 
   test("탈퇴한 계정은 출석 크레딧을 받지 않는다", async () => {

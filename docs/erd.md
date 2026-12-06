@@ -38,6 +38,7 @@
 | `profileImageUrl` | `String` | No | - | 프로필 이미지 URL |
 | `createdAt` | `DateTime` | Yes | `now()` | 생성 시각 |
 | `updatedAt` | `DateTime` | Yes | `@updatedAt` | 수정 시각 |
+| `deletedAt` | `DateTime` | No | - | 회원 탈퇴 시각. 행은 지우지 않고 개인정보만 지운다(익명화). 값이 있으면 작성자를 "탈퇴한 사용자"로 보인다 |
 
 ### EmailVerificationToken
 

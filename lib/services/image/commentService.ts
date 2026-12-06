@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { NotificationType } from "@/lib/generated/prisma";
 import { notificationService } from "@/lib/services/notification/notificationService";
+import { AUTHOR_SELECT, toPublicAuthor } from "@/lib/user/withdrawn";
 
 export interface CreateCommentData {
   userId: number;
@@ -34,6 +35,22 @@ export interface CommentWithUser {
   };
 }
 
+// 댓글 작성자. 탈퇴한 계정의 자리 표시 닉네임이 나가지 않게 toCommentDto가 "탈퇴한 사용자"로 바꾼다.
+const COMMENT_AUTHOR = { select: AUTHOR_SELECT } as const;
+
+type CommentRow = Omit<CommentWithUser, "user" | "replies"> & {
+  user: Parameters<typeof toPublicAuthor>[0];
+  replies?: CommentRow[];
+};
+
+function toCommentDto(comment: CommentRow): CommentWithUser {
+  return {
+    ...comment,
+    user: toPublicAuthor(comment.user),
+    replies: (comment.replies ?? []).map(toCommentDto),
+  };
+}
+
 export const commentService = {
   /**
    * 이미지의 댓글 목록 조회 (최상위 댓글만)
@@ -49,22 +66,10 @@ export const commentService = {
         parentId: null, // 최상위 댓글만 조회 (대댓글 제외)
       },
       include: {
-        user: {
-          select: {
-            id: true,
-            nickname: true,
-            profileImageUrl: true,
-          },
-        },
+        user: COMMENT_AUTHOR,
         replies: {
           include: {
-            user: {
-              select: {
-                id: true,
-                nickname: true,
-                profileImageUrl: true,
-              },
-            },
+            user: COMMENT_AUTHOR,
           },
           orderBy: {
             createdAt: "asc",
@@ -76,7 +81,7 @@ export const commentService = {
       },
     });
 
-    return comments as CommentWithUser[];
+    return comments.map(toCommentDto);
   },
 
   /**
@@ -98,13 +103,7 @@ export const commentService = {
           userId,
         },
         include: {
-          user: {
-            select: {
-              id: true,
-              nickname: true,
-              profileImageUrl: true,
-            },
-          },
+          user: COMMENT_AUTHOR,
           image: {
             select: {
               id: true,
@@ -123,7 +122,7 @@ export const commentService = {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      comments,
+      comments: comments.map(toCommentDto),
       totalCount: total,
       currentPage: page,
       totalPages,
@@ -175,22 +174,10 @@ export const commentService = {
         parentId: parentId || null,
       },
       include: {
-        user: {
-          select: {
-            id: true,
-            nickname: true,
-            profileImageUrl: true,
-          },
-        },
+        user: COMMENT_AUTHOR,
         replies: {
           include: {
-            user: {
-              select: {
-                id: true,
-                nickname: true,
-                profileImageUrl: true,
-              },
-            },
+            user: COMMENT_AUTHOR,
           },
         },
       },
@@ -229,7 +216,7 @@ export const commentService = {
       // 알림 생성 실패가 댓글 작성을 막지 않도록 함
     }
 
-    return comment as CommentWithUser;
+    return toCommentDto(comment);
   },
 
   /**
@@ -267,28 +254,16 @@ export const commentService = {
         content: data.content.trim(),
       },
       include: {
-        user: {
-          select: {
-            id: true,
-            nickname: true,
-            profileImageUrl: true,
-          },
-        },
+        user: COMMENT_AUTHOR,
         replies: {
           include: {
-            user: {
-              select: {
-                id: true,
-                nickname: true,
-                profileImageUrl: true,
-              },
-            },
+            user: COMMENT_AUTHOR,
           },
         },
       },
     });
 
-    return updatedComment as CommentWithUser;
+    return toCommentDto(updatedComment);
   },
 
   /**

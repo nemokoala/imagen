@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { FileInput } from "@/components/ui/file-input";
 import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
+import { WithdrawDialog } from "./WithdrawDialog";
 import { useUpdateProfile } from "@/queries/auth/mutations";
 import { Camera, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -36,6 +37,7 @@ export function ProfileEditDialog({
     user?.profileImageUrl || null,
   );
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { mutate: updateProfile, isPending } = useUpdateProfile(
@@ -85,73 +87,99 @@ export function ProfileEditDialog({
     updateProfile(formData);
   };
 
+  // 다이얼로그 두 개를 겹쳐 띄우지 않고 프로필 수정을 닫은 뒤 탈퇴 확인을 연다.
+  const openWithdraw = () => {
+    onOpenChange(false);
+    setIsWithdrawOpen(true);
+  };
+
   if (!user) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-background">
-        <DialogHeader>
-          <DialogTitle>프로필 수정</DialogTitle>
-          <DialogDescription>
-            프로필 정보를 수정합니다. 변경사항을 저장하려면 저장 버튼을
-            눌러주세요.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="grid gap-6 py-4">
-          <div className="flex flex-col items-center gap-4">
-            <PlainButton
-              aria-label="프로필 이미지 변경"
-              className="group relative overflow-hidden rounded-full"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <ProfileAvatar
-                profileImageUrl={previewImage || ""}
-                nickname={user.nickname}
-                size="large"
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="bg-background">
+          <DialogHeader>
+            <DialogTitle>프로필 수정</DialogTitle>
+            <DialogDescription>
+              프로필 정보를 수정합니다. 변경사항을 저장하려면 저장 버튼을
+              눌러주세요.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="grid gap-6 py-4">
+            <div className="flex flex-col items-center gap-4">
+              <PlainButton
+                aria-label="프로필 이미지 변경"
+                className="group relative overflow-hidden rounded-full"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <ProfileAvatar
+                  profileImageUrl={previewImage || ""}
+                  nickname={user.nickname}
+                  size="large"
+                />
+                {/* 키보드로 포커스했을 때도 카메라 표시가 보이게 한다 */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <Camera className="w-8 h-8 text-white" />
+                </div>
+              </PlainButton>
+              <FileInput
+                id="profile-image"
+                ref={fileInputRef}
+                accept="image/*"
+                onFilesSelected={handleImageFiles}
               />
-              {/* 키보드로 포커스했을 때도 카메라 표시가 보이게 한다 */}
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <Camera className="w-8 h-8 text-white" />
+              {/* label을 input에 연결해 두면 눌렀을 때 브라우저가 파일 선택 창을 연다 */}
+              <Label
+                htmlFor="profile-image"
+                className="cursor-pointer text-center text-sm text-muted-foreground"
+              >
+                클릭하여 이미지 변경
+              </Label>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="nickname">닉네임</Label>
+              <Input
+                id="nickname"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="닉네임을 입력하세요"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 mt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={openWithdraw}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                회원 탈퇴
+              </Button>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                >
+                  취소
+                </Button>
+                <Button type="submit" disabled={isPending}>
+                  {isPending && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  저장
+                </Button>
               </div>
-            </PlainButton>
-            <FileInput
-              id="profile-image"
-              ref={fileInputRef}
-              accept="image/*"
-              onFilesSelected={handleImageFiles}
-            />
-            {/* label을 input에 연결해 두면 눌렀을 때 브라우저가 파일 선택 창을 연다 */}
-            <Label
-              htmlFor="profile-image"
-              className="cursor-pointer text-center text-sm text-muted-foreground"
-            >
-              클릭하여 이미지 변경
-            </Label>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="nickname">닉네임</Label>
-            <Input
-              id="nickname"
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              placeholder="닉네임을 입력하세요"
-            />
-          </div>
-          <div className="flex justify-end gap-2 mt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              취소
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              저장
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <WithdrawDialog
+        user={user}
+        open={isWithdrawOpen}
+        onOpenChange={setIsWithdrawOpen}
+      />
+    </>
   );
 }

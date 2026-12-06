@@ -64,9 +64,7 @@ import {
   useImageJobsQuery,
 } from "@/queries/image/jobs";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
-
-// 새로고침하거나 다른 페이지에 다녀오면 화면 상태가 사라진다. 따라가던 작업 번호를 탭 저장소에 두었다가 이어서 따라간다.
-const TRACKED_JOB_STORAGE_KEY = "generate.trackedJobId";
+import { TRACKED_JOB_STORAGE_KEY } from "@/constants/image.constants";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
 const RATIO_VALUE: Record<ImageRatio, number> = {

@@ -1,27 +1,11 @@
-import type { Page } from "@playwright/test";
 import { E2E_BASE_URL } from "./env";
+import { openLoginPage, submitLogin } from "./support/auth";
 import { createVerifiedUser, e2ePrisma } from "./support/db";
 import { expect, test } from "./support/test";
 
 test.afterAll(async () => {
   await e2ePrisma.$disconnect();
 });
-
-/**
- * 로그인 페이지를 열고 첫 요청들이 끝날 때까지 기다린다.
- * AuthProvider가 마운트될 때 hasCookie 서버 액션을 부르는데, 그 액션이 끝나기 전에 로그인하면
- * Next 라우터가 로그인 뒤 router.push를 버린다. dev 서버는 액션을 처음 컴파일하느라 1초 넘게 걸린다.
- */
-async function openLoginPage(page: Page) {
-  await page.goto("/auth/login", { waitUntil: "networkidle" });
-}
-
-async function submitLogin(page: Page, email: string, password: string) {
-  await page.getByLabel("이메일").fill(email);
-  // 비밀번호 칸 옆 보기 버튼의 이름("비밀번호 보기")과 겹치지 않게 정확히 찾는다.
-  await page.getByLabel("비밀번호", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "로그인", exact: true }).click();
-}
 
 // 계정이 imagen_e2e에만 있으므로, 로그인에 성공하면 서버가 테스트 DB를 보고 있다는 확인도 된다.
 test("테스트 DB에 만든 계정으로 로그인하면 갤러리로 이동한다", async ({

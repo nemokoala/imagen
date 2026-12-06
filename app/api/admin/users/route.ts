@@ -56,6 +56,7 @@ export async function GET(request: Request) {
           createdAt: true,
           updatedAt: true,
           profileImageUrl: true,
+          deletedAt: true,
         },
         orderBy: { [orderByField]: order },
         skip,

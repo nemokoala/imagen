@@ -7,15 +7,11 @@ import { thumbnailService } from "./thumbnailService";
 import { unlink } from "fs/promises";
 import { existsSync } from "fs";
 import { join } from "path";
+import { AUTHOR_SELECT, toPublicAuthor } from "@/lib/user/withdrawn";
 
 const getImageInclude = (currentUserId?: number) => ({
-  user: {
-    select: {
-      id: true,
-      nickname: true,
-      profileImageUrl: true,
-    },
-  },
+  // 탈퇴한 계정의 이미지도 갤러리에 남으므로, convertToImageType이 작성자를 "탈퇴한 사용자"로 바꾼다.
+  user: { select: AUTHOR_SELECT },
   categories: {
     select: {
       id: true,
@@ -55,11 +51,7 @@ export const imageRetrievalService = {
     editedImageUrl: string | null;
     createdAt: Date;
     updatedAt: Date;
-    user: {
-      id: number;
-      nickname: string;
-      profileImageUrl: string | null;
-    };
+    user: Parameters<typeof toPublicAuthor>[0];
     categories: {
       id: number;
       name: string;
@@ -80,11 +72,7 @@ export const imageRetrievalService = {
         : ImageRatio.RATIO_1_1) as ImageRatio,
       createdAt: createdAt.toISOString(),
       updatedAt: updatedAt.toISOString(),
-      user: {
-        id: image.user.id,
-        nickname: image.user.nickname,
-        profileImageUrl: image.user.profileImageUrl,
-      },
+      user: toPublicAuthor(image.user),
       categories: categories.map((cat) => ({
         id: cat.id,
         name: cat.name,

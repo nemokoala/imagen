@@ -26,3 +26,7 @@ export const THUMBNAIL_QUALITY = 80;
  */
 export const topLikedImagesQueryKey = (limit: number) =>
   ["topLikedImages", limit] as const;
+
+// 새로고침하거나 다른 페이지에 다녀오면 생성 페이지의 화면 상태가 사라진다. 따라가던 작업 번호를 탭 저장소에 두었다가 이어서 따라간다.
+// 회원 탈퇴 때도 이 값을 지운다.
+export const TRACKED_JOB_STORAGE_KEY = "generate.trackedJobId";

@@ -299,8 +299,10 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
   return prisma.$transaction(async (tx) => {
     if (!queued) await assertCloudDailyLimit(tx);
 
+    // deletedAt 조건: 탈퇴 직전에 인증을 통과한 요청이 탈퇴 뒤에 접수되지 않게 한다.
+    // 잔액이 0이어도 비용 0으로 설정한 모델은 통과하므로 잔액만으로는 막지 못한다.
     const { count } = await tx.user.updateMany({
-      where: { id: userId, credits: { gte: creditCost } },
+      where: { id: userId, deletedAt: null, credits: { gte: creditCost } },
       data: { credits: { decrement: creditCost } },
     });
     if (count !== 1) {

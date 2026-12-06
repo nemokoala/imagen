@@ -22,6 +22,8 @@ export interface User {
   emailVerifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+  // 탈퇴 시각. 관리자 사용자 목록이 탈퇴 계정을 구분하는 데 쓴다.
+  deletedAt?: string | null;
 }
 
 export interface PublicUser {

@@ -83,11 +83,21 @@ export function UserManagement() {
         accessorKey: "nickname",
         header: "닉네임",
         cell: ({ row }) => (
-          <div
-            className="max-w-40 truncate font-medium"
-            title={row.original.nickname}
-          >
-            {row.original.nickname}
+          <div className="flex max-w-48 items-center gap-2">
+            <span
+              className="truncate font-medium"
+              title={row.original.nickname}
+            >
+              {row.original.nickname}
+            </span>
+            {row.original.deletedAt && (
+              <Badge
+                variant="outline"
+                className="shrink-0 text-muted-foreground"
+              >
+                탈퇴
+              </Badge>
+            )}
           </div>
         ),
       },

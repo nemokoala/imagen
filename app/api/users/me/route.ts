@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
+import { withdrawalService } from "@/lib/services/auth/withdrawalService";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { cookies } from "next/headers";
+
+export const runtime = "nodejs";
 
 export async function GET() {
   const cookieStore = await cookies();
@@ -37,6 +40,25 @@ export async function PATCH(request: Request) {
     });
 
     return NextResponse.json(updatedUser);
+  } catch (error) {
+    return errorHandler(error);
+  }
+}
+
+/** 회원 탈퇴. 비밀번호가 있는 계정은 body의 password로 다시 확인한다. */
+export async function DELETE(request: Request) {
+  const cookieStore = await cookies();
+  try {
+    const userId = await authService.getUserIdFromCookie(cookieStore);
+    const body: { password?: unknown } = await request.json().catch(() => ({}));
+
+    await withdrawalService.withdraw(userId, {
+      password: typeof body.password === "string" ? body.password : undefined,
+    });
+    // 세션 행은 탈퇴 트랜잭션에서 모두 지웠다. 이 브라우저의 쿠키만 지운다.
+    await authService.logout();
+
+    return NextResponse.json({ success: true });
   } catch (error) {
     return errorHandler(error);
   }

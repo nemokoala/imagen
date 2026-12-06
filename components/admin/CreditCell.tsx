@@ -44,15 +44,18 @@ export function CreditCell({
       <span className="w-20 truncate tabular-nums">
         {user.credits.toLocaleString()}
       </span>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={`${user.nickname} 크레딧 수정`}
-        className="text-muted-foreground"
-        onClick={onEdit}
-      >
-        <Pencil />
-      </Button>
+      {/* 탈퇴한 계정은 서버가 크레딧 수정을 거절한다 */}
+      {!user.deletedAt && (
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={`${user.nickname} 크레딧 수정`}
+          className="text-muted-foreground"
+          onClick={onEdit}
+        >
+          <Pencil />
+        </Button>
+      )}
     </div>
   );
 }

@@ -74,6 +74,20 @@ export const useLogoutMutation = (
   });
 };
 
+/** 회원 탈퇴. 로컬 계정은 비밀번호를 함께 보낸다. */
+export const useWithdrawMutation = (
+  onSuccess: () => void,
+  onError: (error: ErrorResponse) => void,
+) => {
+  return useMutation({
+    mutationFn: async (password: string | null) => {
+      await FetchUtil.delete("/api/users/me", password ? { password } : {});
+    },
+    onSuccess: () => onSuccess(),
+    onError: (error) => onError(error as ErrorResponse),
+  });
+};
+
 export const useUpdateProfile = (
   onSuccess?: (user: User) => void,
   onError?: (error: ErrorResponse) => void,

@@ -14,11 +14,11 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "ImageGen - AI 이미지 생성 플랫폼",
   description:
-    "DALL-E 3, Google Imagen, Stable Diffusion 등 다양한 AI 모델로 나만의 이미지를 생성하고 공유하세요.",
+    "Google Imagen, Stable Diffusion 등 다양한 AI 모델로 나만의 이미지를 생성하고 공유하세요.",
   openGraph: {
     title: "ImageGen - AI 이미지 생성 플랫폼",
     description:
-      "DALL-E 3, Google Imagen, Stable Diffusion 등 다양한 AI 모델로 나만의 이미지를 생성하고 공유하세요.",
+      "Google Imagen, Stable Diffusion 등 다양한 AI 모델로 나만의 이미지를 생성하고 공유하세요.",
   },
 };
 
@@ -28,7 +28,6 @@ const HERO_COLLAGE_COUNT = 3;
 const HERO_FAN_COUNT = 5;
 
 const SUPPORTED_MODEL_LABELS = [
-  "DALL-E 3",
   "Imagen",
   "Nano Banana",
   "SDXL",

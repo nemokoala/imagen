@@ -40,7 +40,6 @@ export function createMetadata({
       "AI 아트",
       "Stable Diffusion",
       "Z Image",
-      "DALL-E",
       "이미지 갤러리",
       "AI 아트워크",
     ],

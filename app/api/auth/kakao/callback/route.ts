@@ -132,8 +132,8 @@ export async function GET(req: NextRequest) {
         kakaoUserInfo.kakao_account.profile?.profile_image_url || null,
     });
 
-    // Discord 로그 전송 (비동기, 응답 대기 안 함)
-    discordService.sendLog(`카카오 로그인 성공: ${JSON.stringify(user)}`);
+    // Discord 로그 전송 (비동기, 응답 대기 안 함). 일반 채널이라 이메일·닉네임은 넣지 않고 ID만 보낸다.
+    discordService.sendLog(`카카오 로그인 성공: user #${user.id}`);
 
     // 4. 로그인 성공 시 콜백 페이지로 리다이렉트
     // 쿠키는 authService에서 설정되므로, 프론트엔드에서 사용자 정보를 받을 수 있도록 쿼리 파라미터로 전달

@@ -156,7 +156,7 @@ sentry.io 가격 페이지(문서 2026-12-04 기준)의 한 달 포함량은 오
 ## 알아 둘 것
 
 - 운영 트레이스는 요청의 10%만 남긴다(`SENTRY_TRACES_SAMPLE_RATE`). 오류 이벤트는 이 값과 상관없이 모두 보낸다.
-- 서비스가 실제 오류(Prisma·fetch·메일)를 잡아 5xx `ApiError`로 다시 던질 때 `{ cause: error }`를 넘긴다. 기본 연동 `linkedErrorsIntegration`이 원래 오류의 종류·메시지·스택을 같은 이벤트에 앞쪽 예외로 붙인다(최대 5단계). Discord와 응답에는 `ApiError.message`만 간다. 10분 제한의 열쇠는 마지막 예외(던진 `ApiError`)라서, 문구가 같으면 원인이 달라도 10분 안에는 첫 건만 간다.
+- 서비스가 실제 오류(Prisma·fetch·메일)를 잡아 5xx `ApiError`로 다시 던질 때 `{ cause: error }`를 넘긴다. 기본 연동 `linkedErrorsIntegration`이 원래 오류의 종류·메시지·스택을 같은 이벤트에 앞쪽 예외로 붙인다(최대 5단계). Discord와 응답에는 `ApiError.message`만 간다. 원래 오류의 메시지에 개인정보가 실리면(SMTP 수신 거절 응답의 받는 주소) 지운 사본을 담고 `console.error`에도 그 사본을 찍는다(`mailService`). console 출력도 breadcrumb로 가기 때문이다. 10분 제한의 열쇠는 마지막 예외(던진 `ApiError`)라서, 문구가 같으면 원인이 달라도 10분 안에는 첫 건만 간다.
 - 브라우저용 소스맵은 빌드 결과에서 지운다(`sourcemaps.delete: true`). 남으면 `.next/static`으로 원본 코드가 공개된다. 토큰이 없어 올리지 못한 빌드에서도 지운다. 서버용 소스맵(`.next/server`)은 공개 경로가 아니라 남는다.
 - 광고 차단기는 브라우저에서 sentry.io로 가는 요청을 막는다. 그런 사용자의 브라우저 오류는 빠진다. 필요하면 SDK의 `tunnel` 옵션(브라우저 `tunnel: true` + 서버 `serveTunnelIntegration()`)으로 같은 도메인을 거쳐 보낸다.
 - Windows에서 `npm run build`를 하면 "Failed to copy traced files ... `[externals]_node:inspector_….js`" 경고가 2건 난다. 청크 파일 이름의 `:`를 Windows 파일 시스템이 다루지 못해 standalone 폴더로 복사하지 못한 것이다. 같은 코드에서 Sentry 변경만 뺀 빌드에서는 나지 않았으므로 Sentry가 불러오는 `node:inspector` 때문이다. Linux는 파일 이름에 `:`를 쓸 수 있어 운영 빌드에서는 나지 않을 것으로 본다(Linux에서는 확인하지 않았다). 빌드는 성공하고, 이 PC의 standalone으로 로그인 API·페이지를 확인할 때도 지장이 없었다.

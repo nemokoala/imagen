@@ -26,6 +26,9 @@ export const SENTRY_DATA_COLLECTION: SentryInitOptions["dataCollection"] = {
 /** 개발 서버의 이벤트를 운영과 나눠 보려고 Sentry 화면의 environment 필터에 쓴다. */
 export const SENTRY_ENVIRONMENT = process.env.NODE_ENV;
 
+/** 서버에서 같은 오류를 다시 보내기까지 기다리는 시간(lib/sentry/throttle.ts). */
+export const SENTRY_REPEAT_WINDOW_MS = 10 * 60_000;
+
 /**
  * 성능 추적(트레이스)을 남길 요청의 비율. 무료 요금제의 월 한도를 넘지 않게 운영은 10%만 남긴다.
  * 오류 이벤트는 이 값과 상관없이 모두 보낸다.

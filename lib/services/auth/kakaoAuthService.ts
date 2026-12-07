@@ -67,7 +67,133 @@ const describeDetail = ({ status, error, errorCode }: KakaoErrorDetail) =>
     .filter(Boolean)
     .join(", ");
 
+interface KakaoTokenResponse {
+  access_token: string;
+  token_type: string;
+  refresh_token?: string;
+  expires_in: number;
+  scope?: string;
+  refresh_token_expires_in?: number;
+}
+
+interface KakaoUserInfo {
+  id: number;
+  kakao_account: {
+    email?: string;
+    profile?: {
+      nickname?: string;
+      profile_image_url?: string;
+      thumbnail_image_url?: string;
+    };
+  };
+}
+
+/** 카카오 사용자 정보에서 가입·로그인(authService.loginWithKakao)에 넘기는 값 */
+export interface KakaoProfile {
+  kakaoId: string;
+  email: string;
+  nickname: string;
+  profileImageUrl: string | null;
+}
+
+/** 실패하면 로그인 화면에 보여 줄 문구를 담는다 */
+export type KakaoAuthResult =
+  { ok: true; profile: KakaoProfile } | { ok: false; message: string };
+
+const failed = (message: string): KakaoAuthResult => ({ ok: false, message });
+
 export const kakaoAuthService = {
+  /**
+   * 콜백 쿼리(code·error)로 카카오 토큰을 받고 사용자 정보를 조회해 프로필을 돌려준다.
+   * 실패하면 로그인 화면 문구를 돌려주고, 설정·카카오 쪽 문제면 Sentry로 보낸다.
+   * 카카오에 닿지 않거나 응답이 JSON이 아닌 경우처럼 예상하지 못한 오류는 그대로 던져
+   * 콜백의 catch(captureUnexpectedError)가 처리하게 한다.
+   */
+  async authenticate({
+    code,
+    error,
+  }: {
+    code: string | null;
+    error: string | null;
+  }): Promise<KakaoAuthResult> {
+    if (error) return failed("카카오 로그인이 취소되었습니다.");
+    if (!code) return failed("인증 코드를 받을 수 없습니다.");
+
+    const kakaoConfig = this.readConfig();
+    if (!kakaoConfig.ok) {
+      // 모든 카카오 로그인이 막히는 운영 문제라 Sentry로 보낸다.
+      console.error(kakaoConfig.problem.message);
+      this.reportProblem(kakaoConfig.problem);
+      return failed("카카오 OAuth 설정이 완료되지 않았습니다.");
+    }
+
+    // 1. 카카오 액세스 토큰 받기
+    const tokenResponse = await fetch("https://kauth.kakao.com/oauth/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: kakaoConfig.config.clientId,
+        client_secret: kakaoConfig.config.clientSecret,
+        redirect_uri: kakaoConfig.config.redirectUri,
+        code,
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      // 본문 전체는 찍지 않는다. error_description에 인가 코드가 들어 있고, 서버 SDK가 console 출력을
+      // breadcrumb으로 모아 같은 요청의 Sentry 이벤트에 붙일 수 있다.
+      const detail = this.readErrorDetail(
+        tokenResponse.status,
+        await tokenResponse.text(),
+      );
+      console.error("카카오 토큰 요청 실패:", detail);
+      // 인가 코드 재사용(콜백 주소 새로 고침)·만료는 평범한 실패라 보내지 않고, 설정 문제만 보낸다.
+      const problem = this.tokenFailureProblem(detail);
+      if (problem) this.reportProblem(problem);
+      return failed("카카오 토큰을 받을 수 없습니다.");
+    }
+
+    const tokenData: KakaoTokenResponse = await tokenResponse.json();
+
+    // 2. 카카오 사용자 정보 가져오기
+    const userInfoResponse = await fetch("https://kapi.kakao.com/v2/user/me", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`,
+      },
+    });
+
+    if (!userInfoResponse.ok) {
+      const detail = this.readErrorDetail(
+        userInfoResponse.status,
+        await userInfoResponse.text(),
+      );
+      console.error("카카오 사용자 정보 요청 실패:", detail);
+      this.reportProblem(this.userInfoFailureProblem(detail));
+      return failed("카카오 사용자 정보를 가져올 수 없습니다.");
+    }
+
+    const kakaoUserInfo: KakaoUserInfo = await userInfoResponse.json();
+
+    return {
+      ok: true,
+      profile: {
+        kakaoId: kakaoUserInfo.id.toString(),
+        email:
+          kakaoUserInfo.kakao_account.email ||
+          `kakao_${kakaoUserInfo.id}@kakao.com`,
+        nickname:
+          kakaoUserInfo.kakao_account.profile?.nickname ||
+          `카카오_${kakaoUserInfo.id}`,
+        profileImageUrl:
+          kakaoUserInfo.kakao_account.profile?.profile_image_url || null,
+      },
+    };
+  },
+
   /**
    * 콜백이 실패했을 때 로그인 화면(`/auth/login?error=`)에 보여 줄 문구.
    * 사용자 쪽 4xx ApiError(이미 다른 방법으로 가입된 이메일 등)는 그 문구를 그대로 보여 주고,

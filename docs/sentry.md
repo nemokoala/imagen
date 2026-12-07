@@ -20,6 +20,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 
 - **4xx `ApiError`**: 잘못된 비밀번호, 크레딧 부족, 권한 없음처럼 사용자 쪽 문제다. 5xx `ApiError`(DB 조회 실패, Gemini·메일·Ollama 연결 실패, 프롬프트 필터 503)는 보낸다.
 - **JSON이 아닌 요청 본문**: `readJsonBody`(`lib/http/requestBody.ts`)가 400 `ApiError`로 바꾼다. `request.json()`을 그대로 쓰면 500이 되어 보내지는데, 그 오류 메시지는 본문 앞부분(`"password=h"...`)을 담고, 누구나 깨진 본문으로 알림을 쏟아내 한도를 쓸 수 있다. 라우트에서 본문은 이 함수로 읽는다.
+- **폼이 아닌 요청 본문**: 깨진 multipart나 잘못된 `Content-Type`도 같은 이유로 `readFormDataBody`(같은 파일)가 400 `ApiError`로 바꾼다. 본문을 두 번 읽은 것 같은 서버 코드 잘못은 그대로 500으로 보낸다.
 - **10분 안에 다시 난 같은 서버 오류**: 외부 서비스가 안 될 때(프롬프트 필터 503, 집 AI 서버가 꺼져 Ollama 연결 실패 500)나 모든 요청에서 터지는 버그는 요청마다 같은 오류를 낸다. 다 보내면 월 한도(오류 5천 건)를 금방 써서 다른 오류가 들어가지 못한다. 서버의 `beforeSend`(`createRepeatedEventThrottle`, `lib/sentry/throttle.ts`)가 종류와 메시지가 같은 오류를 10분(`SENTRY_REPEAT_WINDOW_MS`)에 한 번만 보낸다. 그래서 Sentry의 발생 횟수는 실제보다 적고, 횟수는 Discord에서 본다. SDK의 `dedupeIntegration`은 바로 앞 이벤트와 같을 때만 거르므로 다른 요청이 섞이면 막지 못한다.
 - **트랜잭션 충돌(P2034)**: 다시 하면 되는 오류라 409로 바꿔 돌려주기만 한다.
 - **AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)**: 집 AI 서버는 늘 켜져 있지 않아서 평상시 상태다.

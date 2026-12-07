@@ -12,6 +12,7 @@ import { Model } from "@/types/model.interfaces";
 import { MAX_REFERENCE_IMAGES } from "@/constants/model.constants";
 import { ApiError } from "@/lib/errors/AppError";
 import { errorHandler } from "@/lib/errors/errorHandler";
+import { readFormDataBody } from "@/lib/http/requestBody";
 import { promptSafetyService } from "@/lib/services/image/promptSafetyService";
 
 export const runtime = "nodejs";
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
     const userId = await authService.getUserIdFromCookie(cookieStore);
     await creditSettingsService.assertModelEnabled(Model.QWEN_IMAGE_21);
 
-    const form = await req.formData();
+    const form = await readFormDataBody(req);
     const prompt = form.get("prompt");
     if (typeof prompt !== "string" || !prompt.trim()) {
       throw new ApiError("편집 지시문이 필요합니다.", 400, "PROMPT_REQUIRED");

@@ -11,22 +11,8 @@ const recording = (type: number, data: unknown) =>
   ({ type, data, timestamp: 1 }) as RecordingEvent;
 
 describe("stripUrlQueryFromRecordingEvent", () => {
-  // 카카오 로그인 콜백처럼 쿼리 값 자체가 비밀인 페이지가 있다.
-  test("페이지 정보(Meta)의 href에서 쿼리를 지운다", () => {
-    const event = stripUrlQueryFromRecordingEvent(
-      recording(4, {
-        href: "https://imagen.test/auth/kakao/callback?code=SECRET",
-        width: 1280,
-      }),
-    );
-
-    expect(event.data).toEqual({
-      href: "https://imagen.test/auth/kakao/callback",
-      width: 1280,
-    });
-  });
-
-  test("Sentry 기록(페이지 이동·breadcrumb) 안의 주소도 지운다", () => {
+  // 메일 인증 링크처럼 쿼리 값 자체가 비밀인 페이지가 있다.
+  test("Sentry 기록(페이지 이동·breadcrumb) 안의 주소에서 쿼리를 지운다", () => {
     const event = stripUrlQueryFromRecordingEvent(
       recording(5, {
         tag: "performanceSpan",
@@ -62,11 +48,15 @@ describe("stripUrlQueryFromRecordingEvent", () => {
     });
   });
 
-  // DOM 스냅샷은 크고, 글자는 이미 가려져 있다. 매번 훑지 않는다.
-  test("DOM 스냅샷·변경분은 건드리지 않는다", () => {
-    const snapshot = recording(2, { node: { href: "/a?code=SECRET" } });
+  // SDK가 이 함수를 Sentry 기록(5)에만 부르므로, 다른 종류를 처리하는 척하지 않는다.
+  // 페이지 정보(Meta, 4)의 href는 여기서 지울 수 없어 createReplayUrlGuard가 막는다.
+  test.each([
+    ["DOM 스냅샷(2)", 2],
+    ["페이지 정보(Meta, 4)", 4],
+  ])("%s는 건드리지 않는다", (_, type) => {
+    const event = recording(type, { href: "/a?code=SECRET" });
 
-    expect(stripUrlQueryFromRecordingEvent(snapshot)).toBe(snapshot);
+    expect(stripUrlQueryFromRecordingEvent(event)).toBe(event);
   });
 });
 

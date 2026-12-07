@@ -5,9 +5,10 @@ type RecordingEvent = Parameters<
   NonNullable<ReplayOptions["beforeAddRecordingEvent"]>
 >[0];
 
-// rrweb 기록 이벤트 종류. 2(DOM 스냅샷)·3(DOM 변경분)은 크고 글자가 이미 가려져 있어 손대지 않는다.
-const META_EVENT = 4; // 페이지 정보(href·창 크기)
-const CUSTOM_EVENT = 5; // Sentry가 넣는 기록(페이지 이동·요청·breadcrumb)
+// Sentry가 녹화에 넣는 기록(페이지 이동·요청·breadcrumb)의 rrweb 이벤트 종류.
+// SDK(@sentry/replay 11)는 이 종류에만 beforeAddRecordingEvent를 부른다. 페이지 정보(Meta, 4)의 href는
+// 여기를 거치지 않아 지울 수 없으므로 createReplayUrlGuard가 막는다.
+const CUSTOM_EVENT = 5;
 
 // "https://…?…" 또는 "/…?…"처럼 생긴 주소. 공백이 있으면 문장으로 보고 건드리지 않는다.
 const URL_WITH_QUERY = /^(https?:\/\/|\/)\S*\?/;
@@ -29,15 +30,14 @@ function stripQueryDeep(value: unknown): unknown {
 /**
  * 리플레이 녹화에 넣기 전에 주소의 쿼리를 지운다(replayIntegration의 beforeAddRecordingEvent).
  *
- * 리플레이는 페이지 주소(href)와 페이지 이동 기록을 따로 남기고, 여기에는 dataCollection.urlQueryParams가
- * 적용되지 않는다. 카카오 로그인 콜백(?code=)·메일 인증(?token=)처럼 쿼리 값이 비밀인 페이지가 있어서,
- * 서버 span(stripUrlQuery.ts)과 같게 주소의 쿼리를 모두 지운다.
+ * 리플레이가 남기는 페이지 이동·요청 기록에는 dataCollection.urlQueryParams가 적용되지 않는다.
+ * 메일 인증(?token=)처럼 쿼리 값이 비밀인 페이지가 있어서, 서버 span(stripUrlQuery.ts)과 같게 주소의 쿼리를 지운다.
  */
 export function stripUrlQueryFromRecordingEvent(
   event: RecordingEvent,
 ): RecordingEvent {
   const type: number = event.type;
-  if (type !== META_EVENT && type !== CUSTOM_EVENT) return event;
+  if (type !== CUSTOM_EVENT) return event;
   return { ...event, data: stripQueryDeep(event.data) } as RecordingEvent;
 }
 

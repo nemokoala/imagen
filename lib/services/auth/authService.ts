@@ -70,9 +70,20 @@ interface RegisterResult extends VerificationDispatchResult {
 
 export const authService = {
   async validateRegisterData(data: CreateUserData): Promise<void> {
-    const { email, password, nickname } = data;
+    // 요청 본문 JSON이 그대로 들어오므로 타입 선언과 달리 본문이 null이거나 값이 문자열이 아닐 수 있다.
+    // 배열 email은 정규식을, 숫자 password는 길이 검사를 통과해 Prisma·bcrypt에서 500이 되므로 여기서 막는다.
+    const { email, password, nickname } = (data ?? {}) as Partial<
+      Record<keyof CreateUserData, unknown>
+    >;
 
-    if (!email || !password || !nickname) {
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof nickname !== "string" ||
+      !email ||
+      !password ||
+      !nickname
+    ) {
       throw new ApiError(
         "이메일, 비밀번호, 닉네임은 필수 입력 항목입니다.",
         400,
@@ -126,10 +137,12 @@ export const authService = {
     // 비밀번호 해싱
     const hashedPassword = await hash(data.password, 12);
 
-    // 사용자 생성
+    // 사용자 생성. 본문을 펼쳐 넣으면 role·provider·credits·kakaoId 같은 필드와
+    // 관계 필드의 중첩 쓰기까지 그대로 저장되므로, 가입 폼에서 받는 값만 골라 넣는다.
     const user = await prisma.user.create({
       data: {
-        ...data,
+        email: data.email,
+        nickname: data.nickname,
         password: hashedPassword,
         emailVerified: false,
       },

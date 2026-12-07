@@ -5,6 +5,28 @@ import { ApiError } from "@/lib/errors/AppError";
 type JsonBody = Awaited<ReturnType<Request["json"]>>;
 
 /**
+ * 클라이언트가 본문을 보내다 연결을 끊었으면(모바일 네트워크 끊김 등) 400 ApiError를 던진다.
+ *
+ * 이때 본문 스트림은 node:http가 던진 Error("aborted")(code ECONNRESET)로 실패하고, 그대로 두면 500이 되어
+ * Sentry·Discord로 간다. Next 16 라우트에서 확인해 보니 응답이 닫힌 것을 보고 request.signal이 먼저 끊겨 있었다.
+ * 오류 코드와 signal이 둘 다 맞을 때만 끊긴 것으로 본다. 끊긴 순간에 겹친 서버 코드 잘못을 400으로 감추지 않는다.
+ * 받을 클라이언트가 없으므로 응답 내용은 중요하지 않다. 원래 오류는 담지 않는다.
+ */
+function throwIfClientDisconnected(request: Request, error: unknown) {
+  if (
+    request.signal.aborted &&
+    error instanceof Error &&
+    (error as NodeJS.ErrnoException).code === "ECONNRESET"
+  ) {
+    throw new ApiError(
+      "본문을 받는 중 연결이 끊겼습니다.",
+      400,
+      REQUEST_BODY_ERROR_CODES.REQUEST_ABORTED,
+    );
+  }
+}
+
+/**
  * 요청 본문을 JSON으로 읽는다. JSON이 아니면 400 ApiError를 던진다.
  *
  * request.json()을 그대로 쓰면 깨진 본문이 SyntaxError → 500이 되어 Sentry·Discord로 간다.
@@ -15,6 +37,7 @@ export async function readJsonBody(request: Request): Promise<JsonBody> {
   try {
     return await request.json();
   } catch (error) {
+    throwIfClientDisconnected(request, error);
     if (error instanceof SyntaxError) {
       throw new ApiError(
         "요청 형식이 올바르지 않습니다.",
@@ -46,6 +69,7 @@ export async function readFormDataBody(request: Request): Promise<FormData> {
   try {
     return await request.formData();
   } catch (error) {
+    throwIfClientDisconnected(request, error);
     if (
       (error instanceof TypeError &&
         FORM_DATA_CLIENT_ERRORS.includes(error.message)) ||

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
+import { kakaoAuthService } from "@/lib/services/auth/kakaoAuthService";
 import { discordService } from "@/lib/services/logs/logService";
 import { captureUnexpectedError } from "@/lib/errors/errorHandler";
 
@@ -148,10 +149,11 @@ export async function GET(req: NextRequest) {
     // 오류를 잡아 로그인 화면으로 돌려보내므로 errorHandler를 거치지 않는다. 가입 중 DB 오류 같은
     // 버그만 따로 보낸다(이미 가입된 이메일 같은 4xx는 보내지 않는다).
     captureUnexpectedError(error);
+    // 이미 다른 방법으로 가입된 이메일 같은 사용자 쪽 오류는 그 문구를 보여 주고, 나머지는 일반 문구로 바꾼다.
     return NextResponse.redirect(
       new URL(
         "/auth/login?error=" +
-          encodeURIComponent("카카오 로그인 중 오류가 발생했습니다."),
+          encodeURIComponent(kakaoAuthService.loginErrorMessage(error)),
         baseUrl,
       ),
     );

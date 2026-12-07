@@ -124,20 +124,19 @@ describe("errorHandler", () => {
       expect(sentMessage()).toMatch(/my-org.*evt123/);
     });
 
-    test("알 수 없는 오류도 Sentry 링크와 함께 보낸다", () => {
+    test("알 수 없는 오류도 오류 종류와 Sentry 링크를 보낸다", () => {
       errorHandler(new TypeError("Cannot read properties of undefined"));
 
-      expect(sentMessage()).toContain(
-        "TypeError: Cannot read properties of undefined",
-      );
+      expect(sentMessage()).toContain("TypeError");
       expect(sentMessage()).toMatch(/my-org.*evt123/);
     });
 
-    // Discord 메시지는 2000자를 넘으면 거절된다. 자세한 내용은 Sentry에서 본다.
-    test("알 수 없는 오류의 긴 메시지는 잘라서 보낸다", () => {
-      errorHandler(new Error("x".repeat(5000)));
+    // 알 수 없는 오류의 메시지는 입력값을 담을 수 있다(JSON 파싱 오류는 본문 앞부분, Prisma 검증 오류는
+    // 쿼리 인자). Discord에는 종류만 보내고 자세한 내용은 Sentry 링크에서 본다.
+    test("알 수 없는 오류의 원문 메시지는 보내지 않는다", () => {
+      errorHandler(new Error('Invalid value: { password: "hunter2" }'));
 
-      expect(sentMessage()!.length).toBeLessThan(1000);
+      expect(sentMessage()).not.toContain("hunter2");
       expect(sentMessage()).toContain("evt123");
     });
 

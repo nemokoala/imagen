@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { checkAdminRole } from "@/lib/server-utils";
 import { attendanceService } from "@/lib/services/attendance/attendanceService";
 import { errorHandler } from "@/lib/errors/errorHandler";
@@ -24,7 +25,7 @@ export async function PATCH(request: Request) {
   try {
     await checkAdminRole();
 
-    const body = await request.json();
+    const body = await readJsonBody(request);
     const updatedSettings = await attendanceService.updateSettings(body);
     return NextResponse.json(updatedSettings);
   } catch (error) {

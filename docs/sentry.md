@@ -8,10 +8,10 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 
 | 오류가 난 곳 | 잡는 곳 |
 |---|---|
-| API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `Sentry.captureException`으로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. |
+| API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. |
 | 서버 컴포넌트 렌더링·서버 액션·proxy | `instrumentation.ts`의 `onRequestError = Sentry.captureRequestError`. Next가 잡히지 않은 오류를 넘겨준다. |
 | 브라우저(클라이언트 컴포넌트) | `instrumentation-client.ts`의 SDK가 잡히지 않은 오류와 Promise 거부를 자동으로 보낸다. 오류 경계(`app/error.tsx`, `app/global-error.tsx`)에 걸린 오류는 직접 보낸다. |
-| 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그가 붙는다. |
+| 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
 | 그 밖에 잡히지 않은 Node 오류 | 서버 SDK가 `uncaughtException`·`unhandledRejection`을 자동으로 보낸다. |
 
 ## 보내지 않는 것
@@ -19,11 +19,12 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 버그가 아닌 오류까지 보내면 진짜 문제가 묻히고 무료 요금제 한도도 금방 찬다.
 
 - **4xx `ApiError`**: 잘못된 비밀번호, 크레딧 부족, 권한 없음처럼 사용자 쪽 문제다. 5xx `ApiError`(DB 조회 실패, Gemini·메일·Ollama 연결 실패, 프롬프트 필터 503)는 보낸다.
+- **JSON이 아닌 요청 본문**: `readJsonBody`(`lib/http/requestBody.ts`)가 400 `ApiError`로 바꾼다. `request.json()`을 그대로 쓰면 500이 되어 보내지는데, 그 오류 메시지는 본문 앞부분(`"password=h"...`)을 담고, 누구나 깨진 본문으로 알림을 쏟아내 한도를 쓸 수 있다. 라우트에서 본문은 이 함수로 읽는다.
 - **트랜잭션 충돌(P2034)**: 다시 하면 되는 오류라 409로 바꿔 돌려주기만 한다.
 - **AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)**: 집 AI 서버는 늘 켜져 있지 않아서 평상시 상태다.
 - **오류 경계의 서버 오류 사본**: 서버에서 난 오류가 `error.tsx`까지 내려오면 메시지를 지운 사본(`digest`만 있음)이 된다. 원본은 서버의 `onRequestError`가 이미 보냈으므로 `digest`가 있으면 보내지 않는다. 서버 컴포넌트에서 일부러 오류를 던져 보니 서버 이벤트 1건(원본 메시지와 라우트 포함)만 들어왔다.
 
-페이지나 서비스가 오류를 잡아서 처리하면 Sentry에 가지 않는다. 예를 들어 랜딩 페이지는 DB 조회가 실패해도 오류를 잡고 200으로 그린다. 오류를 잡아서 삼키는 코드를 새로 만들 때, 그 오류가 버그라면 `Sentry.captureException(error)`을 부른다. 잡지 않고 던지면 위 표의 경로가 알아서 보낸다.
+페이지나 서비스가 오류를 잡아서 처리하면 Sentry에 가지 않는다. 예를 들어 랜딩 페이지는 DB 조회가 실패해도 오류를 잡고 200으로 그린다. 오류를 잡아서 삼키는 코드를 새로 만들 때, 그 오류가 버그라면 `captureUnexpectedError(error)`를 부른다(4xx는 알아서 거른다). 잡지 않고 던지면 위 표의 경로가 알아서 보낸다.
 
 ## 보내는 데이터
 
@@ -116,7 +117,7 @@ edge 런타임 설정(`sentry.edge.config.ts`)은 두지 않는다. `runtime = "
 ## 확인하기
 
 - **로컬**: DSN을 넣은 개발 서버에서 브라우저 콘솔이 아닌 앱 코드에서 오류를 낸다(개발자 도구 콘솔에서 던진 오류는 잡히지 않는다). 예를 들어 버튼의 `onClick`에서 `throw new Error("Sentry 테스트")`를 하고 누른 뒤 Sentry의 Issues에서 본다. 확인했으면 코드를 되돌린다.
-- **서버**: 깨진 JSON으로 API를 부르면 `errorHandler`의 500 경로를 탄다. `curl -X POST <주소>/api/auth/login -H "Content-Type: application/json" --data '{'`
+- **서버**: 깨진 JSON은 400이라 보내지 않는다. 서버 쪽은 API 라우트에 임시로 `throw new Error("Sentry 테스트")`를 넣고 불러 본 뒤 되돌린다.
 - 똑같은 오류를 연달아 내면 두 번째부터는 SDK의 `dedupeIntegration`이 버린다. 하나만 들어와도 정상이다.
 - **소스맵**: 운영 빌드 로그에 업로드 결과가 나온다(배포 워크플로는 `CI=true`라 로그를 숨기지 않는다). Sentry 이슈의 스택이 `.ts`/`.tsx` 원본 줄로 보이면 된다.
 
@@ -132,7 +133,8 @@ edge 런타임 설정(`sentry.edge.config.ts`)은 두지 않는다. `runtime = "
 
 - 링크는 `https://<조직>.sentry.io/issues/?query=<이벤트 ID>`다(이슈 검색에 이벤트 ID를 넣는 방식). Sentry 문서에 이 형식이 나와 있지 않으니 열리지 않게 되면 `buildSentryEventUrl`만 고친다.
 - 4xx `ApiError`는 Sentry로 보내지 않으므로 링크 없이 문구만 간다.
-- 원인을 알 수 없는 500의 메시지는 300자까지만 보낸다. Discord는 2000자를 넘는 메시지를 거절하고, 자세한 내용은 링크에서 본다.
+- 원인을 알 수 없는 500은 오류 종류(`TypeError` 등)만 보낸다. 메시지가 입력값을 담을 수 있고(Prisma 검증 오류는 쿼리 인자를 그대로 찍는다) 길이도 제각각이라 Discord 한도(2000자)를 넘길 수 있다. 자세한 내용은 링크에서 본다.
+- SDK가 이벤트를 버린 경우(같은 오류가 연달아 남, 한도 초과)에도 이벤트 ID는 나오므로 링크가 붙는다. 그때 링크를 열면 아무것도 나오지 않는다. 앞의 같은 오류를 보면 된다.
 
 ### 메일 알림을 운영에만 걸기
 

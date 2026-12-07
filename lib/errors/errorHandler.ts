@@ -14,35 +14,37 @@ const isTransactionConflict = (error: unknown): boolean =>
   "code" in error &&
   (error as { code?: unknown }).code === "P2034";
 
-// API 라우트는 오류를 모두 잡아 JSON으로 돌려주므로 Next의 onRequestError(instrumentation.ts)에
-// 닿지 않는다. 그래서 여기서 직접 Sentry로 보낸다. 사용자가 고칠 수 있는 4xx와
-// 다시 하면 되는 P2034는 버그가 아니라서 보내지 않는다.
-const shouldReportToSentry = (error: unknown): boolean => {
-  if (error instanceof ApiError) return error.statusCode >= 500;
-  return !isTransactionConflict(error);
-};
-
-// 원인을 알 수 없는 오류의 메시지(Prisma 검증 오류 등)는 길다. Discord는 2000자를 넘으면 거절하므로
-// 앞부분만 보내고 자세한 내용은 Sentry 링크에서 본다.
-const UNKNOWN_ERROR_MESSAGE_LIMIT = 300;
+/**
+ * 버그로 볼 오류면 Sentry로 보내고 이벤트 ID를 돌려준다. 보내지 않았으면 undefined.
+ *
+ * API 라우트는 오류를 모두 잡아 JSON으로 돌려주므로 Next의 onRequestError(instrumentation.ts)에
+ * 닿지 않는다. 그래서 errorHandler와, 오류를 잡아 리다이렉트로 끝내는 라우트(카카오 콜백)가 직접 부른다.
+ * 사용자가 고칠 수 있는 4xx와 다시 하면 되는 P2034는 버그가 아니라서 보내지 않는다.
+ */
+export function captureUnexpectedError(error: unknown): string | undefined {
+  const unexpected =
+    error instanceof ApiError
+      ? error.statusCode >= 500
+      : !isTransactionConflict(error);
+  return unexpected ? Sentry.captureException(error) : undefined;
+}
 
 // Discord 에러 채널에 보낼 문구. 보내지 않을 오류면 null.
 // 401은 로그인 만료라 평상시 상태이고, P2034는 다시 하면 되는 오류다.
+// 원인을 알 수 없는 오류는 종류만 보낸다. 메시지가 입력값을 담을 수 있고(Prisma 검증 오류는 쿼리 인자를
+// 그대로 찍는다) 길이도 제각각이라 Discord 한도(2000자)를 넘길 수 있다. 자세한 내용은 Sentry 링크에서 본다.
 const toDiscordMessage = (error: unknown): string | null => {
   if (error instanceof ApiError) {
     return error.statusCode === 401 ? null : error.message;
   }
   if (isTransactionConflict(error)) return null;
-  const detail =
-    error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  return `서버 오류(500): ${detail.slice(0, UNKNOWN_ERROR_MESSAGE_LIMIT)}`;
+  const kind = error instanceof Error ? error.name : typeof error;
+  return `서버 오류(500): ${kind}`;
 };
 
 export function errorHandler(error: unknown) {
   console.error("API 에러:", error);
-  const sentryEventId = shouldReportToSentry(error)
-    ? Sentry.captureException(error)
-    : undefined;
+  const sentryEventId = captureUnexpectedError(error);
   // 비동기 호출이지만 에러 핸들러이므로 await 없이 호출 (fire-and-forget)
   // discordService 내부에서 이미 에러를 처리하므로 .catch() 불필요
   const discordMessage =

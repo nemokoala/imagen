@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/errors/AppError";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { fcmService } from "@/lib/services/notification/fcmService";
 import { authService } from "@/lib/services/auth/authService";
@@ -7,7 +8,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    const { token } = await request.json();
+    const { token } = await readJsonBody(request);
     const cookieStore = await cookies();
     const userId = await authService.getUserIdFromCookie(cookieStore);
 

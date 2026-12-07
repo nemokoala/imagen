@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { authService } from "@/lib/services/auth/authService";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { ApiError } from "@/lib/errors/AppError";
@@ -8,7 +9,7 @@ export async function POST(req: NextRequest) {
   let email = "";
 
   try {
-    const { email: emailFromBody, password } = await req.json();
+    const { email: emailFromBody, password } = await readJsonBody(req);
     email = emailFromBody;
 
     // 서비스의 로그인 메서드 호출

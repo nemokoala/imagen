@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { checkAdminRole } from "@/lib/server-utils";
 import { prisma } from "@/lib/prisma";
 import { errorHandler } from "@/lib/errors/errorHandler";
@@ -22,7 +23,7 @@ export async function PATCH(
       );
     }
 
-    const body = await request.json();
+    const body = await readJsonBody(request);
     const { credits } = body;
 
     if (typeof credits !== "number") {

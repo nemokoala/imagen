@@ -1,5 +1,6 @@
 // app/api/generate-image/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { authService } from "@/lib/services/auth/authService";
 import { cookies } from "next/headers";
 import { errorHandler } from "@/lib/errors/errorHandler";
@@ -20,7 +21,7 @@ export const fetchCache = "force-no-store";
 // 생성 중에 새로고침해도 진행 상황과 결과를 이어서 볼 수 있다.
 export async function POST(req: NextRequest) {
   try {
-    const { prompt, model, categories, ratio } = await req.json();
+    const { prompt, model, categories, ratio } = await readJsonBody(req);
     const imageRatio = Object.values(ImageRatio).includes(ratio)
       ? (ratio as ImageRatio)
       : ImageRatio.RATIO_1_1;

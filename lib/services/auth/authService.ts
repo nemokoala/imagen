@@ -411,7 +411,12 @@ export const authService = {
       if (error instanceof ApiError) {
         throw error;
       }
-      throw new ApiError("프로필 이미지 파일 저장에 실패했습니다.", 500);
+      throw new ApiError(
+        "프로필 이미지 파일 저장에 실패했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 

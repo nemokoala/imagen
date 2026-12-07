@@ -115,4 +115,15 @@ describe("검사할 수 없을 때", () => {
 
     await expect(check()).rejects.toMatchObject(unavailable);
   });
+
+  // 503은 Sentry로 간다. 원래 오류를 담아야 연결 실패인지 응답 형식 문제인지 Sentry에서 보인다.
+  test("검사 실패의 원래 오류를 cause로 담는다", async () => {
+    const networkError = new TypeError("fetch failed");
+    fetchMock.mockRejectedValue(networkError);
+
+    await expect(check()).rejects.toMatchObject({
+      ...unavailable,
+      cause: networkError,
+    });
+  });
 });

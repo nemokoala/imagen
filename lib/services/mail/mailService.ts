@@ -125,6 +125,7 @@ export const mailService = {
         "인증 메일 전송에 실패했습니다. 메일 설정을 확인해주세요.",
         500,
         "MAIL_SEND_FAILED",
+        { cause: error },
       );
     }
   },

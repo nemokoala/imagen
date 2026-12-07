@@ -129,12 +129,13 @@ edge 런타임 설정(`sentry.edge.config.ts`)은 두지 않는다. `runtime = "
 
 | 받는 곳 | 무엇이 오나 | 어떻게 |
 |---|---|---|
-| Discord 에러 채널 | 운영의 4xx(401 제외)·5xx `ApiError`, 원인을 알 수 없는 500, 생성 작업의 예상하지 못한 오류 | 앱이 직접 보낸다(`errorHandler`, `imageJobWorker`, `cloudJobRunner`). Sentry로 보낸 오류면 끝에 `Sentry: <링크>`가 붙는다(`withSentryLink`, `lib/sentry/eventLink.ts`). |
+| Discord 에러 채널 | 운영의 4xx(401·본문 형식 오류 제외)·5xx `ApiError`, 원인을 알 수 없는 500, 생성 작업의 예상하지 못한 오류 | 앱이 직접 보낸다(`errorHandler`, `imageJobWorker`, `cloudJobRunner`). Sentry로 보낸 오류면 끝에 `Sentry: <링크>`가 붙는다(`withSentryLink`, `lib/sentry/eventLink.ts`). |
 | 메일 | Sentry 알림 규칙에 걸린 이슈 | 아래처럼 `production`만 걸러 받는다. |
 | 없음 | 개발 환경(`development`) 오류 | Discord는 `NODE_ENV=production`일 때만 보내고, 메일은 알림 규칙이 거른다. |
 
 - 링크는 `https://<조직>.sentry.io/issues/?query=<이벤트 ID>`다(이슈 검색에 이벤트 ID를 넣는 방식). Sentry 문서에 이 형식이 나와 있지 않으니 열리지 않게 되면 `buildSentryEventUrl`만 고친다.
 - 4xx `ApiError`는 Sentry로 보내지 않으므로 링크 없이 문구만 간다.
+- 본문 형식 오류(`readJsonBody`·`readFormDataBody`의 400, `REQUEST_BODY_ERROR_CODES`)는 Discord로도 보내지 않는다. 로그인 같은 익명 라우트에도 누구나 반복해 보낼 수 있어서, 보내면 채널이 넘치고 웹훅 속도 제한에 걸려 진짜 500 알림이 빠질 수 있다.
 - 원인을 알 수 없는 500은 오류 종류(`TypeError` 등)만 보낸다. 메시지가 입력값을 담을 수 있고(Prisma 검증 오류는 쿼리 인자를 그대로 찍는다) 길이도 제각각이라 Discord 한도(2000자)를 넘길 수 있다. 자세한 내용은 링크에서 본다.
 - SDK가 이벤트를 버린 경우(같은 오류가 연달아 남, 10분 안에 같은 오류가 또 남, 한도 초과)에도 이벤트 ID는 나오므로 링크가 붙는다. 그때 링크를 열면 아무것도 나오지 않는다. 앞의 같은 오류를 보면 된다.
 

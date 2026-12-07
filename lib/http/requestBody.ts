@@ -1,3 +1,4 @@
+import { REQUEST_BODY_ERROR_CODES } from "@/constants/http.constants";
 import { ApiError } from "@/lib/errors/AppError";
 
 // request.json()과 같은 타입. 라우트가 바로 구조 분해해 쓰던 방식을 그대로 둔다.
@@ -15,7 +16,11 @@ export async function readJsonBody(request: Request): Promise<JsonBody> {
     return await request.json();
   } catch (error) {
     if (error instanceof SyntaxError) {
-      throw new ApiError("요청 형식이 올바르지 않습니다.", 400, "INVALID_JSON");
+      throw new ApiError(
+        "요청 형식이 올바르지 않습니다.",
+        400,
+        REQUEST_BODY_ERROR_CODES.INVALID_JSON,
+      );
     }
     throw error;
   }
@@ -51,7 +56,7 @@ export async function readFormDataBody(request: Request): Promise<FormData> {
       throw new ApiError(
         "요청 형식이 올바르지 않습니다.",
         400,
-        "INVALID_FORM_DATA",
+        REQUEST_BODY_ERROR_CODES.INVALID_FORM_DATA,
       );
     }
     throw error;

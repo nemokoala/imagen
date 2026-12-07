@@ -140,6 +140,18 @@ describe("errorHandler", () => {
       expect(sentMessage()).toContain("evt123");
     });
 
+    // 원래 오류(cause)의 메시지도 입력값을 담을 수 있다. Sentry에서만 보고 Discord·응답에는 싣지 않는다.
+    test("ApiError에 담긴 원래 오류의 메시지는 Discord와 응답에 싣지 않는다", async () => {
+      const cause = new Error('Invalid value: { email: "a@b.c" }');
+      const response = errorHandler(
+        new ApiError("이미지 조회에 실패했습니다.", 500, undefined, { cause }),
+      );
+
+      expect(sentMessage()).toContain("이미지 조회에 실패했습니다.");
+      expect(sentMessage()).not.toContain("a@b.c");
+      expect(JSON.stringify(await bodyOf(response))).not.toContain("a@b.c");
+    });
+
     test("4xx ApiError는 Sentry로 보내지 않았으므로 링크 없이 문구만 보낸다", () => {
       errorHandler(new ApiError("크레딧이 부족합니다.", 400));
 

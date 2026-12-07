@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import type { ImageJob } from "@/lib/generated/prisma";
 import { withSentryLink } from "@/lib/sentry/eventLink";
+import { runOutsideRequestScope } from "@/lib/sentry/scope";
 import { isLocalModel, type LocalModel } from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import { creditSettingsService } from "../../admin/creditSettingsService";
@@ -76,7 +77,11 @@ class ImageJobWorker {
 
   private schedule(delayMs: number) {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.tick(), delayMs);
+    // wake()는 API 요청 안에서 불리므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다.
+    this.timer = setTimeout(
+      () => runOutsideRequestScope(() => void this.tick()),
+      delayMs,
+    );
     this.timer.unref();
   }
 

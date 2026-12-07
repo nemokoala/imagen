@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { discordService } from "../services/logs/logService";
 import { ApiError } from "./AppError";
-import { errorHandler } from "./errorHandler";
+import { captureUnexpectedError, errorHandler } from "./errorHandler";
 
 vi.mock("@sentry/nextjs", () => ({
   captureException: vi.fn(() => "evt123"),
@@ -99,6 +99,27 @@ describe("errorHandler", () => {
 
     test("트랜잭션 충돌(P2034)은 다시 하면 되는 오류라 보내지 않는다", () => {
       errorHandler(prismaError("P2034"));
+
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    // 요청 밖에서 도는 워커는 로그인 정보가 없어 작업의 사용자·태그를 직접 넘긴다.
+    test("captureUnexpectedError는 받은 맥락(사용자·태그)을 함께 넘긴다", () => {
+      const error = new ApiError("AI 서비스 연결 실패", 500);
+      const context = { user: { id: "7" }, tags: { area: "image-job" } };
+
+      captureUnexpectedError(error, context);
+
+      expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+        error,
+        context,
+      );
+    });
+
+    test("맥락을 넘겨도 4xx는 보내지 않는다", () => {
+      captureUnexpectedError(new ApiError("응답 시간 초과", 408), {
+        user: { id: "7" },
+      });
 
       expect(Sentry.captureException).not.toHaveBeenCalled();
     });

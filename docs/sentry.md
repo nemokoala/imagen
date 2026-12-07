@@ -11,7 +11,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 | API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. |
 | 서버 컴포넌트 렌더링·서버 액션·proxy | `instrumentation.ts`의 `onRequestError = Sentry.captureRequestError`. Next가 잡히지 않은 오류를 넘겨준다. |
 | 브라우저(클라이언트 컴포넌트) | `instrumentation-client.ts`의 SDK가 잡히지 않은 오류와 Promise 거부를 자동으로 보낸다. 오류 경계(`app/error.tsx`, `app/global-error.tsx`)에 걸린 오류는 직접 보낸다. |
-| 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
+| 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 로컬 실행기가 원문으로 이어 가는 번역·편집 지시문 변환 실패도 `reportError`로 워커에 알려 같은 맥락으로 보낸다(4xx인 시간 초과는 거른다). 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
 | 그 밖에 잡히지 않은 Node 오류 | 서버 SDK가 `uncaughtException`·`unhandledRejection`을 자동으로 보낸다. |
 
 ## 보내지 않는 것

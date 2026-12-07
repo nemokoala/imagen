@@ -15,7 +15,8 @@ export async function POST(req: NextRequest) {
     // 서비스의 로그인 메서드 호출
     const user = await authService.login(email, password);
 
-    discordService.sendLog(`로그인 성공: ${JSON.stringify(user)}`);
+    // 일반 채널에는 사용자 번호만 보낸다. 이메일·닉네임은 번호로 DB에서 찾는다.
+    discordService.sendLog(`로그인 성공: user #${user.id}`);
 
     return NextResponse.json(
       {

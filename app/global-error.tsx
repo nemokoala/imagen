@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -13,6 +14,8 @@ export default function GlobalError({
   useEffect(() => {
     // 글로벌 에러 로깅
     console.error("Global application error: ", error);
+    // 서버에서 난 오류(digest 있음)는 onRequestError가 이미 보냈다(app/error.tsx 참고).
+    if (!error.digest) Sentry.captureException(error);
 
     // 청크 로드 에러 감지 및 자동 새로고침
     const handler = (event: ErrorEvent) => {

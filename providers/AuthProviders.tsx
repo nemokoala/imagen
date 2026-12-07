@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { useGetUserInfo } from "@/queries/auth/queries";
 import { hasCookie } from "@/lib/server-utils";
+import { identifySentryUser } from "@/lib/sentry/user";
 
 export default function AuthProvider({
   children,
@@ -30,5 +31,11 @@ export default function AuthProvider({
       setUser(userInfo);
     }
   }, [userInfo, user, setUser]);
+
+  // 브라우저 오류에도 사용자 ID를 붙인다. 로그아웃하면 user가 비어 떼어진다.
+  const userId = user?.id;
+  useEffect(() => {
+    identifySentryUser(userId);
+  }, [userId]);
   return <>{children}</>;
 }

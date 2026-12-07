@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -13,6 +14,9 @@ export default function Error({
   useEffect(() => {
     // 에러 로깅
     console.error("Application error:", error);
+    // digest가 있으면 서버에서 난 오류라 onRequestError가 원본으로 이미 보냈다.
+    // 여기 오는 것은 메시지를 지운 사본이라 다시 보내면 같은 오류가 이슈 두 개로 갈린다.
+    if (!error.digest) Sentry.captureException(error);
   }, [error]);
 
   return (

@@ -1,4 +1,6 @@
+import * as Sentry from "@sentry/nextjs";
 import type { ImageJob } from "@/lib/generated/prisma";
+import { withSentryLink } from "@/lib/sentry/eventLink";
 import { isLocalModel, type LocalModel } from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import { creditSettingsService } from "../../admin/creditSettingsService";
@@ -232,8 +234,18 @@ class ImageJobWorker {
       }
 
       console.error(`[image-job] #${job.id} 예상하지 못한 오류:`, error);
+      // 서버 꺼짐·생성 거절은 위에서 걸러진다. 여기까지 온 것은 코드나 DB 쪽 문제라 Sentry로 보낸다.
+      // 워커는 요청 밖에서 돌아 로그인 정보가 없으므로 작업의 사용자 ID를 직접 붙인다.
+      const sentryEventId = Sentry.captureException(error, {
+        tags: { area: "image-job", model: job.model },
+        contexts: { imageJob: { id: job.id, kind: job.kind } },
+        user: { id: String(job.userId) },
+      });
       discordService.sendError(
-        `대기열 이미지 생성 오류 #${job.id}: ${error instanceof Error ? error.message : String(error)}`,
+        withSentryLink(
+          `대기열 이미지 생성 오류 #${job.id}: ${error instanceof Error ? error.message : String(error)}`,
+          sentryEventId,
+        ),
       );
       await imageJobService.failRunning(
         job,

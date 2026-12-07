@@ -1,4 +1,6 @@
+import * as Sentry from "@sentry/nextjs";
 import type { ImageJob } from "@/lib/generated/prisma";
+import { withSentryLink } from "@/lib/sentry/eventLink";
 import type { CloudModel } from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob as ImageJobDto } from "@/types/imageJob.interfaces";
@@ -37,8 +39,18 @@ async function run(job: ImageJob, model: CloudModel) {
     }
 
     console.error(`[image-job] #${job.id} 예상하지 못한 오류:`, error);
+    // 공급자 오류는 GenerationFailedError로 바뀌어 위에서 걸러진다. 여기까지 온 것만 Sentry로 보낸다.
+    // 응답을 보낸 뒤에도 도는 작업이라 요청의 사용자 정보에 기대지 않고 직접 붙인다.
+    const sentryEventId = Sentry.captureException(error, {
+      tags: { area: "image-job", model },
+      contexts: { imageJob: { id: job.id, kind: job.kind } },
+      user: { id: String(job.userId) },
+    });
     discordService.sendError(
-      `클라우드 이미지 생성 오류 #${job.id}: ${error instanceof Error ? error.message : String(error)}`,
+      withSentryLink(
+        `클라우드 이미지 생성 오류 #${job.id}: ${error instanceof Error ? error.message : String(error)}`,
+        sentryEventId,
+      ),
     );
     await imageJobService.failRunning(
       job,
@@ -64,9 +76,14 @@ export const cloudJobRunner = {
     const { job, dto } = await imageJobService.startCloudJob(input);
     // 응답을 기다리지 않는다. 결과와 실패는 작업 기록에 남고, 화면은 작업 상태를 조회하므로
     // 생성 중에 새로고침해도 이어서 볼 수 있다. 실패 기록마저 못 남기면 recoverStale이 환불한다.
-    void run(job, input.model).catch((error) =>
-      console.error(`[image-job] #${job.id} 클라우드 작업 기록 실패:`, error),
-    );
+    void run(job, input.model).catch((error) => {
+      console.error(`[image-job] #${job.id} 클라우드 작업 기록 실패:`, error);
+      Sentry.captureException(error, {
+        tags: { area: "image-job", model: input.model },
+        contexts: { imageJob: { id: job.id, kind: job.kind } },
+        user: { id: String(job.userId) },
+      });
+    });
     return dto;
   },
 };

@@ -16,7 +16,8 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || req.nextUrl.origin;
     const result = await authService.register(data, baseUrl);
 
-    discordService.sendLog(`register success: ${JSON.stringify(result.user)}`);
+    // 일반 채널에는 사용자 번호만 보낸다. 이메일·닉네임은 번호로 DB에서 찾는다.
+    discordService.sendLog(`register success: user #${result.user.id}`);
 
     return NextResponse.json(
       {

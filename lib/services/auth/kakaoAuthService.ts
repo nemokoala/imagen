@@ -1,7 +1,71 @@
+import * as Sentry from "@sentry/nextjs";
 import { ApiError } from "@/lib/errors/AppError";
 
 // 원인을 사용자에게 보여 줄 수 없을 때 로그인 화면에 띄우는 문구
 const LOGIN_FAILED_MESSAGE = "카카오 로그인 중 오류가 발생했습니다.";
+
+// 토큰 요청 실패 중 사용자 쪽 실패. KOE320은 같은 인가 코드를 두 번 쓰거나(콜백 주소 새로 고침)
+// 만료된 코드를 쓴 경우라 다시 로그인하면 된다. 그 밖(KOE010 client secret, KOE101 앱 키,
+// KOE303 redirect_uri 불일치, KOE237 요청 수 초과 등)은 모든 카카오 로그인을 막는 설정·운영 문제다.
+// KOE303도 error가 invalid_grant라서 error가 아니라 error_code로 가른다. 카카오 문서도 error_description은
+// 바뀔 수 있으니 오류 코드로 처리하라고 한다.
+// 출처: https://developers.kakao.com/docs/ko/kakaologin/trouble-shooting (액세스 토큰)
+const USER_SIDE_TOKEN_ERROR_CODES: ReadonlySet<string> = new Set(["KOE320"]);
+
+// Sentry 문구·서버 로그에 넣는 error·error_code는 이 모양일 때만 쓴다(invalid_grant, KOE320, -401).
+// 값의 종류가 몇 가지뿐이어야 Sentry의 같은 오류 거르기(lib/sentry/throttle.ts)가 듣고,
+// 설명 문장처럼 인가 코드·앱 키를 담은 값이 섞여 들어오지 않는다.
+const ERROR_TOKEN_PATTERN = /^-?[A-Za-z0-9_]{1,40}$/;
+
+const REQUIRED_ENV = [
+  "KAKAO_CLIENT_ID",
+  "KAKAO_CLIENT_SECRET",
+  "KAKAO_REDIRECT_URI",
+] as const;
+
+/**
+ * Sentry·서버 로그에 남겨도 되는 카카오 오류 응답 값.
+ * 본문의 error_description(kauth)·msg(kapi)는 인가 코드나 앱 키를 담을 수 있어 넣지 않는다
+ * (KOE320 메시지는 "authorization code not found for code=<인가 코드>"다).
+ */
+export interface KakaoErrorDetail {
+  status: number;
+  error?: string;
+  errorCode?: string;
+}
+
+export interface KakaoOAuthConfig {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+}
+
+/** 설정이나 카카오 쪽 문제로 카카오 로그인이 막혔을 때 Sentry로 보내는 오류 */
+export class KakaoLoginProblem extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "KakaoLoginProblem";
+  }
+}
+
+const asErrorToken = (value: unknown): string | undefined => {
+  const text =
+    typeof value === "number" && Number.isInteger(value)
+      ? String(value)
+      : value;
+  return typeof text === "string" && ERROR_TOKEN_PATTERN.test(text)
+    ? text
+    : undefined;
+};
+
+const describeDetail = ({ status, error, errorCode }: KakaoErrorDetail) =>
+  [
+    `HTTP ${status}`,
+    error && `error=${error}`,
+    errorCode && `error_code=${errorCode}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 export const kakaoAuthService = {
   /**
@@ -15,5 +79,88 @@ export const kakaoAuthService = {
       error.statusCode < 500
       ? error.message
       : LOGIN_FAILED_MESSAGE;
+  },
+
+  /** 카카오 OAuth 환경 변수를 읽는다. 빠졌으면 빠진 변수의 이름(값은 넣지 않는다)을 담은 오류를 돌려준다. */
+  readConfig():
+    | { ok: true; config: KakaoOAuthConfig }
+    | { ok: false; problem: KakaoLoginProblem } {
+    const missing = REQUIRED_ENV.filter((name) => !process.env[name]);
+    if (missing.length > 0) {
+      return {
+        ok: false,
+        problem: new KakaoLoginProblem(
+          `카카오 OAuth 환경 변수가 없습니다: ${missing.join(", ")}`,
+        ),
+      };
+    }
+    return {
+      ok: true,
+      config: {
+        clientId: process.env.KAKAO_CLIENT_ID!,
+        clientSecret: process.env.KAKAO_CLIENT_SECRET!,
+        redirectUri: process.env.KAKAO_REDIRECT_URI!,
+      },
+    };
+  },
+
+  /**
+   * 카카오 오류 응답에서 남겨도 되는 값만 뽑는다. 토큰 요청(kauth)은 error·error_code,
+   * 사용자 정보 요청(kapi)은 숫자 code를 쓴다. 본문이 JSON 객체가 아니면(프록시의 HTML 오류 페이지 등) 상태만 남긴다.
+   */
+  readErrorDetail(status: number, body: string): KakaoErrorDetail {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      return { status };
+    }
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return { status };
+    }
+    const fields = parsed as Record<string, unknown>;
+    const error = asErrorToken(fields.error);
+    const errorCode = asErrorToken(fields.error_code ?? fields.code);
+    return {
+      status,
+      ...(error ? { error } : {}),
+      ...(errorCode ? { errorCode } : {}),
+    };
+  },
+
+  /**
+   * 토큰 요청 실패 중 Sentry로 보낼 것이면 보낼 오류를, 사용자 쪽 실패(인가 코드 만료·재사용)면 null을 돌려준다.
+   * error_code가 없으면 어느 쪽인지 알 수 없어 보낸다. 같은 오류는 10분에 한 번만 가므로 많이 쌓이지 않는다.
+   */
+  tokenFailureProblem(detail: KakaoErrorDetail): KakaoLoginProblem | null {
+    if (detail.errorCode && USER_SIDE_TOKEN_ERROR_CODES.has(detail.errorCode)) {
+      return null;
+    }
+    return new KakaoLoginProblem(
+      `카카오 토큰 요청 실패 (${describeDetail(detail)})`,
+    );
+  },
+
+  /** 사용자 정보 요청은 방금 받은 토큰으로 부르므로 실패하면 카카오 쪽이나 설정 문제로 보고 늘 보낸다. */
+  userInfoFailureProblem(detail: KakaoErrorDetail): KakaoLoginProblem {
+    return new KakaoLoginProblem(
+      `카카오 사용자 정보 요청 실패 (${describeDetail(detail)})`,
+    );
+  },
+
+  /**
+   * 카카오 로그인 운영 문제를 Sentry로 보낸다. 콜백은 오류를 잡아 로그인 화면으로 돌려보내므로
+   * errorHandler를 거치지 않는다. 토큰 실패는 오류 코드가 달라도 같은 줄에서 만들어져 스택으로는
+   * 한 이슈로 묶이므로, 문구(상태·오류 코드)마다 이슈를 나눈다.
+   */
+  reportProblem(problem: KakaoLoginProblem): void {
+    Sentry.captureException(problem, {
+      tags: { area: "kakao-login" },
+      fingerprint: ["kakao-login", problem.message],
+    });
   },
 };

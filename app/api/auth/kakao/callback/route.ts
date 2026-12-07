@@ -55,11 +55,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const kakaoClientId = process.env.KAKAO_CLIENT_ID;
-    const kakaoClientSecret = process.env.KAKAO_CLIENT_SECRET;
-    const kakaoRedirectUri = process.env.KAKAO_REDIRECT_URI;
+    const kakaoConfig = kakaoAuthService.readConfig();
 
-    if (!kakaoClientId || !kakaoClientSecret || !kakaoRedirectUri) {
+    if (!kakaoConfig.ok) {
+      // 모든 카카오 로그인이 막히는 운영 문제라 Sentry로 보낸다.
+      console.error(kakaoConfig.problem.message);
+      kakaoAuthService.reportProblem(kakaoConfig.problem);
       return NextResponse.redirect(
         new URL(
           "/auth/login?error=" +
@@ -77,16 +78,24 @@ export async function GET(req: NextRequest) {
       },
       body: new URLSearchParams({
         grant_type: "authorization_code",
-        client_id: kakaoClientId,
-        client_secret: kakaoClientSecret,
-        redirect_uri: kakaoRedirectUri,
+        client_id: kakaoConfig.config.clientId,
+        client_secret: kakaoConfig.config.clientSecret,
+        redirect_uri: kakaoConfig.config.redirectUri,
         code: code,
       }),
     });
 
     if (!tokenResponse.ok) {
-      const errorData = await tokenResponse.text();
-      console.error("카카오 토큰 요청 실패:", errorData);
+      // 본문 전체는 찍지 않는다. error_description에 인가 코드가 들어 있고, 서버 SDK가 console 출력을
+      // breadcrumb으로 모아 같은 요청의 Sentry 이벤트에 붙일 수 있다.
+      const detail = kakaoAuthService.readErrorDetail(
+        tokenResponse.status,
+        await tokenResponse.text(),
+      );
+      console.error("카카오 토큰 요청 실패:", detail);
+      // 인가 코드 재사용(콜백 주소 새로 고침)·만료는 평범한 실패라 보내지 않고, 설정 문제만 보낸다.
+      const problem = kakaoAuthService.tokenFailureProblem(detail);
+      if (problem) kakaoAuthService.reportProblem(problem);
       return NextResponse.redirect(
         new URL(
           "/auth/login?error=" +
@@ -107,8 +116,14 @@ export async function GET(req: NextRequest) {
     });
 
     if (!userInfoResponse.ok) {
-      const errorData = await userInfoResponse.text();
-      console.error("카카오 사용자 정보 요청 실패:", errorData);
+      const detail = kakaoAuthService.readErrorDetail(
+        userInfoResponse.status,
+        await userInfoResponse.text(),
+      );
+      console.error("카카오 사용자 정보 요청 실패:", detail);
+      kakaoAuthService.reportProblem(
+        kakaoAuthService.userInfoFailureProblem(detail),
+      );
       return NextResponse.redirect(
         new URL(
           "/auth/login?error=" +

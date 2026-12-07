@@ -81,6 +81,14 @@ describe("readFormDataBody", () => {
     ],
     ["닫는 경계가 없는 본문", () => multipart(field("password", "hunter2"))],
     [
+      // 파서가 decodeURIComponent에서 TypeError가 아닌 URIError를 던진다.
+      "파일 이름의 퍼센트 인코딩이 깨진 본문",
+      () =>
+        multipart(
+          `--${BOUNDARY}\r\nContent-Disposition: form-data; name="image"; filename*=utf-8''%\r\n\r\nhunter2\r\n--${BOUNDARY}--\r\n`,
+        ),
+    ],
+    [
       "스트림으로 받은 깨진 본문",
       // Next는 라우트에 본문을 스트림으로 넘긴다.
       () =>

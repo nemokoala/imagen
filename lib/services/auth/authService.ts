@@ -1,5 +1,6 @@
 import { hash, compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { identifySentryUser } from "@/lib/sentry/user";
 import { ApiError } from "@/lib/errors/AppError";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
@@ -255,6 +256,7 @@ export const authService = {
       );
     }
 
+    identifySentryUser(userId);
     return userId;
   },
 
@@ -288,6 +290,7 @@ export const authService = {
         const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
         if (refreshToken) {
           const { userId } = await this.refreshAccessToken(refreshToken);
+          identifySentryUser(userId);
           return userId;
         }
       } catch {

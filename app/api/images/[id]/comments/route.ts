@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { authService } from "@/lib/services/auth/authService";
 import { commentService } from "@/lib/services/image/commentService";
 import { errorHandler } from "@/lib/errors/errorHandler";
@@ -39,7 +40,7 @@ export async function POST(
     const userId = await authService.getUserIdFromCookie(cookieStore);
     const { id } = await params;
     const imageId = parseInt(id);
-    const { content, parentId } = await req.json();
+    const { content, parentId } = await readJsonBody(req);
 
     const comment = await commentService.createComment({
       userId,

@@ -1,5 +1,6 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { discordService } from "@/lib/services/logs/logService";
 
@@ -11,7 +12,7 @@ interface CreateUserData {
 
 export async function POST(req: NextRequest) {
   try {
-    const data: CreateUserData = await req.json();
+    const data: CreateUserData = await readJsonBody(req);
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || req.nextUrl.origin;
     const result = await authService.register(data, baseUrl);
 

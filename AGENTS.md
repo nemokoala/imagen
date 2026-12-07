@@ -15,6 +15,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - **AI 모델**: DALL-E 3, Google Imagen (Gemini), Stable Diffusion XL, Nano Banana, Z-Image, Qwen Image 2.1
 - **Notifications**: Firebase Cloud Messaging (FCM) + Web Push
 - **Logging**: Discord Webhook (일반/에러 채널 분리)
+- **Error monitoring**: Sentry (`@sentry/nextjs` 11)
 
 ## 작업 규칙
 
@@ -154,9 +155,24 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - **남은 토큰**: 액세스 토큰은 서명만 보므로 다른 기기에 남은 토큰이 탈퇴 뒤에도 30분 동안 통과한다. 그래서 `getUserIdFromCookie`가 사용자 행의 `deletedAt`을 한 번 확인한다(PK 조회). 인증을 통과한 직후 탈퇴가 끼어드는 경우를 위해 생성 접수의 크레딧 차감, 출석 지급, 프로필 수정, FCM 토큰 저장도 `deletedAt: null` 조건으로 갱신한다. 사용자 행에 쓰는 코드를 새로 만들 때도 이 조건을 넣는다. 잔액 0만으로는 비용 0인 모델을 막지 못한다.
 - **생성 요청**: 대기 작업은 탈퇴 트랜잭션에서 취소하고 환불하지 않는다(같은 트랜잭션에서 잔액을 0으로 만든다). 실행 중인 작업이 있으면 409로 거절한다. 끝날 때 탈퇴한 계정에 이미지를 저장하거나 크레딧을 돌려주기 때문이다. 잠금 순서는 작업 행 → 사용자 행으로 `closeWithRefund`·`failRunning`과 같게 두고 뒤집지 않는다. 생성 접수(`createJob`)는 사용자 행 → 작업 순서라 같은 사용자의 접수와 탈퇴가 겹치면 한쪽이 데드락(P2034)으로 되돌려진다. 상태는 어긋나지 않고, `errorHandler`가 P2034를 409 "잠시 후 다시 시도"로 바꾼다.
 
+## 에러 모니터링 (Sentry)
+
+- 설계와 설정 순서는 `docs/sentry.md`에 있다. 보내는 범위나 잡는 위치를 바꾸면 그 문서도 같이 고친다.
+- API 라우트 오류는 `errorHandler`가 보낸다. 라우트가 오류를 모두 잡으므로 Next의 `onRequestError`에는 닿지 않는다. 4xx `ApiError`와 P2034는 보내지 않고 5xx와 알 수 없는 오류만 보낸다. 서버는 같은 오류를 10분에 한 번만 보낸다(`lib/sentry/throttle.ts`). 외부 서비스 장애 동안 요청마다 같은 오류가 나도 무료 요금제 월 한도를 쓰지 않게 하려는 것이다.
+- 라우트에서 요청 본문은 `request.json()` 대신 `readJsonBody`(`lib/http/requestBody.ts`)로 읽는다. JSON이 아니면 400으로 바꾼다. 그대로 쓰면 깨진 본문이 500이 되어, 본문 앞부분을 담은 오류 메시지가 Sentry·Discord로 가고 누구나 알림을 쏟아낼 수 있다.
+- 무료 요금제는 Sentry가 Discord로 알리지 못하므로 앱이 Discord 에러 채널로 보내고, Sentry로 보낸 오류면 `withSentryLink`(`lib/sentry/eventLink.ts`)로 이벤트 링크를 붙인다. Discord로 오류를 보내는 코드를 새로 만들 때 `captureException`이 돌려준 ID로 같이 붙인다.
+- 오류를 잡아서 삼키는 코드를 새로 만들 때, 그 오류가 버그라면 `captureUnexpectedError`(`lib/errors/errorHandler.ts`, 4xx·P2034는 거른다)나 `Sentry.captureException`을 부른다. AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)처럼 평상시 상태인 오류는 보내지 않는다.
+- 요청 안에서 건 타이머·콜백은 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 물려받는다. 요청과 상관없는 백그라운드 작업(생성 워커 등)은 `runOutsideRequestScope`(`lib/sentry/scope.ts`) 안에서 돌린다.
+- 개인정보 수집은 `constants/sentry.constants.ts`의 `SENTRY_DATA_COLLECTION`에서 모두 끈다. v11은 비워 두면 쿠키·요청 본문·지역 변수·DB 쿼리 값·AI 입출력까지 모으고, 여기에는 JWT 쿠키·비밀번호·프롬프트가 있다. 항목을 켜려면 먼저 사용자에게 묻는다.
+- 사용자는 숫자 ID만 붙인다(`identifySentryUser`, `lib/sentry/user.ts`). 이메일·닉네임은 보내지 않는다. 요청 밖에서 도는 코드(워커 등)에서 보낼 때는 `captureException`의 `user`에 작업의 `userId`를 직접 넣는다.
+- 세션 리플레이는 오류가 난 세션만 올리고, 글자·입력·이미지를 가리는 기본값(`maskAllText`·`maskAllInputs`·`blockAllMedia`)을 풀지 않는다. 녹화의 페이지 정보(`href`)는 쿼리를 지울 수 없어서, 민감한 쿼리가 붙은 주소를 지나간 문서에서는 리플레이를 올리지 않는다(`lib/sentry/replayPrivacy.ts`). 토큰·이메일 같은 값을 쿼리로 받는 페이지를 새로 만들면 `SENSITIVE_QUERY_KEYS`에 키를 추가한다.
+- 주소에 비밀이 있는 외부 호출은 span·breadcrumb에 주소가 실린다. 쿼리의 비밀은 `urlQueryParams: false`로 빠지지만, 경로에 비밀이 있는 주소(Discord 웹훅 `/api/webhooks/<id>/<token>`)는 `lib/sentry/outgoingRequests.ts`에서 계측을 뺀다. 그런 주소를 새로 부르면 여기에 추가한다.
+- 서버 SDK는 `instrumentation.ts`에서 워커 설정보다 먼저 켠다. 워커를 끈 프로세스도 오류를 보내야 한다.
+
 ## 환경과 비밀 값
 
 - 로컬은 `.env.local`, 배포 서버는 워크플로가 읽는 `~/.env.next`에 설정한다. TypeSafe 키는 서버 전용 `TYPESAFE_API_KEY`를 쓴다.
+- Sentry는 `NEXT_PUBLIC_SENTRY_DSN`(공개 값, 비면 SDK가 꺼진다), `SENTRY_AUTH_TOKEN`(비밀, 빌드의 소스맵 업로드용), `SENTRY_ORG`·`SENTRY_PROJECT`를 쓴다. 테스트(`vitest.config.mts`의 `SAFE_ENV`, `e2e/env.ts`)에서는 DSN과 토큰을 빈 값으로 덮는다.
 - 키·토큰·비밀번호 값을 로그·문서·커밋·응답에 남기지 않는다.
 
 ## 테스트와 검증

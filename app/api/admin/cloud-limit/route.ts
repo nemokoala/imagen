@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { checkAdminRole } from "@/lib/server-utils";
 import { cloudLimitService } from "@/lib/services/admin/cloudLimitService";
 import { errorHandler } from "@/lib/errors/errorHandler";
@@ -19,7 +20,7 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     await checkAdminRole();
-    const body = await request.json();
+    const body = await readJsonBody(request);
     return NextResponse.json(
       await cloudLimitService.updateDailyLimit(body?.dailyLimit),
     );

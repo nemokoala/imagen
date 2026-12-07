@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
 import { discordService } from "@/lib/services/logs/logService";
+import { captureUnexpectedError } from "@/lib/errors/errorHandler";
 
 interface KakaoTokenResponse {
   access_token: string;
@@ -144,6 +145,9 @@ export async function GET(req: NextRequest) {
     );
   } catch (error) {
     console.error("카카오 로그인 콜백 오류:", error);
+    // 오류를 잡아 로그인 화면으로 돌려보내므로 errorHandler를 거치지 않는다. 가입 중 DB 오류 같은
+    // 버그만 따로 보낸다(이미 가입된 이메일 같은 4xx는 보내지 않는다).
+    captureUnexpectedError(error);
     return NextResponse.redirect(
       new URL(
         "/auth/login?error=" +

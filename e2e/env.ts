@@ -45,6 +45,8 @@ export function e2eServerEnv(): Record<string, string> {
     // 로그·메일·푸시·카카오
     DISCORD_NORMAL_URL: "",
     DISCORD_ERROR_URL: "",
+    NEXT_PUBLIC_SENTRY_DSN: "",
+    SENTRY_AUTH_TOKEN: "",
     MAIL_HOST: "",
     MAIL_PORT: "",
     MAIL_SECURE: "",

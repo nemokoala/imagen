@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/http/requestBody";
 import { categoryService } from "@/lib/services/category/categoryService";
 import { errorHandler } from "@/lib/errors/errorHandler";
 
@@ -8,7 +9,7 @@ import { errorHandler } from "@/lib/errors/errorHandler";
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await readJsonBody(request);
     const { prompt } = body;
 
     if (!prompt || typeof prompt !== "string") {

@@ -317,9 +317,10 @@ export const imageRetrievalService = {
     } catch (error: unknown) {
       console.error("Error deleting image:", error);
       if (error instanceof ApiError) throw error;
-      const errorMessage =
-        error instanceof Error ? error.message : "이미지 삭제에 실패했습니다.";
-      throw new ApiError(errorMessage, 500, undefined, { cause: error });
+      // 문구는 응답과 Discord로 나간다. 원래 오류의 메시지(파일 경로, 쿼리 인자)는 cause로만 담아 Sentry에서 본다.
+      throw new ApiError("이미지 삭제에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 

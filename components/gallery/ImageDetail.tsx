@@ -16,10 +16,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CommentSection } from "./comment/CommentSection";
-import {
-  useGetCommentsQuery,
-  useGetLikeStatusQuery,
-} from "@/queries/image/queries";
+import { useGetCommentsQuery } from "@/queries/image/queries";
 import { LikeButton } from "./LikeButton";
 import { useDeleteImageMutation } from "@/queries/image/mutations";
 import { useUserStore } from "@/stores/userStore";
@@ -107,10 +104,7 @@ export function ImageDetail({
   }, [imageData?.id]);
 
   // TanStack Query hooks
-  const { data: commentsData } = useGetCommentsQuery(imageData?.id ?? null);
-  const comments = commentsData ?? [];
-  // LikeButton과 같은 쿼리라 요청이 더 나가지 않는다. 아래 줄의 지금 이미지 카드 숫자를 맞추는 데 쓴다
-  const { data: likeStatus } = useGetLikeStatusQuery(imageData?.id ?? null);
+  const { data: comments = [] } = useGetCommentsQuery(imageData?.id ?? null);
   const deleteImageMutation = useDeleteImageMutation();
   const markAsReadByImageIdMutation = useMarkAsReadByImageIdMutation();
 
@@ -157,20 +151,6 @@ export function ImageDetail({
   const modelLabel =
     MODEL_CREDIT_SETTINGS[imageData.model as Model]?.label ?? imageData.model;
   const orderedPrevImages = [...prevImages].reverse();
-  // 지금 이미지 카드는 터치 기기에서 정보 줄이 늘 보인다. 서버에서 처음 받은 숫자를 그대로 쓰면
-  // 위에서 좋아요를 누르거나 댓글을 달아도 그대로라 위아래 숫자가 달라 보이므로, 위와 같은 쿼리 값을 쓴다.
-  const currentCardImage: ImageType = {
-    ...imageData,
-    likeCount: likeStatus?.likeCount ?? imageData.likeCount,
-    isLiked: likeStatus?.liked ?? imageData.isLiked,
-    // 카드의 commentCount는 답글까지 센 수다(갤러리 카드와 같게). 댓글 API는 최상위 댓글 안에 답글을 담아 준다
-    commentCount: commentsData
-      ? commentsData.reduce(
-          (count, comment) => count + 1 + (comment.replies?.length ?? 0),
-          0,
-        )
-      : imageData.commentCount,
-  };
   const imageAspectRatio = parseAspectRatio(
     imageData.size,
     RATIO_VALUE[imageData.ratio] ?? 1,
@@ -385,9 +365,10 @@ export function ImageDetail({
                   "relative rounded-xl ring-2 ring-primary ring-offset-2 ring-offset-background",
                 )}
               >
-                {/* 지금 보는 이미지라 눌러도 갈 곳이 없다. 링크·좋아요를 막는다 */}
+                {/* 지금 보는 이미지라 눌러도 갈 곳이 없다. 링크·좋아요를 막는다.
+                    좋아요·댓글 수는 바로 위 본문에 있으므로 카드의 정보 줄은 뺀다(같은 숫자를 두 번 보여 주지 않는다) */}
                 <div inert className="h-full">
-                  <ImageCard image={currentCardImage} />
+                  <ImageCard image={imageData} showInfo={false} />
                 </div>
                 <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                   지금 보는 이미지

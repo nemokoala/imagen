@@ -27,7 +27,7 @@ const getCachedImage = cache(async (id: number) => {
 
 // 같은 요청 내에서 getAdjacentImages 호출을 캐싱
 const getCachedAdjacentImages = cache(async (id: number) => {
-  return await imageService.getAdjacentImages(id, 3, 3);
+  return await imageService.getAdjacentImages(id, 3);
 });
 
 export async function generateMetadata({

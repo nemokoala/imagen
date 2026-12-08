@@ -46,7 +46,6 @@ export async function GET(
     const { prevImages, nextImages } = await imageService.getAdjacentImages(
       imageId,
       3,
-      3,
       currentUserId,
     );
 

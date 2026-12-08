@@ -8,6 +8,7 @@ import { unlink } from "fs/promises";
 import { existsSync } from "fs";
 import { join } from "path";
 import { AUTHOR_SELECT, toPublicAuthor } from "@/lib/user/withdrawn";
+import { pickAdjacentWindow } from "@/lib/image/adjacentWindow";
 
 const getImageInclude = (currentUserId?: number) => ({
   // 탈퇴한 계정의 이미지도 갤러리에 남으므로, convertToImageType이 작성자를 "탈퇴한 사용자"로 바꾼다.
@@ -108,10 +109,13 @@ export const imageRetrievalService = {
     }
   },
 
+  /**
+   * 이웃 이미지를 한쪽에 `perSide`개씩 돌려준다. 한쪽이 모자라면 반대쪽에서 더 채워
+   * 어느 이미지에서나 합쳐 `perSide * 2`개가 되게 한다(`pickAdjacentWindow`). 둘 다 지금 이미지에 가까운 순이다.
+   */
   async getAdjacentImages(
     id: number,
-    prevCount: number = 2,
-    nextCount: number = 2,
+    perSide: number = 3,
     currentUserId?: number,
   ): Promise<{ prevImages: ImageType[]; nextImages: ImageType[] }> {
     try {
@@ -125,7 +129,10 @@ export const imageRetrievalService = {
         return { prevImages: [], nextImages: [] };
       }
 
-      // 이전 이미지들 (ID가 작고, 최신순으로 정렬하여 최대 prevCount개)
+      // 반대쪽이 모자랄 때 채울 수 있게 양쪽 모두 줄 전체 칸 수만큼 가져온다
+      const fetchCount = perSide * 2;
+
+      // 이전 이미지들 (ID가 작고, 지금 이미지에 가까운 순)
       const prevImages = await prisma.generatedImage.findMany({
         where: {
           id: {
@@ -134,10 +141,10 @@ export const imageRetrievalService = {
         },
         include: getImageInclude(currentUserId),
         orderBy: { id: "desc" },
-        take: prevCount,
+        take: fetchCount,
       });
 
-      // 다음 이미지들 (ID가 크고, 오래된순으로 정렬하여 최대 nextCount개)
+      // 다음 이미지들 (ID가 크고, 지금 이미지에 가까운 순)
       const nextImages = await prisma.generatedImage.findMany({
         where: {
           id: {
@@ -146,12 +153,13 @@ export const imageRetrievalService = {
         },
         include: getImageInclude(currentUserId),
         orderBy: { id: "asc" },
-        take: nextCount,
+        take: fetchCount,
       });
 
+      const picked = pickAdjacentWindow(prevImages, nextImages, perSide);
       return {
-        prevImages: prevImages.map(imageRetrievalService.convertToImageType),
-        nextImages: nextImages.map(imageRetrievalService.convertToImageType),
+        prevImages: picked.prev.map(imageRetrievalService.convertToImageType),
+        nextImages: picked.next.map(imageRetrievalService.convertToImageType),
       };
     } catch (error: unknown) {
       console.error("Error fetching adjacent images:", error);

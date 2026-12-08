@@ -28,4 +28,6 @@ export const AUTH_ATTEMPT_LIMITS = {
   ],
   // 한 IP가 여러 주소로 메일을 보내게 하는 것을 막는다.
   resendPerIp: { max: 10, windowMs: 60 * MINUTE_MS },
+  // 가입마다 인증 메일이 나가고 409로 가입 여부가 드러난다. 공유망 뒤 여러 사람과 닉네임 중복 재시도를 생각해 재발송 IP 한도와 같게 둔다.
+  registerPerIp: { max: 10, windowMs: 60 * MINUTE_MS },
 } as const;

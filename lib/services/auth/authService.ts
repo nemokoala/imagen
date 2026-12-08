@@ -161,9 +161,18 @@ export const authService = {
   async register(
     data: CreateUserData,
     baseUrl: string,
+    ip: string | null,
   ): Promise<RegisterResult> {
     // 데이터 검증
     await this.validateRegisterData(data);
+
+    // 중복 확인(409로 가입 여부가 드러난다)·bcrypt·메일 발송보다 먼저 센다. 성공이 곧 메일 발송이라 되돌리지 않는다.
+    if (ip) {
+      consumeOrThrow(
+        [{ rule: AUTH_ATTEMPT_LIMITS.registerPerIp, key: `register-ip:${ip}` }],
+        (wait) => `가입 요청이 너무 많습니다. ${wait} 뒤에 다시 시도해주세요.`,
+      );
+    }
 
     // 기존 사용자 확인
     await this.checkExistingUser(data.email, data.nickname);

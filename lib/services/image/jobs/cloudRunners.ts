@@ -90,6 +90,11 @@ async function runNanoBanana(input: CloudRunInput): Promise<ImageRunResult> {
     model: "gemini-nano-banana-2.1",
     config: {
       responseModalities: ["IMAGE", "TEXT"],
+      imageConfig: {
+        aspectRatio:
+          MODEL_RATIO_CONFIG[Model.NANO_BANANA].aspectRatioMap?.[input.ratio] ??
+          "1:1",
+      },
       abortSignal: AbortSignal.timeout(CLOUD_TIMEOUT_MS),
     },
     contents: [
@@ -114,8 +119,10 @@ async function runNanoBanana(input: CloudRunInput): Promise<ImageRunResult> {
   if (!imageData)
     throw new GenerationFailedError("이미지 생성에 실패했습니다.");
 
-  // Nano Banana는 1:1 고정 출력이다.
-  return { buffer: Buffer.from(imageData, "base64"), size: "1024x1024" };
+  return {
+    buffer: Buffer.from(imageData, "base64"),
+    size: getResolution(Model.NANO_BANANA, input.ratio).size,
+  };
 }
 
 const CLOUD_RUNNERS: Record<

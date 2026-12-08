@@ -125,10 +125,22 @@ export const MODEL_RATIO_CONFIG: Record<Model, ModelRatioConfig> = {
       [ImageRatio.RATIO_16_9]: { width: 1376, height: 768, size: "1376x768" },
     },
   },
+  // 해상도는 gemini-nano-banana-2.1에 imageConfig.aspectRatio를 넣어 실제로 받은 크기다(2026-12-09 확인).
   [Model.NANO_BANANA]: {
-    supportedRatios: [ImageRatio.RATIO_1_1],
+    supportedRatios: [
+      ImageRatio.RATIO_1_1,
+      ImageRatio.RATIO_9_16,
+      ImageRatio.RATIO_16_9,
+    ],
     resolutions: {
       [ImageRatio.RATIO_1_1]: { width: 1024, height: 1024, size: "1024x1024" },
+      [ImageRatio.RATIO_9_16]: { width: 768, height: 1376, size: "768x1376" },
+      [ImageRatio.RATIO_16_9]: { width: 1376, height: 768, size: "1376x768" },
+    },
+    aspectRatioMap: {
+      [ImageRatio.RATIO_1_1]: "1:1",
+      [ImageRatio.RATIO_9_16]: "9:16",
+      [ImageRatio.RATIO_16_9]: "16:9",
     },
   },
 };

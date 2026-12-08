@@ -15,7 +15,7 @@ vi.mock("bcryptjs", async (importOriginal) => {
   return { ...actual, compare: vi.fn(actual.compare) };
 });
 
-// 요구: 계정마다 칸이 둘이고, 칸마다 15분 안에 5번 틀리면 그 칸만 잠근다(AGENTS.md "로그인·인증 메일 시도 제한").
+// 요구: 계정마다 칸이 둘이고, 칸마다 15분 안에 5번 틀리면 그 칸만 잠근다(docs/auth-attempt-limits.md).
 const MAX_FAILURES = 5;
 const WINDOW_MS = 15 * 60_000;
 

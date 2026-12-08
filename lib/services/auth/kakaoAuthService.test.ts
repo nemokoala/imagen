@@ -1,6 +1,9 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import * as Sentry from "@sentry/nextjs";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { KakaoLoginProblem, kakaoAuthService } from "./kakaoAuthService";
+
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 const GENERIC_MESSAGE = "카카오 로그인 중 오류가 발생했습니다.";
 
@@ -202,5 +205,217 @@ describe("userInfoFailureProblem", () => {
     expect(kakaoAuthService.userInfoFailureProblem(detail).message).not.toBe(
       kakaoAuthService.tokenFailureProblem(detail)?.message,
     );
+  });
+});
+
+describe("authenticate", () => {
+  const TOKEN_URL = "https://kauth.kakao.com/oauth/token";
+  const USER_INFO_URL = "https://kapi.kakao.com/v2/user/me";
+
+  // 정해 두지 않은 호출은 실패시킨다. 실제 카카오로 나가지 않는다.
+  const fetchMock = vi.fn<typeof fetch>(async () => {
+    throw new Error("예상하지 못한 fetch 호출");
+  });
+  const captureException = vi.mocked(Sentry.captureException);
+  const consoleError = vi.spyOn(console, "error");
+
+  const tokenOk = () =>
+    new Response(
+      JSON.stringify({
+        access_token: "KAKAO-ACCESS-TOKEN",
+        token_type: "bearer",
+        expires_in: 21599,
+      }),
+    );
+  const userInfoOk = (kakaoAccount: unknown) =>
+    new Response(JSON.stringify({ id: 4242, kakao_account: kakaoAccount }));
+
+  /** 토큰 요청과 사용자 정보 요청에 차례로 응답한다 */
+  const respond = (token: Response, userInfo?: Response) => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === TOKEN_URL) return token;
+      if (url === USER_INFO_URL && userInfo) return userInfo;
+      throw new Error(`예상하지 못한 fetch 호출: ${url}`);
+    });
+  };
+
+  const authenticate = (code: string | null = "SECRET-CODE") =>
+    kakaoAuthService.authenticate({ code, error: null });
+
+  /** Sentry와 서버 로그로 나간 모든 값 */
+  const everythingSent = () =>
+    JSON.stringify([
+      captureException.mock.calls.map(([error, context]) => [
+        String(error),
+        context,
+      ]),
+      consoleError.mock.calls,
+    ]);
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("KAKAO_CLIENT_ID", "client-id");
+    vi.stubEnv("KAKAO_CLIENT_SECRET", "CLIENT-SECRET");
+    vi.stubEnv("KAKAO_REDIRECT_URI", "https://example.test/callback");
+    // 실패를 console.error로 남기므로 테스트 출력에서만 숨긴다.
+    consoleError.mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    fetchMock.mockReset();
+    captureException.mockReset();
+    consoleError.mockReset();
+  });
+
+  test("사용자가 동의를 취소했으면 카카오를 부르지 않는다", async () => {
+    expect(
+      await kakaoAuthService.authenticate({
+        code: null,
+        error: "access_denied",
+      }),
+    ).toEqual({ ok: false, message: "카카오 로그인이 취소되었습니다." });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  test("인가 코드가 없으면 카카오를 부르지 않는다", async () => {
+    expect(await authenticate(null)).toEqual({
+      ok: false,
+      message: "인증 코드를 받을 수 없습니다.",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("환경 변수가 빠졌으면 Sentry로 보내고 카카오를 부르지 않는다", async () => {
+    vi.stubEnv("KAKAO_CLIENT_SECRET", "");
+
+    expect(await authenticate()).toEqual({
+      ok: false,
+      message: "카카오 OAuth 설정이 완료되지 않았습니다.",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(captureException.mock.calls[0][0]).toBeInstanceOf(KakaoLoginProblem);
+  });
+
+  test("성공하면 카카오 사용자 정보를 프로필로 바꿔 돌려준다", async () => {
+    respond(
+      tokenOk(),
+      userInfoOk({
+        email: "user@example.com",
+        profile: {
+          nickname: "카카오유저",
+          profile_image_url: "https://k.kakaocdn.net/profile.jpg",
+        },
+      }),
+    );
+
+    expect(await authenticate()).toEqual({
+      ok: true,
+      profile: {
+        kakaoId: "4242",
+        email: "user@example.com",
+        nickname: "카카오유저",
+        profileImageUrl: "https://k.kakaocdn.net/profile.jpg",
+      },
+    });
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  test("토큰은 인가 코드와 앱 설정으로 받고, 사용자 정보는 받은 토큰으로 조회한다", async () => {
+    respond(tokenOk(), userInfoOk({}));
+
+    await authenticate();
+
+    const [tokenUrl, tokenInit] = fetchMock.mock.calls[0];
+    expect(tokenUrl).toBe(TOKEN_URL);
+    expect(tokenInit?.method).toBe("POST");
+    expect(Object.fromEntries(tokenInit?.body as URLSearchParams)).toEqual({
+      grant_type: "authorization_code",
+      client_id: "client-id",
+      client_secret: "CLIENT-SECRET",
+      redirect_uri: "https://example.test/callback",
+      code: "SECRET-CODE",
+    });
+    const [userInfoUrl, userInfoInit] = fetchMock.mock.calls[1];
+    expect(userInfoUrl).toBe(USER_INFO_URL);
+    expect(userInfoInit?.headers).toEqual({
+      Authorization: "Bearer KAKAO-ACCESS-TOKEN",
+    });
+  });
+
+  test("이메일·닉네임·프로필 사진이 없으면 카카오 ID로 채운다", async () => {
+    respond(tokenOk(), userInfoOk({}));
+
+    expect(await authenticate()).toEqual({
+      ok: true,
+      profile: {
+        kakaoId: "4242",
+        email: "kakao_4242@kakao.com",
+        nickname: "카카오_4242",
+        profileImageUrl: null,
+      },
+    });
+  });
+
+  test("인가 코드 재사용·만료(KOE320)는 보내지 않고 사용자 정보도 조회하지 않는다", async () => {
+    respond(
+      new Response(tokenErrorBody("invalid_grant", "KOE320"), { status: 400 }),
+    );
+
+    expect(await authenticate()).toEqual({
+      ok: false,
+      message: "카카오 토큰을 받을 수 없습니다.",
+    });
+    expect(captureException).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("잘못된 client secret(KOE010)은 상태·오류 코드만 담아 보낸다", async () => {
+    respond(
+      new Response(tokenErrorBody("invalid_client", "KOE010"), {
+        status: 401,
+      }),
+    );
+
+    expect(await authenticate()).toEqual({
+      ok: false,
+      message: "카카오 토큰을 받을 수 없습니다.",
+    });
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(String(captureException.mock.calls[0][0])).toContain("KOE010");
+    expect(everythingSent()).not.toMatch(
+      /SECRET-CODE|CLIENT-SECRET|authorization code not found/,
+    );
+  });
+
+  test("사용자 정보 요청이 실패하면 보내고, 토큰은 남기지 않는다", async () => {
+    respond(
+      tokenOk(),
+      new Response(
+        JSON.stringify({ msg: "this access token does not exist", code: -401 }),
+        { status: 401 },
+      ),
+    );
+
+    expect(await authenticate()).toEqual({
+      ok: false,
+      message: "카카오 사용자 정보를 가져올 수 없습니다.",
+    });
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(String(captureException.mock.calls[0][0])).toContain("-401");
+    expect(everythingSent()).not.toMatch(
+      /KAKAO-ACCESS-TOKEN|SECRET-CODE|this access token does not exist/,
+    );
+  });
+
+  test("카카오에 닿지 않으면 오류를 그대로 던져 콜백의 catch가 처리하게 한다", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+
+    await expect(authenticate()).rejects.toThrow("fetch failed");
+    expect(captureException).not.toHaveBeenCalled();
   });
 });

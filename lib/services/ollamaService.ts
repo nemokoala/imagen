@@ -94,7 +94,12 @@ export const ollamaService = {
         throw new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408);
       }
       if (error instanceof ApiError) throw error;
-      throw new ApiError("AI 배포 서버 연결 중 오류가 발생했습니다.", 500);
+      throw new ApiError(
+        "AI 배포 서버 연결 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 
@@ -165,7 +170,12 @@ ${userPrompt}
         throw new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408);
       }
       if (error instanceof ApiError) throw error;
-      throw new ApiError("AI 배포 서버 연결 중 오류가 발생했습니다.", 500);
+      throw new ApiError(
+        "AI 배포 서버 연결 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 
@@ -275,7 +285,12 @@ ${userPrompt}
         throw new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408);
       }
       if (error instanceof ApiError) throw error;
-      throw new ApiError("AI 배포 서버 연결 중 오류가 발생했습니다.", 500);
+      throw new ApiError(
+        "AI 배포 서버 연결 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 
@@ -301,7 +316,12 @@ ${userPrompt}
         throw new ApiError("AI 서비스 연결 시간이 초과되었습니다.", 408);
       }
       if (error instanceof ApiError) throw error;
-      throw new ApiError("AI 서비스 상태 확인 중 오류가 발생했습니다.", 500);
+      throw new ApiError(
+        "AI 서비스 상태 확인 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 };

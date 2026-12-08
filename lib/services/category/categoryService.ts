@@ -80,7 +80,18 @@ export const categoryService = {
       const result = await llmService.translateAndClassify(prompt);
       return result.categories;
     } catch (error) {
-      throw new ApiError("카테고리 추천에 실패했습니다." + error, 400);
+      // Ollama·Gemini의 시간 초과(408)·요청 한도(429)는 지금처럼 400으로 알린다. 이 문구는 서비스가 만든 것이라 붙여도 된다.
+      if (error instanceof ApiError && error.statusCode < 500) {
+        throw new ApiError(
+          `카테고리 추천에 실패했습니다. ${error.message}`,
+          400,
+        );
+      }
+      // AI 서버 연결 실패(500)·설정 조회 실패 같은 서버 오류는 500으로 Sentry에 보내고 원래 오류는 cause로 담는다.
+      // 원래 오류의 메시지는 입력값을 담을 수 있어 응답·Discord로 나가는 문구에 붙이지 않는다.
+      throw new ApiError("카테고리 추천에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 };

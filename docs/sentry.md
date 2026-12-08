@@ -11,7 +11,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 | API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. |
 | 서버 컴포넌트 렌더링·서버 액션·proxy | `instrumentation.ts`의 `onRequestError = Sentry.captureRequestError`. Next가 잡히지 않은 오류를 넘겨준다. |
 | 브라우저(클라이언트 컴포넌트) | `instrumentation-client.ts`의 SDK가 잡히지 않은 오류와 Promise 거부를 자동으로 보낸다. 오류 경계(`app/error.tsx`, `app/global-error.tsx`)에 걸린 오류는 직접 보낸다. |
-| 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
+| 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 로컬 실행기가 원문으로 이어 가는 번역·편집 지시문 변환 실패도 `reportError`로 워커에 알려 같은 맥락으로 보낸다(4xx인 시간 초과는 거른다). 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
 | 그 밖에 잡히지 않은 Node 오류 | 서버 SDK가 `uncaughtException`·`unhandledRejection`을 자동으로 보낸다. |
 
 ## 보내지 않는 것
@@ -156,6 +156,7 @@ sentry.io 가격 페이지(문서 2026-12-04 기준)의 한 달 포함량은 오
 ## 알아 둘 것
 
 - 운영 트레이스는 요청의 10%만 남긴다(`SENTRY_TRACES_SAMPLE_RATE`). 오류 이벤트는 이 값과 상관없이 모두 보낸다.
+- 서비스가 실제 오류(Prisma·fetch·메일)를 잡아 5xx `ApiError`로 다시 던질 때 `{ cause: error }`를 넘긴다. 기본 연동 `linkedErrorsIntegration`이 원래 오류의 종류·메시지·스택을 같은 이벤트에 앞쪽 예외로 붙인다(최대 5단계). Discord와 응답에는 `ApiError.message`만 간다. 원래 오류의 메시지에 개인정보가 실리면(SMTP 수신 거절 응답의 받는 주소) 지운 사본을 담고 `console.error`에도 그 사본을 찍는다(`mailService`). console 출력도 breadcrumb로 가기 때문이다. 10분 제한의 열쇠는 마지막 예외(던진 `ApiError`)라서, 문구가 같으면 원인이 달라도 10분 안에는 첫 건만 간다.
 - 브라우저용 소스맵은 빌드 결과에서 지운다(`sourcemaps.delete: true`). 남으면 `.next/static`으로 원본 코드가 공개된다. 토큰이 없어 올리지 못한 빌드에서도 지운다. 서버용 소스맵(`.next/server`)은 공개 경로가 아니라 남는다.
 - 광고 차단기는 브라우저에서 sentry.io로 가는 요청을 막는다. 그런 사용자의 브라우저 오류는 빠진다. 필요하면 SDK의 `tunnel` 옵션(브라우저 `tunnel: true` + 서버 `serveTunnelIntegration()`)으로 같은 도메인을 거쳐 보낸다.
 - Windows에서 `npm run build`를 하면 "Failed to copy traced files ... `[externals]_node:inspector_….js`" 경고가 2건 난다. 청크 파일 이름의 `:`를 Windows 파일 시스템이 다루지 못해 standalone 폴더로 복사하지 못한 것이다. 같은 코드에서 Sentry 변경만 뺀 빌드에서는 나지 않았으므로 Sentry가 불러오는 `node:inspector` 때문이다. Linux는 파일 이름에 `:`를 쓸 수 있어 운영 빌드에서는 나지 않을 것으로 본다(Linux에서는 확인하지 않았다). 빌드는 성공하고, 이 PC의 standalone으로 로그인 API·페이지를 확인할 때도 지장이 없었다.

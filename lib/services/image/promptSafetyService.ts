@@ -76,6 +76,7 @@ export const promptSafetyService = {
         "프롬프트 필터를 사용할 수 없습니다. 잠시 후 다시 시도해주세요.",
         503,
         "PROMPT_FILTER_UNAVAILABLE",
+        { cause: error },
       );
     }
 

@@ -1,7 +1,9 @@
 import { mkdirSync, existsSync, utimesSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
+import * as Sentry from "@sentry/nextjs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { ApiError } from "@/lib/errors/AppError";
 import { ImageJobKind, ImageJobStatus } from "@/lib/generated/prisma";
 import { prisma } from "@/lib/prisma";
 import { creditSettingsService } from "@/lib/services/admin/creditSettingsService";
@@ -35,6 +37,11 @@ vi.mock("./localHealth", () => ({
   markLocalModelUnavailable: vi.fn(),
 }));
 vi.mock("./localRunners", () => ({ runLocalModel: vi.fn() }));
+// 무엇을 보내는지만 본다. 나머지(범위·클라이언트)는 실제 SDK를 쓴다.
+vi.mock("@sentry/nextjs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@sentry/nextjs")>()),
+  captureException: vi.fn(() => "evt"),
+}));
 
 // 워커의 한 바퀴(step)는 private이다. 타이머를 돌리지 않고 한 바퀴씩 시험하려고 소스를 바꾸지 않고 꺼내 쓴다.
 // start()는 부르지 않는다(타이머와 재시작 복구가 돈다).
@@ -61,6 +68,47 @@ beforeEach(async () => {
   vi.mocked(checkLocalModelHealth).mockReset().mockResolvedValue(true);
   vi.mocked(runLocalModel).mockReset();
   vi.mocked(markLocalModelUnavailable).mockReset();
+  vi.mocked(Sentry.captureException).mockClear();
+});
+
+// 번역 실패처럼 실행기가 삼키고 원문으로 이어 가는 오류. 워커만 작업의 사용자를 알기 때문에 워커가 붙여 보낸다.
+describe("실행기가 알린 오류", () => {
+  const reportingRunner = (error: unknown) =>
+    vi.mocked(runLocalModel).mockImplementation(async (_input, ctx) => {
+      ctx.reportError(error);
+      return pngResult();
+    });
+
+  test("작업의 사용자·모델을 붙여 Sentry로 보내고 생성은 끝까지 한다", async () => {
+    const error = new ApiError(
+      "AI 서비스 상태 확인 중 오류가 발생했습니다.",
+      500,
+    );
+    reportingRunner(error);
+    const { user, job } = await pendingJob();
+
+    await step();
+
+    expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+      error,
+      expect.objectContaining({
+        user: { id: String(user.id) },
+        tags: { area: "image-job", model: Model.Z_IMAGE },
+      }),
+    );
+    expect((await jobOf(job.id)).status).toBe(ImageJobStatus.SUCCEEDED);
+  });
+
+  test("시간 초과 같은 4xx는 보내지 않는다", async () => {
+    reportingRunner(
+      new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408),
+    );
+    await pendingJob();
+
+    await step();
+
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
 });
 
 describe("한 바퀴", () => {

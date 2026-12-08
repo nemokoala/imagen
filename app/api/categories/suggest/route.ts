@@ -27,6 +27,6 @@ export async function POST(request: NextRequest) {
       data: suggestedCategories,
     });
   } catch (error) {
-    errorHandler(error);
+    return errorHandler(error);
   }
 }

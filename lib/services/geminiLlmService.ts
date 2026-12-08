@@ -79,7 +79,12 @@ async function callGemini(model: string, prompt: string): Promise<string> {
       throw new ApiError("Gemini API 응답 시간이 초과되었습니다.", 408);
     }
     if (error instanceof ApiError) throw error;
-    throw new ApiError("Gemini API 연결 중 오류가 발생했습니다.", 500);
+    throw new ApiError(
+      "Gemini API 연결 중 오류가 발생했습니다.",
+      500,
+      undefined,
+      { cause: error },
+    );
   }
 }
 
@@ -216,7 +221,12 @@ Input: ${userPrompt}`;
         throw new ApiError("Gemini API 연결 시간이 초과되었습니다.", 408);
       }
       if (error instanceof ApiError) throw error;
-      throw new ApiError("Gemini API 상태 확인 중 오류가 발생했습니다.", 500);
+      throw new ApiError(
+        "Gemini API 상태 확인 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 };

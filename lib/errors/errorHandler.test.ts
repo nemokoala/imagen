@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { discordService } from "../services/logs/logService";
 import { ApiError } from "./AppError";
-import { errorHandler } from "./errorHandler";
+import { captureUnexpectedError, errorHandler } from "./errorHandler";
 
 vi.mock("@sentry/nextjs", () => ({
   captureException: vi.fn(() => "evt123"),
@@ -102,6 +102,27 @@ describe("errorHandler", () => {
 
       expect(Sentry.captureException).not.toHaveBeenCalled();
     });
+
+    // 요청 밖에서 도는 워커는 로그인 정보가 없어 작업의 사용자·태그를 직접 넘긴다.
+    test("captureUnexpectedError는 받은 맥락(사용자·태그)을 함께 넘긴다", () => {
+      const error = new ApiError("AI 서비스 연결 실패", 500);
+      const context = { user: { id: "7" }, tags: { area: "image-job" } };
+
+      captureUnexpectedError(error, context);
+
+      expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+        error,
+        context,
+      );
+    });
+
+    test("맥락을 넘겨도 4xx는 보내지 않는다", () => {
+      captureUnexpectedError(new ApiError("응답 시간 초과", 408), {
+        user: { id: "7" },
+      });
+
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
   });
 
   // 운영에서는 Discord 에러 채널로 바로 알리고, Sentry로 보낸 오류면 그 이벤트를 여는 링크를 붙인다.
@@ -138,6 +159,18 @@ describe("errorHandler", () => {
 
       expect(sentMessage()).not.toContain("hunter2");
       expect(sentMessage()).toContain("evt123");
+    });
+
+    // 원래 오류(cause)의 메시지도 입력값을 담을 수 있다. Sentry에서만 보고 Discord·응답에는 싣지 않는다.
+    test("ApiError에 담긴 원래 오류의 메시지는 Discord와 응답에 싣지 않는다", async () => {
+      const cause = new Error('Invalid value: { email: "a@b.c" }');
+      const response = errorHandler(
+        new ApiError("이미지 조회에 실패했습니다.", 500, undefined, { cause }),
+      );
+
+      expect(sentMessage()).toContain("이미지 조회에 실패했습니다.");
+      expect(sentMessage()).not.toContain("a@b.c");
+      expect(JSON.stringify(await bodyOf(response))).not.toContain("a@b.c");
     });
 
     test("4xx ApiError는 Sentry로 보내지 않았으므로 링크 없이 문구만 보낸다", () => {

@@ -53,6 +53,27 @@ function getTransporter() {
   return cachedTransporter;
 }
 
+// 이메일 주소처럼 보이는 부분. 가려 낼 대상이라 RFC보다 넓게 잡는다.
+const EMAIL_ADDRESS = /[^\s<>"'@]+@[^\s<>"'@]+/g;
+
+/**
+ * 전송 실패 오류에서 이메일 주소를 지운 사본을 만든다.
+ *
+ * nodemailer는 SMTP 서버의 응답을 오류 메시지에 이어 붙이는데, 수신 거절(RCPT TO) 응답에는 받는 사람 주소가
+ * 들어 있다("553 5.1.3 The recipient address <…> is not valid"). 원래 오류를 그대로 cause로 담거나
+ * console.error로 찍으면 Sentry(연결된 예외, console breadcrumb)로 주소가 간다. 그래서 종류·메시지·스택만
+ * 주소를 지워 옮기고, 거절 주소 목록(rejected)·응답 원문(response) 같은 속성은 옮기지 않는다.
+ */
+function toRedactedMailError(error: unknown): Error {
+  if (!(error instanceof Error)) {
+    return new Error(`메일 전송 실패: ${typeof error}`);
+  }
+  const redacted = new Error(error.message.replace(EMAIL_ADDRESS, "<이메일>"));
+  redacted.name = error.name;
+  redacted.stack = error.stack?.replace(EMAIL_ADDRESS, "<이메일>");
+  return redacted;
+}
+
 function buildVerificationEmailHtml({
   nickname,
   verificationUrl,
@@ -119,12 +140,14 @@ export const mailService = {
         text: buildVerificationEmailText(input),
       });
     } catch (error) {
-      console.error("Failed to send verification email:", error);
+      const cause = toRedactedMailError(error);
+      console.error("Failed to send verification email:", cause);
 
       throw new ApiError(
         "인증 메일 전송에 실패했습니다. 메일 설정을 확인해주세요.",
         500,
         "MAIL_SEND_FAILED",
+        { cause },
       );
     }
   },

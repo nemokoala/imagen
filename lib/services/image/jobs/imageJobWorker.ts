@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import type { ImageJob } from "@/lib/generated/prisma";
+import { captureUnexpectedError } from "@/lib/errors/errorHandler";
 import { withSentryLink } from "@/lib/sentry/eventLink";
 import { runOutsideRequestScope } from "@/lib/sentry/scope";
 import { isLocalModel, type LocalModel } from "@/constants/model.constants";
@@ -170,6 +171,12 @@ class ImageJobWorker {
       return;
     }
 
+    // 워커는 요청 밖에서 돌아 로그인 정보가 없으므로 Sentry로 보낼 때 작업의 사용자 ID를 직접 붙인다.
+    const sentryContext = {
+      tags: { area: "image-job", model: job.model },
+      contexts: { imageJob: { id: job.id, kind: job.kind } },
+      user: { id: String(job.userId) },
+    };
     let lastProgress = job.progress;
     let lastWriteAt = Date.now();
     try {
@@ -185,6 +192,10 @@ class ImageJobWorker {
           externalId: job.externalId,
           onSubmitted: (externalId) =>
             imageJobService.setExternalId(job, externalId),
+          // 번역 실패처럼 원문으로 이어 가는 오류. 4xx(시간 초과 등)는 거르고 연결 실패·설정 오류만 보낸다.
+          reportError: (error) => {
+            captureUnexpectedError(error, sentryContext);
+          },
           // 같은 메시지는 건너뛰되, 살아 있다는 표시(updatedAt)는 1분마다 남겨 recoverStale에 걸리지 않게 한다.
           onProgress: async (message) => {
             if (
@@ -240,12 +251,7 @@ class ImageJobWorker {
 
       console.error(`[image-job] #${job.id} 예상하지 못한 오류:`, error);
       // 서버 꺼짐·생성 거절은 위에서 걸러진다. 여기까지 온 것은 코드나 DB 쪽 문제라 Sentry로 보낸다.
-      // 워커는 요청 밖에서 돌아 로그인 정보가 없으므로 작업의 사용자 ID를 직접 붙인다.
-      const sentryEventId = Sentry.captureException(error, {
-        tags: { area: "image-job", model: job.model },
-        contexts: { imageJob: { id: job.id, kind: job.kind } },
-        user: { id: String(job.userId) },
-      });
+      const sentryEventId = Sentry.captureException(error, sentryContext);
       discordService.sendError(
         withSentryLink(
           `대기열 이미지 생성 오류 #${job.id}: ${error instanceof Error ? error.message : String(error)}`,

@@ -102,7 +102,9 @@ export const imageRetrievalService = {
     } catch (error: unknown) {
       console.error("Error fetching image by id:", error);
       if (error instanceof ApiError) throw error;
-      throw new ApiError("이미지 조회에 실패했습니다.", 500);
+      throw new ApiError("이미지 조회에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 
@@ -154,7 +156,12 @@ export const imageRetrievalService = {
     } catch (error: unknown) {
       console.error("Error fetching adjacent images:", error);
       if (error instanceof ApiError) throw error;
-      throw new ApiError("이전/다음 이미지 조회에 실패했습니다.", 500);
+      throw new ApiError(
+        "이전/다음 이미지 조회에 실패했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
     }
   },
 
@@ -262,7 +269,9 @@ export const imageRetrievalService = {
     } catch (error: unknown) {
       console.error("Error fetching all images:", error);
       if (error instanceof ApiError) throw error;
-      throw new ApiError("모든 이미지 조회에 실패했습니다.", 500);
+      throw new ApiError("모든 이미지 조회에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 
@@ -308,9 +317,10 @@ export const imageRetrievalService = {
     } catch (error: unknown) {
       console.error("Error deleting image:", error);
       if (error instanceof ApiError) throw error;
-      const errorMessage =
-        error instanceof Error ? error.message : "이미지 삭제에 실패했습니다.";
-      throw new ApiError(errorMessage, 500);
+      // 문구는 응답과 Discord로 나간다. 원래 오류의 메시지(파일 경로, 쿼리 인자)는 cause로만 담아 Sentry에서 본다.
+      throw new ApiError("이미지 삭제에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 
@@ -332,7 +342,9 @@ export const imageRetrievalService = {
       return images.map(imageRetrievalService.convertToImageType);
     } catch (error) {
       console.error("Error fetching top liked images:", error);
-      throw new ApiError("인기 이미지 조회에 실패했습니다.", 500);
+      throw new ApiError("인기 이미지 조회에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 
@@ -362,7 +374,9 @@ export const imageRetrievalService = {
       return images.map(imageRetrievalService.convertToImageType);
     } catch (error) {
       console.error("Error fetching monthly ranking images:", error);
-      throw new ApiError("월간 랭킹 조회에 실패했습니다.", 500);
+      throw new ApiError("월간 랭킹 조회에 실패했습니다.", 500, undefined, {
+        cause: error,
+      });
     }
   },
 };

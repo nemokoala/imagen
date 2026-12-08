@@ -31,19 +31,25 @@ export interface LocalRunContext {
   externalId: string | null;
   onSubmitted: (externalId: string) => Promise<void>;
   onProgress: (message: string) => Promise<void>;
+  /**
+   * 원문으로 이어 갈 수 있어 삼키는 실패(번역·편집 지시문 변환)를 알린다. 생성은 계속한다.
+   * 요청 밖에서 돌아 로그인 정보가 없으므로, 작업을 아는 워커가 사용자·모델을 붙여 Sentry로 보낸다.
+   */
+  reportError: (error: unknown) => void;
 }
 
 // 번역 LLM(Ollama)도 같은 AI 서버에 있으므로 접수할 때가 아니라 실행할 때 번역한다.
 async function translate(
   prompt: string,
-  onProgress: LocalRunContext["onProgress"],
+  ctx: LocalRunContext,
 ): Promise<string> {
-  await onProgress("프롬프트를 번역하는 중입니다...");
+  await ctx.onProgress("프롬프트를 번역하는 중입니다...");
   try {
     return await llmService.translateText(prompt);
-  } catch {
-    // 번역 실패는 치명적이지 않으므로 원문으로 생성한다.
+  } catch (error) {
+    // 번역 실패는 치명적이지 않으므로 원문으로 생성한다. 번역 LLM 장애·설정 오류는 Sentry에서 보도록 알린다.
     console.error("[image-job] 프롬프트 번역 실패, 원문 사용");
+    ctx.reportError(error);
     return prompt;
   }
 }
@@ -60,7 +66,7 @@ async function runZImage(
     clientId: "imagegen-zimage",
     outputNodeId: "9",
     buildWorkflow: async () => {
-      const translated = await translate(input.prompt, ctx.onProgress);
+      const translated = await translate(input.prompt, ctx);
       if (translated !== input.prompt) translatedPrompt = translated;
 
       const workflow = await loadWorkflow("zimage-workflow.json");
@@ -112,7 +118,7 @@ async function runStableDiffusionXl(
   }
 
   const resolution = getResolution(Model.STABLE_DIFFUSION_XL, input.ratio);
-  const translated = await translate(input.prompt, ctx.onProgress);
+  const translated = await translate(input.prompt, ctx);
 
   await ctx.onProgress("이미지를 생성하는 중입니다...");
   const response = await localFetch(`${baseUrl}/sdapi/v1/txt2img`, {
@@ -200,9 +206,10 @@ async function runQwenImage21Edit(
           instruction,
           Boolean(mask),
         );
-      } catch {
-        // 변환 실패는 치명적이지 않으므로 원문 지시문을 그대로 사용한다.
+      } catch (error) {
+        // 변환 실패는 치명적이지 않으므로 원문 지시문을 그대로 사용한다. 장애·설정 오류는 Sentry에서 보도록 알린다.
         console.error("[image-job] 편집 지시문 변환 실패, 원문 사용");
+        ctx.reportError(error);
       }
 
       await ctx.onProgress("편집할 이미지를 AI 서버에 올리는 중입니다...");

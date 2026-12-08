@@ -2,8 +2,9 @@ import type { Page } from "@playwright/test";
 
 /**
  * 로그인 페이지를 열고 첫 요청들이 끝날 때까지 기다린다.
- * AuthProvider가 마운트될 때 hasCookie 서버 액션을 부르는데, 그 액션이 끝나기 전에 로그인하면
- * Next 라우터가 로그인 뒤 router.push를 버린다. dev 서버는 액션을 처음 컴파일하느라 1초 넘게 걸린다.
+ * 예전에는 AuthProvider가 마운트될 때 서버 액션(hasCookie)을 불렀고, 그 액션이 끝나기 전에 로그인하면
+ * Next 라우터가 로그인 뒤 router.push를 버렸다. 지금은 API로 묻지만(e2e/page-load.spec.ts),
+ * 폼이 hydrate되기 전에 입력하지 않도록 그대로 기다린다.
  */
 export async function openLoginPage(page: Page) {
   await page.goto("/auth/login", { waitUntil: "networkidle" });

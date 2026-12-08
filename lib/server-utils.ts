@@ -4,12 +4,6 @@ import { cookies } from "next/headers";
 import { authService } from "@/lib/services/auth/authService";
 import { ApiError } from "@/lib/errors/AppError";
 
-export const hasCookie = async (key: string) => {
-  const cookieStore = await cookies();
-  const cookie = cookieStore.get(key);
-  return !!cookie?.value;
-};
-
 export const checkAdminRole = async () => {
   const cookieStore = await cookies();
   const userId = await authService.getUserIdFromCookie(cookieStore);

@@ -25,6 +25,8 @@ interface ImageCardProps {
   priority?: boolean;
   /** 하단 정보 줄(프롬프트·좋아요·댓글·링크 복사)을 보여줄지. 기본값 true */
   showInfo?: boolean;
+  /** true면 기록을 쌓지 않고 지금 기록을 바꿔 이동한다(상세 페이지의 이웃 이미지용) */
+  replace?: boolean;
 }
 
 /** priority 미지정 시 우선 로딩할 카드 개수 (첫 화면 한 줄 분량) */
@@ -35,6 +37,7 @@ export function ImageCard({
   index,
   priority,
   showInfo = true,
+  replace,
 }: ImageCardProps) {
   const router = useRouter();
   const prefetchedRef = useRef(false); // 중복 prefetch 방지
@@ -116,6 +119,7 @@ export function ImageCard({
       <Link
         href={`/image/${image.id}`}
         prefetch={false}
+        replace={replace}
         onMouseEnter={handleMouseEnter}
         className="block h-full"
       >

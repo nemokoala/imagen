@@ -165,17 +165,32 @@ export function ImageDetail({
     }
   };
 
+  // 아래 이웃 이미지 카드는 기록을 바꿔(replace) 이동하므로, 바로 전 기록은 처음 들어온 목록
+  // (갤러리·프로필·알림 등)이다. 뒤로 가면 그 목록이 필터·스크롤 그대로 나온다.
+  // 공유 링크·푸시 알림으로 새 탭에서 바로 들어와 이 사이트 안에 돌아갈 기록이 없으면 갤러리로 보낸다.
+  // Navigation API가 없는 브라우저는 알 수 없으므로 그대로 뒤로 간다.
+  const goBackToList = () => {
+    const navigation = (
+      window as Window & { navigation?: { canGoBack: boolean } }
+    ).navigation;
+    if (navigation && !navigation.canGoBack) {
+      router.push("/explore");
+      return;
+    }
+    router.back();
+  };
+
   return (
     <Layout.Content className="px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto w-full max-w-6xl">
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.back()}
+          onClick={goBackToList}
           className="-ml-2 mb-4 text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          뒤로가기
+          목록으로
         </Button>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
@@ -353,7 +368,7 @@ export function ImageDetail({
             >
               {orderedPrevImages.map((prevImage) => (
                 <div key={prevImage.id} className={ADJACENT_SLOT_CLASS}>
-                  <ImageCard image={prevImage} />
+                  <ImageCard image={prevImage} replace />
                 </div>
               ))}
 
@@ -377,7 +392,7 @@ export function ImageDetail({
 
               {nextImages.map((nextImage) => (
                 <div key={nextImage.id} className={ADJACENT_SLOT_CLASS}>
-                  <ImageCard image={nextImage} />
+                  <ImageCard image={nextImage} replace />
                 </div>
               ))}
             </div>

@@ -45,10 +45,10 @@ describe("모델 목록", () => {
 
 describe("getResolution / isSupportedRatio", () => {
   test("지원하지 않는 비율은 1024x1024로 둔다", () => {
-    expect(isSupportedRatio(Model.NANO_BANANA, ImageRatio.RATIO_16_9)).toBe(
-      false,
-    );
-    expect(getResolution(Model.NANO_BANANA, ImageRatio.RATIO_16_9)).toEqual({
+    // 지금은 모든 모델이 세 비율을 다 지원하므로 목록에 없는 값으로 확인한다.
+    const unsupported = "4:3" as ImageRatio;
+    expect(isSupportedRatio(Model.NANO_BANANA, unsupported)).toBe(false);
+    expect(getResolution(Model.NANO_BANANA, unsupported)).toEqual({
       width: 1024,
       height: 1024,
       size: "1024x1024",

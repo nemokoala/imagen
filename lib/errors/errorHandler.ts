@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
+import { REQUEST_BODY_ERROR_CODES } from "@/constants/http.constants";
 import { ApiError } from "./AppError";
 import { discordService } from "../services/logs/logService";
 import { withSentryLink } from "../sentry/eventLink";
@@ -29,13 +30,22 @@ export function captureUnexpectedError(error: unknown): string | undefined {
   return unexpected ? Sentry.captureException(error) : undefined;
 }
 
+const REQUEST_BODY_ERROR_CODE_LIST: readonly string[] = Object.values(
+  REQUEST_BODY_ERROR_CODES,
+);
+
 // Discord 에러 채널에 보낼 문구. 보내지 않을 오류면 null.
 // 401은 로그인 만료라 평상시 상태이고, P2034는 다시 하면 되는 오류다.
+// 본문 형식 오류(REQUEST_BODY_ERROR_CODES)는 누구나 반복해 보낼 수 있어 알리지 않고, 다른 4xx는 그대로 알린다.
 // 원인을 알 수 없는 오류는 종류만 보낸다. 메시지가 입력값을 담을 수 있고(Prisma 검증 오류는 쿼리 인자를
 // 그대로 찍는다) 길이도 제각각이라 Discord 한도(2000자)를 넘길 수 있다. 자세한 내용은 Sentry 링크에서 본다.
 const toDiscordMessage = (error: unknown): string | null => {
   if (error instanceof ApiError) {
-    return error.statusCode === 401 ? null : error.message;
+    if (error.statusCode === 401) return null;
+    if (error.code && REQUEST_BODY_ERROR_CODE_LIST.includes(error.code)) {
+      return null;
+    }
+    return error.message;
   }
   if (isTransactionConflict(error)) return null;
   const kind = error instanceof Error ? error.name : typeof error;

@@ -21,6 +21,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 - **4xx `ApiError`**: 잘못된 비밀번호, 크레딧 부족, 권한 없음처럼 사용자 쪽 문제다. 5xx `ApiError`(DB 조회 실패, Gemini·메일·Ollama 연결 실패, 프롬프트 필터 503)는 보낸다.
 - **JSON이 아닌 요청 본문**: `readJsonBody`(`lib/http/requestBody.ts`)가 400 `ApiError`로 바꾼다. `request.json()`을 그대로 쓰면 500이 되어 보내지는데, 그 오류 메시지는 본문 앞부분(`"password=h"...`)을 담고, 누구나 깨진 본문으로 알림을 쏟아내 한도를 쓸 수 있다. 라우트에서 본문은 이 함수로 읽는다.
 - **폼이 아닌 요청 본문**: 깨진 multipart나 잘못된 `Content-Type`도 같은 이유로 `readFormDataBody`(같은 파일)가 400 `ApiError`로 바꾼다. 본문을 두 번 읽은 것 같은 서버 코드 잘못은 그대로 500으로 보낸다.
+- **본문을 받는 중 끊긴 연결**: 클라이언트가 본문을 다 보내기 전에 연결을 끊으면(모바일 네트워크 끊김 등) 본문 스트림이 `Error: aborted`(code `ECONNRESET`)로 실패한다. 두 함수가 400 `REQUEST_ABORTED`로 바꾼다. Next 16 라우트에서 확인해 보니 이때 `request.signal`이 먼저 끊겨 있었다. 오류 코드와 `request.signal.aborted`가 둘 다 맞을 때만 바꾸고, 그 밖의 오류는 그대로 500으로 보낸다. 받을 클라이언트가 없어 응답은 쓰이지 않는다.
 - **10분 안에 다시 난 같은 서버 오류**: 외부 서비스가 안 될 때(프롬프트 필터 503, 집 AI 서버가 꺼져 Ollama 연결 실패 500)나 모든 요청에서 터지는 버그는 요청마다 같은 오류를 낸다. 다 보내면 월 한도(오류 5천 건)를 금방 써서 다른 오류가 들어가지 못한다. 서버의 `beforeSend`(`createRepeatedEventThrottle`, `lib/sentry/throttle.ts`)가 종류와 메시지가 같은 오류를 10분(`SENTRY_REPEAT_WINDOW_MS`)에 한 번만 보낸다. 그래서 Sentry의 발생 횟수는 실제보다 적고, 횟수는 Discord에서 본다. SDK의 `dedupeIntegration`은 바로 앞 이벤트와 같을 때만 거르므로 다른 요청이 섞이면 막지 못한다.
 - **트랜잭션 충돌(P2034)**: 다시 하면 되는 오류라 409로 바꿔 돌려주기만 한다.
 - **AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)**: 집 AI 서버는 늘 켜져 있지 않아서 평상시 상태다.
@@ -129,12 +130,13 @@ edge 런타임 설정(`sentry.edge.config.ts`)은 두지 않는다. `runtime = "
 
 | 받는 곳 | 무엇이 오나 | 어떻게 |
 |---|---|---|
-| Discord 에러 채널 | 운영의 4xx(401 제외)·5xx `ApiError`, 원인을 알 수 없는 500, 생성 작업의 예상하지 못한 오류 | 앱이 직접 보낸다(`errorHandler`, `imageJobWorker`, `cloudJobRunner`). Sentry로 보낸 오류면 끝에 `Sentry: <링크>`가 붙는다(`withSentryLink`, `lib/sentry/eventLink.ts`). |
+| Discord 에러 채널 | 운영의 4xx(401·본문 형식 오류 제외)·5xx `ApiError`, 원인을 알 수 없는 500, 생성 작업의 예상하지 못한 오류 | 앱이 직접 보낸다(`errorHandler`, `imageJobWorker`, `cloudJobRunner`). Sentry로 보낸 오류면 끝에 `Sentry: <링크>`가 붙는다(`withSentryLink`, `lib/sentry/eventLink.ts`). |
 | 메일 | Sentry 알림 규칙에 걸린 이슈 | 아래처럼 `production`만 걸러 받는다. |
 | 없음 | 개발 환경(`development`) 오류 | Discord는 `NODE_ENV=production`일 때만 보내고, 메일은 알림 규칙이 거른다. |
 
 - 링크는 `https://<조직>.sentry.io/issues/?query=<이벤트 ID>`다(이슈 검색에 이벤트 ID를 넣는 방식). Sentry 문서에 이 형식이 나와 있지 않으니 열리지 않게 되면 `buildSentryEventUrl`만 고친다.
 - 4xx `ApiError`는 Sentry로 보내지 않으므로 링크 없이 문구만 간다.
+- 본문 형식 오류(`readJsonBody`·`readFormDataBody`의 400, `REQUEST_BODY_ERROR_CODES`)는 Discord로도 보내지 않는다. 로그인 같은 익명 라우트에도 누구나 반복해 보낼 수 있어서, 보내면 채널이 넘치고 웹훅 속도 제한에 걸려 진짜 500 알림이 빠질 수 있다.
 - 원인을 알 수 없는 500은 오류 종류(`TypeError` 등)만 보낸다. 메시지가 입력값을 담을 수 있고(Prisma 검증 오류는 쿼리 인자를 그대로 찍는다) 길이도 제각각이라 Discord 한도(2000자)를 넘길 수 있다. 자세한 내용은 링크에서 본다.
 - SDK가 이벤트를 버린 경우(같은 오류가 연달아 남, 10분 안에 같은 오류가 또 남, 한도 초과)에도 이벤트 ID는 나오므로 링크가 붙는다. 그때 링크를 열면 아무것도 나오지 않는다. 앞의 같은 오류를 보면 된다.
 

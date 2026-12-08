@@ -3,6 +3,7 @@ import { authService } from "@/lib/services/auth/authService";
 import { withdrawalService } from "@/lib/services/auth/withdrawalService";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { readFormDataBody } from "@/lib/http/requestBody";
+import { readProfileForm } from "@/lib/user/profileForm";
 import { cookies } from "next/headers";
 
 export const runtime = "nodejs";
@@ -22,9 +23,9 @@ export async function PATCH(request: Request) {
   const cookieStore = await cookies();
   try {
     const userId = await authService.getUserIdFromCookie(cookieStore);
-    const formData = await readFormDataBody(request);
-    const nickname = formData.get("nickname") as string | null;
-    const imageFile = formData.get("image") as File | null;
+    const { nickname, image: imageFile } = readProfileForm(
+      await readFormDataBody(request),
+    );
 
     let profileImageUrl: string | undefined;
 

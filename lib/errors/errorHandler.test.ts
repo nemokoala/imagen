@@ -169,5 +169,30 @@ describe("errorHandler", () => {
 
       expect(discordService.sendError).not.toHaveBeenCalled();
     });
+
+    // 깨진 본문은 로그인 같은 익명 라우트에도 누구나 반복해 보낼 수 있다. 알리면 채널이 넘치고,
+    // 웹훅 속도 제한에 걸려 진짜 500 알림이 빠질 수 있다. 본문 형식 오류만 빼고 다른 4xx는 그대로 알린다.
+    describe("본문 형식 오류", () => {
+      test.each(["INVALID_JSON", "INVALID_FORM_DATA", "REQUEST_ABORTED"])(
+        "%s는 알리지 않는다",
+        (code) => {
+          errorHandler(
+            new ApiError("요청 형식이 올바르지 않습니다.", 400, code),
+          );
+
+          expect(discordService.sendError).not.toHaveBeenCalled();
+        },
+      );
+
+      test.each([
+        new ApiError("비밀번호가 일치하지 않습니다.", 400, "INVALID_PASSWORD"),
+        new ApiError("크레딧이 부족합니다.", 400, "INSUFFICIENT_CREDITS"),
+        new ApiError("지원되지 않는 이미지 형식입니다.", 400),
+      ])("다른 4xx($code)는 그대로 알린다", (error) => {
+        errorHandler(error);
+
+        expect(sentMessage()).toContain(error.message);
+      });
+    });
   });
 });

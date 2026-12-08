@@ -20,6 +20,63 @@ const multipart = (
 const field = (name: string, value: string) =>
   `--${BOUNDARY}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`;
 
+// node:http가 클라이언트 연결이 끊긴 요청의 본문 스트림에 던지는 오류
+const connectionReset = () =>
+  Object.assign(new Error("aborted"), { code: "ECONNRESET" });
+
+/**
+ * 본문 일부를 받은 뒤 클라이언트가 연결을 끊은 요청을 읽는다.
+ * 실제 Next 16 라우트에서 본 순서대로, 응답이 닫혀 request.signal이 먼저 끊기고(abortSignal)
+ * 본문 스트림이 streamError로 실패한다.
+ */
+const readDisconnected = (
+  read: (request: Request) => Promise<unknown>,
+  contentType: string,
+  partial: string,
+  {
+    abortSignal = true,
+    streamError = connectionReset(),
+  }: { abortSignal?: boolean; streamError?: Error } = {},
+) => {
+  const abort = new AbortController();
+  let body!: ReadableStreamDefaultController<Uint8Array>;
+  const request = new Request("http://localhost/api/x", {
+    method: "POST",
+    headers: { "content-type": contentType },
+    body: new ReadableStream<Uint8Array>({
+      start(controller) {
+        body = controller;
+        controller.enqueue(new TextEncoder().encode(partial));
+      },
+    }),
+    duplex: "half",
+    signal: abort.signal,
+  } as RequestInit);
+
+  const result = read(request).catch((e: unknown) => e);
+  if (abortSignal) abort.abort();
+  body.error(streamError);
+  return result;
+};
+
+// 본문을 두 번 읽은 서버 코드 잘못. 그 사이 클라이언트 연결도 끊겼다.
+const readTwiceAfterDisconnect = async (
+  read: (request: Request) => Promise<unknown>,
+  contentType: string,
+  body: string,
+) => {
+  const abort = new AbortController();
+  const request = new Request("http://localhost/api/x", {
+    method: "POST",
+    headers: { "content-type": contentType },
+    body,
+    signal: abort.signal,
+  });
+  await request.text();
+  abort.abort();
+  return read(request).catch((e: unknown) => e);
+};
+
 describe("readJsonBody", () => {
   test("JSON 본문을 읽어 돌려준다", async () => {
     await expect(readJsonBody(post('{"email":"a@b.c"}'))).resolves.toEqual({
@@ -129,6 +186,56 @@ describe("readFormDataBody", () => {
     await consume(request);
 
     const error = await readFormDataBody(request).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(TypeError);
+    expect(error).not.toBeInstanceOf(ApiError);
+  });
+});
+
+// 클라이언트가 본문을 보내다 연결을 끊으면(모바일 네트워크 끊김 등) 본문 스트림이 Error("aborted")로 실패한다.
+// 그대로 두면 500이 되어 Sentry·Discord로 간다. 사용자 쪽 일이라 400으로 바꾼다(받는 클라이언트는 없다).
+describe.each<[string, (request: Request) => Promise<unknown>, string, string]>(
+  [
+    ["readJsonBody", readJsonBody, "application/json", '{"password":"hunter2'],
+    [
+      "readFormDataBody",
+      readFormDataBody,
+      `multipart/form-data; boundary=${BOUNDARY}`,
+      field("password", "hunter2"),
+    ],
+  ],
+)("%s: 본문을 받는 중 연결이 끊긴 요청", (_, read, contentType, partial) => {
+  test("원래 오류를 담지 않은 400 ApiError(REQUEST_ABORTED)로 바꾼다", async () => {
+    const error = await readDisconnected(read, contentType, partial);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ statusCode: 400, code: "REQUEST_ABORTED" });
+    expect((error as ApiError).cause).toBeUndefined();
+  });
+
+  // 연결이 끊겼는지는 request.signal로 본다. 끊기지 않았는데 난 오류는 원인을 모르므로 감추지 않는다.
+  test("연결이 끊기지 않았는데 본문 스트림이 같은 오류로 실패하면 그대로 던진다", async () => {
+    const streamError = connectionReset();
+    const error = await readDisconnected(read, contentType, partial, {
+      abortSignal: false,
+      streamError,
+    });
+
+    expect(error).toBe(streamError);
+  });
+
+  // 끊긴 순간에 서버 쪽 오류가 겹쳐도 400으로 감추지 않는다.
+  test("연결이 끊겼어도 본문 스트림이 다른 오류로 실패하면 그대로 던진다", async () => {
+    const streamError = new Error("boom");
+    const error = await readDisconnected(read, contentType, partial, {
+      streamError,
+    });
+
+    expect(error).toBe(streamError);
+  });
+
+  test("연결이 끊겼어도 본문을 두 번 읽은 오류는 그대로 던진다", async () => {
+    const error = await readTwiceAfterDisconnect(read, contentType, partial);
 
     expect(error).toBeInstanceOf(TypeError);
     expect(error).not.toBeInstanceOf(ApiError);

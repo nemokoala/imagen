@@ -12,7 +12,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CommentSection } from "./comment/CommentSection";
@@ -23,12 +23,11 @@ import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
 import { useModal } from "@/providers/ModalProvider";
 import { useRouter } from "next/navigation";
-import { downloadImage, parseAspectRatio } from "@/lib/utils";
+import { cn, downloadImage, parseAspectRatio } from "@/lib/utils";
 import { ImageRatio, Image as ImageType } from "@/types/image.interfaces";
 import { Layout } from "../layout/Layout";
 import Link from "next/link";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageCard } from "./ImageCard";
 import { useMarkAsReadByImageIdMutation } from "@/queries/notification/mutations";
 import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer";
@@ -42,6 +41,14 @@ const RATIO_VALUE: Record<ImageRatio, number> = {
   [ImageRatio.RATIO_9_16]: 9 / 16,
   [ImageRatio.RATIO_16_9]: 16 / 9,
 };
+
+/**
+ * 이전글·지금·다음글 줄의 칸 하나. 좁은 화면은 고정 폭으로 가로로 넘기고,
+ * 넓은 화면은 일곱 칸(이전 3 · 지금 · 다음 3)이 한 줄에 들어가는 폭으로 둔다.
+ * 칸이 모자라도 늘리지 않는다(카드가 커지면 줄마다 크기가 달라 보인다).
+ */
+const ADJACENT_SLOT_CLASS =
+  "aspect-square w-40 shrink-0 snap-center sm:w-44 lg:w-[calc((100%-4.5rem)/7)]";
 
 /** 제목으로 보여줄 프롬프트 최대 길이 (넘으면 아래에 전체 프롬프트를 따로 보여준다) */
 const TITLE_MAX_LENGTH = 60;
@@ -82,6 +89,19 @@ export function ImageDetail({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imageData?.id, user?.id]);
+
+  // 좁은 화면에서 이전글·다음글 줄은 가로로 넘기는데, 처음에는 왼쪽 끝(가장 오래된 이미지)이 보인다.
+  // 지금 이미지 칸을 가운데로 옮겨 둔다. 넓은 화면은 넘칠 것이 없어 0으로 남는다.
+  const adjacentStripRef = useRef<HTMLDivElement>(null);
+  const currentSlotRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = adjacentStripRef.current;
+    const currentSlot = currentSlotRef.current;
+    if (!strip || !currentSlot) return;
+    strip.scrollLeft =
+      currentSlot.offsetLeft -
+      (strip.clientWidth - currentSlot.clientWidth) / 2;
+  }, [imageData?.id]);
 
   // TanStack Query hooks
   const { data: comments = [] } = useGetCommentsQuery(imageData?.id ?? null);
@@ -130,6 +150,7 @@ export function ImageDetail({
     : "AI 생성 이미지";
   const modelLabel =
     MODEL_CREDIT_SETTINGS[imageData.model as Model]?.label ?? imageData.model;
+  const orderedPrevImages = [...prevImages].reverse();
   const imageAspectRatio = parseAspectRatio(
     imageData.size,
     RATIO_VALUE[imageData.ratio] ?? 1,
@@ -320,41 +341,46 @@ export function ImageDetail({
           </div>
         </div>
 
-        {/* 이전/다음 이미지 */}
+        {/* 이전/다음 이미지: 이전글 · 지금 이미지 · 다음글을 왼쪽이 오래된 쪽인 시간순으로 한 줄에 놓아,
+            지금 이미지가 어디쯤인지 보이게 한다. 넓은 화면은 일곱 칸이 한 줄에 들어가고,
+            좁은 화면은 가로로 넘기며 처음에는 지금 이미지를 가운데에 둔다. */}
         {(prevImages.length > 0 || nextImages.length > 0) && (
-          <div className="mt-16 space-y-10">
-            {prevImages.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg font-semibold text-foreground">
-                  <ChevronLeft className="h-5 w-5 text-muted-foreground" />
-                  이전글
-                </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {prevImages.map((prevImage) => (
-                    <div className="aspect-square" key={prevImage.id}>
-                      <ImageCard image={prevImage} />
-                    </div>
-                  ))}
+          // 제목 없이 줄만 둔다. 지금 이미지 표시만으로 앞뒤가 읽힌다
+          <section className="mt-16" aria-label="이전글과 다음글">
+            <div
+              ref={adjacentStripRef}
+              className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-1 md:-mx-8 md:px-8 lg:mx-0 lg:justify-center lg:overflow-visible lg:px-0"
+            >
+              {orderedPrevImages.map((prevImage) => (
+                <div key={prevImage.id} className={ADJACENT_SLOT_CLASS}>
+                  <ImageCard image={prevImage} />
                 </div>
-              </div>
-            )}
+              ))}
 
-            {nextImages.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg font-semibold text-foreground">
-                  다음글
-                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {nextImages.map((nextImage) => (
-                    <div className="aspect-square" key={nextImage.id}>
-                      <ImageCard image={nextImage} />
-                    </div>
-                  ))}
+              <div
+                ref={currentSlotRef}
+                aria-current="page"
+                className={cn(
+                  ADJACENT_SLOT_CLASS,
+                  "relative rounded-xl ring-2 ring-primary ring-offset-2 ring-offset-background",
+                )}
+              >
+                {/* 지금 보는 이미지라 눌러도 갈 곳이 없다. 링크·좋아요를 막는다 */}
+                <div inert className="h-full">
+                  <ImageCard image={imageData} />
                 </div>
+                <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                  지금 보는 이미지
+                </span>
               </div>
-            )}
-          </div>
+
+              {nextImages.map((nextImage) => (
+                <div key={nextImage.id} className={ADJACENT_SLOT_CLASS}>
+                  <ImageCard image={nextImage} />
+                </div>
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </Layout.Content>

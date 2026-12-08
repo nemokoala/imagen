@@ -85,6 +85,9 @@ model LoginAttempt {
   userId    Int
   user      User     @relation(fields: [userId], references: [id])
   failedAt  DateTime @default(now())
+  // 이 계정으로 인증했다는 증거(로그인했던 브라우저의 쿠키, 로그인 세션)가 있는 요청의 실패면 true다.
+  // 두 칸을 따로 센다. 이메일만 아는 사람은 false 칸에만 쓸 수 있다. 칸 필터는 앱에서 하므로 인덱스는 그대로다.
+  trusted   Boolean  @default(false)
   ipAddress String?
   userAgent String?
   createdAt DateTime @default(now())

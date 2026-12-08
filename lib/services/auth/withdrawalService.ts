@@ -10,6 +10,7 @@ import {
   passwordAttemptService,
   type AttemptOrigin,
 } from "@/lib/services/auth/passwordAttemptService";
+import { trustedBrowser } from "@/lib/services/auth/trustedBrowser";
 import {
   anonymizeActorMessage,
   withdrawnPlaceholders,
@@ -182,7 +183,8 @@ export const withdrawalService = {
       );
     }
     // 열어 둔 화면을 다른 사람이 누르는 경우를 막는다. 카카오 계정은 비밀번호가 없어 확인하지 않는다.
-    // 같은 비밀번호를 맞히는 시도라 로그인 실패와 합쳐 세고, 잠기면 여기서도 429다.
+    // 라우트가 로그인 쿠키로 확인한 사용자라 늘 신뢰 칸에 센다. 로그인했던 브라우저의 로그인 실패와 합쳐 세고,
+    // 그 칸이 잠기면 여기서도 429다. 이메일만 아는 사람의 로그인 실패(익명 칸)는 탈퇴를 막지 않는다.
     if (user.password) {
       if (!password) {
         throw new ApiError(
@@ -195,6 +197,7 @@ export const withdrawalService = {
         { id: user.id, password: user.password },
         password,
         origin,
+        trustedBrowser.proofFromSession(userId),
       );
       if (!matches) {
         throw new ApiError(

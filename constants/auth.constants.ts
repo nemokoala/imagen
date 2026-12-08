@@ -8,17 +8,36 @@ export const REFRESH_TOKEN_TTL_SECONDS = 14 * 24 * 60 * 60;
 export const ACCESS_TOKEN_COOKIE = "accessToken";
 export const REFRESH_TOKEN_COOKIE = "refreshToken";
 
+/** 인증 쿠키(두 토큰, 신뢰 브라우저 쿠키)에 함께 쓰는 속성. */
+export const AUTH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+};
+
+/**
+ * 이 브라우저에서 로그인했던 계정 목록을 담은 쿠키. 로그인 쿠키가 아니다. 비밀번호를 틀렸을 때
+ * 어느 칸에 셀지만 정하므로 로그아웃해도 지우지 않는다. API 요청(/api)에만 실리고 페이지 요청에는 실리지 않는다.
+ */
+export const TRUSTED_BROWSER_COOKIE = "trustedBrowser";
+export const TRUSTED_BROWSER_COOKIE_PATH = "/api";
+// 로그인·토큰 갱신 때마다 이 기간으로 다시 굽는다. 반년 동안 오지 않은 브라우저는 처음 보는 브라우저가 된다.
+export const TRUSTED_BROWSER_TTL_SECONDS = 180 * 24 * 60 * 60;
+// 공용 PC에서 쿠키가 끝없이 커지지 않게, 가장 최근에 로그인한 계정 몇 개만 기억한다.
+export const TRUSTED_BROWSER_MAX_ACCOUNTS = 5;
+
 const MINUTE_MS = 60_000;
 
 /**
  * 비밀번호 추측과 메일 발송을 막는 시도 제한. 어디에 세는지가 규칙마다 다르다.
- * - DB(LoginAttempt): 계정 잠금은 보안 기록이라 배포·재시작에도 남아야 한다. 로그인과 탈퇴 확인이 같은 비밀번호를
- *   물으므로 둘의 실패를 합쳐 센다.
+ * - DB(LoginAttempt): 계정 잠금은 보안 기록이라 배포·재시작에도 남아야 한다. 계정마다 칸이 둘이다.
+ *   이 계정으로 인증한 증거가 있는 요청(로그인했던 브라우저, 탈퇴 확인)은 신뢰 칸, 나머지는 익명 칸에 센다.
  * - 메모리(rateLimiter): IP 제한과 재발송 간격은 잠깐 막는 용도라 재시작 때 비워져도 된다.
  */
 export const AUTH_ATTEMPT_LIMITS = {
-  // 계정마다 15분에 5번 틀리면 15분 막는다. 사람이 오타로 넘기기 어려운 수다.
-  passwordFailuresPerAccount: { max: 5, windowMs: 15 * MINUTE_MS },
+  // 칸마다 15분에 5번 틀리면 그 칸만 15분 막는다. 사람이 오타로 넘기기 어려운 수다.
+  // 이메일만 아는 사람은 익명 칸에만 쓸 수 있어, 진짜 주인이 쓰는 신뢰 칸을 잠그지 못한다.
+  passwordFailuresPerLane: { max: 5, windowMs: 15 * MINUTE_MS },
   // 한 IP가 여러 계정을 돌아가며 시도하는 것을 막는다. 공유기·회사망 뒤 여러 사람을 생각해 계정 한도보다 넉넉히 둔다.
   loginFailuresPerIp: { max: 20, windowMs: 15 * MINUTE_MS },
   // 인증 메일은 연달아 누르는 것만 막고(1분), 한 시간에 몇 통 이상은 보내지 않는다.

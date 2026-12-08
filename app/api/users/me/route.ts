@@ -3,6 +3,7 @@ import { authService } from "@/lib/services/auth/authService";
 import { withdrawalService } from "@/lib/services/auth/withdrawalService";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { readFormDataBody } from "@/lib/http/requestBody";
+import { clientIpFrom } from "@/lib/http/clientIp";
 import { cookies } from "next/headers";
 
 export const runtime = "nodejs";
@@ -53,9 +54,16 @@ export async function DELETE(request: Request) {
     const userId = await authService.getUserIdFromCookie(cookieStore);
     const body: { password?: unknown } = await request.json().catch(() => ({}));
 
-    await withdrawalService.withdraw(userId, {
-      password: typeof body.password === "string" ? body.password : undefined,
-    });
+    await withdrawalService.withdraw(
+      userId,
+      {
+        password: typeof body.password === "string" ? body.password : undefined,
+      },
+      {
+        ip: clientIpFrom(request.headers),
+        userAgent: request.headers.get("user-agent"),
+      },
+    );
     // 세션 행은 탈퇴 트랜잭션에서 모두 지웠다. 이 브라우저의 쿠키만 지운다.
     await authService.logout();
 

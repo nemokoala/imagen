@@ -41,7 +41,9 @@ test("프로필 수정에서 탈퇴하면 홈으로 나가고 같은 계정으�
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
   await expect(
-    page.getByRole("alert").filter({ hasText: "존재하지 않는 이메일입니다." }),
+    page
+      .getByRole("alert")
+      .filter({ hasText: "이메일 또는 비밀번호가 올바르지 않습니다." }),
   ).toBeVisible();
 });
 

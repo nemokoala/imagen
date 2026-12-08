@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { compare } from "bcryptjs";
+import { compare, hash } from "bcryptjs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +11,15 @@ import { refreshTokenService } from "./refreshTokenService";
 // 테스트 환경에는 메일 서버 설정이 없어 실제 발송은 500이 된다. 발송만 바꾸고 인증 토큰 생성은 그대로 돌린다.
 vi.mock("@/lib/services/mail/mailService", () => ({
   mailService: { sendVerificationEmail: vi.fn(async () => {}) },
+}));
+
+// 로그인은 세션 쿠키를 굽는다. 요청 밖이라 next/headers를 가짜 쿠키 저장소로 바꾼다.
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(async () => ({
+    get: () => undefined,
+    set: () => {},
+    delete: () => {},
+  })),
 }));
 
 const BASE_URL = "http://127.0.0.1:1";
@@ -146,6 +155,160 @@ describe("authService.register — 문자열이 아닌 값", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ statusCode: 400 });
     expect(await prisma.user.count()).toBe(before);
+    expect(mailService.sendVerificationEmail).not.toHaveBeenCalled();
+  });
+});
+
+const LOGIN_PASSWORD = "login-pass-1234";
+
+/** 비밀번호가 있는 로컬 계정. 해시 비용을 낮춰 테스트를 빠르게 한다. */
+async function createLocalUser({ emailVerified = true } = {}) {
+  const suffix = randomUUID().slice(0, 8);
+  return prisma.user.create({
+    data: {
+      email: `login-${suffix}@example.test`,
+      nickname: `login-${suffix}`,
+      password: await hash(LOGIN_PASSWORD, 4),
+      emailVerified,
+    },
+  });
+}
+
+const unknownEmail = () => `nobody-${randomUUID().slice(0, 8)}@example.test`;
+
+// IP 제한은 메모리에 있어 같은 파일의 테스트끼리 이어진다. 테스트마다 다른 공개 주소(문서용 대역)를 쓴다.
+let lastIpSuffix = 0;
+const freshIp = () => `203.0.113.${(lastIpSuffix += 1)}`;
+
+const login = (email: string, password: string, ip: string | null) =>
+  authService.login(email, password, { ip, userAgent: "vitest" });
+
+const TOO_MANY = { statusCode: 429, code: "TOO_MANY_ATTEMPTS" };
+const INVALID_CREDENTIALS = { statusCode: 400, code: "INVALID_CREDENTIALS" };
+
+describe("authService.login — 실패 응답", () => {
+  test("없는 이메일과 틀린 비밀번호는 같은 응답이다", async () => {
+    const user = await createLocalUser();
+
+    const shapeOfFailure = (attempt: Promise<unknown>) =>
+      attempt.then(
+        () => "성공했다",
+        (e: ApiError) => ({
+          statusCode: e.statusCode,
+          code: e.code,
+          message: e.message,
+        }),
+      );
+
+    const noAccount = await shapeOfFailure(
+      login(unknownEmail(), LOGIN_PASSWORD, null),
+    );
+    const wrongPassword = await shapeOfFailure(
+      login(user.email, "wrong-password", null),
+    );
+
+    expect(noAccount).toEqual(wrongPassword);
+    expect(wrongPassword).toEqual({
+      ...INVALID_CREDENTIALS,
+      message: "이메일 또는 비밀번호가 올바르지 않습니다.",
+    });
+  });
+
+  test("맞는 비밀번호면 로그인된다", async () => {
+    const user = await createLocalUser();
+
+    await expect(
+      login(user.email, LOGIN_PASSWORD, freshIp()),
+    ).resolves.toMatchObject({ id: user.id });
+  });
+});
+
+describe("authService.login — IP 제한", () => {
+  test("한 IP에서 15분 안에 20번 실패하면 21번째는 맞는 비밀번호여도 429다", async () => {
+    const user = await createLocalUser();
+    const ip = freshIp();
+    for (let i = 0; i < 20; i += 1) {
+      await expect(login(unknownEmail(), "x", ip)).rejects.toMatchObject(
+        INVALID_CREDENTIALS,
+      );
+    }
+
+    await expect(login(user.email, LOGIN_PASSWORD, ip)).rejects.toMatchObject(
+      TOO_MANY,
+    );
+    await expect(
+      login(user.email, LOGIN_PASSWORD, freshIp()),
+    ).resolves.toMatchObject({ id: user.id });
+  });
+
+  // 프록시가 IP를 넘기지 않으면 모든 요청이 같은 주소로 보인다. 그 주소로 세면 한 사람이 전체를 막는다.
+  test("IP를 모르면 IP 제한을 건너뛴다", async () => {
+    for (let i = 0; i < 21; i += 1) {
+      await expect(login(unknownEmail(), "x", null)).rejects.toMatchObject(
+        INVALID_CREDENTIALS,
+      );
+    }
+  });
+
+  test("성공한 로그인은 IP 실패 횟수에서 빠진다", async () => {
+    const user = await createLocalUser();
+    const ip = freshIp();
+    for (let i = 0; i < 19; i += 1) {
+      await expect(login(unknownEmail(), "x", ip)).rejects.toMatchObject(
+        INVALID_CREDENTIALS,
+      );
+    }
+
+    await expect(login(user.email, LOGIN_PASSWORD, ip)).resolves.toMatchObject({
+      id: user.id,
+    });
+    // 성공이 빠졌으므로 실패 20번째다. 빠지지 않았다면 여기서 429다.
+    await expect(login(unknownEmail(), "x", ip)).rejects.toMatchObject(
+      INVALID_CREDENTIALS,
+    );
+    await expect(login(unknownEmail(), "x", ip)).rejects.toMatchObject(
+      TOO_MANY,
+    );
+  });
+});
+
+describe("authService.resendVerificationEmail — 발송 제한", () => {
+  const resend = (email: string, ip: string | null = null) =>
+    authService.resendVerificationEmail(email, BASE_URL, ip);
+
+  test("같은 계정에 바로 다시 요청하면 429이고 메일은 한 번만 보낸다", async () => {
+    const user = await createLocalUser({ emailVerified: false });
+
+    await expect(resend(user.email)).resolves.toEqual({ email: user.email });
+    await expect(resend(user.email)).rejects.toMatchObject(TOO_MANY);
+
+    expect(mailService.sendVerificationEmail).toHaveBeenCalledOnce();
+  });
+
+  test("동시에 여러 번 눌러도 메일은 한 번만 보낸다", async () => {
+    const user = await createLocalUser({ emailVerified: false });
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => resend(user.email)),
+    );
+
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    for (const r of results.filter((r) => r.status === "rejected")) {
+      expect(r.reason).toMatchObject(TOO_MANY);
+    }
+    expect(mailService.sendVerificationEmail).toHaveBeenCalledOnce();
+  });
+
+  test("한 IP에서 1시간에 10번 요청하면 11번째는 429다", async () => {
+    const ip = freshIp();
+    for (let i = 0; i < 10; i += 1) {
+      await expect(resend(unknownEmail(), ip)).rejects.toMatchObject({
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    const user = await createLocalUser({ emailVerified: false });
+    await expect(resend(user.email, ip)).rejects.toMatchObject(TOO_MANY);
     expect(mailService.sendVerificationEmail).not.toHaveBeenCalled();
   });
 });

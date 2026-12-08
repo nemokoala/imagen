@@ -20,6 +20,24 @@ export const THUMBNAIL_WIDTH = 640;
 export const THUMBNAIL_QUALITY = 80;
 
 /**
+ * 이미지 상세 아래 이웃 이미지 줄에서 한쪽에 놓을 기본 개수. 한쪽이 모자라면 반대쪽에서 채운다(`pickAdjacentWindow`).
+ * 상세 페이지·`/api/images/[id]`·줄의 칸 폭이 모두 이 값을 따른다.
+ */
+export const ADJACENT_PER_SIDE = 3;
+
+/** 이웃 이미지 줄의 칸 수(이웃 + 지금 이미지) */
+export const ADJACENT_SLOT_COUNT = ADJACENT_PER_SIDE * 2 + 1;
+
+/**
+ * 목록(갤러리·프로필)에서 카드를 눌러 이미지 상세로 들어갈 때 그 이미지 번호를 탭 저장소에 둔다.
+ * 상세의 "목록으로"가 바로 전 기록이 목록일 때만 뒤로 가게 한다(`resolveBackTarget`).
+ */
+export const LIST_ORIGIN_STORAGE_KEY = "imageDetail.listOrigin";
+
+/** 돌아갈 목록을 알 수 없을 때 "목록으로"가 보낼 곳 */
+export const FALLBACK_LIST_URL = "/explore";
+
+/**
  * 인기 이미지 쿼리 키.
  * 서버 컴포넌트의 prefetch와 클라이언트 useQuery가 반드시 같은 키를 써야
  * hydration 시 재요청 없이 캐시가 그대로 이어진다.

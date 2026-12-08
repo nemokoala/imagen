@@ -14,6 +14,7 @@ import { useToggleLikeMutation } from "@/queries/image/mutations";
 import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
 import { getThumbnailUrl } from "@/lib/utils";
+import { moveListOrigin, rememberListOrigin } from "@/lib/image/backToList";
 
 interface ImageCardProps {
   image: ImageType;
@@ -23,12 +24,26 @@ interface ImageCardProps {
    * 미지정 시 index 기준 첫 화면에 들어올 카드만 자동으로 우선 로딩한다.
    */
   priority?: boolean;
+  /** 하단 정보 줄(프롬프트·좋아요·댓글·링크 복사)을 보여줄지. 기본값 true */
+  showInfo?: boolean;
+  /**
+   * 상세 페이지 아래 이웃 이미지 카드일 때 지금 보는 이미지 번호.
+   * 주면 기록을 쌓지 않고 바꿔(replace) 이동하고, 목록에서 들어온 기록을 이 카드로 옮긴다.
+   * 주지 않으면 목록에서 누른 카드로 보고 기록을 남긴다(상세의 "목록으로"가 쓴다).
+   */
+  neighborOf?: number;
 }
 
 /** priority 미지정 시 우선 로딩할 카드 개수 (첫 화면 한 줄 분량) */
 const AUTO_PRIORITY_COUNT = 4;
 
-export function ImageCard({ image, index, priority }: ImageCardProps) {
+export function ImageCard({
+  image,
+  index,
+  priority,
+  showInfo = true,
+  neighborOf,
+}: ImageCardProps) {
   const router = useRouter();
   const prefetchedRef = useRef(false); // 중복 prefetch 방지
   const [isLoaded, setIsLoaded] = useState(false);
@@ -67,6 +82,15 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
       prefetchedRef.current = true;
     }
   }, [router, image.id]);
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // 새 탭·새 창으로 여는 클릭은 이 탭의 이동이 아니므로 남기지 않는다
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    if (neighborOf === undefined) rememberListOrigin(image.id);
+    else moveListOrigin(neighborOf, image.id);
+  };
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -109,6 +133,8 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
       <Link
         href={`/image/${image.id}`}
         prefetch={false}
+        replace={neighborOf !== undefined}
+        onClick={handleClick}
         onMouseEnter={handleMouseEnter}
         className="block h-full"
       >
@@ -153,47 +179,49 @@ export function ImageCard({ image, index, priority }: ImageCardProps) {
             </div> */}
 
             {/* 하단 정보 오버레이: 마우스가 있는 기기에서는 호버·포커스 때만, 터치 기기에서는 항상 보인다 */}
-            <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-3 pb-2.5 pt-10 text-white transition-opacity duration-200 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
-              <p className="hidden min-w-0 flex-1 truncate text-xs font-medium [@media(hover:hover)]:block">
-                {image.prompt}
-              </p>
-              {/* 버튼은 누르기 쉽게 여백(px-1.5, h-6)을 두고, 줄 높이·오른쪽 끝은 음수 여백으로 예전과 맞춘다 */}
-              <div className="-my-1 -mr-1.5 flex shrink-0 items-center gap-1.5">
-                <Button
-                  variant="overlay"
-                  size="xs"
-                  onClick={handleLike}
-                  aria-label={liked ? "좋아요 취소" : "좋아요"}
-                >
-                  <Heart
-                    className={`size-3.5 ${liked ? "fill-like text-like" : ""}`}
-                  />
-                  <span className="font-medium">{likeCount}</span>
-                </Button>
-                <div className="flex items-center gap-1 px-1.5 text-white/90">
-                  <MessageCircle className="size-3.5" />
-                  <span className="text-xs font-medium">
-                    {image.commentCount}
-                  </span>
+            {showInfo && (
+              <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-3 pb-2.5 pt-10 text-white transition-opacity duration-200 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+                <p className="hidden min-w-0 flex-1 truncate text-xs font-medium [@media(hover:hover)]:block">
+                  {image.prompt}
+                </p>
+                {/* 버튼은 누르기 쉽게 여백(px-1.5, h-6)을 두고, 줄 높이·오른쪽 끝은 음수 여백으로 예전과 맞춘다 */}
+                <div className="-my-1 -mr-1.5 flex shrink-0 items-center gap-1.5">
+                  <Button
+                    variant="overlay"
+                    size="xs"
+                    onClick={handleLike}
+                    aria-label={liked ? "좋아요 취소" : "좋아요"}
+                  >
+                    <Heart
+                      className={`size-3.5 ${liked ? "fill-like text-like" : ""}`}
+                    />
+                    <span className="font-medium">{likeCount}</span>
+                  </Button>
+                  <div className="flex items-center gap-1 px-1.5 text-white/90">
+                    <MessageCircle className="size-3.5" />
+                    <span className="text-xs font-medium">
+                      {image.commentCount}
+                    </span>
+                  </div>
+                  <Button
+                    variant="overlay"
+                    size="icon-xs"
+                    aria-label="링크 복사"
+                    className="text-white/70"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      navigator.clipboard.writeText(
+                        `${window.location.origin}/image/${image.id}`,
+                      );
+                      toast.success("링크가 복사되었습니다.");
+                    }}
+                  >
+                    <Share2 className="size-3.5" />
+                  </Button>
                 </div>
-                <Button
-                  variant="overlay"
-                  size="icon-xs"
-                  aria-label="링크 복사"
-                  className="text-white/70"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    navigator.clipboard.writeText(
-                      `${window.location.origin}/image/${image.id}`,
-                    );
-                    toast.success("링크가 복사되었습니다.");
-                  }}
-                >
-                  <Share2 className="size-3.5" />
-                </Button>
               </div>
-            </div>
+            )}
           </div>
         </Card>
       </Link>

@@ -12,29 +12,39 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CommentSection } from "./comment/CommentSection";
-import { useGetCommentsQuery } from "@/queries/image/queries";
+import {
+  useGetAdjacentImagesQuery,
+  useGetCommentsQuery,
+} from "@/queries/image/queries";
 import { LikeButton } from "./LikeButton";
 import { useDeleteImageMutation } from "@/queries/image/mutations";
 import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
 import { useModal } from "@/providers/ModalProvider";
 import { useRouter } from "next/navigation";
-import { downloadImage, parseAspectRatio } from "@/lib/utils";
+import { cn, downloadImage, parseAspectRatio } from "@/lib/utils";
 import { ImageRatio, Image as ImageType } from "@/types/image.interfaces";
 import { Layout } from "../layout/Layout";
 import Link from "next/link";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageCard } from "./ImageCard";
 import { useMarkAsReadByImageIdMutation } from "@/queries/notification/mutations";
 import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer";
 import { PlainButton } from "@/components/ui/plain-button";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { Model } from "@/types/model.interfaces";
+import {
+  ADJACENT_SLOT_COUNT,
+  FALLBACK_LIST_URL,
+} from "@/constants/image.constants";
+import {
+  readListOriginImageId,
+  resolveBackTarget,
+} from "@/lib/image/backToList";
 
 /** 비율별 가로/세로 값. 실제 크기(size)를 읽지 못할 때만 틀 비율로 쓴다 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -43,6 +53,21 @@ const RATIO_VALUE: Record<ImageRatio, number> = {
   [ImageRatio.RATIO_16_9]: 16 / 9,
 };
 
+/**
+ * 이전글·지금·다음글 줄의 칸 하나. 좁은 화면은 고정 폭으로 가로로 넘기고,
+ * 넓은 화면은 모든 칸(`ADJACENT_SLOT_COUNT`)이 한 줄에 들어가는 폭(`--adjacent-slot-w`, 줄에서 정한다)으로 둔다.
+ */
+const ADJACENT_SLOT_CLASS =
+  "aspect-square w-40 shrink-0 snap-center sm:w-44 lg:w-(--adjacent-slot-w)";
+
+/**
+ * 넓은 화면의 칸 폭. 칸 수는 `ADJACENT_PER_SIDE`에서 오므로 Tailwind 클래스에 숫자를 박지 않고 CSS 변수로 둔다.
+ * 100%는 이 변수를 쓰는 칸의 부모(줄) 폭이다. 0.75rem은 줄의 `gap-3`이다.
+ */
+const ADJACENT_STRIP_STYLE = {
+  "--adjacent-slot-w": `calc((100% - ${(ADJACENT_SLOT_COUNT - 1) * 0.75}rem) / ${ADJACENT_SLOT_COUNT})`,
+} as CSSProperties;
+
 /** 제목으로 보여줄 프롬프트 최대 길이 (넘으면 아래에 전체 프롬프트를 따로 보여준다) */
 const TITLE_MAX_LENGTH = 60;
 
@@ -50,12 +75,19 @@ interface ImageDetailProps {
   image: ImageType;
   prevImages?: ImageType[];
   nextImages?: ImageType[];
+  /**
+   * 서버가 로그인 여부를 확정하지 못해(액세스 토큰만 만료) 이웃 이미지의 isLiked를 채우지 못했는지.
+   * true면 클라이언트에서 다시 받아 바꾼다. 그대로 두면 좋아요한 이웃 카드가 빈 하트로 보이고,
+   * 누르면 화면은 켜지는데 서버는 원래 좋아요를 지운다(토글).
+   */
+  adjacentLikesUnresolved?: boolean;
 }
 
 export function ImageDetail({
   image: initialImage,
-  prevImages = [],
-  nextImages = [],
+  prevImages: serverPrevImages = [],
+  nextImages: serverNextImages = [],
+  adjacentLikesUnresolved = false,
 }: ImageDetailProps) {
   const router = useRouter();
   const [imageData, setImageData] = useState<ImageType>(initialImage);
@@ -83,8 +115,27 @@ export function ImageDetail({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imageData?.id, user?.id]);
 
+  // 좁은 화면에서 이전글·다음글 줄은 가로로 넘기는데, 처음에는 왼쪽 끝(가장 오래된 이미지)이 보인다.
+  // 지금 이미지 칸을 가운데로 옮겨 둔다. 넓은 화면은 넘칠 것이 없어 0으로 남는다.
+  const adjacentStripRef = useRef<HTMLDivElement>(null);
+  const currentSlotRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = adjacentStripRef.current;
+    const currentSlot = currentSlotRef.current;
+    if (!strip || !currentSlot) return;
+    strip.scrollLeft =
+      currentSlot.offsetLeft -
+      (strip.clientWidth - currentSlot.clientWidth) / 2;
+  }, [imageData?.id]);
+
   // TanStack Query hooks
   const { data: comments = [] } = useGetCommentsQuery(imageData?.id ?? null);
+  const { data: refetchedAdjacent } = useGetAdjacentImagesQuery(
+    initialImage.id,
+    adjacentLikesUnresolved,
+  );
+  const prevImages = refetchedAdjacent?.prevImages ?? serverPrevImages;
+  const nextImages = refetchedAdjacent?.nextImages ?? serverNextImages;
   const deleteImageMutation = useDeleteImageMutation();
   const markAsReadByImageIdMutation = useMarkAsReadByImageIdMutation();
 
@@ -130,6 +181,7 @@ export function ImageDetail({
     : "AI 생성 이미지";
   const modelLabel =
     MODEL_CREDIT_SETTINGS[imageData.model as Model]?.label ?? imageData.model;
+  const orderedPrevImages = [...prevImages].reverse();
   const imageAspectRatio = parseAspectRatio(
     imageData.size,
     RATIO_VALUE[imageData.ratio] ?? 1,
@@ -144,17 +196,32 @@ export function ImageDetail({
     }
   };
 
+  // 목록(갤러리·프로필)에서 들어와 이웃 카드로만 넘겼으면 바로 전 기록이 그 목록이라 뒤로 간다.
+  // 필터·스크롤이 그대로 나온다. 다른 길(생성 페이지·로그인·알림·공유 링크)로 들어왔으면 기본 목록으로 보낸다.
+  const goBackToList = () => {
+    const navigation = (
+      window as Window & { navigation?: { canGoBack: boolean } }
+    ).navigation;
+    const target = resolveBackTarget({
+      listOriginImageId: readListOriginImageId(),
+      currentImageId: imageData.id,
+      canGoBack: navigation?.canGoBack,
+    });
+    if (target === "back") router.back();
+    else router.push(FALLBACK_LIST_URL);
+  };
+
   return (
     <Layout.Content className="px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto w-full max-w-6xl">
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.back()}
+          onClick={goBackToList}
           className="-ml-2 mb-4 text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          뒤로가기
+          목록으로
         </Button>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
@@ -320,41 +387,48 @@ export function ImageDetail({
           </div>
         </div>
 
-        {/* 이전/다음 이미지 */}
+        {/* 이전/다음 이미지: 이전글 · 지금 이미지 · 다음글을 왼쪽이 오래된 쪽인 시간순으로 한 줄에 놓아,
+            지금 이미지가 어디쯤인지 보이게 한다. 넓은 화면은 일곱 칸이 한 줄에 들어가고,
+            좁은 화면은 가로로 넘기며 처음에는 지금 이미지를 가운데에 둔다. */}
         {(prevImages.length > 0 || nextImages.length > 0) && (
-          <div className="mt-16 space-y-10">
-            {prevImages.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg font-semibold text-foreground">
-                  <ChevronLeft className="h-5 w-5 text-muted-foreground" />
-                  이전글
-                </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {prevImages.map((prevImage) => (
-                    <div className="aspect-square" key={prevImage.id}>
-                      <ImageCard image={prevImage} />
-                    </div>
-                  ))}
+          // 제목 없이 줄만 둔다. 지금 이미지 표시만으로 앞뒤가 읽힌다
+          <section className="mt-16" aria-label="이전글과 다음글">
+            <div
+              ref={adjacentStripRef}
+              style={ADJACENT_STRIP_STYLE}
+              className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-1 md:-mx-8 md:px-8 lg:mx-0 lg:justify-center lg:overflow-visible lg:px-0"
+            >
+              {orderedPrevImages.map((prevImage) => (
+                <div key={prevImage.id} className={ADJACENT_SLOT_CLASS}>
+                  <ImageCard image={prevImage} neighborOf={imageData.id} />
                 </div>
-              </div>
-            )}
+              ))}
 
-            {nextImages.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg font-semibold text-foreground">
-                  다음글
-                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {nextImages.map((nextImage) => (
-                    <div className="aspect-square" key={nextImage.id}>
-                      <ImageCard image={nextImage} />
-                    </div>
-                  ))}
+              <div
+                ref={currentSlotRef}
+                aria-current="page"
+                className={cn(
+                  ADJACENT_SLOT_CLASS,
+                  "relative rounded-xl ring-2 ring-primary ring-offset-2 ring-offset-background",
+                )}
+              >
+                {/* 지금 보는 이미지라 눌러도 갈 곳이 없다. 링크·좋아요를 막는다.
+                    좋아요·댓글 수는 바로 위 본문에 있으므로 카드의 정보 줄은 뺀다(같은 숫자를 두 번 보여 주지 않는다) */}
+                <div inert className="h-full">
+                  <ImageCard image={imageData} showInfo={false} />
                 </div>
+                <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                  지금 보는 이미지
+                </span>
               </div>
-            )}
-          </div>
+
+              {nextImages.map((nextImage) => (
+                <div key={nextImage.id} className={ADJACENT_SLOT_CLASS}>
+                  <ImageCard image={nextImage} neighborOf={imageData.id} />
+                </div>
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </Layout.Content>

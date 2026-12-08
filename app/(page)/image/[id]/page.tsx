@@ -1,9 +1,13 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { imageService } from "@/lib/services/image/imageService";
 import { ImageDetail } from "@/components/gallery/ImageDetail";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { authService } from "@/lib/services/auth/authService";
+import { ADJACENT_PER_SIDE } from "@/constants/image.constants";
+import { REFRESH_TOKEN_COOKIE } from "@/constants/auth.constants";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -26,9 +30,15 @@ const getCachedImage = cache(async (id: number) => {
 });
 
 // 같은 요청 내에서 getAdjacentImages 호출을 캐싱
-const getCachedAdjacentImages = cache(async (id: number) => {
-  return await imageService.getAdjacentImages(id, 3, 3);
-});
+const getCachedAdjacentImages = cache(
+  async (id: number, currentUserId: number | undefined) => {
+    return await imageService.getAdjacentImages(
+      id,
+      ADJACENT_PER_SIDE,
+      currentUserId,
+    );
+  },
+);
 
 export async function generateMetadata({
   params,
@@ -157,11 +167,26 @@ export default async function ImagePage({ params }: PageProps) {
     notFound();
   }
 
+  // 이웃 카드의 좋아요 여부(isLiked)를 채우려고 로그인 사용자를 본다. 서버 컴포넌트는 쿠키를 고칠 수 없어
+  // 토큰을 갱신하지 못하므로 액세스 토큰만 확인한다(explore 페이지와 같다).
+  const cookieStore = await cookies();
+  let currentUserId: number | undefined;
+  try {
+    currentUserId = await authService.getUserIdFromCookie(cookieStore);
+  } catch {
+    currentUserId = undefined;
+  }
+  // 액세스 토큰(30분)은 만료됐지만 리프레시 토큰이 남아 있으면 실제로는 로그인 사용자다.
+  // isLiked가 모두 false로 나가므로 클라이언트가 API로 다시 받는다(API 라우트는 갱신까지 한다).
+  const adjacentLikesUnresolved =
+    currentUserId === undefined &&
+    !!cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
+
   let image;
   let adjacentImages;
   try {
     image = await getCachedImage(id);
-    adjacentImages = await getCachedAdjacentImages(id);
+    adjacentImages = await getCachedAdjacentImages(id, currentUserId);
     console.log(image);
   } catch (error) {
     console.error("Error fetching image:", error);
@@ -202,6 +227,7 @@ export default async function ImagePage({ params }: PageProps) {
         image={image}
         prevImages={adjacentImages?.prevImages || []}
         nextImages={adjacentImages?.nextImages || []}
+        adjacentLikesUnresolved={adjacentLikesUnresolved}
       />
     </>
   );

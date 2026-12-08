@@ -4,6 +4,7 @@ import { errorHandler } from "@/lib/errors/errorHandler";
 import { cookies } from "next/headers";
 import { authService } from "@/lib/services/auth/authService";
 import { ApiError } from "@/lib/errors/AppError";
+import { ADJACENT_PER_SIDE } from "@/constants/image.constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,12 +27,10 @@ export async function GET(
     }
 
     const cookieStore = await cookies();
-    let currentUserId: number | undefined;
-    try {
-      currentUserId = await authService.getUserIdFromCookie(cookieStore);
-    } catch {
-      // 로그인하지 않은 경우 무시
-    }
+    // 다른 이미지 목록 API처럼 액세스 토큰이 만료됐으면 갱신까지 한다. 상세 페이지가 서버에서 로그인 여부를
+    // 확정하지 못했을 때 이웃 이미지의 isLiked를 이 API로 다시 받는다(useGetAdjacentImagesQuery).
+    const currentUserId =
+      await authService.tryGetUserFromCookieOrRefresh(cookieStore);
 
     const image = await imageService.getImageById(imageId, currentUserId);
 
@@ -45,8 +44,7 @@ export async function GET(
     // 이전/다음 이미지 가져오기
     const { prevImages, nextImages } = await imageService.getAdjacentImages(
       imageId,
-      3,
-      3,
+      ADJACENT_PER_SIDE,
       currentUserId,
     );
 

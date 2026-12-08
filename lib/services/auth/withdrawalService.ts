@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { ImageJobStatus, type Prisma } from "@/lib/generated/prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { deleteEditInputs } from "@/lib/services/image/jobs/jobInputs";
 import { discordService } from "@/lib/services/logs/logService";
+import {
+  passwordAttemptService,
+  type AttemptOrigin,
+} from "@/lib/services/auth/passwordAttemptService";
 import {
   anonymizeActorMessage,
   withdrawnPlaceholders,
@@ -160,6 +163,7 @@ export const withdrawalService = {
   async withdraw(
     userId: number,
     { password }: { password?: string },
+    origin: AttemptOrigin = { ip: null, userAgent: null },
   ): Promise<void> {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user || user.deletedAt) {
@@ -178,6 +182,7 @@ export const withdrawalService = {
       );
     }
     // 열어 둔 화면을 다른 사람이 누르는 경우를 막는다. 카카오 계정은 비밀번호가 없어 확인하지 않는다.
+    // 같은 비밀번호를 맞히는 시도라 로그인 실패와 합쳐 세고, 잠기면 여기서도 429다.
     if (user.password) {
       if (!password) {
         throw new ApiError(
@@ -186,7 +191,12 @@ export const withdrawalService = {
           "PASSWORD_REQUIRED",
         );
       }
-      if (!(await compare(password, user.password))) {
+      const matches = await passwordAttemptService.verify(
+        { id: user.id, password: user.password },
+        password,
+        origin,
+      );
+      if (!matches) {
         throw new ApiError(
           "비밀번호가 일치하지 않습니다.",
           400,

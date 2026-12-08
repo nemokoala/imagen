@@ -1,4 +1,4 @@
-import { hash, compare } from "bcryptjs";
+import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { identifySentryUser } from "@/lib/sentry/user";
 import { ApiError } from "@/lib/errors/AppError";
@@ -12,10 +12,20 @@ import {
   type VerificationDispatchResult,
 } from "@/lib/services/auth/emailVerificationService";
 import { refreshTokenService } from "@/lib/services/auth/refreshTokenService";
+import {
+  passwordAttemptService,
+  type AttemptOrigin,
+} from "@/lib/services/auth/passwordAttemptService";
+import {
+  rateLimiter,
+  waitText,
+  type RateLimitEntry,
+} from "@/lib/rateLimit/rateLimiter";
 import { isReservedNickname } from "@/lib/user/withdrawn";
 import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_SECONDS,
+  AUTH_ATTEMPT_LIMITS,
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_TTL_SECONDS,
 } from "@/constants/auth.constants";
@@ -66,6 +76,30 @@ function setAccessTokenCookie(cookieStore: CookieStore, userId: number) {
 
 interface RegisterResult extends VerificationDispatchResult {
   user: PublicUser;
+}
+
+// 없는 이메일과 틀린 비밀번호를 같은 응답으로 돌려준다. 다르면 로그인 화면으로 가입된 이메일을 골라낼 수 있다.
+// 가입 여부는 다른 경로로 여전히 알 수 있다. 가입("이미 사용 중인 이메일입니다."), 인증 메일 재발송(404),
+// 카카오 계정 안내, 계정 잠금(429는 있는 계정에만 난다), 응답 시간(없는 이메일은 bcrypt를 건너뛴다)이 그렇다.
+const invalidCredentialsError = () =>
+  new ApiError(
+    "이메일 또는 비밀번호가 올바르지 않습니다.",
+    400,
+    "INVALID_CREDENTIALS",
+  );
+
+function consumeOrThrow(
+  entries: RateLimitEntry[],
+  message: (wait: string) => string,
+) {
+  const result = rateLimiter.consume(entries);
+  if (!result.ok) {
+    throw new ApiError(
+      message(waitText(result.retryAfterMs)),
+      429,
+      "TOO_MANY_ATTEMPTS",
+    );
+  }
 }
 
 export const authService = {
@@ -168,13 +202,27 @@ export const authService = {
     }
   },
 
-  async checkEmailAndPassword(email: string, password: string): Promise<User> {
+  async checkEmailAndPassword(
+    email: string,
+    password: string,
+    origin: AttemptOrigin,
+  ): Promise<User> {
+    const ipRule = AUTH_ATTEMPT_LIMITS.loginFailuresPerIp;
+    const ipKey = origin.ip && `login-ip:${origin.ip}`;
+    if (ipKey) {
+      consumeOrThrow(
+        [{ rule: ipRule, key: ipKey }],
+        (wait) =>
+          `로그인 시도가 너무 많습니다. ${wait} 뒤에 다시 시도해주세요.`,
+      );
+    }
+
     const user = await prisma.user.findUnique({
       where: { email },
     });
 
     if (!user) {
-      throw new ApiError("존재하지 않는 이메일입니다.", 400);
+      throw invalidCredentialsError();
     }
 
     // 카카오 로그인 사용자는 비밀번호가 없음
@@ -186,15 +234,18 @@ export const authService = {
       );
     }
 
-    const isPasswordValid = await compare(password, user.password);
+    const isPasswordValid = await passwordAttemptService.verify(
+      { id: user.id, password: user.password },
+      password,
+      origin,
+    );
 
     if (!isPasswordValid) {
-      throw new ApiError(
-        "비밀번호가 일치하지 않습니다.",
-        400,
-        "INVALID_PASSWORD",
-      );
+      throw invalidCredentialsError();
     }
+
+    // IP 제한은 실패만 센다.
+    if (ipKey) rateLimiter.refund(ipRule, ipKey);
 
     if (user.provider === "local" && !user.emailVerified) {
       throw new ApiError(
@@ -316,21 +367,34 @@ export const authService = {
   async login(
     email: string,
     password: string,
+    origin: AttemptOrigin,
   ): Promise<PublicUser & { refreshExpiresAt: Date }> {
     // 로그인 데이터 검증
     await this.validateLoginData({ email, password });
 
     // 이메일과 비밀번호 확인
-    const user = await this.checkEmailAndPassword(email, password);
+    const user = await this.checkEmailAndPassword(email, password, origin);
 
     const refreshExpiresAt = await this.issueSession(user.id);
     // 비밀번호·FCM 토큰을 제외한 사용자 정보 반환
     return { ...toPublicUser(user), refreshExpiresAt };
   },
 
-  async resendVerificationEmail(email: string, baseUrl: string) {
+  async resendVerificationEmail(
+    email: string,
+    baseUrl: string,
+    ip: string | null,
+  ) {
     if (!email) {
       throw new ApiError("이메일을 입력해주세요.", 400, "EMAIL_REQUIRED");
+    }
+
+    if (ip) {
+      consumeOrThrow(
+        [{ rule: AUTH_ATTEMPT_LIMITS.resendPerIp, key: `resend-ip:${ip}` }],
+        (wait) =>
+          `인증 메일 요청이 너무 많습니다. ${wait} 뒤에 다시 요청해주세요.`,
+      );
     }
 
     const user = await prisma.user.findUnique({
@@ -360,6 +424,15 @@ export const authService = {
         "EMAIL_ALREADY_VERIFIED",
       );
     }
+
+    // 조회 뒤 await 없이 세므로 동시에 누른 요청 중 하나만 메일을 보낸다. 발송이 실패해도 되돌리지 않는다.
+    consumeOrThrow(
+      AUTH_ATTEMPT_LIMITS.resendPerAccount.map((rule) => ({
+        rule,
+        key: `resend-user:${user.id}`,
+      })),
+      (wait) => `인증 메일은 ${wait} 뒤에 다시 요청할 수 있습니다.`,
+    );
 
     return emailVerificationService.sendVerificationEmail(user, baseUrl);
   },

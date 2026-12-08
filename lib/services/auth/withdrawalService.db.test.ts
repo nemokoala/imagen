@@ -141,8 +141,9 @@ describe("회원 탈퇴 — 계정 정보", () => {
     });
   });
 
+  // 비밀번호를 맞히면 확인 단계가 실패 기록을 먼저 지운다. 탈퇴 쪽 삭제를 보려고 비밀번호 없는 계정으로 본다.
   test("세션·인증 메일 토큰·로그인 실패 기록·받은 알림을 지운다", async () => {
-    const user = await createLocalUser();
+    const user = await createKakaoUser();
     const other = await createUser();
     const future = new Date(Date.now() + 60 * 60_000);
     await prisma.refreshToken.create({
@@ -163,7 +164,7 @@ describe("회원 탈퇴 — 계정 정보", () => {
       },
     });
 
-    await withdrawalService.withdraw(user.id, { password: PASSWORD });
+    await withdrawalService.withdraw(user.id, {});
 
     const where = { where: { userId: user.id } };
     expect(await prisma.refreshToken.count(where)).toBe(0);
@@ -322,6 +323,30 @@ describe("회원 탈퇴 — 본인 확인과 거절", () => {
     const after = await userOf(user.id);
     expect(after.deletedAt).toBeNull();
     expect(after.email).toBe(user.email);
+  });
+
+  // 같은 비밀번호를 맞히는 시도라 로그인과 따로 세면 탈퇴 창으로 계정 잠금을 우회할 수 있다.
+  test("탈퇴 확인에서 틀린 비밀번호도 로그인 실패와 합쳐 세어 잠근다", async () => {
+    const user = await createLocalUser();
+    const origin = { ip: null, userAgent: "vitest" };
+    for (let i = 0; i < 3; i += 1) {
+      await expect(
+        withdrawalService.withdraw(user.id, { password: "wrong-password" }),
+      ).rejects.toMatchObject({ code: "INVALID_PASSWORD" });
+    }
+    for (let i = 0; i < 2; i += 1) {
+      await expect(
+        authService.login(user.email, "wrong-password", origin),
+      ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+    }
+
+    await expect(
+      authService.login(user.email, PASSWORD, origin),
+    ).rejects.toMatchObject({ statusCode: 429, code: "TOO_MANY_ATTEMPTS" });
+    await expect(
+      withdrawalService.withdraw(user.id, { password: PASSWORD }),
+    ).rejects.toMatchObject({ statusCode: 429, code: "TOO_MANY_ATTEMPTS" });
+    expect((await userOf(user.id)).deletedAt).toBeNull();
   });
 
   test("관리자는 탈퇴할 수 없다", async () => {

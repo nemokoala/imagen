@@ -32,7 +32,7 @@ test("비밀번호가 틀리면 오류를 보여준다", async ({ page }) => {
   await expect(
     page
       .getByRole("alert")
-      .filter({ hasText: "비밀번호가 일치하지 않습니다." }),
+      .filter({ hasText: "이메일 또는 비밀번호가 올바르지 않습니다." }),
   ).toBeVisible();
   await expect(page).toHaveURL(`${E2E_BASE_URL}/auth/login`);
 });

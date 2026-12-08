@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `User` | 사용자, 인증 제공자, 크레딧, 프로필 정보 | `id` | - | `email`, `nickname`, `kakaoId` | - |
 | `EmailVerificationToken` | 이메일 인증 토큰 | `id` | `userId -> User.id` | `tokenHash` | `userId`, `expiresAt` |
-| `LoginAttempt` | 로그인 실패 이력 | `id` | `userId -> User.id` | - | `userId` |
+| `LoginAttempt` | 비밀번호 실패 이력(로그인·탈퇴 확인). 계정 잠금을 센다 | `id` | `userId -> User.id` | - | `userId` |
 | `GeneratedImage` | 생성된 이미지와 프롬프트/모델 정보 | `id` | `userId -> User.id` | - | `userId`, `createdAt`, `model` |
 | `ImageLike` | 이미지 좋아요 | `id` | `userId -> User.id`, `imageId -> GeneratedImage.id` | `userId + imageId` | `userId`, `imageId` |
 | `ImageComment` | 이미지 댓글과 대댓글 | `id` | `userId -> User.id`, `imageId -> GeneratedImage.id`, `parentId -> ImageComment.id` | - | `userId`, `imageId`, `parentId` |
@@ -56,7 +56,7 @@
 | --- | --- | --- | --- | --- |
 | `id` | `Int` | Yes | `autoincrement()` | PK |
 | `userId` | `Int` | Yes | - | FK to `User.id` |
-| `failedAt` | `DateTime` | Yes | `now()` | 실패 시각 |
+| `failedAt` | `DateTime` | Yes | `now()` | 실패 시각. 앱이 직접 넣고, 계정 잠금 창(15분)을 이 값으로 센다 |
 | `ipAddress` | `String` | No | - | 요청 IP |
 | `userAgent` | `String` | No | - | 브라우저/클라이언트 정보 |
 | `createdAt` | `DateTime` | Yes | `now()` | 생성 시각 |

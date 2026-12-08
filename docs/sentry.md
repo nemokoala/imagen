@@ -8,7 +8,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 
 | 오류가 난 곳 | 잡는 곳 |
 |---|---|
-| API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. |
+| API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. 콜백의 OAuth 환경 변수 누락과 카카오 토큰·사용자 정보 요청 실패는 `kakaoAuthService.reportProblem`이 보낸다(`area: kakao-login`, HTTP 상태와 `error`·`error_code`만 담는다). |
 | 서버 컴포넌트 렌더링·서버 액션·proxy | `instrumentation.ts`의 `onRequestError = Sentry.captureRequestError`. Next가 잡히지 않은 오류를 넘겨준다. |
 | 브라우저(클라이언트 컴포넌트) | `instrumentation-client.ts`의 SDK가 잡히지 않은 오류와 Promise 거부를 자동으로 보낸다. 오류 경계(`app/error.tsx`, `app/global-error.tsx`)에 걸린 오류는 직접 보낸다. |
 | 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 로컬 실행기가 원문으로 이어 가는 번역·편집 지시문 변환 실패도 `reportError`로 워커에 알려 같은 맥락으로 보낸다(4xx인 시간 초과는 거른다). 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
@@ -23,6 +23,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 - **폼이 아닌 요청 본문**: 깨진 multipart나 잘못된 `Content-Type`도 같은 이유로 `readFormDataBody`(같은 파일)가 400 `ApiError`로 바꾼다. 본문을 두 번 읽은 것 같은 서버 코드 잘못은 그대로 500으로 보낸다.
 - **10분 안에 다시 난 같은 서버 오류**: 외부 서비스가 안 될 때(프롬프트 필터 503, 집 AI 서버가 꺼져 Ollama 연결 실패 500)나 모든 요청에서 터지는 버그는 요청마다 같은 오류를 낸다. 다 보내면 월 한도(오류 5천 건)를 금방 써서 다른 오류가 들어가지 못한다. 서버의 `beforeSend`(`createRepeatedEventThrottle`, `lib/sentry/throttle.ts`)가 종류와 메시지가 같은 오류를 10분(`SENTRY_REPEAT_WINDOW_MS`)에 한 번만 보낸다. 그래서 Sentry의 발생 횟수는 실제보다 적고, 횟수는 Discord에서 본다. SDK의 `dedupeIntegration`은 바로 앞 이벤트와 같을 때만 거르므로 다른 요청이 섞이면 막지 못한다.
 - **트랜잭션 충돌(P2034)**: 다시 하면 되는 오류라 409로 바꿔 돌려주기만 한다.
+- **카카오 인가 코드 재사용·만료(KOE320)**: 콜백 주소를 새로 고치면 나는 평범한 실패다. 같은 `invalid_grant`라도 redirect_uri 불일치(KOE303)는 설정 문제라 보내므로 `error_code`로 가른다(`kakaoAuthService.tokenFailureProblem`).
 - **AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)**: 집 AI 서버는 늘 켜져 있지 않아서 평상시 상태다.
 - **오류 경계의 서버 오류 사본**: 서버에서 난 오류가 `error.tsx`까지 내려오면 메시지를 지운 사본(`digest`만 있음)이 된다. 원본은 서버의 `onRequestError`가 이미 보냈으므로 `digest`가 있으면 보내지 않는다. 서버 컴포넌트에서 일부러 오류를 던져 보니 서버 이벤트 1건(원본 메시지와 라우트 포함)만 들어왔다.
 

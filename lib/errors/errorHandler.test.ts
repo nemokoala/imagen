@@ -189,6 +189,7 @@ describe("errorHandler", () => {
 
     test.each([
       ["401", new ApiError("로그인이 필요합니다.", 401)],
+      ["429", new ApiError("로그인 시도가 너무 많습니다.", 429)],
       ["P2034", prismaError("P2034")],
     ])("%s는 알리지 않는다", (_, error) => {
       errorHandler(error);

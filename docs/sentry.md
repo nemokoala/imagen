@@ -130,7 +130,7 @@ edge 런타임 설정(`sentry.edge.config.ts`)은 두지 않는다. `runtime = "
 
 | 받는 곳 | 무엇이 오나 | 어떻게 |
 |---|---|---|
-| Discord 에러 채널 | 운영의 4xx(401 제외)·5xx `ApiError`, 원인을 알 수 없는 500, 생성 작업의 예상하지 못한 오류 | 앱이 직접 보낸다(`errorHandler`, `imageJobWorker`, `cloudJobRunner`). Sentry로 보낸 오류면 끝에 `Sentry: <링크>`가 붙는다(`withSentryLink`, `lib/sentry/eventLink.ts`). |
+| Discord 에러 채널 | 운영의 4xx(401·429 제외)·5xx `ApiError`, 원인을 알 수 없는 500, 생성 작업의 예상하지 못한 오류 | 앱이 직접 보낸다(`errorHandler`, `imageJobWorker`, `cloudJobRunner`). Sentry로 보낸 오류면 끝에 `Sentry: <링크>`가 붙는다(`withSentryLink`, `lib/sentry/eventLink.ts`). |
 | 메일 | Sentry 알림 규칙에 걸린 이슈 | 아래처럼 `production`만 걸러 받는다. |
 | 없음 | 개발 환경(`development`) 오류 | Discord는 `NODE_ENV=production`일 때만 보내고, 메일은 알림 규칙이 거른다. |
 

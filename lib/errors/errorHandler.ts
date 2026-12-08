@@ -35,11 +35,14 @@ export function captureUnexpectedError(
 
 // Discord 에러 채널에 보낼 문구. 보내지 않을 오류면 null.
 // 401은 로그인 만료라 평상시 상태이고, P2034는 다시 하면 되는 오류다.
+// 429는 시도 제한이 제대로 막은 결과다. 공격이 들어오면 요청마다 나므로 보내면 채널이 묻힌다.
 // 원인을 알 수 없는 오류는 종류만 보낸다. 메시지가 입력값을 담을 수 있고(Prisma 검증 오류는 쿼리 인자를
 // 그대로 찍는다) 길이도 제각각이라 Discord 한도(2000자)를 넘길 수 있다. 자세한 내용은 Sentry 링크에서 본다.
 const toDiscordMessage = (error: unknown): string | null => {
   if (error instanceof ApiError) {
-    return error.statusCode === 401 ? null : error.message;
+    return error.statusCode === 401 || error.statusCode === 429
+      ? null
+      : error.message;
   }
   if (isTransactionConflict(error)) return null;
   const kind = error instanceof Error ? error.name : typeof error;

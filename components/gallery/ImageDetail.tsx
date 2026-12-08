@@ -16,7 +16,10 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CommentSection } from "./comment/CommentSection";
-import { useGetCommentsQuery } from "@/queries/image/queries";
+import {
+  useGetAdjacentImagesQuery,
+  useGetCommentsQuery,
+} from "@/queries/image/queries";
 import { LikeButton } from "./LikeButton";
 import { useDeleteImageMutation } from "@/queries/image/mutations";
 import { useUserStore } from "@/stores/userStore";
@@ -34,6 +37,14 @@ import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer
 import { PlainButton } from "@/components/ui/plain-button";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { Model } from "@/types/model.interfaces";
+import {
+  ADJACENT_SLOT_COUNT,
+  FALLBACK_LIST_URL,
+} from "@/constants/image.constants";
+import {
+  readListOriginImageId,
+  resolveBackTarget,
+} from "@/lib/image/backToList";
 
 /** 비율별 가로/세로 값. 실제 크기(size)를 읽지 못할 때만 틀 비율로 쓴다 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -44,11 +55,18 @@ const RATIO_VALUE: Record<ImageRatio, number> = {
 
 /**
  * 이전글·지금·다음글 줄의 칸 하나. 좁은 화면은 고정 폭으로 가로로 넘기고,
- * 넓은 화면은 일곱 칸(이전 3 · 지금 · 다음 3)이 한 줄에 들어가는 폭으로 둔다.
- * 칸이 모자라도 늘리지 않는다(카드가 커지면 줄마다 크기가 달라 보인다).
+ * 넓은 화면은 모든 칸(`ADJACENT_SLOT_COUNT`)이 한 줄에 들어가는 폭(`--adjacent-slot-w`, 줄에서 정한다)으로 둔다.
  */
 const ADJACENT_SLOT_CLASS =
-  "aspect-square w-40 shrink-0 snap-center sm:w-44 lg:w-[calc((100%-4.5rem)/7)]";
+  "aspect-square w-40 shrink-0 snap-center sm:w-44 lg:w-(--adjacent-slot-w)";
+
+/**
+ * 넓은 화면의 칸 폭. 칸 수는 `ADJACENT_PER_SIDE`에서 오므로 Tailwind 클래스에 숫자를 박지 않고 CSS 변수로 둔다.
+ * 100%는 이 변수를 쓰는 칸의 부모(줄) 폭이다. 0.75rem은 줄의 `gap-3`이다.
+ */
+const ADJACENT_STRIP_STYLE = {
+  "--adjacent-slot-w": `calc((100% - ${(ADJACENT_SLOT_COUNT - 1) * 0.75}rem) / ${ADJACENT_SLOT_COUNT})`,
+} as CSSProperties;
 
 /** 제목으로 보여줄 프롬프트 최대 길이 (넘으면 아래에 전체 프롬프트를 따로 보여준다) */
 const TITLE_MAX_LENGTH = 60;
@@ -57,12 +75,19 @@ interface ImageDetailProps {
   image: ImageType;
   prevImages?: ImageType[];
   nextImages?: ImageType[];
+  /**
+   * 서버가 로그인 여부를 확정하지 못해(액세스 토큰만 만료) 이웃 이미지의 isLiked를 채우지 못했는지.
+   * true면 클라이언트에서 다시 받아 바꾼다. 그대로 두면 좋아요한 이웃 카드가 빈 하트로 보이고,
+   * 누르면 화면은 켜지는데 서버는 원래 좋아요를 지운다(토글).
+   */
+  adjacentLikesUnresolved?: boolean;
 }
 
 export function ImageDetail({
   image: initialImage,
-  prevImages = [],
-  nextImages = [],
+  prevImages: serverPrevImages = [],
+  nextImages: serverNextImages = [],
+  adjacentLikesUnresolved = false,
 }: ImageDetailProps) {
   const router = useRouter();
   const [imageData, setImageData] = useState<ImageType>(initialImage);
@@ -105,6 +130,12 @@ export function ImageDetail({
 
   // TanStack Query hooks
   const { data: comments = [] } = useGetCommentsQuery(imageData?.id ?? null);
+  const { data: refetchedAdjacent } = useGetAdjacentImagesQuery(
+    initialImage.id,
+    adjacentLikesUnresolved,
+  );
+  const prevImages = refetchedAdjacent?.prevImages ?? serverPrevImages;
+  const nextImages = refetchedAdjacent?.nextImages ?? serverNextImages;
   const deleteImageMutation = useDeleteImageMutation();
   const markAsReadByImageIdMutation = useMarkAsReadByImageIdMutation();
 
@@ -165,19 +196,19 @@ export function ImageDetail({
     }
   };
 
-  // 아래 이웃 이미지 카드는 기록을 바꿔(replace) 이동하므로, 바로 전 기록은 처음 들어온 목록
-  // (갤러리·프로필·알림 등)이다. 뒤로 가면 그 목록이 필터·스크롤 그대로 나온다.
-  // 공유 링크·푸시 알림으로 새 탭에서 바로 들어와 이 사이트 안에 돌아갈 기록이 없으면 갤러리로 보낸다.
-  // Navigation API가 없는 브라우저는 알 수 없으므로 그대로 뒤로 간다.
+  // 목록(갤러리·프로필)에서 들어와 이웃 카드로만 넘겼으면 바로 전 기록이 그 목록이라 뒤로 간다.
+  // 필터·스크롤이 그대로 나온다. 다른 길(생성 페이지·로그인·알림·공유 링크)로 들어왔으면 기본 목록으로 보낸다.
   const goBackToList = () => {
     const navigation = (
       window as Window & { navigation?: { canGoBack: boolean } }
     ).navigation;
-    if (navigation && !navigation.canGoBack) {
-      router.push("/explore");
-      return;
-    }
-    router.back();
+    const target = resolveBackTarget({
+      listOriginImageId: readListOriginImageId(),
+      currentImageId: imageData.id,
+      canGoBack: navigation?.canGoBack,
+    });
+    if (target === "back") router.back();
+    else router.push(FALLBACK_LIST_URL);
   };
 
   return (
@@ -364,11 +395,12 @@ export function ImageDetail({
           <section className="mt-16" aria-label="이전글과 다음글">
             <div
               ref={adjacentStripRef}
+              style={ADJACENT_STRIP_STYLE}
               className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-1 md:-mx-8 md:px-8 lg:mx-0 lg:justify-center lg:overflow-visible lg:px-0"
             >
               {orderedPrevImages.map((prevImage) => (
                 <div key={prevImage.id} className={ADJACENT_SLOT_CLASS}>
-                  <ImageCard image={prevImage} replace />
+                  <ImageCard image={prevImage} neighborOf={imageData.id} />
                 </div>
               ))}
 
@@ -392,7 +424,7 @@ export function ImageDetail({
 
               {nextImages.map((nextImage) => (
                 <div key={nextImage.id} className={ADJACENT_SLOT_CLASS}>
-                  <ImageCard image={nextImage} replace />
+                  <ImageCard image={nextImage} neighborOf={imageData.id} />
                 </div>
               ))}
             </div>

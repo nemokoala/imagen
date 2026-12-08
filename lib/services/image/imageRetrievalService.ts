@@ -9,6 +9,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { AUTHOR_SELECT, toPublicAuthor } from "@/lib/user/withdrawn";
 import { pickAdjacentWindow } from "@/lib/image/adjacentWindow";
+import { ADJACENT_PER_SIDE } from "@/constants/image.constants";
 
 const getImageInclude = (currentUserId?: number) => ({
   // 탈퇴한 계정의 이미지도 갤러리에 남으므로, convertToImageType이 작성자를 "탈퇴한 사용자"로 바꾼다.
@@ -115,7 +116,7 @@ export const imageRetrievalService = {
    */
   async getAdjacentImages(
     id: number,
-    perSide: number = 3,
+    perSide: number = ADJACENT_PER_SIDE,
     currentUserId?: number,
   ): Promise<{ prevImages: ImageType[]; nextImages: ImageType[] }> {
     try {

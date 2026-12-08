@@ -59,6 +59,26 @@ export const useGetImageByIdQuery = (id: number) => {
   });
 };
 
+/**
+ * 이미지 상세의 이웃 이미지를 클라이언트에서 다시 받는다. 서버 컴포넌트가 로그인 여부를 확정하지 못해
+ * (액세스 토큰만 만료) 이웃 카드의 isLiked가 모두 false로 나간 경우에만 켠다. API 라우트는 토큰 갱신까지 처리한다.
+ */
+export const useGetAdjacentImagesQuery = (id: number, enabled: boolean) => {
+  return useQuery({
+    queryKey: ["adjacentImages", id],
+    queryFn: async () => {
+      const response = (await FetchUtil.get(
+        `/api/images/${id}`,
+      )) as GetImageByIdResponse;
+      return {
+        prevImages: response.prevImages ?? [],
+        nextImages: response.nextImages ?? [],
+      };
+    },
+    enabled: enabled && !!id,
+  });
+};
+
 export const useGetGalleryImagesQuery = (
   page: number = 1,
   limit: number = 20,

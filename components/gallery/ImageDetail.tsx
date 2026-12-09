@@ -10,6 +10,7 @@ import {
   Maximize2,
   Copy,
   ChevronDown,
+  Sparkles,
 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -330,13 +331,30 @@ export function ImageDetail({
               </div>
             </div>
 
-            {/* 프롬프트: 제목에서 잘린 경우에만 전체를 다시 보여준다 */}
-            {(isTitleTruncated || imageData.translatedPrompt) && (
+            {/* 프롬프트는 제목에서 잘린 경우에만 전체를 다시 보여준다.
+                보정 결과(생성은 묘사, 편집은 지시문)는 접지 않고 본문으로 둔다. 검색 엔진이 읽을 설명이 이것뿐이다. */}
+            {(isTitleTruncated ||
+              imageData.enhancedPrompt ||
+              imageData.translatedPrompt) && (
               <div className="mt-7 space-y-3">
                 {isTitleTruncated && (
                   <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-subtitle">
                     {prompt}
                   </p>
+                )}
+                {imageData.enhancedPrompt && (
+                  <section aria-labelledby="image-description-heading">
+                    <h2
+                      id="image-description-heading"
+                      className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      AI가 보강한 프롬프트
+                    </h2>
+                    <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-subtitle">
+                      {imageData.enhancedPrompt}
+                    </p>
+                  </section>
                 )}
                 {imageData.translatedPrompt && (
                   <details className="group">

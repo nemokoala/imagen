@@ -172,7 +172,7 @@ export function LlmSettingsComponent() {
       {/* 저장하면 바로 적용된다는 안내는 편집할 때만 끼워 넣지 않고 늘 제목 아래에 둔다. */}
       <AdminSectionHeader
         title="LLM 텍스트 모델 설정"
-        description="프롬프트 번역·카테고리 추천에 쓰는 기능과 모델입니다. 저장하면 바로 적용됩니다."
+        description="프롬프트 번역·보정·카테고리 추천에 쓰는 기능과 모델입니다. 저장하면 바로 적용됩니다."
         actions={
           !isEditing ? (
             <Button onClick={handleEdit} disabled={!data}>

@@ -43,8 +43,9 @@
    │
    └─ GET /api/image-jobs 를 진행 중이면 2초, 서버만 기다리면 15초마다 조회
 
-워커 (로컬):     PENDING 중 서버가 켜진 모델의 가장 오래된 작업을 가져감 → localRunners → complete / failRunning
-run (클라우드):  cloudRunners(공급자 호출) → complete / failRunning
+워커 (로컬):     PENDING 중 서버가 켜진 모델의 가장 오래된 작업을 가져감 → (보정) → localRunners → complete / failRunning
+run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / failRunning
+   보정         = enhancePrompt가 켜진 작업만(생성·편집). 실패하면 원문으로 이어 감 (아래 "프롬프트 보정")
    complete     = 파일 저장 + 갤러리 이미지 행 + SUCCEEDED   (한 트랜잭션)
    failRunning  = FAILED + 환불                             (한 트랜잭션)
 ```
@@ -144,6 +145,19 @@ run (클라우드):  cloudRunners(공급자 호출) → complete / failRunning
 - 결과 화면 밖에서는 오른쪽 "생성 요청" 패널(최근 24시간)과 프로필 "생성 요청" 탭(전체 기록, 사용·진행 중·환불 크레딧 합계)이 같은 행을 보여준다.
 - 서버를 기다렸던 로컬 작업만 끝났을 때 알림을 보낸다. 사용자가 화면을 떠났을 가능성이 높기 때문이다.
 
+## 프롬프트 보정
+
+생성·편집 폼의 **프롬프트 보정**(두 탭이 같은 값, 기본 켜짐, 브라우저가 마지막 선택을 기억)을 켜면 접수 요청에 보정 여부가 실려 `ImageJob.enhancePrompt`에 남는다(생성은 JSON `enhancePrompt: true`, 편집은 폼 필드 `enhancePrompt=true`). 값을 보내지 않는 요청은 끈 것으로 본다. 무료이고 크레딧 계산에는 들어가지 않는다.
+
+- **실행할 때 한다**(`jobPromptEnhancer`). 번역과 같은 이유다. 보정 LLM(Ollama)이 AI 서버에 있을 수 있고, 접수 응답을 LLM 호출만큼 늦추지 않는다. 로컬은 워커가, 클라우드는 `run`이 생성 직전에 부른다.
+- 생성은 자세한 묘사로 보정한다. 보정한 묘사가 runner의 프롬프트가 된다. 로컬 모델은 이 묘사를 다시 번역하고(Qwen은 번역 없이 그대로), 클라우드 모델은 그대로 공급자에 보낸다.
+- 편집은 요청한 변경만 구체적으로 적은 지시문으로 보정한다. LLM은 원본 이미지를 볼 수 없으므로 이미지 내용을 추측하지 않고, 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. 보정한 지시문은 그 뒤 영어 편집 지시문 변환을 거친다. 원문의 `<imageN>` 자리 표시가 그대로 남지 않은 결과는 버린다.
+- 결과는 `ImageJob.enhancedPrompt`에 바로 남기고, 완성하면 `GeneratedImage.enhancedPrompt`로 옮긴다. 이미지 상세 페이지가 이것을 본문("AI가 보강한 프롬프트")과 메타 설명으로 쓴다. 원래 프롬프트는 제목으로 그대로 둔다.
+- **재시도·재시작**: 대기열로 되돌아간 작업은 남겨 둔 묘사를 다시 쓰고 LLM을 부르지 않는다. ComfyUI에 이미 제출한 작업(`externalId`)은 보정 결과가 없어도 새로 보정하지 않는다. 다시 부르면 다른 묘사가 나와 실제 이미지와 어긋난다.
+- **실패해도 생성은 계속한다.** LLM 오류, 형식이 틀린 응답, 원문과 공백만 다른 결과, 1000자가 넘는 프롬프트는 보정 없이 원문으로 생성한다. 작업을 실패시키거나 환불하지 않는다. 오류는 번역 실패처럼 4xx를 거르고 Sentry로 보낸다.
+- **시간**: 클라우드 작업은 보정(Gemini 30초, Ollama 61초까지)과 공급자 호출(`CLOUD_TIMEOUT_MS` 3분)을 합쳐도 `STALE_RUNNING_MS`(15분)보다 충분히 짧아야 한다.
+- 선정성 필터는 접수할 때 원문만 본다. 보정 지시문이 선정적인 내용을 더하지 말라고 하지만 보정문을 따로 검사하지는 않는다.
+
 ## 전제와 한계
 
 - **프로세스 하나.** 워커와 클라우드 실행이 한 프로세스에서 돈다는 전제다(PM2 fork 1개). 재시작 복구는 이전 프로세스가 이미 끝났다고 본다. 배포는 `pm2 restart`라 두 프로세스가 겹치지 않는다. 같은 DB를 보는 프로세스가 더 있으면 하나만 남기고 나머지는 `IMAGE_JOB_WORKER_ENABLED=false`로 끈다.
@@ -183,6 +197,8 @@ run (클라우드):  cloudRunners(공급자 호출) → complete / failRunning
 | `lib/services/image/jobs/localRunners.ts` | 로컬 모델별 실행 |
 | `lib/services/image/jobs/cloudJobRunner.ts` | 클라우드 작업 접수 즉시 실행 |
 | `lib/services/image/jobs/cloudRunners.ts` | 공급자 호출, 제한 시간, 오류 문구 변환 |
+| `lib/services/image/jobs/jobPromptEnhancer.ts` | 실행할 때 프롬프트·편집 지시문 보정, 결과 저장과 재사용 |
+| `lib/services/prompt/promptEnhancement.ts` | 생성·편집 보정 지시문, 응답 파싱, 자리 표시 검사 |
 | `constants/model.constants.ts` | `LOCAL_MODELS`·`CLOUD_MODELS` |
 | `lib/services/admin/cloudLimitService.ts` | 하루 한도 값과 오늘 사용량(관리자) |
 | `app/api/admin/cloud-limit/route.ts` | 하루 한도 조회·변경 API(관리자) |

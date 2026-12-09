@@ -9,6 +9,7 @@ import { creditSettingsService } from "../../admin/creditSettingsService";
 import { discordService } from "../../logs/logService";
 import { StaleImageJobError, imageJobService } from "./imageJobService";
 import { sweepOrphanEditInputs } from "./jobInputs";
+import { enhanceJobPrompt } from "./jobPromptEnhancer";
 import {
   checkLocalModelHealth,
   markLocalModelUnavailable,
@@ -179,12 +180,29 @@ class ImageJobWorker {
     };
     let lastProgress = job.progress;
     let lastWriteAt = Date.now();
+    // 번역·보정 실패처럼 원문으로 이어 가는 오류. 4xx(시간 초과 등)는 거르고 연결 실패·설정 오류만 보낸다.
+    const reportError = (error: unknown) => {
+      captureUnexpectedError(error, sentryContext);
+    };
+    // 같은 메시지는 건너뛰되, 살아 있다는 표시(updatedAt)는 1분마다 남겨 recoverStale에 걸리지 않게 한다.
+    const onProgress = async (message: string) => {
+      if (message === lastProgress && Date.now() - lastWriteAt < HEARTBEAT_MS)
+        return;
+      lastProgress = message;
+      lastWriteAt = Date.now();
+      await imageJobService.updateProgress(job, message);
+    };
     try {
+      // 보정한 묘사를 runner의 프롬프트로 넘긴다. 번역을 거치지 않는 모델(Qwen)에도 똑같이 쓰인다.
+      const enhancedPrompt = await enhanceJobPrompt(job, {
+        onProgress,
+        reportError,
+      });
       const result = await runLocalModel(
         {
           kind: job.kind,
           model,
-          prompt: job.prompt,
+          prompt: enhancedPrompt ?? job.prompt,
           ratio: job.ratio as ImageRatio,
           inputs: job.inputs,
         },
@@ -192,25 +210,15 @@ class ImageJobWorker {
           externalId: job.externalId,
           onSubmitted: (externalId) =>
             imageJobService.setExternalId(job, externalId),
-          // 번역 실패처럼 원문으로 이어 가는 오류. 4xx(시간 초과 등)는 거르고 연결 실패·설정 오류만 보낸다.
-          reportError: (error) => {
-            captureUnexpectedError(error, sentryContext);
-          },
-          // 같은 메시지는 건너뛰되, 살아 있다는 표시(updatedAt)는 1분마다 남겨 recoverStale에 걸리지 않게 한다.
-          onProgress: async (message) => {
-            if (
-              message === lastProgress &&
-              Date.now() - lastWriteAt < HEARTBEAT_MS
-            )
-              return;
-            lastProgress = message;
-            lastWriteAt = Date.now();
-            await imageJobService.updateProgress(job, message);
-          },
+          reportError,
+          onProgress,
         },
       );
 
-      const image = await imageJobService.complete(job, result);
+      const image = await imageJobService.complete(job, {
+        ...result,
+        enhancedPrompt: enhancedPrompt ?? undefined,
+      });
       console.log(`[image-job] #${job.id} 완료 (시도 ${job.attempts}회)`);
       discordService.sendLog(
         `대기열 이미지 ${job.kind === "EDIT" ? "편집" : "생성"} 성공 #${job.id}: ${process.env.NEXT_PUBLIC_BASE_URL}${image.imageUrl}`,

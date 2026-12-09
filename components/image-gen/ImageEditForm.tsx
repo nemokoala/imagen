@@ -22,6 +22,7 @@ import {
 } from "@/components/image-gen/MaskCanvas";
 import { useGetPromptTranslationQuery } from "@/queries/admin/llmSettings";
 import { MAX_REFERENCE_IMAGES } from "@/constants/model.constants";
+import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
 import { toast } from "sonner";
 
 interface ImageEditFormProps {
@@ -32,6 +33,9 @@ interface ImageEditFormProps {
   isOffline?: boolean;
   creditCost?: number;
   onSubmit: (form: FormData) => Promise<void>;
+  /** 프롬프트 보정. 생성 탭과 같은 값이라 생성 페이지가 들고 내려준다. */
+  enhancePrompt: boolean;
+  onEnhancePromptChange: (checked: boolean) => void;
   /**
    * 원본 이미지의 가로/세로 비율. 편집 결과는 원본 비율을 따르므로 결과 캔버스 틀을
    * 미리 원본 모양으로 그리는 데 쓴다. 원본이 없어지면(폼이 사라지면) null.
@@ -54,6 +58,8 @@ export function ImageEditForm({
   isOffline = false,
   creditCost,
   onSubmit,
+  enhancePrompt,
+  onEnhancePromptChange,
   onSourceAspectChange,
 }: ImageEditFormProps) {
   const [source, setSource] = useState<File | null>(null);
@@ -168,6 +174,7 @@ export function ImageEditForm({
       form.append("mask", mask);
     }
     form.append("prompt", prompt.trim());
+    form.append("enhancePrompt", String(enhancePrompt));
     await onSubmit(form);
   };
 
@@ -380,6 +387,13 @@ export function ImageEditForm({
               영어로 적으면 더 잘 따라요.
             </p>
           )}
+          <PromptEnhanceCheckbox
+            id="edit-enhance-prompt"
+            checked={enhancePrompt}
+            onCheckedChange={onEnhancePromptChange}
+            disabled={isPending}
+            description="AI가 바꿀 부분을 더 구체적으로 적어 편집해요. 보강한 지시문은 이미지 페이지에 공개돼요."
+          />
         </section>
       </div>
 

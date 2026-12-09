@@ -99,6 +99,7 @@ model GeneratedImage {
   user             User     @relation(fields: [userId], references: [id])
   prompt           String   @db.Text
   translatedPrompt String?  @db.Text // 번역된 프롬프트 (번역이 된 경우에만 저장)
+  enhancedPrompt   String?  @db.Text // 프롬프트 보정 결과(생성은 묘사, 편집은 지시문). 상세 페이지 본문으로 보여 준다.
   imageUrl         String
   model            String
   size             String   @default("1024x1024")
@@ -144,6 +145,10 @@ model ImageJob {
   inputs         Json?
   model          String
   prompt         String          @db.Text
+  // 사용자가 프롬프트 보정을 켰는지. 실행할 때 LLM으로 보강해 쓴다(생성은 묘사, 편집은 지시문).
+  enhancePrompt  Boolean         @default(false)
+  // 보정 결과. 재시도·재시작 때 다시 보정하지 않고 이 값을 쓴다. 보정하지 않았거나 실패하면 null.
+  enhancedPrompt String?         @db.Text
   ratio          String
   categorySlugs  Json?
   creditCost     Int // 접수할 때 선차감한 금액. 실패·취소·만료 시 이 금액을 돌려준다.

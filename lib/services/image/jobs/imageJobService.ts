@@ -99,6 +99,8 @@ export interface ImageRunResult {
   buffer: Buffer;
   size: string;
   translatedPrompt?: string;
+  /** 프롬프트 보정으로 생성에 쓴 묘사(jobPromptEnhancer). 워커·클라우드 실행이 결과에 붙여 넘긴다. */
+  enhancedPrompt?: string;
   /** 결과 비율이 요청과 다를 때(편집은 원본 비율을 따른다) */
   ratio?: ImageRatio;
   /** 갤러리에 저장할 모델 이름이 작업 모델과 다를 때 */
@@ -140,6 +142,8 @@ function toDto(job: JobWithImage, position: number | null): ImageJobDto {
     kind: job.kind,
     model: job.model,
     prompt: job.prompt,
+    enhancePrompt: job.enhancePrompt,
+    enhancedPrompt: job.enhancedPrompt,
     ratio: job.ratio as ImageRatio,
     status: job.status,
     creditCost: job.creditCost,
@@ -222,6 +226,8 @@ interface CreateJobParams {
   ratio: ImageRatio;
   categorySlugs?: string[];
   inputs?: EditJobInputs;
+  /** 프롬프트 보정 여부. 생성은 묘사로, 편집은 지시문으로 보정한다. */
+  enhancePrompt?: boolean;
 }
 
 /**
@@ -264,6 +270,7 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
     ratio,
     categorySlugs = [],
     inputs,
+    enhancePrompt = false,
   } = params;
 
   const [userActive, totalActive] = await Promise.all([
@@ -315,6 +322,7 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
         kind,
         model,
         prompt,
+        enhancePrompt,
         ratio,
         categorySlugs: categorySlugs.length ? categorySlugs : undefined,
         inputs: inputs ? toJsonInputs(inputs) : undefined,
@@ -406,6 +414,7 @@ export const imageJobService = {
     prompt: string;
     ratio: ImageRatio;
     categorySlugs: unknown;
+    enhancePrompt?: boolean;
   }): Promise<ImageJobDto> {
     const job = await createJob({
       ...input,
@@ -425,6 +434,7 @@ export const imageJobService = {
     prompt: string;
     ratio: ImageRatio;
     categorySlugs: unknown;
+    enhancePrompt?: boolean;
   }): Promise<{ job: ImageJob; dto: ImageJobDto }> {
     const job = await createJob({
       ...input,
@@ -443,6 +453,7 @@ export const imageJobService = {
     model: LocalModel;
     prompt: string;
     uploads: EditUploads;
+    enhancePrompt?: boolean;
   }): Promise<ImageJobDto> {
     const inputs = await saveEditInputs(input.uploads);
     try {
@@ -454,6 +465,7 @@ export const imageJobService = {
         // 편집 결과 비율은 원본을 따른다. 실제 비율은 완료할 때 결과 이미지로 정한다.
         ratio: ImageRatio.RATIO_1_1,
         inputs,
+        enhancePrompt: input.enhancePrompt,
       });
       return await toNewJobDto(job);
     } catch (error) {
@@ -641,6 +653,17 @@ export const imageJobService = {
     });
   },
 
+  /** 보정한 묘사를 남겨 재시도·재시작 때 다시 보정하지 않게 한다. 주인이 아니면(펜싱) 남기지 않는다. */
+  async setEnhancedPrompt(
+    job: ImageJob,
+    enhancedPrompt: string,
+  ): Promise<void> {
+    await prisma.imageJob.updateMany({
+      where: ownedBy(job),
+      data: { enhancedPrompt },
+    });
+  },
+
   /** 이미지 저장과 작업 완료를 한 트랜잭션으로 묶어, 완료된 작업에 이미지가 없거나 이미지가 두 번 생기지 않게 한다. */
   async complete(job: ImageJob, result: ImageRunResult) {
     const imageUrl = await imageGenerationService.saveImageBufferToFileSystem(
@@ -663,6 +686,7 @@ export const imageJobService = {
           userId: job.userId,
           prompt: job.prompt,
           translatedPrompt: result.translatedPrompt,
+          enhancedPrompt: result.enhancedPrompt,
           imageUrl,
           model: result.model ?? job.model,
           size: result.size,

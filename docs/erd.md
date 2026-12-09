@@ -70,6 +70,7 @@
 | `userId` | `Int` | Yes | - | FK to `User.id` |
 | `prompt` | `String @db.Text` | Yes | - | 원본 프롬프트 |
 | `translatedPrompt` | `String @db.Text` | No | - | 번역 프롬프트 |
+| `enhancedPrompt` | `String @db.Text` | No | - | 프롬프트 보정 결과(생성은 묘사, 편집은 지시문). 상세 페이지 본문 |
 | `imageUrl` | `String` | Yes | - | 생성 이미지 URL |
 | `model` | `String` | Yes | - | 사용 모델 |
 | `size` | `String` | Yes | `"1024x1024"` | 이미지 크기 |

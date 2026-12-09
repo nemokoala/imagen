@@ -1,6 +1,7 @@
 import { prisma } from "../prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { TranslateAndClassifyResult } from "./ollamaService";
+import { parseEnhancedPrompt } from "./prompt/promptEnhancement";
 import {
   DEFAULT_GEMINI_MODEL,
   REMOVAL_FALLBACK_RULE,
@@ -19,7 +20,14 @@ export function resetGeminiRequestCount() {
   geminiRequestCount = 0;
 }
 
-async function callGemini(model: string, prompt: string): Promise<string> {
+// 출력 토큰 한도. 이 한도에서 끊기면 JSON이 닫히지 않아 파싱에 실패한다.
+const DEFAULT_MAX_OUTPUT_TOKENS = 512;
+
+async function callGemini(
+  model: string,
+  prompt: string,
+  maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS,
+): Promise<string> {
   if (geminiRequestCount >= GEMINI_REQUEST_LIMIT) {
     throw new ApiError(
       `Gemini API 요청 한도(${GEMINI_REQUEST_LIMIT}회)에 도달했습니다.`,
@@ -48,7 +56,7 @@ async function callGemini(model: string, prompt: string): Promise<string> {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.7,
-            maxOutputTokens: 512,
+            maxOutputTokens,
             responseMimeType: "application/json",
           },
         }),
@@ -150,6 +158,18 @@ Input: ${userPrompt}`;
       console.error("Failed to parse Gemini edit instruction response");
       return userPrompt;
     }
+  },
+
+  /**
+   * 보정 지시문(promptEnhancement의 build*)을 보내 보정 결과를 받는다. 쓸 수 없는 응답이면 null이다.
+   * 한글 묘사는 글자당 토큰이 많아 다른 호출보다 출력 한도를 넉넉히 둔다.
+   */
+  async enhance(
+    instruction: string,
+    model: string = DEFAULT_GEMINI_MODEL,
+  ): Promise<string | null> {
+    const responseText = await callGemini(model, instruction, 1024);
+    return parseEnhancedPrompt(responseText);
   },
 
   async translateAndClassify(

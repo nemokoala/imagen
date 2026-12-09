@@ -4,6 +4,7 @@ import {
   DEFAULT_OLLAMA_MODEL,
   REMOVAL_FALLBACK_RULE,
 } from "@/constants/llm.constants";
+import { parseEnhancedPrompt } from "./prompt/promptEnhancement";
 
 export interface TranslateAndClassifyResult {
   prompt: string;
@@ -164,6 +165,60 @@ ${userPrompt}
         console.error("Failed to parse AI edit instruction:", parseError);
         return userPrompt;
       }
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408);
+      }
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(
+        "AI 배포 서버 연결 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
+    }
+  },
+
+  /**
+   * 보정 지시문(promptEnhancement의 build*)을 보내 보정 결과를 받습니다. 쓸 수 없는 응답이면 null을 돌려줍니다.
+   * `format: "json"`으로 JSON만 내게 해 파싱 실패(= 원문으로 생성)를 줄입니다.
+   */
+  async enhance(
+    instruction: string,
+    model = DEFAULT_OLLAMA_MODEL,
+  ): Promise<string | null> {
+    // 먼저 헬스 체크 실행 (서버 다운 시 빠른 실패를 위함)
+    await this.healthCheck();
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+    try {
+      const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: instruction,
+          stream: false,
+          format: "json",
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new ApiError(
+          "프롬프트 보정 요청에 실패했습니다.",
+          response.status,
+        );
+      }
+
+      const data = await response.json();
+      return typeof data.response === "string"
+        ? parseEnhancedPrompt(data.response)
+        : null;
     } catch (error) {
       clearTimeout(timeoutId);
       if (error instanceof Error && error.name === "AbortError") {

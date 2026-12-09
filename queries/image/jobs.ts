@@ -70,6 +70,7 @@ export const useEnqueueImageJobMutation = () => {
       model: string;
       ratio: ImageRatio;
       categories: string[];
+      enhancePrompt: boolean;
     }): Promise<ImageJob> => {
       const response = (await FetchUtil.post(
         "/api/generate-image",

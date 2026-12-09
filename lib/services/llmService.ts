@@ -2,6 +2,10 @@ import { prisma } from "../prisma";
 import { ollamaService, TranslateAndClassifyResult } from "./ollamaService";
 import { geminiLlmService } from "./geminiLlmService";
 import {
+  buildEditEnhanceInstruction,
+  buildEnhanceInstruction,
+} from "./prompt/promptEnhancement";
+import {
   DEFAULT_GEMINI_MODEL,
   DEFAULT_LLM_PROVIDER,
   DEFAULT_OLLAMA_MODEL,
@@ -15,6 +19,17 @@ interface LlmConfig {
   ollamaModel: string;
   translateEnabled: boolean;
   categoryEnabled: boolean;
+}
+
+/** 보정 지시문을 설정한 provider로 보낸다. 쓸 수 없는 응답이면 null이다. */
+async function runEnhance(instruction: string): Promise<string | null> {
+  const config = await getConfig();
+
+  if (config.provider === "gemini") {
+    return geminiLlmService.enhance(instruction, config.geminiModel);
+  }
+
+  return ollamaService.enhance(instruction, config.ollamaModel);
 }
 
 async function getConfig(): Promise<LlmConfig> {
@@ -71,6 +86,25 @@ export const llmService = {
       config.ollamaModel,
       masked,
     );
+  },
+
+  /**
+   * 프롬프트를 더 구체적인 묘사로 보정한다. 쓸 수 없는 응답이면 null이다.
+   * 사용자가 생성·편집 폼에서 고르는 기능이라 관리자 번역·카테고리 스위치와 상관없이 동작한다.
+   */
+  async enhancePrompt(userPrompt: string): Promise<string | null> {
+    return runEnhance(buildEnhanceInstruction(userPrompt));
+  },
+
+  /**
+   * 편집 지시문을 더 구체적인 지시문으로 보정한다. 결과는 translateEditInstruction을 거쳐 편집 모델로 간다.
+   * masked: 사용자가 칠한 영역에만 적용하는 편집인지.
+   */
+  async enhanceEditInstruction(
+    userPrompt: string,
+    masked: boolean,
+  ): Promise<string | null> {
+    return runEnhance(buildEditEnhanceInstruction(userPrompt, masked));
   },
 
   async translateAndClassify(

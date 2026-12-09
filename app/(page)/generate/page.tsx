@@ -33,6 +33,7 @@ import {
   RecommendPromptRef,
 } from "@/components/image-gen/RecommendPrompt";
 import { CategorySelect } from "@/components/image-gen/CategorySelect";
+import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
 import { Model } from "@/types/model.interfaces";
 import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob } from "@/types/imageJob.interfaces";
@@ -65,6 +66,7 @@ import {
 } from "@/queries/image/jobs";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
 import { TRACKED_JOB_STORAGE_KEY } from "@/constants/image.constants";
+import { PROMPT_ENHANCE_STORAGE_KEY } from "@/constants/prompt.constants";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -89,6 +91,22 @@ export default function ImageGenPage() {
   // 편집 탭에서 고른 원본의 가로/세로 비. 편집 결과도 이 모양이라 결과 전 틀에 쓴다.
   const [editSourceAspect, setEditSourceAspect] = useState<number | null>(null);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  // 프롬프트 보정. 생성·편집 탭이 같은 값을 쓴다. 기본은 켜짐이고 사용자가 바꾼 값을 기억한다.
+  // 서버 렌더와 맞추려고 저장값은 마운트 뒤에 읽는다.
+  const [enhancePrompt, setEnhancePrompt] = useState(true);
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(PROMPT_ENHANCE_STORAGE_KEY);
+      if (stored !== null) setEnhancePrompt(stored === "true");
+    } catch {}
+  }, []);
+  // 사용자가 바꿀 때만 저장한다. 따라가던 작업을 되살릴 때 맞춘 값은 기억할 선택이 아니다.
+  const handleEnhancePromptChange = (checked: boolean) => {
+    setEnhancePrompt(checked);
+    try {
+      localStorage.setItem(PROMPT_ENHANCE_STORAGE_KEY, String(checked));
+    } catch {}
+  };
 
   const queryClient = useQueryClient();
   const { setScrollPos } = useScrollStore();
@@ -247,6 +265,7 @@ export default function ImageGenPage() {
     const mode = job.kind === "EDIT" ? "edit" : "generate";
     setActiveTab(mode);
     setResultMode(mode);
+    setEnhancePrompt(job.enhancePrompt);
     if (job.kind === "GENERATE") {
       setPrompt(job.prompt);
       setRatio(job.ratio);
@@ -373,7 +392,13 @@ export default function ImageGenPage() {
     }
 
     await enqueueAndTrack("generate", () =>
-      enqueueImageJob({ prompt, model, ratio, categories: categoriesToUse }),
+      enqueueImageJob({
+        prompt,
+        model,
+        ratio,
+        categories: categoriesToUse,
+        enhancePrompt,
+      }),
     );
   };
 
@@ -509,6 +534,13 @@ export default function ImageGenPage() {
                     className="min-h-[120px] resize-none bg-background"
                     disabled={isPending}
                   />
+                  <PromptEnhanceCheckbox
+                    id="generate-enhance-prompt"
+                    checked={enhancePrompt}
+                    onCheckedChange={handleEnhancePromptChange}
+                    disabled={isPending}
+                    description="AI가 프롬프트를 자세한 묘사로 보강해 생성해요. 보강한 묘사는 이미지 페이지에 공개돼요."
+                  />
                   <RecommendPrompt
                     ref={recommendPromptRef}
                     setPrompt={handleClickRecommendPrompt}
@@ -607,6 +639,8 @@ export default function ImageGenPage() {
                 }
                 creditCost={creditSettings?.qwenImage21}
                 onSubmit={handleImageEdit}
+                enhancePrompt={enhancePrompt}
+                onEnhancePromptChange={handleEnhancePromptChange}
                 onSourceAspectChange={setEditSourceAspect}
               />
             </TabsContent>

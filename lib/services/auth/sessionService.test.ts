@@ -20,6 +20,13 @@ describe("sessionService.hasSessionCookie", () => {
     ).toBe(false);
   });
 
+  // 로그인했던 브라우저라는 쿠키는 로그아웃한 뒤에도 남는다. 로그인 상태로 보면 로그아웃한 사람이 로그인 화면에 못 간다.
+  it("로그인했던 브라우저 쿠키만 있으면 false다", () => {
+    expect(
+      sessionService.hasSessionCookie(cookieStore({ trustedBrowser: "t" })),
+    ).toBe(false);
+  });
+
   it("액세스 토큰만 있으면 true다", () => {
     expect(
       sessionService.hasSessionCookie(cookieStore({ accessToken: "a" })),

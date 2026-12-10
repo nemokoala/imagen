@@ -5567,6 +5567,7 @@ export namespace Prisma {
     id: number | null
     userId: number | null
     failedAt: Date | null
+    trusted: boolean | null
     ipAddress: string | null
     userAgent: string | null
     createdAt: Date | null
@@ -5577,6 +5578,7 @@ export namespace Prisma {
     id: number | null
     userId: number | null
     failedAt: Date | null
+    trusted: boolean | null
     ipAddress: string | null
     userAgent: string | null
     createdAt: Date | null
@@ -5587,6 +5589,7 @@ export namespace Prisma {
     id: number
     userId: number
     failedAt: number
+    trusted: number
     ipAddress: number
     userAgent: number
     createdAt: number
@@ -5609,6 +5612,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     failedAt?: true
+    trusted?: true
     ipAddress?: true
     userAgent?: true
     createdAt?: true
@@ -5619,6 +5623,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     failedAt?: true
+    trusted?: true
     ipAddress?: true
     userAgent?: true
     createdAt?: true
@@ -5629,6 +5634,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     failedAt?: true
+    trusted?: true
     ipAddress?: true
     userAgent?: true
     createdAt?: true
@@ -5726,6 +5732,7 @@ export namespace Prisma {
     id: number
     userId: number
     failedAt: Date
+    trusted: boolean
     ipAddress: string | null
     userAgent: string | null
     createdAt: Date
@@ -5755,6 +5762,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     failedAt?: boolean
+    trusted?: boolean
     ipAddress?: boolean
     userAgent?: boolean
     createdAt?: boolean
@@ -5768,13 +5776,14 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     failedAt?: boolean
+    trusted?: boolean
     ipAddress?: boolean
     userAgent?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type LoginAttemptOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "failedAt" | "ipAddress" | "userAgent" | "createdAt" | "updatedAt", ExtArgs["result"]["loginAttempt"]>
+  export type LoginAttemptOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "failedAt" | "trusted" | "ipAddress" | "userAgent" | "createdAt" | "updatedAt", ExtArgs["result"]["loginAttempt"]>
   export type LoginAttemptInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -5788,6 +5797,7 @@ export namespace Prisma {
       id: number
       userId: number
       failedAt: Date
+      trusted: boolean
       ipAddress: string | null
       userAgent: string | null
       createdAt: Date
@@ -6165,6 +6175,7 @@ export namespace Prisma {
     readonly id: FieldRef<"LoginAttempt", 'Int'>
     readonly userId: FieldRef<"LoginAttempt", 'Int'>
     readonly failedAt: FieldRef<"LoginAttempt", 'DateTime'>
+    readonly trusted: FieldRef<"LoginAttempt", 'Boolean'>
     readonly ipAddress: FieldRef<"LoginAttempt", 'String'>
     readonly userAgent: FieldRef<"LoginAttempt", 'String'>
     readonly createdAt: FieldRef<"LoginAttempt", 'DateTime'>
@@ -17000,6 +17011,7 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     failedAt: 'failedAt',
+    trusted: 'trusted',
     ipAddress: 'ipAddress',
     userAgent: 'userAgent',
     createdAt: 'createdAt',
@@ -17654,6 +17666,7 @@ export namespace Prisma {
     id?: IntFilter<"LoginAttempt"> | number
     userId?: IntFilter<"LoginAttempt"> | number
     failedAt?: DateTimeFilter<"LoginAttempt"> | Date | string
+    trusted?: BoolFilter<"LoginAttempt"> | boolean
     ipAddress?: StringNullableFilter<"LoginAttempt"> | string | null
     userAgent?: StringNullableFilter<"LoginAttempt"> | string | null
     createdAt?: DateTimeFilter<"LoginAttempt"> | Date | string
@@ -17665,6 +17678,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     failedAt?: SortOrder
+    trusted?: SortOrder
     ipAddress?: SortOrderInput | SortOrder
     userAgent?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -17680,6 +17694,7 @@ export namespace Prisma {
     NOT?: LoginAttemptWhereInput | LoginAttemptWhereInput[]
     userId?: IntFilter<"LoginAttempt"> | number
     failedAt?: DateTimeFilter<"LoginAttempt"> | Date | string
+    trusted?: BoolFilter<"LoginAttempt"> | boolean
     ipAddress?: StringNullableFilter<"LoginAttempt"> | string | null
     userAgent?: StringNullableFilter<"LoginAttempt"> | string | null
     createdAt?: DateTimeFilter<"LoginAttempt"> | Date | string
@@ -17691,6 +17706,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     failedAt?: SortOrder
+    trusted?: SortOrder
     ipAddress?: SortOrderInput | SortOrder
     userAgent?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -17709,6 +17725,7 @@ export namespace Prisma {
     id?: IntWithAggregatesFilter<"LoginAttempt"> | number
     userId?: IntWithAggregatesFilter<"LoginAttempt"> | number
     failedAt?: DateTimeWithAggregatesFilter<"LoginAttempt"> | Date | string
+    trusted?: BoolWithAggregatesFilter<"LoginAttempt"> | boolean
     ipAddress?: StringNullableWithAggregatesFilter<"LoginAttempt"> | string | null
     userAgent?: StringNullableWithAggregatesFilter<"LoginAttempt"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"LoginAttempt"> | Date | string
@@ -18816,6 +18833,7 @@ export namespace Prisma {
 
   export type LoginAttemptCreateInput = {
     failedAt?: Date | string
+    trusted?: boolean
     ipAddress?: string | null
     userAgent?: string | null
     createdAt?: Date | string
@@ -18827,6 +18845,7 @@ export namespace Prisma {
     id?: number
     userId: number
     failedAt?: Date | string
+    trusted?: boolean
     ipAddress?: string | null
     userAgent?: string | null
     createdAt?: Date | string
@@ -18835,6 +18854,7 @@ export namespace Prisma {
 
   export type LoginAttemptUpdateInput = {
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18846,6 +18866,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     userId?: IntFieldUpdateOperationsInput | number
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18856,6 +18877,7 @@ export namespace Prisma {
     id?: number
     userId: number
     failedAt?: Date | string
+    trusted?: boolean
     ipAddress?: string | null
     userAgent?: string | null
     createdAt?: Date | string
@@ -18864,6 +18886,7 @@ export namespace Prisma {
 
   export type LoginAttemptUpdateManyMutationInput = {
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18874,6 +18897,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     userId?: IntFieldUpdateOperationsInput | number
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20196,6 +20220,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     failedAt?: SortOrder
+    trusted?: SortOrder
     ipAddress?: SortOrder
     userAgent?: SortOrder
     createdAt?: SortOrder
@@ -20211,6 +20236,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     failedAt?: SortOrder
+    trusted?: SortOrder
     ipAddress?: SortOrder
     userAgent?: SortOrder
     createdAt?: SortOrder
@@ -20221,6 +20247,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     failedAt?: SortOrder
+    trusted?: SortOrder
     ipAddress?: SortOrder
     userAgent?: SortOrder
     createdAt?: SortOrder
@@ -22287,6 +22314,7 @@ export namespace Prisma {
 
   export type LoginAttemptCreateWithoutUserInput = {
     failedAt?: Date | string
+    trusted?: boolean
     ipAddress?: string | null
     userAgent?: string | null
     createdAt?: Date | string
@@ -22296,6 +22324,7 @@ export namespace Prisma {
   export type LoginAttemptUncheckedCreateWithoutUserInput = {
     id?: number
     failedAt?: Date | string
+    trusted?: boolean
     ipAddress?: string | null
     userAgent?: string | null
     createdAt?: Date | string
@@ -22626,6 +22655,7 @@ export namespace Prisma {
     id?: IntFilter<"LoginAttempt"> | number
     userId?: IntFilter<"LoginAttempt"> | number
     failedAt?: DateTimeFilter<"LoginAttempt"> | Date | string
+    trusted?: BoolFilter<"LoginAttempt"> | boolean
     ipAddress?: StringNullableFilter<"LoginAttempt"> | string | null
     userAgent?: StringNullableFilter<"LoginAttempt"> | string | null
     createdAt?: DateTimeFilter<"LoginAttempt"> | Date | string
@@ -25056,6 +25086,7 @@ export namespace Prisma {
   export type LoginAttemptCreateManyUserInput = {
     id?: number
     failedAt?: Date | string
+    trusted?: boolean
     ipAddress?: string | null
     userAgent?: string | null
     createdAt?: Date | string
@@ -25162,6 +25193,7 @@ export namespace Prisma {
 
   export type LoginAttemptUpdateWithoutUserInput = {
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25171,6 +25203,7 @@ export namespace Prisma {
   export type LoginAttemptUncheckedUpdateWithoutUserInput = {
     id?: IntFieldUpdateOperationsInput | number
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25180,6 +25213,7 @@ export namespace Prisma {
   export type LoginAttemptUncheckedUpdateManyWithoutUserInput = {
     id?: IntFieldUpdateOperationsInput | number
     failedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    trusted?: BoolFieldUpdateOperationsInput | boolean
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

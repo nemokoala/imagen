@@ -1,6 +1,7 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
 import { readJsonBody } from "@/lib/http/requestBody";
+import { clientIpFrom } from "@/lib/http/clientIp";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { discordService } from "@/lib/services/logs/logService";
 
@@ -14,7 +15,11 @@ export async function POST(req: NextRequest) {
   try {
     const data: CreateUserData = await readJsonBody(req);
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || req.nextUrl.origin;
-    const result = await authService.register(data, baseUrl);
+    const result = await authService.register(
+      data,
+      baseUrl,
+      clientIpFrom(req.headers),
+    );
 
     // 일반 채널에는 사용자 번호만 보낸다. 이메일·닉네임은 번호로 DB에서 찾는다.
     discordService.sendLog(`register success: user #${result.user.id}`);

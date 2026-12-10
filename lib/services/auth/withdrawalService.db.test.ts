@@ -20,6 +20,7 @@ import {
   resetImageJobState,
 } from "@/test/db/factories";
 import { DB_TEST_UPLOAD_PATH } from "@/test/db/uploadPath";
+import { browsers } from "@/test/fakeBrowser";
 import { attendanceService } from "@/lib/services/attendance/attendanceService";
 import { creditSettingsService } from "@/lib/services/admin/creditSettingsService";
 import { commentService } from "@/lib/services/image/commentService";
@@ -35,14 +36,11 @@ import {
   withdrawalService,
 } from "./withdrawalService";
 
-// 카카오 재로그인은 세션 쿠키를 굽는다. 요청 밖이라 next/headers를 가짜 쿠키 저장소로 바꾼다.
-vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => ({
-    get: () => undefined,
-    set: () => {},
-    delete: () => {},
-  })),
-}));
+// 로그인이 구운 쿠키가 같은 브라우저의 다음 요청에 실리게, next/headers를 가짜 브라우저로 바꾼다.
+vi.mock("next/headers", async () => {
+  const { browsers } = await import("@/test/fakeBrowser");
+  return { cookies: () => browsers.cookies() };
+});
 
 // 접수 때 헬스체크가 실제 AI 서버에 닿지 않게 한다.
 vi.mock("@/lib/services/image/jobs/localHealth", () => ({
@@ -100,15 +98,15 @@ const activeJobCount = (userId: number) =>
     },
   });
 
+type CookieStore = Parameters<typeof authService.getUserIdFromCookie>[0];
+
 /** 액세스 토큰 쿠키만 있는 쿠키 저장소. getUserIdFromCookie는 get만 쓴다. */
 const cookieStoreWith = (userId: number) => {
   const token = jwt.sign(
     { userId, type: "access" },
     process.env.JWT_SECRET as string,
   );
-  return { get: () => ({ value: token }) } as unknown as Parameters<
-    typeof authService.getUserIdFromCookie
-  >[0];
+  return { get: () => ({ value: token }) } as unknown as CookieStore;
 };
 
 const rejectionCode = (result: PromiseSettledResult<unknown>) =>
@@ -118,6 +116,7 @@ const rejectionCode = (result: PromiseSettledResult<unknown>) =>
 
 beforeEach(async () => {
   await resetImageJobState();
+  browsers.open();
 });
 
 describe("회원 탈퇴 — 계정 정보", () => {
@@ -152,8 +151,11 @@ describe("회원 탈퇴 — 계정 정보", () => {
     await prisma.emailVerificationToken.create({
       data: { userId: user.id, tokenHash: randomUUID(), expiresAt: future },
     });
-    await prisma.loginAttempt.create({
-      data: { userId: user.id, ipAddress: "127.0.0.1" },
+    await prisma.loginAttempt.createMany({
+      data: [
+        { userId: user.id, ipAddress: "127.0.0.1" },
+        { userId: user.id, ipAddress: "127.0.0.1", trusted: true },
+      ],
     });
     await prisma.notification.create({
       data: {
@@ -325,10 +327,11 @@ describe("회원 탈퇴 — 본인 확인과 거절", () => {
     expect(after.email).toBe(user.email);
   });
 
-  // 같은 비밀번호를 맞히는 시도라 로그인과 따로 세면 탈퇴 창으로 계정 잠금을 우회할 수 있다.
-  test("탈퇴 확인에서 틀린 비밀번호도 로그인 실패와 합쳐 세어 잠근다", async () => {
+  // 같은 비밀번호를 맞히는 시도라, 로그인했던 브라우저의 로그인과 따로 세면 탈퇴 창으로 그 칸의 예산이 는다.
+  test("탈퇴 확인 실패는 로그인했던 브라우저의 로그인 실패와 한 칸에서 세어 함께 잠기고, 처음 보는 브라우저의 로그인은 막지 않는다", async () => {
     const user = await createLocalUser();
     const origin = { ip: null, userAgent: "vitest" };
+    await authService.login(user.email, PASSWORD, origin);
     for (let i = 0; i < 3; i += 1) {
       await expect(
         withdrawalService.withdraw(user.id, { password: "wrong-password" }),
@@ -347,6 +350,37 @@ describe("회원 탈퇴 — 본인 확인과 거절", () => {
       withdrawalService.withdraw(user.id, { password: PASSWORD }),
     ).rejects.toMatchObject({ statusCode: 429, code: "TOO_MANY_ATTEMPTS" });
     expect((await userOf(user.id)).deletedAt).toBeNull();
+
+    browsers.open();
+    await expect(
+      authService.login(user.email, PASSWORD, origin),
+    ).resolves.toMatchObject({ id: user.id });
+  });
+
+  // 요구: 이메일만 아는 사람이 로그인 창에서 남긴 실패가 로그인한 사용자의 탈퇴를 막지 않는다.
+  test("처음 보는 브라우저의 로그인 실패로 잠겨도 로그인한 사용자는 맞는 비밀번호로 탈퇴할 수 있다", async () => {
+    const user = await createLocalUser();
+    const origin = { ip: null, userAgent: "vitest" };
+    const home = browsers.open();
+    await authService.login(user.email, PASSWORD, origin);
+
+    browsers.open();
+    for (let i = 0; i < 5; i += 1) {
+      await expect(
+        authService.login(user.email, "wrong-password", origin),
+      ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+    }
+    await expect(
+      authService.login(user.email, PASSWORD, origin),
+    ).rejects.toMatchObject({ statusCode: 429, code: "TOO_MANY_ATTEMPTS" });
+
+    // 탈퇴 라우트처럼 로그인 쿠키로 사용자를 확인한 뒤 탈퇴한다.
+    browsers.use(home);
+    const userId = await authService.getUserIdFromCookie(
+      (await browsers.cookies()) as unknown as CookieStore,
+    );
+    await withdrawalService.withdraw(userId, { password: PASSWORD });
+    expect((await userOf(user.id)).deletedAt).not.toBeNull();
   });
 
   test("관리자는 탈퇴할 수 없다", async () => {

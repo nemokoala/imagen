@@ -138,13 +138,14 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 
 - 생성·편집 폼의 **프롬프트 보정** 체크박스(`PromptEnhanceCheckbox`, 두 탭이 같은 값을 쓴다. 기본 켜짐, `PROMPT_ENHANCE_STORAGE_KEY`로 마지막 선택 기억)가 접수 요청에 보정 여부를 싣는다. 생성은 JSON `enhancePrompt: true`, 편집은 폼 필드 `enhancePrompt=true`일 때만 켠다. 값을 보내지 않는 요청은 예전처럼 보정하지 않는다. 무료다.
 - 실행할 때 `jobPromptEnhancer`가 관리자 LLM 설정의 provider·모델로 보정한다. 로컬은 워커가, 클라우드는 `cloudJobRunner.run`이 생성 직전에 부른다. 관리자 **프롬프트 번역**과는 별개다. 번역은 SDXL용 영어 키워드 변환이라 로컬 모델에서 끄면 품질이 떨어지고, 보정 결과를 받아 그대로 번역한다.
-  - 생성(`llmService.enhancePrompt`): 입력과 같은 언어의 자세한 묘사로 바꾼다.
-  - 편집(`llmService.enhanceEditInstruction`): 결과도 지시문이다. LLM은 원본 이미지를 볼 수 없으므로 요청한 변경만 구체적으로 적고, 이미지 내용을 추측하거나 다른 변경을 더하지 않는다. 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. 마스크 여부를 넘긴다. 보정한 지시문은 그 뒤 `translateEditInstruction`을 거친다.
+  - 결과는 입력 언어와 상관없이 **영어**로 받는다. 이미지 모델은 영어를 가장 잘 따르고, 번역을 거치지 않는 모델(Qwen 생성, 클라우드 모델)에도 그대로 가기 때문이다. 상세 페이지에는 원래 프롬프트가 제목으로, 영어 보정 결과가 본문으로 실려 두 언어가 함께 보인다.
+  - 생성(`llmService.enhancePrompt`): 자세한 영어 묘사로 바꾼다.
+  - 편집(`llmService.enhanceEditInstruction`): 결과도 영어 지시문이다. LLM은 원본 이미지를 볼 수 없으므로 요청한 변경만 구체적으로 적고, 이미지 내용을 추측하거나 다른 변경을 더하지 않는다. 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. 마스크 여부를 넘긴다. 보정한 지시문은 그 뒤 `translateEditInstruction`을 거친다.
   - 편집 보정 결과가 원문의 `<imageN>` 자리 표시를 그대로 갖지 않으면(`keepsImageSlots`) 버리고 원문을 쓴다. 접수할 때 원문의 번호만 참고 이미지 수와 맞춰 보았기 때문이다.
 - 보정 결과가 runner에 넘기는 프롬프트가 된다(Qwen 생성은 번역 없이 그대로 받는다). 결과는 `ImageJob.enhancedPrompt`에 바로 남기고, 완성하면 `GeneratedImage.enhancedPrompt`로 옮긴다. 원래 프롬프트(`prompt`)는 제목으로 그대로 둔다.
 - 대기열로 되돌아간 작업은 남겨 둔 결과를 다시 쓴다. ComfyUI에 이미 제출한 작업(`externalId`)은 결과가 없어도 새로 보정하지 않는다. 다시 부르면 다른 결과가 나와 실제 이미지와 어긋난다.
 - 보정은 부가 기능이라 실패해도 원문으로 생성·편집한다. LLM 오류, 쓸 수 없는 응답(`parseEnhancedPrompt`가 null), 공백만 다른 결과, `PROMPT_ENHANCE_MAX_LENGTH`(1000자)를 넘는 프롬프트가 그렇다. 작업을 실패시키거나 환불하지 않는다. 오류는 번역 실패처럼 `captureUnexpectedError`로 보낸다(4xx는 거른다).
-- 이미지 상세 페이지는 `enhancedPrompt`를 접지 않은 본문("AI가 보강한 프롬프트")으로 보이고, 메타 설명·구조화 데이터에도 쓴다. 검색 엔진이 읽을 설명이 이것뿐이라 `<details>` 안에 넣지 않는다. 갤러리 검색도 이 칸을 본다.
+- 이미지 상세 페이지는 `enhancedPrompt`를 접지 않은 본문("AI가 보강한 프롬프트", `lang="en"`)으로 보이고, 메타 설명·구조화 데이터에도 쓴다. 검색 엔진이 읽을 설명이 이것뿐이라 `<details>` 안에 넣지 않는다. 갤러리 검색도 이 칸을 본다.
 - 클라우드 작업은 보정 시간(Gemini 30초, Ollama 61초까지)이 `CLOUD_TIMEOUT_MS`에 더해진다. 합쳐도 `STALE_RUNNING_MS`(15분)보다 충분히 짧게 둔다.
 - 선정성 필터는 접수할 때 원문만 본다. 보정 결과는 따로 검사하지 않고 생성·편집에 쓰이고 공개된다.
 - Gemini 호출은 번역·카테고리 대체 추천과 같은 프로세스 안 요청 한도(`GEMINI_REQUEST_LIMIT` 100회, 재시작 때 0으로 돌아감)를 함께 쓴다. 보정이 기본 켜짐이라 생성·편집마다 1회씩 쓴다.

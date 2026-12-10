@@ -6,14 +6,16 @@ import {
 /**
  * 생성 프롬프트 보정 지시문. Gemini·Ollama가 같은 지시문을 쓴다.
  *
- * 결과는 생성에 쓰이고 이미지 상세 페이지 본문으로 공개되므로 입력과 같은 언어의 자연스러운 묘사로 받는다.
- * 로컬 모델용 SDXL 키워드 변환은 이 묘사를 받아 번역 단계(llmService.translateText)가 따로 한다.
+ * 결과는 입력 언어와 상관없이 영어 묘사로 받는다. 이미지 모델은 영어를 가장 잘 따르고, 번역을 거치지 않는
+ * 모델(Qwen 생성, 클라우드 모델)에도 그대로 가기 때문이다. 상세 페이지에는 원래 프롬프트가 제목으로,
+ * 이 묘사가 본문으로 실려 두 언어가 함께 보인다. 로컬 모델용 SDXL 키워드 변환은 이 묘사를 받아
+ * 번역 단계(llmService.translateText)가 따로 한다.
  */
 export function buildEnhanceInstruction(userPrompt: string): string {
   return `You improve prompts for an AI image generator.
 Rewrite the user's prompt below into ONE richer, more specific image description.
 Rules:
-- Write in the same language as the user's prompt. If it is Korean, answer in natural Korean.
+- Always write in English. If the user's prompt is in another language, translate its meaning faithfully.
 - Keep the user's subject, intent and every detail they gave. Never drop or contradict them.
 - Add concrete visual details only where they help: appearance, setting or background, composition or camera angle, lighting, color palette, mood, and an art style if the user did not choose one.
 - Write one flowing description, not a keyword list or hashtags. At most ${PROMPT_ENHANCE_TARGET_LENGTH} characters.
@@ -32,7 +34,8 @@ ${userPrompt}`;
  * LLM은 원본 이미지를 볼 수 없으므로 요청한 변경만 구체적으로 만들고, 이미지 내용을 추측하거나
  * 다른 변경을 더하지 않게 한다. 대체할 것을 말하지 않은 제거 요청에 새 내용을 지어내면 엉뚱한
  * 결과가 나오므로 제거로 둔다(영어 변환 단계의 REMOVAL_FALLBACK_RULE이 그 뒤를 맡는다).
- * 결과는 편집 지시문 변환(llmService.translateEditInstruction)을 거쳐 편집 모델로 간다.
+ * 생성과 같은 이유로 결과는 영어로 받는다. 그 뒤 편집 지시문 변환(llmService.translateEditInstruction)을
+ * 거쳐 편집 모델로 간다.
  */
 export function buildEditEnhanceInstruction(
   userPrompt: string,
@@ -46,7 +49,7 @@ ${
     : "The instruction applies to the whole image."
 }
 Rules:
-- Write in the same language as the user's instruction. If it is Korean, answer in natural Korean.
+- Always write in English. If the user's instruction is in another language, translate its meaning faithfully.
 - Keep it an instruction for the requested change. Keep every detail the user gave and whatever they want preserved.
 - Make only the requested change more specific, such as its color, material, shape, lighting or style, so it blends naturally with the rest of the image. Do not add other changes.
 - Do not guess or describe what is in the image beyond what the user said.

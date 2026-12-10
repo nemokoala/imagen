@@ -351,7 +351,11 @@ export function ImageDetail({
                       <Sparkles className="h-4 w-4" />
                       AI가 보강한 프롬프트
                     </h2>
-                    <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-subtitle">
+                    {/* 보정 결과는 영어로 받는다. 한국어 페이지 안의 영어 문단임을 검색 엔진·스크린 리더에 알린다. */}
+                    <p
+                      lang="en"
+                      className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-subtitle"
+                    >
                       {imageData.enhancedPrompt}
                     </p>
                   </section>

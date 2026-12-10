@@ -539,7 +539,7 @@ export default function ImageGenPage() {
                     checked={enhancePrompt}
                     onCheckedChange={handleEnhancePromptChange}
                     disabled={isPending}
-                    description="AI가 프롬프트를 자세한 묘사로 보강해 생성해요. 보강한 묘사는 이미지 페이지에 공개돼요."
+                    description="AI가 프롬프트를 자세한 영어 묘사로 보강해 생성해요. 보강한 묘사는 이미지 페이지에 공개돼요."
                   />
                   <RecommendPrompt
                     ref={recommendPromptRef}

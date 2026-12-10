@@ -392,7 +392,7 @@ export function ImageEditForm({
             checked={enhancePrompt}
             onCheckedChange={onEnhancePromptChange}
             disabled={isPending}
-            description="AI가 바꿀 부분을 더 구체적으로 적어 편집해요. 보강한 지시문은 이미지 페이지에 공개돼요."
+            description="AI가 바꿀 부분을 영어로 더 구체적으로 적어 편집해요. 보강한 지시문은 이미지 페이지에 공개돼요."
           />
         </section>
       </div>

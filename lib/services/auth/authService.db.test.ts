@@ -5,6 +5,11 @@ import { ApiError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
 import { mailService } from "@/lib/services/mail/mailService";
 import { createJobRow, createUser } from "@/test/db/factories";
+import { browsers } from "@/test/fakeBrowser";
+import {
+  REFRESH_TOKEN_COOKIE,
+  TRUSTED_BROWSER_COOKIE,
+} from "@/constants/auth.constants";
 import { authService } from "./authService";
 import { refreshTokenService } from "./refreshTokenService";
 
@@ -13,14 +18,11 @@ vi.mock("@/lib/services/mail/mailService", () => ({
   mailService: { sendVerificationEmail: vi.fn(async () => {}) },
 }));
 
-// 로그인은 세션 쿠키를 굽는다. 요청 밖이라 next/headers를 가짜 쿠키 저장소로 바꾼다.
-vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => ({
-    get: () => undefined,
-    set: () => {},
-    delete: () => {},
-  })),
-}));
+// 로그인·갱신이 구운 쿠키가 같은 브라우저의 다음 요청에 실리게, next/headers를 가짜 브라우저로 바꾼다.
+vi.mock("next/headers", async () => {
+  const { browsers } = await import("@/test/fakeBrowser");
+  return { cookies: () => browsers.cookies() };
+});
 
 const BASE_URL = "http://127.0.0.1:1";
 const PASSWORD = "register-pass-1234";
@@ -38,12 +40,13 @@ function signupFields() {
 }
 
 /** 라우트는 요청 본문 JSON을 그대로 넘긴다. 타입 선언에 없는 필드도 실행 중에는 들어온다. */
-function register(body: unknown) {
-  return authService.register(body as RegisterBody, BASE_URL);
+function register(body: unknown, ip: string | null = null) {
+  return authService.register(body as RegisterBody, BASE_URL, ip);
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  browsers.open();
 });
 
 describe("authService.register — 본문에 넣은 다른 필드", () => {
@@ -272,6 +275,100 @@ describe("authService.login — IP 제한", () => {
   });
 });
 
+// 요구: 이메일만 아는 사람이 남긴 실패가, 이 계정으로 로그인했던 브라우저의 로그인을 막지 않는다.
+describe("authService.login — 계정 잠금과 로그인했던 브라우저", () => {
+  const WRONG = "wrong-password";
+
+  /** 지금 브라우저에서 5번 틀려 이 브라우저의 로그인을 잠근다. */
+  async function lockFromThisBrowser(email: string) {
+    for (let i = 0; i < 5; i += 1) {
+      await expect(login(email, WRONG, null)).rejects.toMatchObject(
+        INVALID_CREDENTIALS,
+      );
+    }
+    await expect(login(email, LOGIN_PASSWORD, null)).rejects.toMatchObject(
+      TOO_MANY,
+    );
+  }
+
+  test("처음 보는 브라우저에서 5번 틀려 잠겨도, 전에 로그인했던 브라우저에서는 로그아웃한 뒤에도 맞는 비밀번호로 로그인된다", async () => {
+    const user = await createLocalUser();
+    const home = browsers.open();
+    await login(user.email, LOGIN_PASSWORD, null);
+    await authService.logout();
+
+    browsers.open();
+    await lockFromThisBrowser(user.email);
+
+    browsers.use(home);
+    await expect(
+      login(user.email, LOGIN_PASSWORD, null),
+    ).resolves.toMatchObject({ id: user.id });
+  });
+
+  test("로그인했던 브라우저에서 맞혀도 처음 보는 브라우저의 잠금은 풀리지 않는다", async () => {
+    const user = await createLocalUser();
+    const home = browsers.open();
+    await login(user.email, LOGIN_PASSWORD, null);
+
+    const stranger = browsers.open();
+    await lockFromThisBrowser(user.email);
+
+    browsers.use(home);
+    await expect(
+      login(user.email, LOGIN_PASSWORD, null),
+    ).resolves.toMatchObject({ id: user.id });
+
+    browsers.use(stranger);
+    await expect(login(user.email, LOGIN_PASSWORD, null)).rejects.toMatchObject(
+      TOO_MANY,
+    );
+  });
+
+  test("로그아웃하면 로그인 쿠키만 지우고 로그인했던 브라우저라는 쿠키는 남긴다", async () => {
+    const user = await createLocalUser();
+    const home = browsers.open();
+    await login(user.email, LOGIN_PASSWORD, null);
+
+    await authService.logout();
+
+    expect([...home.jar.keys()]).toEqual([TRUSTED_BROWSER_COOKIE]);
+  });
+
+  // 신뢰 쿠키가 생기기 전에 로그인해 리프레시 토큰 쿠키만 가진 세션이다(배포 시점에 로그인해 있던 사용자).
+  test.each([
+    ["갱신 API", (token: string) => authService.refreshAccessToken(token)],
+    [
+      "이미지 API의 서버 쪽 갱신",
+      async () =>
+        authService.tryGetUserFromCookieOrRefresh(
+          (await browsers.cookies()) as unknown as Parameters<
+            typeof authService.tryGetUserFromCookieOrRefresh
+          >[0],
+        ),
+    ],
+  ] as const)(
+    "토큰을 갱신한 브라우저는 로그아웃한 뒤에도 로그인했던 브라우저로 센다(%s)",
+    async (_, refresh) => {
+      const user = await createLocalUser();
+      const home = browsers.open();
+      const { token } = await refreshTokenService.issue(user.id);
+      (await browsers.cookies()).set(REFRESH_TOKEN_COOKIE, token);
+
+      await refresh(token);
+      await authService.logout();
+
+      browsers.open();
+      await lockFromThisBrowser(user.email);
+
+      browsers.use(home);
+      await expect(
+        login(user.email, LOGIN_PASSWORD, null),
+      ).resolves.toMatchObject({ id: user.id });
+    },
+  );
+});
+
 describe("authService.resendVerificationEmail — 발송 제한", () => {
   const resend = (email: string, ip: string | null = null) =>
     authService.resendVerificationEmail(email, BASE_URL, ip);
@@ -310,5 +407,74 @@ describe("authService.resendVerificationEmail — 발송 제한", () => {
     const user = await createLocalUser({ emailVerified: false });
     await expect(resend(user.email, ip)).rejects.toMatchObject(TOO_MANY);
     expect(mailService.sendVerificationEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("authService.register — IP 제한", () => {
+  const DUPLICATE_EMAIL = { statusCode: 409 };
+
+  /** 이미 가입된 이메일로 가입을 시도한다. 409로 가입 여부를 묻는 요청이다. */
+  async function probeTaken(email: string, ip: string | null, times: number) {
+    for (let i = 0; i < times; i += 1) {
+      await expect(
+        register({ ...signupFields(), email }, ip),
+      ).rejects.toMatchObject(DUPLICATE_EMAIL);
+    }
+  }
+
+  test("한 IP에서 1시간에 10번 가입하면 11번째는 429이고 계정도 메일도 만들지 않는다", async () => {
+    const ip = freshIp();
+    for (let i = 0; i < 10; i += 1) {
+      await expect(register(signupFields(), ip)).resolves.toBeDefined();
+    }
+
+    const blocked = signupFields();
+    await expect(register(blocked, ip)).rejects.toMatchObject(TOO_MANY);
+
+    expect(await prisma.user.count({ where: { email: blocked.email } })).toBe(
+      0,
+    );
+    expect(mailService.sendVerificationEmail).toHaveBeenCalledTimes(10);
+  });
+
+  test("이미 가입된 이메일로 시도한 409도 같은 한도에 센다", async () => {
+    const taken = await createLocalUser();
+    const ip = freshIp();
+    await probeTaken(taken.email, ip, 10);
+
+    const blocked = signupFields();
+    await expect(register(blocked, ip)).rejects.toMatchObject(TOO_MANY);
+    expect(await prisma.user.count({ where: { email: blocked.email } })).toBe(
+      0,
+    );
+    expect(mailService.sendVerificationEmail).not.toHaveBeenCalled();
+  });
+
+  test("형식이 틀린 본문(400)은 세지 않는다", async () => {
+    const ip = freshIp();
+    for (let i = 0; i < 10; i += 1) {
+      await expect(register(null, ip)).rejects.toMatchObject({
+        statusCode: 400,
+      });
+    }
+
+    await expect(register(signupFields(), ip)).resolves.toBeDefined();
+  });
+
+  // 프록시가 IP를 넘기지 않으면 모든 요청이 같은 주소로 보인다. 그 주소로 세면 한 사람이 전체 가입을 막는다.
+  test("IP를 모르면 IP 제한을 건너뛴다", async () => {
+    const taken = await createLocalUser();
+    await probeTaken(taken.email, null, 11);
+
+    await expect(register(signupFields(), null)).resolves.toBeDefined();
+  });
+
+  test("다른 IP의 가입은 막히지 않는다", async () => {
+    const taken = await createLocalUser();
+    const ip = freshIp();
+    await probeTaken(taken.email, ip, 10);
+    await expect(register(signupFields(), ip)).rejects.toMatchObject(TOO_MANY);
+
+    await expect(register(signupFields(), freshIp())).resolves.toBeDefined();
   });
 });

@@ -12,6 +12,7 @@ import {
   type VerificationDispatchResult,
 } from "@/lib/services/auth/emailVerificationService";
 import { refreshTokenService } from "@/lib/services/auth/refreshTokenService";
+import { trustedBrowser } from "@/lib/services/auth/trustedBrowser";
 import {
   passwordAttemptService,
   type AttemptOrigin,
@@ -26,6 +27,7 @@ import {
   ACCESS_TOKEN_COOKIE,
   ACCESS_TOKEN_TTL_SECONDS,
   AUTH_ATTEMPT_LIMITS,
+  AUTH_COOKIE_OPTIONS,
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_TTL_SECONDS,
 } from "@/constants/auth.constants";
@@ -52,12 +54,6 @@ function toPublicUser(user: User): PublicUser {
 
 type CookieStore = Awaited<ReturnType<typeof cookies>>;
 
-const TOKEN_COOKIE_OPTIONS = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
-};
-
 // type을 넣어 두어야 다른 용도로 서명한 JWT가 액세스 토큰으로 통과하지 않는다.
 function signAccessToken(userId: number): string {
   return jwt.sign(
@@ -69,7 +65,7 @@ function signAccessToken(userId: number): string {
 
 function setAccessTokenCookie(cookieStore: CookieStore, userId: number) {
   cookieStore.set(ACCESS_TOKEN_COOKIE, signAccessToken(userId), {
-    ...TOKEN_COOKIE_OPTIONS,
+    ...AUTH_COOKIE_OPTIONS,
     maxAge: ACCESS_TOKEN_TTL_SECONDS,
   });
 }
@@ -161,9 +157,18 @@ export const authService = {
   async register(
     data: CreateUserData,
     baseUrl: string,
+    ip: string | null,
   ): Promise<RegisterResult> {
     // 데이터 검증
     await this.validateRegisterData(data);
+
+    // 중복 확인(409로 가입 여부가 드러난다)·bcrypt·메일 발송보다 먼저 센다. 성공이 곧 메일 발송이라 되돌리지 않는다.
+    if (ip) {
+      consumeOrThrow(
+        [{ rule: AUTH_ATTEMPT_LIMITS.registerPerIp, key: `register-ip:${ip}` }],
+        (wait) => `가입 요청이 너무 많습니다. ${wait} 뒤에 다시 시도해주세요.`,
+      );
+    }
 
     // 기존 사용자 확인
     await this.checkExistingUser(data.email, data.nickname);
@@ -238,6 +243,7 @@ export const authService = {
       { id: user.id, password: user.password },
       password,
       origin,
+      trustedBrowser.proofFrom(await cookies()),
     );
 
     if (!isPasswordValid) {
@@ -258,16 +264,20 @@ export const authService = {
     return user;
   },
 
-  /** 로그인 세션을 만들고 두 토큰을 쿠키에 넣는다. 리프레시 토큰 만료 시각을 돌려준다. */
+  /**
+   * 로그인 세션을 만들고 두 토큰을 쿠키에 넣는다. 리프레시 토큰 만료 시각을 돌려준다.
+   * 이 브라우저가 이 계정을 기억하게 해, 로그아웃한 뒤에도 이 브라우저의 비밀번호 실패는 신뢰 칸에 센다.
+   */
   async issueSession(userId: number): Promise<Date> {
     const { token, expiresAt } = await refreshTokenService.issue(userId);
 
     const cookieStore = await cookies();
     setAccessTokenCookie(cookieStore, userId);
     cookieStore.set(REFRESH_TOKEN_COOKIE, token, {
-      ...TOKEN_COOKIE_OPTIONS,
+      ...AUTH_COOKIE_OPTIONS,
       maxAge: REFRESH_TOKEN_TTL_SECONDS,
     });
+    trustedBrowser.remember(cookieStore, userId);
 
     return expiresAt;
   },
@@ -327,6 +337,7 @@ export const authService = {
   /**
    * 리프레시 토큰이 DB에 살아 있으면 액세스 토큰만 새로 발급한다.
    * 리프레시 토큰은 바꾸지 않으므로(회전 없음) 동시에 여러 번 불려도 결과가 같다.
+   * 이 브라우저도 기억한다. 신뢰 쿠키가 생기기 전에 로그인한 세션이 다음 갱신 때 쿠키를 받는다.
    */
   async refreshAccessToken(refreshToken: string): Promise<{ userId: number }> {
     // 행이 있으면 사용자도 있다(onDelete: Cascade).
@@ -339,7 +350,9 @@ export const authService = {
       );
     }
 
-    setAccessTokenCookie(await cookies(), userId);
+    const cookieStore = await cookies();
+    setAccessTokenCookie(cookieStore, userId);
+    trustedBrowser.remember(cookieStore, userId);
     return { userId };
   },
 
@@ -444,6 +457,7 @@ export const authService = {
     const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
     if (refreshToken) await refreshTokenService.revoke(refreshToken);
 
+    // 신뢰 브라우저 쿠키는 지우지 않는다. 로그아웃한 뒤의 로그인이 바로 그 쿠키가 필요한 때다.
     cookieStore.delete(ACCESS_TOKEN_COOKIE);
     cookieStore.delete(REFRESH_TOKEN_COOKIE);
   },

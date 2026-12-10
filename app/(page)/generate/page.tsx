@@ -214,7 +214,7 @@ export default function ImageGenPage() {
   const { mutateAsync: enqueueEditJob, isPending: isEnqueuingEdit } =
     useEnqueueEditJobMutation();
   const { data: imageJobs } = useImageJobsQuery();
-  const offerPushPrompt = usePushPermissionPrompt();
+  const { offerForJob: offerPushPrompt } = usePushPermissionPrompt();
   const [trackedJobId, setTrackedJobId] = useState<number | null>(null);
   const trackedJob = imageJobs?.find((job) => job.id === trackedJobId);
   const hasImageJobs = (imageJobs?.length ?? 0) > 0;

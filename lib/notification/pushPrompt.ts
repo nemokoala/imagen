@@ -1,30 +1,39 @@
 import { PUSH_PROMPT_COOLDOWN_MS } from "@/constants/notification.constants";
 
+/**
+ * 웹 푸시를 켤지 묻는 계기.
+ * - localGeneration: 로컬 모델 생성·편집 접수. 오래 걸려 화면을 떠나기 쉽다.
+ * - cloudGeneration: 클라우드 모델 접수. 몇 초면 끝나 묻지 않는다.
+ * - comment: 최상위 댓글 작성. 그 댓글에 답글이 달리면 작성자에게 알림이 간다.
+ */
+export type PushPromptTrigger =
+  "localGeneration" | "cloudGeneration" | "comment";
+
 export interface PushPromptInput {
   /** 브라우저 알림 권한. 웹 푸시를 지원하지 않는 환경이면 null */
   permission: NotificationPermission | null;
   isLoggedIn: boolean;
-  /** 접수한 작업이 로컬 모델인지. 클라우드 모델은 몇 초면 끝나 묻지 않는다. */
-  isLocalModel: boolean;
+  trigger: PushPromptTrigger;
   /** [나중에]를 누른 시각(ms). 누른 적이 없거나 값을 읽지 못하면 null */
   lastDismissedAt: number | null;
   now: number;
 }
 
 /**
- * 생성 요청을 접수한 직후 웹 푸시 사전 안내를 띄워도 되는지 판정한다.
+ * 사용자 행동 직후 웹 푸시 사전 안내를 띄워도 되는지 판정한다.
  * 이미 답한 권한(granted·denied)은 브라우저가 다시 묻지 않으므로 default일 때만 묻는다.
+ * [나중에]의 7일은 계기와 상관없이 함께 센다. 댓글에서 거절했으면 생성 접수에서도 묻지 않는다.
  */
 export function shouldOfferPushPrompt({
   permission,
   isLoggedIn,
-  isLocalModel,
+  trigger,
   lastDismissedAt,
   now,
 }: PushPromptInput): boolean {
   if (permission !== "default") return false;
   if (!isLoggedIn) return false;
-  if (!isLocalModel) return false;
+  if (trigger === "cloudGeneration") return false;
   if (lastDismissedAt === null) return true;
 
   const elapsed = now - lastDismissedAt;

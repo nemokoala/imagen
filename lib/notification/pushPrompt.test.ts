@@ -1,21 +1,52 @@
 import { describe, expect, test } from "vitest";
-import { parseDismissedAt, shouldOfferPushPrompt } from "./pushPrompt";
+import {
+  parseDismissedAt,
+  shouldOfferPushPrompt,
+  type PushPromptInput,
+} from "./pushPrompt";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date("2026-12-09T12:00:00+09:00").getTime();
 
 // 모든 조건을 만족해 물어도 되는 기본 입력. 각 테스트는 조건 하나만 바꾼다.
-const base = {
-  permission: "default" as NotificationPermission | null,
+const base: PushPromptInput = {
+  permission: "default",
   isLoggedIn: true,
-  isLocalModel: true,
-  lastDismissedAt: null as number | null,
+  trigger: "localGeneration",
+  lastDismissedAt: null,
   now: NOW,
 };
 
 describe("shouldOfferPushPrompt", () => {
   test("권한을 아직 묻지 않았고, 로그인했고, 로컬 모델이고, 거절 기록이 없으면 묻는다", () => {
     expect(shouldOfferPushPrompt(base)).toBe(true);
+  });
+
+  test("최상위 댓글을 달았을 때도 묻는다", () => {
+    expect(shouldOfferPushPrompt({ ...base, trigger: "comment" })).toBe(true);
+  });
+
+  test("댓글이어도 이미 답한 권한이나 비로그인이면 묻지 않는다", () => {
+    expect(
+      shouldOfferPushPrompt({
+        ...base,
+        trigger: "comment",
+        permission: "granted",
+      }),
+    ).toBe(false);
+    expect(
+      shouldOfferPushPrompt({ ...base, trigger: "comment", isLoggedIn: false }),
+    ).toBe(false);
+  });
+
+  test("댓글에서 [나중에]를 누른 지 7일이 안 됐으면 묻지 않는다", () => {
+    expect(
+      shouldOfferPushPrompt({
+        ...base,
+        trigger: "comment",
+        lastDismissedAt: NOW - DAY,
+      }),
+    ).toBe(false);
   });
 
   test("이미 허용했으면 묻지 않는다", () => {
@@ -39,7 +70,9 @@ describe("shouldOfferPushPrompt", () => {
   });
 
   test("클라우드 모델이면 묻지 않는다", () => {
-    expect(shouldOfferPushPrompt({ ...base, isLocalModel: false })).toBe(false);
+    expect(shouldOfferPushPrompt({ ...base, trigger: "cloudGeneration" })).toBe(
+      false,
+    );
   });
 
   test("[나중에]를 누른 지 7일이 안 됐으면 묻지 않는다", () => {

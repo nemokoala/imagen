@@ -63,12 +63,29 @@ function fakeJob(model: Model, waitingForServer: boolean): ImageJob {
   };
 }
 
-async function loginAndOpenGenerate(page: Page, job: ImageJob) {
+async function login(page: Page) {
   const password = "e2e-password-1234";
   const user = await createVerifiedUser(password);
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
   await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  return user;
+}
+
+/** 로그인한 사용자 본인의 이미지를 만든다. 본인 이미지라 댓글을 달아도 알림 행이 생기지 않는다. */
+async function createOwnImage(userId: number) {
+  return e2ePrisma.generatedImage.create({
+    data: {
+      userId,
+      prompt: "e2e 댓글용 이미지",
+      imageUrl: "/api/uploads/images/e2e-missing.png",
+      model: Model.Z_IMAGE,
+    },
+  });
+}
+
+async function loginAndOpenGenerate(page: Page, job: ImageJob) {
+  await login(page);
 
   await page.route("**/api/generate-image", (route) =>
     route.fulfill({
@@ -163,4 +180,45 @@ test("클라우드 모델을 접수하면 묻지 않는다", async ({ page }) =>
   await expect(page.getByText("브라우저 알림을 켜 둘까요?")).toHaveCount(0);
   await expect(page.getByText(PROMPT_TITLE)).toHaveCount(0);
   expect(await permissionRequests(page)).toBe(0);
+});
+
+test("최상위 댓글을 달면 답글 알림을 켤지 묻는다", async ({ page }) => {
+  const user = await login(page);
+  const image = await createOwnImage(user.id);
+  await page.goto(`/image/${image.id}`, { waitUntil: "networkidle" });
+
+  await page.getByLabel("댓글 입력").fill("e2e 댓글");
+  const posted = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/api/images/${image.id}/comments`) &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "등록" }).click();
+  expect((await posted).ok()).toBe(true);
+
+  await expect(page.getByText("답글이 달리면 알려드릴까요?")).toBeVisible();
+  expect(await permissionRequests(page)).toBe(0);
+});
+
+test("답글을 달 때는 묻지 않는다", async ({ page }) => {
+  const user = await login(page);
+  const image = await createOwnImage(user.id);
+  await e2ePrisma.imageComment.create({
+    data: { userId: user.id, imageId: image.id, content: "e2e 부모 댓글" },
+  });
+  await page.goto(`/image/${image.id}`, { waitUntil: "networkidle" });
+
+  await page.getByRole("button", { name: "답글", exact: true }).click();
+  await page.getByPlaceholder("답글을 입력하세요...").fill("e2e 답글");
+  const posted = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/api/images/${image.id}/comments`) &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "작성" }).click();
+  expect((await posted).ok()).toBe(true);
+
+  // 답글이 목록에 그려진 뒤(성공 처리가 끝난 뒤)에 본다.
+  await expect(page.getByText("e2e 답글")).toBeVisible();
+  await expect(page.getByText("답글이 달리면 알려드릴까요?")).toHaveCount(0);
 });

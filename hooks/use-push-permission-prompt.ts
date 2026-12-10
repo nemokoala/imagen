@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
+import { createElement, useCallback } from "react";
 import { toast } from "sonner";
+import { PushPromptToast } from "@/components/notification/PushPromptToast";
 import { useNotification } from "@/providers/NotificationProvider";
 import { useUserStore } from "@/stores/userStore";
 import { isLocalModel } from "@/constants/model.constants";
@@ -66,21 +67,20 @@ export function usePushPermissionPrompt() {
       });
       if (!shouldOffer) return;
 
-      toast(title, {
-        id: PUSH_PROMPT_TOAST_ID,
-        description,
-        duration: PUSH_PROMPT_TOAST_DURATION_MS,
-        action: {
-          label: "알림 받기",
-          onClick: () => {
-            void enablePush();
-          },
-        },
-        cancel: {
-          label: "나중에",
-          onClick: () => writeDismissedAt(Date.now()),
-        },
-      });
+      // 이 파일은 .ts라 JSX 대신 createElement로 그린다.
+      toast.custom(
+        (toastId) =>
+          createElement(PushPromptToast, {
+            toastId,
+            title,
+            description,
+            onEnable: () => {
+              void enablePush();
+            },
+            onLater: () => writeDismissedAt(Date.now()),
+          }),
+        { id: PUSH_PROMPT_TOAST_ID, duration: PUSH_PROMPT_TOAST_DURATION_MS },
+      );
     },
     [checkPermission, isLoggedIn, enablePush],
   );

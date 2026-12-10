@@ -65,6 +65,7 @@ import {
 } from "@/queries/image/jobs";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
 import { TRACKED_JOB_STORAGE_KEY } from "@/constants/image.constants";
+import { usePushPermissionPrompt } from "@/hooks/use-push-permission-prompt";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -213,6 +214,7 @@ export default function ImageGenPage() {
   const { mutateAsync: enqueueEditJob, isPending: isEnqueuingEdit } =
     useEnqueueEditJobMutation();
   const { data: imageJobs } = useImageJobsQuery();
+  const { offerForJob: offerPushPrompt } = usePushPermissionPrompt();
   const [trackedJobId, setTrackedJobId] = useState<number | null>(null);
   const trackedJob = imageJobs?.find((job) => job.id === trackedJobId);
   const hasImageJobs = (imageJobs?.length ?? 0) > 0;
@@ -273,6 +275,9 @@ export default function ImageGenPage() {
       } else {
         trackJob(job.id);
       }
+      // 로컬 모델은 오래 걸려 화면을 떠나기 쉬우니, 접수한 지금 웹 푸시를 켤지 묻는다(조건은 훅이 판정).
+      // 대기열 안내보다 뒤에 띄워 버튼이 있는 토스트가 맨 앞에 오게 한다.
+      offerPushPrompt(job);
     } catch (error: unknown) {
       toast.error(
         (error as Error)?.message || "생성 요청을 접수하지 못했습니다.",

@@ -84,3 +84,45 @@ describe("메일 전송 실패", () => {
     });
   });
 });
+
+// 닉네임은 가입할 때 사용자가 정한 값이고 메일은 서비스 주소로 나간다. HTML 본문에서는 글자로만 보여야 한다.
+describe("인증 메일 HTML 본문", () => {
+  const NICKNAME = `<b>굵게</b> & "큰따옴표" 'quote'`;
+  const URL_WITH_SPECIALS = `https://example.test/verify?token=t&next="x"<y>'z'`;
+
+  const sentMail = async (nickname: string, verificationUrl: string) => {
+    sendMail.mockResolvedValue({});
+    await mailService.sendVerificationEmail({
+      to: RECIPIENT,
+      nickname,
+      verificationUrl,
+    });
+    return sendMail.mock.calls[0][0] as { html: string; text: string };
+  };
+
+  test("닉네임의 & < > \" ' 를 HTML 엔티티로 바꾼다", async () => {
+    const { html } = await sentMail(NICKNAME, "https://example.test/verify");
+
+    expect(html).not.toContain("<b>");
+    expect(html).toContain(
+      "&lt;b&gt;굵게&lt;/b&gt; &amp; &quot;큰따옴표&quot; &#39;quote&#39;님, 안녕하세요.",
+    );
+  });
+
+  test("인증 주소도 href와 본문 표시 두 곳 모두 이스케이프한다", async () => {
+    const { html } = await sentMail("닉네임", URL_WITH_SPECIALS);
+    const escaped =
+      "https://example.test/verify?token=t&amp;next=&quot;x&quot;&lt;y&gt;&#39;z&#39;";
+
+    expect(html).not.toContain(URL_WITH_SPECIALS);
+    expect(html).toContain(`href="${escaped}"`);
+    expect(html.split(escaped)).toHaveLength(3);
+  });
+
+  test("텍스트 본문은 닉네임과 주소를 그대로 둔다", async () => {
+    const { text } = await sentMail(NICKNAME, URL_WITH_SPECIALS);
+
+    expect(text).toContain(`${NICKNAME}님, 안녕하세요.`);
+    expect(text).toContain(URL_WITH_SPECIALS);
+  });
+});

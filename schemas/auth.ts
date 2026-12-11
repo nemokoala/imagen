@@ -1,11 +1,21 @@
 import z from "zod";
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_MIN_LENGTH,
+} from "@/constants/user.constants";
 
 export const registerSchema = z
   .object({
     nickname: z
       .string()
-      .min(2, "닉네임은 2자 이상이어야 합니다.")
-      .max(50, "닉네임은 50자 이하여야 합니다."),
+      .min(
+        NICKNAME_MIN_LENGTH,
+        `닉네임은 ${NICKNAME_MIN_LENGTH}자 이상이어야 합니다.`,
+      )
+      .max(
+        NICKNAME_MAX_LENGTH,
+        `닉네임은 ${NICKNAME_MAX_LENGTH}자 이하여야 합니다.`,
+      ),
     email: z
       .string()
       .email("유효한 이메일 주소를 입력해주세요.")

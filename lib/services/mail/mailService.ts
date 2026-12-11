@@ -74,10 +74,24 @@ function toRedactedMailError(error: unknown): Error {
   return redacted;
 }
 
-function buildVerificationEmailHtml({
-  nickname,
-  verificationUrl,
-}: VerificationEmailInput) {
+const HTML_ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** HTML 본문·속성 값에 넣을 글자를 엔티티로 바꾼다. */
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+}
+
+// 닉네임은 가입한 사람이 정한 값이고 메일은 서비스 발신 주소로 나간다. 태그가 섞여 있어도 글자로만 보이게
+// HTML에 넣는 값은 모두 이스케이프한다. 인증 주소는 href 속성에도 들어가므로 따옴표까지 바꾼다.
+function buildVerificationEmailHtml(input: VerificationEmailInput) {
+  const nickname = escapeHtml(input.nickname);
+  const verificationUrl = escapeHtml(input.verificationUrl);
   return `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111827; padding: 24px;">
       <h1 style="font-size: 24px; margin-bottom: 16px;">ImageGen 이메일 인증</h1>

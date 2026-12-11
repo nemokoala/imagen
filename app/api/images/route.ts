@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { imageService } from "@/lib/services/image/imageService";
 import { errorHandler } from "@/lib/errors/errorHandler";
+import { readPagination } from "@/lib/http/pagination";
 
 import { cookies } from "next/headers";
 import { authService } from "@/lib/services/auth/authService";
@@ -14,8 +15,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const userIdParam = searchParams.get("userId");
     const userId = userIdParam ? parseInt(userIdParam) : undefined;
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const { page, limit } = readPagination(searchParams, { defaultLimit: 20 });
     const categoryParam = searchParams.get("category");
     const search = searchParams.get("search") || undefined;
     const sortBy = searchParams.get("sortBy") || undefined;

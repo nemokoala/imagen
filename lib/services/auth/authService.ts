@@ -31,6 +31,11 @@ import {
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_TTL_SECONDS,
 } from "@/constants/auth.constants";
+import {
+  NICKNAME_LENGTH_MESSAGE,
+  isNicknameLengthValid,
+  nicknameChangeError,
+} from "@/lib/user/nickname";
 
 interface CreateUserData {
   email: string;
@@ -98,6 +103,13 @@ function consumeOrThrow(
   }
 }
 
+/** 가입 폼(schemas/auth.ts)과 같은 길이 규칙. 폼을 거치지 않은 요청도 같은 규칙으로 막는다. */
+function assertNicknameLength(nickname: string) {
+  if (!isNicknameLengthValid(nickname)) {
+    throw new ApiError(NICKNAME_LENGTH_MESSAGE, 400, "INVALID_NICKNAME_LENGTH");
+  }
+}
+
 export const authService = {
   async validateRegisterData(data: CreateUserData): Promise<void> {
     // 요청 본문 JSON이 그대로 들어오므로 타입 선언과 달리 본문이 null이거나 값이 문자열이 아닐 수 있다.
@@ -128,6 +140,8 @@ export const authService = {
     if (password.length < 6) {
       throw new ApiError("비밀번호는 최소 6자 이상이어야 합니다.", 400);
     }
+
+    assertNicknameLength(nickname);
 
     if (isReservedNickname(nickname)) {
       throw new ApiError(
@@ -657,6 +671,25 @@ export const authService = {
     userId: number,
     data: { nickname?: string; profileImageUrl?: string },
   ): Promise<PublicUser> {
+    // 라우트는 폼 값을 그대로 넘기므로 파일 같은 문자열이 아닌 값이 올 수 있다.
+    if (data.nickname !== undefined && typeof data.nickname !== "string") {
+      throw new ApiError("닉네임 형식이 올바르지 않습니다.", 400);
+    }
+
+    // 프로필 수정 화면은 바꾸지 않은 닉네임도 늘 같이 보낸다. 카카오 가입은 길이 검사 없이 닉네임을 저장하므로
+    // 2~50자를 벗어난 기존 계정이 있고, 이들이 사진만 바꿀 때 막히지 않게 길이는 닉네임을 바꿀 때만 본다.
+    // 기존 이미지 삭제에도 이 조회를 쓴다.
+    const currentUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { profileImageUrl: true, nickname: true },
+    });
+    const lengthError = data.nickname
+      ? nicknameChangeError(data.nickname, currentUser?.nickname)
+      : null;
+    if (lengthError) {
+      throw new ApiError(lengthError, 400, "INVALID_NICKNAME_LENGTH");
+    }
+
     if (data.nickname && isReservedNickname(data.nickname)) {
       throw new ApiError(
         "사용할 수 없는 닉네임입니다.",
@@ -684,12 +717,6 @@ export const authService = {
         );
       }
     }
-
-    // 기존 사용자 정보 조회 (프로필 이미지 변경 시 기존 이미지 삭제를 위해)
-    const currentUser = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { profileImageUrl: true },
-    });
 
     if (
       currentUser?.profileImageUrl &&

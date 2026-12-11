@@ -478,3 +478,122 @@ describe("authService.register — IP 제한", () => {
     await expect(register(signupFields(), freshIp())).resolves.toBeDefined();
   });
 });
+
+// 화면(가입 폼)의 규칙과 같은 2~50자를 서버에서도 본다. 문자 종류는 막지 않는다.
+describe("authService.register — 닉네임 길이", () => {
+  const withNickname = (nickname: string) => ({
+    ...signupFields(),
+    nickname,
+  });
+  const unique = () => randomUUID().slice(0, 8);
+
+  test.each([
+    ["1자", () => "가"],
+    ["51자", () => unique() + "x".repeat(43)],
+  ])("%s 닉네임이면 400이고 계정을 만들지 않는다", async (_, nickname) => {
+    const fields = withNickname(nickname());
+
+    const error = await register(fields).catch((e) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ statusCode: 400 });
+    expect(
+      await prisma.user.findUnique({ where: { email: fields.email } }),
+    ).toBeNull();
+    expect(mailService.sendVerificationEmail).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["2자", () => unique().slice(0, 2)],
+    ["50자", () => unique() + "x".repeat(42)],
+    ["한글·이모지", () => `고양이😀${unique()}`],
+  ])("%s 닉네임은 가입된다", async (_, nickname) => {
+    const fields = withNickname(nickname());
+
+    const result = await register(fields);
+
+    expect(result.user.nickname).toBe(fields.nickname);
+  });
+});
+
+// 카카오 가입은 카카오 닉네임을 길이 검사 없이 저장하므로 2~50자를 벗어난 기존 계정이 있다.
+// 프로필 수정 화면은 바꾸지 않은 닉네임도 늘 같이 보내므로, 길이는 닉네임을 바꿀 때만 본다.
+describe("authService.updateUserProfile — 닉네임 길이", () => {
+  const longNickname = () => randomUUID() + "-".repeat(30); // 66자
+
+  async function userWithNickname(nickname: string) {
+    const user = await createUser();
+    return prisma.user.update({ where: { id: user.id }, data: { nickname } });
+  }
+
+  const nicknameOf = async (id: number) =>
+    (
+      await prisma.user.findUniqueOrThrow({
+        where: { id },
+        select: { nickname: true },
+      })
+    ).nickname;
+
+  test("길이 규칙 밖의 기존 닉네임을 그대로 보내고 사진만 바꾸면 성공한다", async () => {
+    const user = await userWithNickname(longNickname());
+
+    const updated = await authService.updateUserProfile(user.id, {
+      nickname: user.nickname,
+      profileImageUrl: `/uploads/profiles/${user.id}/new.webp`,
+    });
+
+    expect(updated.nickname).toBe(user.nickname);
+    expect(updated.profileImageUrl).toBe(
+      `/uploads/profiles/${user.id}/new.webp`,
+    );
+  });
+
+  test("닉네임 없이 사진만 보내도 성공한다", async () => {
+    const user = await userWithNickname(longNickname());
+
+    const updated = await authService.updateUserProfile(user.id, {
+      profileImageUrl: `/uploads/profiles/${user.id}/only.webp`,
+    });
+
+    expect(updated.nickname).toBe(user.nickname);
+  });
+
+  test.each([
+    ["1자", () => "나"],
+    ["51자", () => randomUUID().slice(0, 8) + "y".repeat(43)],
+  ])("%s 닉네임으로 바꾸면 400이고 바꾸지 않는다", async (_, nickname) => {
+    const user = await userWithNickname(longNickname());
+
+    const error = await authService
+      .updateUserProfile(user.id, { nickname: nickname() })
+      .catch((e) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ statusCode: 400 });
+    expect(await nicknameOf(user.id)).toBe(user.nickname);
+  });
+
+  test("문자열이 아닌 닉네임이면 400이다", async () => {
+    const user = await createUser();
+
+    const error = await authService
+      .updateUserProfile(user.id, {
+        nickname: { name: "x" } as unknown as string,
+      })
+      .catch((e) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ statusCode: 400 });
+  });
+
+  test("규칙 안의 닉네임으로 바꾸면 성공한다", async () => {
+    const user = await userWithNickname(longNickname());
+    const nickname = `새닉네임-${randomUUID().slice(0, 8)}`;
+
+    const updated = await authService.updateUserProfile(user.id, {
+      nickname,
+    });
+
+    expect(updated.nickname).toBe(nickname);
+  });
+});

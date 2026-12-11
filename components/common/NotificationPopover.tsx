@@ -46,22 +46,21 @@ export function NotificationPopover() {
       const permission = checkPermission();
       if (permission === "default") {
         try {
-          await requestPermission();
-          // 권한 요청 후 다시 확인
-          const newPermission = checkPermission();
+          const newPermission = await requestPermission();
           if (newPermission === "granted") {
             toast.success("웹 푸시 알림이 활성화되었습니다!");
-          } else {
+          } else if (newPermission === "denied") {
             toast.error("웹 푸시 권한이 거부되었습니다.");
           }
+          // 권한 창을 그냥 닫으면(default) 거부가 아니므로 아무것도 띄우지 않는다.
         } catch {
           toast.error("웹 푸시 권한 요청 중 오류가 발생했습니다.");
         }
         return;
       }
 
+      // 토큰은 로그인 상태에서 Provider가 이미 등록해 두었다.
       if (permission === "granted") {
-        await requestPermission();
         toast.success("이미 웹 푸시 권한이 활성화되었습니다.");
         return;
       }
@@ -70,7 +69,8 @@ export function NotificationPopover() {
         toast.error("웹 푸시 권한을 브라우저 설정에서 활성화해주세요.");
         return;
       }
-      toast.error("웹 푸시 권한을 확인할 수 없습니다.");
+      // 서비스 워커·보안 컨텍스트가 없는 브라우저(http 주소, 홈 화면에 추가하지 않은 iOS Safari 등)
+      toast.error("이 브라우저에서는 웹 푸시를 쓸 수 없어요.");
       return;
     } catch {
       toast.error("웹 푸시 권한 확인 중 오류가 발생했습니다.");
@@ -110,17 +110,17 @@ export function NotificationPopover() {
         <div className="flex items-center justify-between px-4 py-2 border-b">
           <h4 className="font-semibold text-sm">알림</h4>
           <div className="flex items-center gap-1">
-            {notifications.length > 0 && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                title="웹 푸시"
-                onClick={handleRequestPermission}
-              >
-                <BellPlus className="h-3.5 w-3.5" />
-              </Button>
-            )}
+            {/* 페이지가 뜰 때 권한을 묻지 않으므로, 알림이 없는 새 사용자도 직접 켤 수 있게 늘 보인다. */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              title="웹 푸시"
+              aria-label="웹 푸시 알림 켜기"
+              onClick={handleRequestPermission}
+            >
+              <BellPlus className="h-3.5 w-3.5" />
+            </Button>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"

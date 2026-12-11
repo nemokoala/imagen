@@ -11,11 +11,13 @@ import { useRouter } from "next/navigation";
 import { getToken, onMessage } from "firebase/messaging";
 import { messaging } from "@/lib/firebase";
 import { FetchUtil } from "@/lib/Fetch.util";
+import { useUserStore } from "@/stores/userStore";
 
 interface NotificationContextType {
   fcmToken: string | null;
   permission: NotificationPermission;
-  requestPermission: () => Promise<void>;
+  /** 브라우저 권한 창을 띄운다. 클릭 핸들러 안에서 다른 await보다 먼저 불러야 Safari·Firefox가 무시하지 않는다. */
+  requestPermission: () => Promise<NotificationPermission | null>;
   checkPermission: () => NotificationPermission | null;
   notificationContent: { title: string; body: string } | null;
 }
@@ -30,6 +32,9 @@ export const NotificationProvider = ({
   children: React.ReactNode;
 }) => {
   const router = useRouter();
+  // 토큰을 서버(/api/fcm)에 저장하려면 로그인돼 있어야 한다. 비로그인으로 부르면 401만 남는다.
+  const userId = useUserStore((state) => state.user?.id ?? null);
+  const isAuthLoading = useUserStore((state) => state.isLoading);
   const [fcmToken, setFcmToken] = useState<string | null>(null);
   const [permission, setPermission] =
     useState<NotificationPermission>("default");
@@ -38,8 +43,10 @@ export const NotificationProvider = ({
     body: string;
   } | null>(null);
 
+  // messaging은 서비스 워커·Notification·보안 컨텍스트를 모두 갖춘 브라우저에서만 만들어진다(lib/firebase.ts).
+  // 권한은 있어도 토큰을 받을 수 없는 환경(http 주소 등)에서는 물어도 소용이 없어 미지원으로 본다.
   const checkPermission = useCallback((): NotificationPermission | null => {
-    if (typeof window === "undefined" || !("Notification" in window)) {
+    if (!messaging) {
       console.log("This browser does not support desktop notification");
       return null;
     }
@@ -122,28 +129,23 @@ export const NotificationProvider = ({
     }
   }, [getServiceWorkerRegistration]);
 
+  // 토큰 등록은 아래 effect가 permission이 granted로 바뀌는 것을 보고 한다.
+  // 여기서도 부르면 effect와 겹쳐 /api/fcm을 두 번 보낸다.
   const requestPermission = useCallback(async () => {
-    try {
-      if (typeof window === "undefined" || !("Notification" in window)) {
-        console.log("This browser does not support desktop notification");
-        return;
-      }
-
-      console.log("requestPermission");
-
-      const permissionStatus = await Notification.requestPermission();
-      console.log("permissionStatus", permissionStatus);
-      setPermission(permissionStatus);
-
-      if (permissionStatus === "granted") {
-        await getFCMToken();
-      } else {
-        console.log("Notification permission denied");
-      }
-    } catch (error) {
-      console.log("An error occurred while retrieving token. ", error);
+    if (!messaging) {
+      console.log("This browser does not support web push");
+      return null;
     }
-  }, [getFCMToken]);
+
+    try {
+      const permissionStatus = await Notification.requestPermission();
+      setPermission(permissionStatus);
+      return permissionStatus;
+    } catch (error) {
+      console.log("Notification permission request failed. ", error);
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     // Service Worker 업데이트 확인 (페이지 로드 시)
@@ -162,22 +164,21 @@ export const NotificationProvider = ({
     }
   }, []);
 
+  // 페이지가 뜰 때는 현재 권한을 읽기만 하고 묻지 않는다.
+  // 사용자 제스처 없는 요청은 Safari·Firefox가 무시하고, Chrome은 거부가 쌓이면 조용한 UI로 숨긴다.
+  // 첫 화면에서 "차단"을 누르면 다시 물을 수도 없다. 권한은 생성 페이지의 사전 안내나 알림 팝오버에서 클릭으로 묻는다.
   useEffect(() => {
-    // Initial permission state check
-    if (typeof window !== "undefined" && "Notification" in window) {
-      const currentPermission = Notification.permission;
-      setPermission(currentPermission);
-
-      // 권한이 이미 granted인 경우 토큰을 가져옴
-      if (currentPermission === "granted") {
-        console.log("Permission already granted, getting FCM token...");
-        getFCMToken();
-      } else if (currentPermission === "default") {
-        // 권한이 아직 요청되지 않은 경우에만 요청
-        requestPermission();
-      }
+    if (messaging) {
+      setPermission(Notification.permission);
     }
-  }, [getFCMToken, requestPermission]);
+  }, []);
+
+  // 권한이 있고 로그인이 확인되면 토큰을 받아 서버에 저장한다.
+  // 마운트 뒤에 로그인하거나 계정을 바꿔도 userId가 바뀌어 다시 등록된다.
+  useEffect(() => {
+    if (permission !== "granted" || !userId || isAuthLoading) return;
+    void getFCMToken();
+  }, [permission, userId, isAuthLoading, getFCMToken]);
 
   useEffect(() => {
     // fcmToken이 생성된 후에만 포그라운드 메시지 리스너 등록

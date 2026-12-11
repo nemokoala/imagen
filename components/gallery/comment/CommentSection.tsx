@@ -12,6 +12,7 @@ import {
   useDeleteCommentMutation,
 } from "@/queries/image/mutations";
 import { useModal } from "@/providers/ModalProvider";
+import { usePushPermissionPrompt } from "@/hooks/use-push-permission-prompt";
 
 interface CommentSectionProps {
   imageId: number;
@@ -28,6 +29,7 @@ export function CommentSection({ imageId }: CommentSectionProps) {
   const createCommentMutation = useCreateCommentMutation(imageId);
   const updateCommentMutation = useUpdateCommentMutation(imageId);
   const deleteCommentMutation = useDeleteCommentMutation(imageId);
+  const { offerForComment: offerPushPrompt } = usePushPermissionPrompt();
 
   const loading =
     createCommentMutation.isPending ||
@@ -49,6 +51,9 @@ export function CommentSection({ imageId }: CommentSectionProps) {
       if (response.success) {
         setCommentContent("");
         toast.success(response.message);
+        // 답글이 달리면 알림이 가므로, 지금 웹 푸시를 켤지 묻는다(조건은 훅이 판정).
+        // 성공 토스트보다 뒤에 띄워 버튼이 있는 토스트가 맨 앞에 오게 한다.
+        offerPushPrompt();
       }
     } catch (error: unknown) {
       const message =

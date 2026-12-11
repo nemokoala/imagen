@@ -6,11 +6,10 @@ import {
   isImageJobHistoryFilter,
 } from "@/lib/services/image/jobs/imageJobService";
 import { errorHandler } from "@/lib/errors/errorHandler";
+import { readPagination } from "@/lib/http/pagination";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const MAX_LIMIT = 50;
 
 // 프로필 생성 요청 탭: 내 요청 전체(최신순)와 상태별 요약
 export async function GET(req: NextRequest) {
@@ -19,14 +18,7 @@ export async function GET(req: NextRequest) {
     const userId = await authService.getUserIdFromCookie(cookieStore);
 
     const params = req.nextUrl.searchParams;
-    const page = Math.max(
-      1,
-      Number.parseInt(params.get("page") ?? "1", 10) || 1,
-    );
-    const limit = Math.min(
-      MAX_LIMIT,
-      Math.max(1, Number.parseInt(params.get("limit") ?? "20", 10) || 20),
-    );
+    const { page, limit } = readPagination(params, { defaultLimit: 20 });
     const filterParam = params.get("filter") ?? "all";
     const filter = isImageJobHistoryFilter(filterParam) ? filterParam : "all";
 

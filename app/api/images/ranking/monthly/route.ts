@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { imageService } from "@/lib/services/image/imageService";
 import { errorHandler } from "@/lib/errors/errorHandler";
+import { readPagination } from "@/lib/http/pagination";
 
 import { cookies } from "next/headers";
 import { authService } from "@/lib/services/auth/authService";
@@ -8,7 +9,7 @@ import { authService } from "@/lib/services/auth/authService";
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get("limit") || "10", 10);
+    const { limit } = readPagination(searchParams, { defaultLimit: 10 });
 
     const cookieStore = await cookies();
     const currentUserId =
@@ -24,6 +25,6 @@ export async function GET(request: Request) {
       images,
     });
   } catch (error: unknown) {
-    errorHandler(error);
+    return errorHandler(error);
   }
 }

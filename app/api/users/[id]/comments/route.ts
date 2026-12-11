@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { commentService } from "@/lib/services/image/commentService";
 import { errorHandler } from "@/lib/errors/errorHandler";
+import { readPagination } from "@/lib/http/pagination";
 
 export async function GET(
   req: NextRequest,
@@ -9,8 +10,7 @@ export async function GET(
   try {
     const { id } = await params;
     const searchParams = req.nextUrl.searchParams;
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "10");
+    const { page, limit } = readPagination(searchParams, { defaultLimit: 10 });
 
     const result = await commentService.getCommentsByUserId(
       parseInt(id),

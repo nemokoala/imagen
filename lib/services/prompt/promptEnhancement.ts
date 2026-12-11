@@ -2,6 +2,7 @@ import {
   PROMPT_ENHANCE_MAX_LENGTH,
   PROMPT_ENHANCE_TARGET_LENGTH,
 } from "@/constants/prompt.constants";
+import { KEEP_IMAGE_SLOTS_RULE } from "./imageSlots";
 
 /**
  * 생성 프롬프트 보정 지시문. Gemini·Ollama가 같은 지시문을 쓴다.
@@ -54,7 +55,7 @@ Rules:
 - Make only the requested change more specific, such as its color, material, shape, lighting or style, so it blends naturally with the rest of the image. Do not add other changes.
 - Do not guess or describe what is in the image beyond what the user said.
 - If the user asks to delete, remove or erase something without saying what should replace it, keep it a plain removal. Do not invent a replacement.
-- Keep every <image1>, <image2> or other <imageN> placeholder exactly as written.
+${KEEP_IMAGE_SLOTS_RULE}
 - Do not add text, logos, watermarks, artist names, brands or real people.
 - Do not add sexual, violent or gory content the user did not ask for.
 - At most ${PROMPT_ENHANCE_TARGET_LENGTH} characters. Answer with the instruction only, no explanations.
@@ -105,21 +106,4 @@ export function parseEnhancedPrompt(responseText: string): string | null {
 export function isSamePrompt(a: string, b: string): boolean {
   const normalize = (value: string) => value.trim().replace(/\s+/g, " ");
   return normalize(a) === normalize(b);
-}
-
-const imageSlotsOf = (text: string): string[] =>
-  [...new Set(text.match(/<image\d+>/g) ?? [])].sort();
-
-/**
- * 보정 결과가 원문의 <imageN> 자리 표시를 그대로 가졌는지 본다. 편집 모델은 이 자리 표시로
- * 원본·참고 이미지를 가리키므로, 빠지거나 없던 번호가 생기면 다른 이미지를 고친다.
- * 접수할 때 원문의 번호만 참고 이미지 수와 맞춰 보았으므로 보정 결과는 원문과 같아야 한다.
- */
-export function keepsImageSlots(original: string, enhanced: string): boolean {
-  const before = imageSlotsOf(original);
-  const after = imageSlotsOf(enhanced);
-  return (
-    before.length === after.length &&
-    before.every((slot, index) => slot === after[index])
-  );
 }

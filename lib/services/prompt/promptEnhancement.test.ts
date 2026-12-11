@@ -3,7 +3,6 @@ import { PROMPT_ENHANCE_MAX_LENGTH } from "@/constants/prompt.constants";
 import {
   buildEditEnhanceInstruction,
   isSamePrompt,
-  keepsImageSlots,
   parseEnhancedPrompt,
 } from "./promptEnhancement";
 
@@ -66,35 +65,6 @@ describe("isSamePrompt", () => {
   });
 });
 
-describe("keepsImageSlots", () => {
-  test("자리 표시가 없는 생성 프롬프트는 그대로 통과한다", () => {
-    expect(keepsImageSlots("노을 진 해변", "붉은 노을이 번지는 해변")).toBe(
-      true,
-    );
-  });
-
-  test("같은 자리 표시를 순서·횟수와 상관없이 모두 가지면 통과한다", () => {
-    expect(
-      keepsImageSlots(
-        "<image1>에게 <image2>의 옷을 입혀줘",
-        "<image2>의 재킷을 <image1>의 인물에게 입히고, <image1>의 자세는 그대로 둬",
-      ),
-    ).toBe(true);
-  });
-
-  test.each([
-    ["자리 표시가 빠짐", "<image1>의 하늘을 노을로", "하늘을 노을로"],
-    [
-      "없던 번호가 생김",
-      "<image1>의 하늘을 노을로",
-      "<image1>의 하늘을 <image2>처럼",
-    ],
-    ["번호가 바뀜", "<image2>의 옷을 입혀줘", "<image3>의 옷을 입혀줘"],
-  ])("%s이면 통과하지 못한다", (_, original, enhanced) => {
-    expect(keepsImageSlots(original, enhanced)).toBe(false);
-  });
-});
-
 describe("buildEditEnhanceInstruction", () => {
   test("칠한 영역 편집이면 그 영역에만 적용한다고 알린다", () => {
     const instruction = buildEditEnhanceInstruction("별무늬로 바꿔줘", true);
@@ -106,5 +76,14 @@ describe("buildEditEnhanceInstruction", () => {
     const instruction = buildEditEnhanceInstruction("배경을 바다로", false);
     expect(instruction).toContain("applies to the whole image");
     expect(instruction).not.toContain("applies only to that region");
+  });
+
+  test("자리 표시를 새로 넣지 말고 이미지를 가리키는 말은 말 그대로 옮기라고 한다", () => {
+    const instruction = buildEditEnhanceInstruction(
+      "2번 이미지의 옷을 입혀줘",
+      false,
+    );
+    expect(instruction).toContain("never add a new one");
+    expect(instruction).toContain("translate those words literally");
   });
 });

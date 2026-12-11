@@ -4,6 +4,7 @@ import {
   DEFAULT_OLLAMA_MODEL,
   REMOVAL_FALLBACK_RULE,
 } from "@/constants/llm.constants";
+import { imageSlotRule } from "./prompt/imageSlots";
 import { parseEnhancedPrompt } from "./prompt/promptEnhancement";
 
 export interface TranslateAndClassifyResult {
@@ -112,6 +113,7 @@ export const ollamaService = {
     userPrompt: string,
     model = DEFAULT_OLLAMA_MODEL,
     masked = false,
+    imageCount = 1,
   ): Promise<string> {
     const systemPrompt = `
 Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
@@ -125,7 +127,7 @@ Rules:
 - Describe the desired RESULT, not the act of editing. Never use the words edit, select, selected, region, area, mask or painted.
 - To delete, remove, erase or hide something, name what should be there instead. ${REMOVAL_FALLBACK_RULE}
 - Keep whatever the user wants preserved. Do not invent new subjects, styles or quality keywords.
-- Keep any <image1> or <image2> placeholder exactly as written.
+${imageSlotRule(imageCount)}
 - Always respond in JSON format: { "instruction": "<final instruction only>" }
 
 User input:

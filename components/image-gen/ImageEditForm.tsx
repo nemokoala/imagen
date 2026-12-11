@@ -216,7 +216,11 @@ export function ImageEditForm({
         {/* 원본 이미지 */}
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            {sectionLabel("원본 이미지")}
+            {/* 참고 이미지가 있을 때만 번호가 의미 있다. 원본이 1번이라 참고 이미지는 2번부터다. */}
+            {sectionLabel(
+              "원본 이미지",
+              references.length > 0 ? "<image1>" : undefined,
+            )}
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -327,6 +331,10 @@ export function ImageEditForm({
                   </li>
                 ))}
               </ul>
+              <p className="break-keep text-xs text-muted-foreground">
+                지시문에 &quot;2번 이미지&quot;나 &lt;image2&gt;처럼 적으면 그
+                이미지를 가리켜요. 원본이 1번이에요.
+              </p>
             </>
           )}
           {references.length < MAX_REFERENCE_IMAGES && (
@@ -368,7 +376,7 @@ export function ImageEditForm({
               maskEnabled
                 ? "예: 흰색 별무늬로 바꿔줘"
                 : references.length > 0
-                  ? "예: 인물에게 <image2>의 옷을 입혀줘"
+                  ? "예: 인물에게 2번 이미지의 옷을 입혀줘"
                   : "예: 배경을 온실로 바꿔줘"
             }
             className="min-h-24 resize-none bg-background"

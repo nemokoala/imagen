@@ -1,7 +1,8 @@
 import { ImageJobKind, type ImageJob } from "@/lib/generated/prisma";
 import { PROMPT_ENHANCE_MAX_LENGTH } from "@/constants/prompt.constants";
 import { llmService } from "../../llmService";
-import { isSamePrompt, keepsImageSlots } from "../../prompt/promptEnhancement";
+import { keepsImageSlots } from "../../prompt/imageSlots";
+import { isSamePrompt } from "../../prompt/promptEnhancement";
 import { imageJobService } from "./imageJobService";
 import { parseEditInputs } from "./jobInputs";
 
@@ -65,11 +66,10 @@ export async function enhanceJobPrompt(
     hooks.reportError(error);
     return null;
   }
-  if (
-    !enhanced ||
-    isSamePrompt(enhanced, original) ||
-    !keepsImageSlots(original, enhanced)
-  ) {
+  if (!enhanced || isSamePrompt(enhanced, original)) return null;
+  // <imageN>은 편집에서 원본·참고 이미지를 가리키는 표시라 편집만 본다. 생성 프롬프트에는 의미가 없다.
+  // 말로 쓴 이미지 번호를 표시로 바꾸는 일은 뒤의 영어 변환이 한다(imageSlots.ts).
+  if (isEdit && !keepsImageSlots(original, enhanced)) {
     return null;
   }
 

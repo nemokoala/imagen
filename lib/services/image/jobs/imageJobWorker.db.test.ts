@@ -485,23 +485,41 @@ describe("프롬프트 보정", () => {
     expect((await imageOf(job.id)).enhancedPrompt).toBeNull();
   });
 
+  test("생성 프롬프트의 <imageN> 글자는 편집용 자리 표시로 보지 않는다", async () => {
+    // 생성에는 참고 이미지가 없으므로 보정 결과에서 이 글자가 빠져도 버리지 않는다.
+    const prompt = "<image1> 태그가 적힌 웹페이지 목업";
+    const enhanced =
+      "A clean web page mockup with an image tag label, flat design, soft light";
+    vi.mocked(llmService.enhancePrompt).mockResolvedValue(enhanced);
+    vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+    const { job } = await enhanceJob({ prompt });
+
+    await step();
+
+    expect(promptSentToRunner()).toBe(enhanced);
+    expect((await imageOf(job.id)).enhancedPrompt).toBe(enhanced);
+  });
+
   describe("편집", () => {
     const ORIGINAL = "<image1>의 하늘을 노을로 바꿔줘";
     const ENHANCED_EDIT =
       "<image1>의 하늘을 주황빛과 보랏빛이 섞인 노을로 바꾸고 하늘빛에 맞게 장면 조명을 따뜻하게 맞춰줘";
     // parseEditInputs가 받는 모양. 실행기는 모킹했으므로 파일은 없어도 된다.
-    const editInputs = (masked: boolean) => ({
+    const editInputs = (masked: boolean, referenceCount = 0) => ({
       dir: randomUUID(),
       source: { file: "source.png", mimeType: "image/png" },
-      references: [],
+      references: Array.from({ length: referenceCount }, (_, index) => ({
+        file: `reference-${index}.png`,
+        mimeType: "image/png",
+      })),
       ...(masked ? { mask: { file: "mask.png", mimeType: "image/png" } } : {}),
     });
-    const editJob = (masked: boolean) =>
+    const editJob = (masked: boolean, prompt = ORIGINAL, referenceCount = 0) =>
       enhanceJob({
         kind: ImageJobKind.EDIT,
         model: Model.QWEN_IMAGE_21,
-        prompt: ORIGINAL,
-        inputs: editInputs(masked),
+        prompt,
+        inputs: editInputs(masked, referenceCount),
       });
 
     test.each([
@@ -528,13 +546,43 @@ describe("프롬프트 보정", () => {
       });
     });
 
+    // 말로 쓴 이미지 번호("2번 이미지")를 표시로 바꾸는 일은 뒤의 영어 변환이 한다. 보정은 말로 옮긴다.
+    test("말로 쓴 이미지 번호를 말로 옮긴 보정 결과는 그대로 쓴다", async () => {
+      const original = "인물에게 2번 이미지의 옷을 입혀줘";
+      const enhanced =
+        "Dress the person in the outfit from image 2, matching the fit and lighting.";
+      vi.mocked(llmService.enhanceEditInstruction).mockResolvedValue(enhanced);
+      vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+      const { job } = await editJob(false, original, 1);
+
+      await step();
+
+      expect(promptSentToRunner()).toBe(enhanced);
+      expect((await imageOf(job.id)).enhancedPrompt).toBe(enhanced);
+    });
+
+    test("보정이 자리 표시를 새로 넣으면 있는 이미지를 가리켜도 버린다", async () => {
+      // 보정 LLM은 "두 번째 참고 이미지"를 <image2>로 바꾸는 식으로 번호를 자주 잘못 짐작했다.
+      const original = "인물에게 두 번째 참고 이미지의 옷을 입혀줘";
+      vi.mocked(llmService.enhanceEditInstruction).mockResolvedValue(
+        "Dress the person in the outfit from <image2>.",
+      );
+      vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+      const { job } = await editJob(false, original, 2);
+
+      await step();
+
+      expect(promptSentToRunner()).toBe(original);
+      expect((await imageOf(job.id)).enhancedPrompt).toBeNull();
+    });
+
     test.each([
       [
         "원본 자리 표시가 빠진 결과",
         "하늘을 노을로 바꾸고 조명을 따뜻하게 맞춰줘",
       ],
       [
-        "없던 참고 이미지 번호가 생긴 결과",
+        "참고 이미지가 없는데 <image2>를 가리키는 결과",
         "<image1>의 하늘을 <image2>처럼 노을로 바꿔줘",
       ],
     ])("%s는 버리고 원문으로 편집한다", async (_, response) => {

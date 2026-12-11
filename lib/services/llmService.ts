@@ -66,10 +66,13 @@ export const llmService = {
 
   /**
    * 이미지 편집 지시문 전용 변환. 편집 모델은 키워드 나열이 아니라 명령문을 받아야 한다. 번역처럼 늘 돈다.
+   * imageCount: 원본을 포함한 이미지 수. "2번 이미지"처럼 말로 쓴 이미지를 <image2>로 바꾸게 알려 준다.
+   * 결과의 자리 표시 검사(hasValidImageSlots)는 호출부(localRunners)가 한다.
    */
   async translateEditInstruction(
     userPrompt: string,
-    masked = false,
+    masked: boolean,
+    imageCount: number,
   ): Promise<string> {
     const config = await getConfig();
 
@@ -78,6 +81,7 @@ export const llmService = {
         userPrompt,
         config.geminiModel,
         masked,
+        imageCount,
       );
     }
 
@@ -85,6 +89,7 @@ export const llmService = {
       userPrompt,
       config.ollamaModel,
       masked,
+      imageCount,
     );
   },
 

@@ -50,8 +50,16 @@ describe("번역은 늘 돈다", () => {
 
   test("편집 지시문", async () => {
     expect(
-      await llmService.translateEditInstruction("배경을 바다로", true),
+      await llmService.translateEditInstruction("배경을 바다로", true, 2),
     ).toBe("en");
-    expect(ollamaService.translateEditInstruction).toHaveBeenCalledOnce();
+    // 이미지 수를 넘겨야 LLM이 "2번 이미지"를 <image2>로 바꿀 수 있다.
+    expect(
+      ollamaService.translateEditInstruction,
+    ).toHaveBeenCalledExactlyOnceWith(
+      "배경을 바다로",
+      expect.any(String),
+      true,
+      2,
+    );
   });
 });

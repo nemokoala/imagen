@@ -1,6 +1,7 @@
 import { prisma } from "../prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { TranslateAndClassifyResult } from "./ollamaService";
+import { imageSlotRule } from "./prompt/imageSlots";
 import { parseEnhancedPrompt } from "./prompt/promptEnhancement";
 import {
   DEFAULT_GEMINI_MODEL,
@@ -127,6 +128,7 @@ Input: ${userPrompt}`;
     userPrompt: string,
     model: string = DEFAULT_GEMINI_MODEL,
     masked = false,
+    imageCount = 1,
   ): Promise<string> {
     const systemPrompt = `Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
 ${
@@ -138,7 +140,7 @@ Rules:
 - Describe the desired RESULT, not the act of editing. Never use the words edit, select, selected, region, area, mask or painted.
 - To delete, remove, erase or hide something, name what should be there instead. ${REMOVAL_FALLBACK_RULE}
 - Keep whatever the user wants preserved. Do not invent new subjects, styles or quality keywords.
-- Keep any <image1> or <image2> placeholder exactly as written.
+${imageSlotRule(imageCount)}
 JSON: {"instruction":"..."}
 
 Input: ${userPrompt}`;

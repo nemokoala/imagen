@@ -125,6 +125,9 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - 카테고리는 DB에서 동적으로 읽는다. JEV의 `noul` 질문으로 각 카테고리를 독립적으로 평가하고, `MATCH_THRESHOLD = 0.5` 이상 중 점수가 높은 최대 3개를 추천한다. 따라서 결과는 0~3개일 수 있다.
 - 관리자 `categoryEnabled`가 꺼져 있으면 추천하지 않는다. `TYPESAFE_API_KEY`가 없거나 JEV 호출이 실패하면 기존 Gemini/Ollama 추천으로 전환한다. 이미지 생성용 프롬프트 변환은 기존 LLM 설정을 사용한다.
 - 선정성 필터 스위치와 카테고리 추천은 독립적이다. 필터가 꺼져 있어도 카테고리 추천이 켜져 있으면 JEV 카테고리 호출이 발생할 수 있다.
+- 추천 API는 로그인한 사용자만 쓴다(`getUserIdFromCookie`). 요청마다 유료 JEV나 Gemini·Ollama를 부르기 때문이다.
+- 사용자별 횟수 제한은 `CATEGORY_SUGGEST_RATE_LIMITS`(`constants/category.constants.ts`, 1분 20번·1시간 200번)이고 넘으면 429다. 메모리(`rateLimiter`)에 세므로 프로세스가 하나라는 전제다. 생성 버튼은 추천 실패를 무시하고 카테고리 없이 생성한다.
+- 프롬프트는 앞 `CATEGORY_SUGGEST_PROMPT_MAX_CHARS`(1000자)만 LLM에 보낸다. 긴 프롬프트도 정상 입력이라 오류로 막지 않는다.
 
 ## 선정성 프롬프트 필터
 

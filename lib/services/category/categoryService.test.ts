@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
 import { llmService } from "@/lib/services/llmService";
+import { jevCategoryService } from "@/lib/services/category/jevCategoryService";
 import { categoryService } from "./categoryService";
 
 vi.mock("@/lib/prisma", () => ({
@@ -10,21 +11,46 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/services/llmService", () => ({
   llmService: { translateAndClassify: vi.fn() },
 }));
+vi.mock("@/lib/services/category/jevCategoryService", () => ({
+  jevCategoryService: { suggestCategories: vi.fn() },
+}));
+
+// 앱 전체가 쓰는 제한기를 시계를 움직일 수 있는 것으로 바꾼다. 1시간 창을 시험하려면 시간을 넘겨야 한다.
+const clock = vi.hoisted(() => ({ now: 1_000_000 }));
+vi.mock("@/lib/rateLimit/rateLimiter", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/rateLimit/rateLimiter")>();
+  return {
+    ...actual,
+    rateLimiter: actual.createRateLimiter(() => clock.now),
+  };
+});
 
 const findSettings = vi.mocked(prisma.llmSettings.findUnique);
 const classify = vi.mocked(llmService.translateAndClassify);
+const jevSuggest = vi.mocked(jevCategoryService.suggestCategories);
 
-const suggest = () => categoryService.suggestCategoriesFromPrompt("고양이");
+// 제한기는 모듈 하나를 함께 쓰므로 테스트마다 다른 사용자로 부른다.
+let lastUserId = 0;
+const freshUserId = () => (lastUserId += 1);
+
+const suggest = (userId = freshUserId(), prompt: unknown = "고양이") =>
+  categoryService.suggestCategoriesFromPrompt(userId, prompt);
+
+const MINUTE = 60_000;
 
 beforeEach(() => {
   // JEV 대신 기존 LLM 경로를 탄다.
   vi.stubEnv("TYPESAFE_API_KEY", "");
   findSettings.mockResolvedValue({ categoryEnabled: true } as never);
+  classify.mockResolvedValue({ prompt: "cat", categories: ["animal"] });
 });
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   findSettings.mockReset();
   classify.mockReset();
+  jevSuggest.mockReset();
 });
 
 // 5xx는 Sentry로 간다. 400으로 바꾸면 AI 서버 장애·버그가 Sentry에 남지 않는다.
@@ -75,7 +101,105 @@ describe("추천 실패", () => {
 });
 
 test("성공하면 추천 카테고리를 돌려준다", async () => {
-  classify.mockResolvedValue({ prompt: "cat", categories: ["animal"] });
-
   await expect(suggest()).resolves.toEqual(["animal"]);
+});
+
+describe("프롬프트 검증", () => {
+  test.each([
+    ["null", null],
+    ["빈 문자열", ""],
+    ["숫자", 1234],
+    ["객체", { text: "고양이" }],
+  ])("프롬프트가 %s이면 400이고 LLM을 부르지 않는다", async (_, prompt) => {
+    const error = await suggest(freshUserId(), prompt).catch((e) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.statusCode).toBe(400);
+    expect(classify).not.toHaveBeenCalled();
+  });
+});
+
+describe("사용자별 횟수 제한", () => {
+  test("1분에 20번까지 추천하고 21번째는 429이며 LLM을 부르지 않는다", async () => {
+    const userId = freshUserId();
+    for (let i = 0; i < 20; i++) {
+      await expect(suggest(userId)).resolves.toEqual(["animal"]);
+    }
+    classify.mockClear();
+
+    const error = await suggest(userId).catch((e) => e);
+
+    // try 안에서 던지면 4xx가 400 "카테고리 추천에 실패했습니다."로 바뀐다. 429 그대로 나가야 한다.
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ statusCode: 429 });
+    expect(classify).not.toHaveBeenCalled();
+  });
+
+  test("1분이 지나면 다시 추천한다", async () => {
+    const userId = freshUserId();
+    for (let i = 0; i < 20; i++) await suggest(userId);
+
+    clock.now += MINUTE + 1;
+
+    await expect(suggest(userId)).resolves.toEqual(["animal"]);
+  });
+
+  test("1시간에 200번을 넘으면 1분 한도 안이어도 429다", async () => {
+    const userId = freshUserId();
+    for (let round = 0; round < 10; round++) {
+      for (let i = 0; i < 20; i++) {
+        await expect(suggest(userId)).resolves.toEqual(["animal"]);
+      }
+      clock.now += MINUTE + 1;
+    }
+
+    const error = await suggest(userId).catch((e) => e);
+
+    expect(error).toMatchObject({ statusCode: 429 });
+  });
+
+  test("다른 사용자는 막히지 않는다", async () => {
+    const userId = freshUserId();
+    for (let i = 0; i < 20; i++) await suggest(userId);
+    await expect(suggest(userId)).rejects.toMatchObject({ statusCode: 429 });
+
+    await expect(suggest(freshUserId())).resolves.toEqual(["animal"]);
+  });
+});
+
+describe("프롬프트 길이", () => {
+  test("1000자보다 긴 프롬프트도 막지 않고 앞 1000자만 LLM에 보낸다", async () => {
+    const prompt = "가".repeat(1000) + "나".repeat(500);
+
+    await expect(suggest(freshUserId(), prompt)).resolves.toEqual(["animal"]);
+
+    expect(classify).toHaveBeenCalledWith("가".repeat(1000));
+  });
+
+  test("1000자 이하 프롬프트는 그대로 보낸다", async () => {
+    const prompt = "고양이 ".repeat(250);
+
+    await suggest(freshUserId(), prompt);
+
+    expect(classify).toHaveBeenCalledWith(prompt);
+  });
+
+  test("자르는 자리에 이모지가 걸려도 반쪽 문자를 보내지 않는다", async () => {
+    const prompt = "a".repeat(999) + "😀" + "b";
+
+    await suggest(freshUserId(), prompt);
+
+    expect(classify).toHaveBeenCalledWith("a".repeat(999) + "😀");
+  });
+
+  test("JEV로 추천할 때도 앞 1000자만 보낸다", async () => {
+    vi.stubEnv("TYPESAFE_API_KEY", "test-key");
+    jevSuggest.mockResolvedValue(["animal"]);
+    const prompt = "x".repeat(3000);
+
+    await expect(suggest(freshUserId(), prompt)).resolves.toEqual(["animal"]);
+
+    expect(jevSuggest).toHaveBeenCalledWith("x".repeat(1000));
+    expect(classify).not.toHaveBeenCalled();
+  });
 });

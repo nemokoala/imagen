@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/metadata";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 interface ImageObjectData {
   contentUrl: string;
@@ -83,7 +84,7 @@ export function StructuredData({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData()) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(getStructuredData()) }}
     />
   );
 }

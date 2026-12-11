@@ -26,7 +26,11 @@ import { GenerationFailedError } from "./localServer";
 vi.mock("./cloudRunners", () => ({ runCloudModel: vi.fn() }));
 // 프롬프트 보정 LLM(Gemini·Ollama)을 부르지 않고 결과를 정해 준다.
 vi.mock("@/lib/services/llmService", () => ({
-  llmService: { enhancePrompt: vi.fn(), enhanceEditInstruction: vi.fn() },
+  llmService: {
+    isPromptEnhanceEnabled: vi.fn(),
+    enhancePrompt: vi.fn(),
+    enhanceEditInstruction: vi.fn(),
+  },
 }));
 
 const COST = DEFAULT_CREDIT_SETTINGS.dallE3;
@@ -55,6 +59,10 @@ const waitUntilFinished = (id: number) =>
 beforeEach(async () => {
   await resetImageJobState();
   vi.mocked(runCloudModel).mockReset();
+  // 관리자 프롬프트 보정 스위치는 기본(켜짐)으로 둔다.
+  vi.mocked(llmService.isPromptEnhanceEnabled)
+    .mockReset()
+    .mockResolvedValue(true);
   vi.mocked(llmService.enhancePrompt).mockReset();
 });
 

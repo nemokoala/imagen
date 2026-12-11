@@ -27,6 +27,7 @@ import { CreditDisplay } from "@/components/image-gen/CreditDisplay";
 import { AttendanceChip } from "@/components/attendance/AttendanceChip";
 import { useGetUserCredit } from "@/queries/auth/queries";
 import { useGetCreditSettingsQuery } from "@/queries/admin/creditSettings";
+import { useGetPromptEnhancementQuery } from "@/queries/admin/llmSettings";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   RecommendPrompt,
@@ -107,6 +108,10 @@ export default function ImageGenPage() {
       localStorage.setItem(PROMPT_ENHANCE_STORAGE_KEY, String(checked));
     } catch {}
   };
+  // 관리자가 보정을 꺼 두면 체크박스를 잠그고 보정 없이 접수한다. 설정을 받기 전에는 허용으로 본다.
+  // 서버가 실행할 때 다시 확인하므로 여기서 놓쳐도 보정되지 않는다.
+  const { data: promptEnhancement } = useGetPromptEnhancementQuery();
+  const isEnhanceAllowed = promptEnhancement?.enhanceEnabled !== false;
 
   const queryClient = useQueryClient();
   const { setScrollPos } = useScrollStore();
@@ -397,7 +402,7 @@ export default function ImageGenPage() {
         model,
         ratio,
         categories: categoriesToUse,
-        enhancePrompt,
+        enhancePrompt: enhancePrompt && isEnhanceAllowed,
       }),
     );
   };
@@ -538,6 +543,7 @@ export default function ImageGenPage() {
                     id="generate-enhance-prompt"
                     checked={enhancePrompt}
                     onCheckedChange={handleEnhancePromptChange}
+                    allowed={isEnhanceAllowed}
                     disabled={isPending}
                     description="AI가 프롬프트를 자세한 영어 묘사로 보강해 생성해요. 보강한 묘사는 이미지 페이지에 공개돼요."
                   />
@@ -641,6 +647,7 @@ export default function ImageGenPage() {
                 onSubmit={handleImageEdit}
                 enhancePrompt={enhancePrompt}
                 onEnhancePromptChange={handleEnhancePromptChange}
+                enhanceAllowed={isEnhanceAllowed}
                 onSourceAspectChange={setEditSourceAspect}
               />
             </TabsContent>

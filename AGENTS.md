@@ -137,7 +137,11 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ## 프롬프트 보정
 
 - 생성·편집 폼의 **프롬프트 보정** 체크박스(`PromptEnhanceCheckbox`, 두 탭이 같은 값을 쓴다. 기본 켜짐, `PROMPT_ENHANCE_STORAGE_KEY`로 마지막 선택 기억)가 접수 요청에 보정 여부를 싣는다. 생성은 JSON `enhancePrompt: true`, 편집은 폼 필드 `enhancePrompt=true`일 때만 켠다. 값을 보내지 않는 요청은 예전처럼 보정하지 않는다. 무료다.
-- 실행할 때 `jobPromptEnhancer`가 관리자 LLM 설정의 provider·모델로 보정한다. 로컬은 워커가, 클라우드는 `cloudJobRunner.run`이 생성 직전에 부른다. 관리자 **프롬프트 번역**과는 별개다. 번역은 SDXL용 영어 키워드 변환이라 로컬 모델에서 끄면 품질이 떨어지고, 보정 결과를 받아 그대로 번역한다.
+- **관리자 스위치**: 관리자 **LLM 모델 설정 → 프롬프트 보정**이 `LlmSettings.promptEnhanceEnabled`(기본 켜짐)를 바꾼다. 끄면 사용자가 체크해 두어도 보정하지 않는다.
+  - 화면은 공개 `GET /api/prompt-enhancement`(`enhanceEnabled`만 내보낸다)로 이 값을 받아 체크박스를 꺼진 채 잠그고 이유를 보여 준다. 사용자의 선택은 그대로 기억해 두어 관리자가 다시 켜면 돌아온다.
+  - 서버는 실행할 때(`jobPromptEnhancer`) `llmService.isPromptEnhanceEnabled()`로 다시 본다. 끄면 이미 대기 중인 작업과 폼을 거치지 않은 요청에도 바로 적용된다. 앞서 보정해 둔 결과(`ImageJob.enhancedPrompt`)는 꺼도 그대로 쓴다. 이미 LLM을 부른 결과이고, 제출한 이미지와 설명이 어긋나지 않게 하려는 것이다.
+- **번역은 스위치 없이 늘 돈다.** 예전 관리자 **프롬프트 번역** 스위치 자리를 프롬프트 보정 스위치가 대신한다. 번역(SDXL용 영어 키워드 변환, 편집 지시문 영어 변환)은 끄면 로컬 모델 품질이 떨어지기 때문이다. `LlmSettings.translateEnabled` 컬럼은 코드가 읽지 않는다. 배포는 마이그레이션을 빌드·재시작보다 먼저 돌려 그동안 옛 프로세스가 이 컬럼을 읽으므로, 이 변경이 배포된 다음 배포에서 지운다.
+- 실행할 때 `jobPromptEnhancer`가 관리자 LLM 설정의 provider·모델로 보정한다. 로컬은 워커가, 클라우드는 `cloudJobRunner.run`이 생성 직전에 부른다. 로컬 모델은 보정 결과를 받아 그대로 번역한다.
   - 결과는 입력 언어와 상관없이 **영어**로 받는다. 이미지 모델은 영어를 가장 잘 따르고, 번역을 거치지 않는 모델(Qwen 생성, 클라우드 모델)에도 그대로 가기 때문이다. 상세 페이지에는 원래 프롬프트가 제목으로, 영어 보정 결과가 본문으로 실려 두 언어가 함께 보인다.
   - 생성(`llmService.enhancePrompt`): 자세한 영어 묘사로 바꾼다.
   - 편집(`llmService.enhanceEditInstruction`): 결과도 영어 지시문이다. LLM은 원본 이미지를 볼 수 없으므로 요청한 변경만 구체적으로 적고, 이미지 내용을 추측하거나 다른 변경을 더하지 않는다. 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. 마스크 여부를 넘긴다. 보정한 지시문은 그 뒤 `translateEditInstruction`을 거친다.

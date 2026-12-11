@@ -12051,6 +12051,7 @@ export namespace Prisma {
     geminiModel: string | null
     ollamaModel: string | null
     translateEnabled: boolean | null
+    promptEnhanceEnabled: boolean | null
     categoryEnabled: boolean | null
     sexualContentFilterEnabled: boolean | null
     updatedAt: Date | null
@@ -12062,6 +12063,7 @@ export namespace Prisma {
     geminiModel: string | null
     ollamaModel: string | null
     translateEnabled: boolean | null
+    promptEnhanceEnabled: boolean | null
     categoryEnabled: boolean | null
     sexualContentFilterEnabled: boolean | null
     updatedAt: Date | null
@@ -12073,6 +12075,7 @@ export namespace Prisma {
     geminiModel: number
     ollamaModel: number
     translateEnabled: number
+    promptEnhanceEnabled: number
     categoryEnabled: number
     sexualContentFilterEnabled: number
     updatedAt: number
@@ -12094,6 +12097,7 @@ export namespace Prisma {
     geminiModel?: true
     ollamaModel?: true
     translateEnabled?: true
+    promptEnhanceEnabled?: true
     categoryEnabled?: true
     sexualContentFilterEnabled?: true
     updatedAt?: true
@@ -12105,6 +12109,7 @@ export namespace Prisma {
     geminiModel?: true
     ollamaModel?: true
     translateEnabled?: true
+    promptEnhanceEnabled?: true
     categoryEnabled?: true
     sexualContentFilterEnabled?: true
     updatedAt?: true
@@ -12116,6 +12121,7 @@ export namespace Prisma {
     geminiModel?: true
     ollamaModel?: true
     translateEnabled?: true
+    promptEnhanceEnabled?: true
     categoryEnabled?: true
     sexualContentFilterEnabled?: true
     updatedAt?: true
@@ -12214,6 +12220,7 @@ export namespace Prisma {
     geminiModel: string
     ollamaModel: string
     translateEnabled: boolean
+    promptEnhanceEnabled: boolean
     categoryEnabled: boolean
     sexualContentFilterEnabled: boolean
     updatedAt: Date
@@ -12244,6 +12251,7 @@ export namespace Prisma {
     geminiModel?: boolean
     ollamaModel?: boolean
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: boolean
@@ -12257,12 +12265,13 @@ export namespace Prisma {
     geminiModel?: boolean
     ollamaModel?: boolean
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: boolean
   }
 
-  export type LlmSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "geminiModel" | "ollamaModel" | "translateEnabled" | "categoryEnabled" | "sexualContentFilterEnabled" | "updatedAt", ExtArgs["result"]["llmSettings"]>
+  export type LlmSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "geminiModel" | "ollamaModel" | "translateEnabled" | "promptEnhanceEnabled" | "categoryEnabled" | "sexualContentFilterEnabled" | "updatedAt", ExtArgs["result"]["llmSettings"]>
 
   export type $LlmSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "LlmSettings"
@@ -12273,6 +12282,7 @@ export namespace Prisma {
       geminiModel: string
       ollamaModel: string
       translateEnabled: boolean
+      promptEnhanceEnabled: boolean
       categoryEnabled: boolean
       sexualContentFilterEnabled: boolean
       updatedAt: Date
@@ -12650,6 +12660,7 @@ export namespace Prisma {
     readonly geminiModel: FieldRef<"LlmSettings", 'String'>
     readonly ollamaModel: FieldRef<"LlmSettings", 'String'>
     readonly translateEnabled: FieldRef<"LlmSettings", 'Boolean'>
+    readonly promptEnhanceEnabled: FieldRef<"LlmSettings", 'Boolean'>
     readonly categoryEnabled: FieldRef<"LlmSettings", 'Boolean'>
     readonly sexualContentFilterEnabled: FieldRef<"LlmSettings", 'Boolean'>
     readonly updatedAt: FieldRef<"LlmSettings", 'DateTime'>
@@ -17119,6 +17130,7 @@ export namespace Prisma {
     geminiModel: 'geminiModel',
     ollamaModel: 'ollamaModel',
     translateEnabled: 'translateEnabled',
+    promptEnhanceEnabled: 'promptEnhanceEnabled',
     categoryEnabled: 'categoryEnabled',
     sexualContentFilterEnabled: 'sexualContentFilterEnabled',
     updatedAt: 'updatedAt'
@@ -18245,6 +18257,7 @@ export namespace Prisma {
     geminiModel?: StringFilter<"LlmSettings"> | string
     ollamaModel?: StringFilter<"LlmSettings"> | string
     translateEnabled?: BoolFilter<"LlmSettings"> | boolean
+    promptEnhanceEnabled?: BoolFilter<"LlmSettings"> | boolean
     categoryEnabled?: BoolFilter<"LlmSettings"> | boolean
     sexualContentFilterEnabled?: BoolFilter<"LlmSettings"> | boolean
     updatedAt?: DateTimeFilter<"LlmSettings"> | Date | string
@@ -18256,6 +18269,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -18271,6 +18285,7 @@ export namespace Prisma {
     geminiModel?: StringFilter<"LlmSettings"> | string
     ollamaModel?: StringFilter<"LlmSettings"> | string
     translateEnabled?: BoolFilter<"LlmSettings"> | boolean
+    promptEnhanceEnabled?: BoolFilter<"LlmSettings"> | boolean
     categoryEnabled?: BoolFilter<"LlmSettings"> | boolean
     sexualContentFilterEnabled?: BoolFilter<"LlmSettings"> | boolean
     updatedAt?: DateTimeFilter<"LlmSettings"> | Date | string
@@ -18282,6 +18297,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -18301,6 +18317,7 @@ export namespace Prisma {
     geminiModel?: StringWithAggregatesFilter<"LlmSettings"> | string
     ollamaModel?: StringWithAggregatesFilter<"LlmSettings"> | string
     translateEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
+    promptEnhanceEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
     categoryEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
     sexualContentFilterEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
     updatedAt?: DateTimeWithAggregatesFilter<"LlmSettings"> | Date | string
@@ -19457,6 +19474,7 @@ export namespace Prisma {
     geminiModel?: string
     ollamaModel?: string
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: Date | string
@@ -19468,6 +19486,7 @@ export namespace Prisma {
     geminiModel?: string
     ollamaModel?: string
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: Date | string
@@ -19479,6 +19498,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19490,6 +19510,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19501,6 +19522,7 @@ export namespace Prisma {
     geminiModel?: string
     ollamaModel?: string
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: Date | string
@@ -19512,6 +19534,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19523,6 +19546,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20735,6 +20759,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -20750,6 +20775,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -20761,6 +20787,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder

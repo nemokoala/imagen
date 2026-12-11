@@ -34,6 +34,18 @@ export async function enhanceJobPrompt(
   const original = job.prompt.trim();
   if (original.length > PROMPT_ENHANCE_MAX_LENGTH) return null;
 
+  // 관리자 스위치는 접수 때가 아니라 여기서 본다. 끄면 이미 대기 중인 작업과 폼을 거치지 않은 요청에도 바로 적용된다.
+  // 설정을 읽지 못하면 보정 실패와 같이 원문으로 이어 간다.
+  let enabled: boolean;
+  try {
+    enabled = await llmService.isPromptEnhanceEnabled();
+  } catch (error) {
+    console.error(`[image-job] #${job.id} 보정 설정 확인 실패, 원문 사용`);
+    hooks.reportError(error);
+    return null;
+  }
+  if (!enabled) return null;
+
   const isEdit = job.kind === ImageJobKind.EDIT;
   await hooks.onProgress?.(
     isEdit

@@ -40,7 +40,11 @@ vi.mock("./localHealth", () => ({
 vi.mock("./localRunners", () => ({ runLocalModel: vi.fn() }));
 // 프롬프트 보정 LLM(Gemini·Ollama)을 부르지 않고 결과를 정해 준다.
 vi.mock("@/lib/services/llmService", () => ({
-  llmService: { enhancePrompt: vi.fn(), enhanceEditInstruction: vi.fn() },
+  llmService: {
+    isPromptEnhanceEnabled: vi.fn(),
+    enhancePrompt: vi.fn(),
+    enhanceEditInstruction: vi.fn(),
+  },
 }));
 // 무엇을 보내는지만 본다. 나머지(범위·클라이언트)는 실제 SDK를 쓴다.
 vi.mock("@sentry/nextjs", async (importOriginal) => ({
@@ -73,6 +77,10 @@ beforeEach(async () => {
   vi.mocked(checkLocalModelHealth).mockReset().mockResolvedValue(true);
   vi.mocked(runLocalModel).mockReset();
   vi.mocked(markLocalModelUnavailable).mockReset();
+  // 관리자 프롬프트 보정 스위치는 기본(켜짐)으로 둔다.
+  vi.mocked(llmService.isPromptEnhanceEnabled)
+    .mockReset()
+    .mockResolvedValue(true);
   vi.mocked(llmService.enhancePrompt).mockReset();
   vi.mocked(llmService.enhanceEditInstruction).mockReset();
   vi.mocked(Sentry.captureException).mockClear();
@@ -415,6 +423,54 @@ describe("프롬프트 보정", () => {
     expect(llmService.enhancePrompt).toHaveBeenCalledTimes(1);
     expect(promptSentToRunner(1)).toBe(ENHANCED);
     expect((await imageOf(job.id)).enhancedPrompt).toBe(ENHANCED);
+  });
+
+  describe("관리자 스위치", () => {
+    test("관리자가 끄면 사용자가 켜 두었어도 LLM을 부르지 않고 원문으로 생성한다", async () => {
+      vi.mocked(llmService.isPromptEnhanceEnabled).mockResolvedValue(false);
+      vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+      const { user, job } = await enhanceJob();
+
+      await step();
+
+      expect(llmService.enhancePrompt).not.toHaveBeenCalled();
+      expect(promptSentToRunner()).toBe("테스트 프롬프트");
+      expect(await jobOf(job.id)).toMatchObject({
+        status: ImageJobStatus.SUCCEEDED,
+        enhancedPrompt: null,
+      });
+      expect(await creditsOf(user.id)).toBe(100 - COST);
+    });
+
+    test("앞서 보정해 둔 결과는 관리자가 꺼도 그대로 쓴다", async () => {
+      // 이미 LLM을 부른 결과라 다시 비용이 들지 않고, 제출한 이미지와 설명이 어긋나지 않는다.
+      vi.mocked(llmService.isPromptEnhanceEnabled).mockResolvedValue(false);
+      vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+      const { job } = await enhanceJob({ enhancedPrompt: ENHANCED });
+
+      await step();
+
+      expect(llmService.enhancePrompt).not.toHaveBeenCalled();
+      expect(promptSentToRunner()).toBe(ENHANCED);
+      expect((await imageOf(job.id)).enhancedPrompt).toBe(ENHANCED);
+    });
+
+    test("설정을 읽지 못하면 원문으로 생성하고 알린다", async () => {
+      const error = new Error("settings read failed");
+      vi.mocked(llmService.isPromptEnhanceEnabled).mockRejectedValue(error);
+      vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+      const { user, job } = await enhanceJob();
+
+      await step();
+
+      expect(llmService.enhancePrompt).not.toHaveBeenCalled();
+      expect(promptSentToRunner()).toBe("테스트 프롬프트");
+      expect((await jobOf(job.id)).status).toBe(ImageJobStatus.SUCCEEDED);
+      expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+        error,
+        expect.objectContaining({ user: { id: String(user.id) } }),
+      );
+    });
   });
 
   test("AI 서버에 이미 제출한 작업은 새로 보정하지 않는다", async () => {

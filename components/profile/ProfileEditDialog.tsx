@@ -17,6 +17,7 @@ import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { WithdrawDialog } from "./WithdrawDialog";
 import { useUpdateProfile } from "@/queries/auth/mutations";
+import { nicknameChangeError } from "@/lib/user/nickname";
 import { Camera, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -76,6 +77,12 @@ export function ProfileEditDialog({
     e.preventDefault();
     if (!nickname.trim()) {
       toast.error("닉네임을 입력해주세요.");
+      return;
+    }
+    // 서버와 같은 규칙. 바꾸지 않은 닉네임은 보지 않아 규칙 밖 기존 닉네임으로도 사진은 바꿀 수 있다.
+    const lengthError = nicknameChangeError(nickname, user?.nickname);
+    if (lengthError) {
+      toast.error(lengthError);
       return;
     }
 

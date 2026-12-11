@@ -32,9 +32,10 @@ import {
   REFRESH_TOKEN_TTL_SECONDS,
 } from "@/constants/auth.constants";
 import {
-  NICKNAME_MAX_LENGTH,
-  NICKNAME_MIN_LENGTH,
-} from "@/constants/user.constants";
+  NICKNAME_LENGTH_MESSAGE,
+  isNicknameLengthValid,
+  nicknameChangeError,
+} from "@/lib/user/nickname";
 
 interface CreateUserData {
   email: string;
@@ -104,15 +105,8 @@ function consumeOrThrow(
 
 /** 가입 폼(schemas/auth.ts)과 같은 길이 규칙. 폼을 거치지 않은 요청도 같은 규칙으로 막는다. */
 function assertNicknameLength(nickname: string) {
-  if (
-    nickname.length < NICKNAME_MIN_LENGTH ||
-    nickname.length > NICKNAME_MAX_LENGTH
-  ) {
-    throw new ApiError(
-      `닉네임은 ${NICKNAME_MIN_LENGTH}자 이상 ${NICKNAME_MAX_LENGTH}자 이하여야 합니다.`,
-      400,
-      "INVALID_NICKNAME_LENGTH",
-    );
+  if (!isNicknameLengthValid(nickname)) {
+    throw new ApiError(NICKNAME_LENGTH_MESSAGE, 400, "INVALID_NICKNAME_LENGTH");
   }
 }
 
@@ -689,8 +683,11 @@ export const authService = {
       where: { id: userId },
       select: { profileImageUrl: true, nickname: true },
     });
-    if (data.nickname && data.nickname !== currentUser?.nickname) {
-      assertNicknameLength(data.nickname);
+    const lengthError = data.nickname
+      ? nicknameChangeError(data.nickname, currentUser?.nickname)
+      : null;
+    if (lengthError) {
+      throw new ApiError(lengthError, 400, "INVALID_NICKNAME_LENGTH");
     }
 
     if (data.nickname && isReservedNickname(data.nickname)) {

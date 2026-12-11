@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   reactCompiler: true,
   output: "standalone",
+  // local-dev(-H 0.0.0.0)를 같은 와이파이의 휴대폰에서 PC IP로 열 때 HMR 등 dev 리소스 요청을 허용한다.
+  // Next 16.5부터 목록에 없는 호스트의 요청은 막는다. dev 서버에만 쓰이고 운영에는 영향이 없다.
+  allowedDevOrigins: ["10.*.*.*", "192.168.*.*"],
   experimental: {
     // 기본값('security')이면 next dev가 AGENTS.md에 업그레이드 알림을 따르라는 지시를 쓴다.
     // 워크트리마다 에이전트가 함께 돌아서, 요청하지 않은 업그레이드를 각자 시작하지 않게 끈다.

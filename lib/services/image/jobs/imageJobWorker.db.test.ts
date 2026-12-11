@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import * as Sentry from "@sentry/nextjs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { PROMPT_ENHANCE_MAX_LENGTH } from "@/constants/prompt.constants";
 import { ApiError } from "@/lib/errors/AppError";
 import { ImageJobKind, ImageJobStatus } from "@/lib/generated/prisma";
 import { prisma } from "@/lib/prisma";
@@ -482,6 +483,18 @@ describe("프롬프트 보정", () => {
 
     expect(llmService.enhancePrompt).not.toHaveBeenCalled();
     expect(promptSentToRunner()).toBe("테스트 프롬프트");
+    expect((await imageOf(job.id)).enhancedPrompt).toBeNull();
+  });
+
+  test("보정할 수 있는 길이를 넘는 프롬프트는 LLM을 부르지 않고 원문으로 생성한다", async () => {
+    const longPrompt = "가".repeat(PROMPT_ENHANCE_MAX_LENGTH + 1);
+    vi.mocked(runLocalModel).mockResolvedValue(await pngResult());
+    const { job } = await enhanceJob({ prompt: longPrompt });
+
+    await step();
+
+    expect(llmService.enhancePrompt).not.toHaveBeenCalled();
+    expect(promptSentToRunner()).toBe(longPrompt);
     expect((await imageOf(job.id)).enhancedPrompt).toBeNull();
   });
 

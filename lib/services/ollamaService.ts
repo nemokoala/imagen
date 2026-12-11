@@ -208,7 +208,6 @@ ${userPrompt}
         }),
         signal: controller.signal,
       });
-      clearTimeout(timeoutId);
 
       if (!response.ok) {
         throw new ApiError(
@@ -217,12 +216,12 @@ ${userPrompt}
         );
       }
 
+      // 본문을 다 읽을 때까지 시간 제한을 둔다. 헤더만 오고 본문이 멈추면 워커가 대기열 전체를 붙잡는다.
       const data = await response.json();
       return typeof data.response === "string"
         ? parseEnhancedPrompt(data.response)
         : null;
     } catch (error) {
-      clearTimeout(timeoutId);
       if (error instanceof Error && error.name === "AbortError") {
         throw new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408);
       }
@@ -233,6 +232,8 @@ ${userPrompt}
         undefined,
         { cause: error },
       );
+    } finally {
+      clearTimeout(timeoutId);
     }
   },
 

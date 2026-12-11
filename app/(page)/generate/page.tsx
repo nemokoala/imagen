@@ -102,7 +102,7 @@ export default function ImageGenPage() {
       if (stored !== null) setEnhancePrompt(stored === "true");
     } catch {}
   }, []);
-  // 사용자가 바꿀 때만 저장한다. 따라가던 작업을 되살릴 때 맞춘 값은 기억할 선택이 아니다.
+  // 사용자가 바꿀 때 저장한다.
   const handleEnhancePromptChange = (checked: boolean) => {
     setEnhancePrompt(checked);
     try {
@@ -272,7 +272,8 @@ export default function ImageGenPage() {
     const mode = job.kind === "EDIT" ? "edit" : "generate";
     setActiveTab(mode);
     setResultMode(mode);
-    setEnhancePrompt(job.enhancePrompt);
+    // 보정 체크박스는 되살리지 않는다. 다음 요청에 쓸 사용자 선택(저장값)이고, 작업의 값은 관리자가 꺼 둔 동안
+    // 접수했으면 false라 그 선택을 덮어 관리자가 다시 켜도 꺼진 채로 남는다.
     if (job.kind === "GENERATE") {
       setPrompt(job.prompt);
       setRatio(job.ratio);

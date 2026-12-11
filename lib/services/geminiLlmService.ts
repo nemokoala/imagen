@@ -164,7 +164,8 @@ Input: ${userPrompt}`;
 
   /**
    * 보정 지시문(promptEnhancement의 build*)을 보내 보정 결과를 받는다. 쓸 수 없는 응답이면 null이다.
-   * 한글 묘사는 글자당 토큰이 많아 다른 호출보다 출력 한도를 넉넉히 둔다.
+   * 보정 결과는 PROMPT_ENHANCE_MAX_LENGTH(1000자)까지 받으므로, 출력 한도에서 끊겨 JSON이 닫히지 않는 일이
+   * 없게 다른 호출보다 한도를 넉넉히 둔다.
    */
   async enhance(
     instruction: string,

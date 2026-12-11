@@ -33,7 +33,7 @@ export function PromptEnhanceCheckbox({
       <label
         htmlFor={id}
         className={
-          allowed
+          allowed && !disabled
             ? "min-w-0 cursor-pointer space-y-0.5"
             : "min-w-0 cursor-not-allowed space-y-0.5"
         }

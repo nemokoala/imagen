@@ -103,6 +103,7 @@ export function ImageDetail({
   }, [initialImage]);
 
   // 이미지 상세 페이지 진입 시 관련 알림 읽음 처리
+  const markAsReadByImageIdMutation = useMarkAsReadByImageIdMutation();
   useEffect(() => {
     if (imageData?.id && user) {
       markAsReadByImageIdMutation.mutate(imageData.id, {
@@ -137,7 +138,6 @@ export function ImageDetail({
   const prevImages = refetchedAdjacent?.prevImages ?? serverPrevImages;
   const nextImages = refetchedAdjacent?.nextImages ?? serverNextImages;
   const deleteImageMutation = useDeleteImageMutation();
-  const markAsReadByImageIdMutation = useMarkAsReadByImageIdMutation();
 
   // 삭제 권한 확인: 본인 이미지이거나 어드민인 경우
   const canDelete =

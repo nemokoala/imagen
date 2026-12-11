@@ -7,6 +7,21 @@ import {
 import { prisma } from "../../prisma";
 import { jevCategoryService } from "./jevCategoryService";
 
+/**
+ * 앞에서부터 max 글자(코드 포인트)를 자른다. 이모지를 반쪽으로 보내지 않는다.
+ * 본문 크기 제한이 없어 프롬프트가 아주 클 수 있으므로, 전체를 배열로 만들지 않고 max 글자에서 멈춘다.
+ */
+function leadingChars(text: string, max: number): string {
+  let end = 0;
+  let count = 0;
+  for (const char of text) {
+    if (count === max) break;
+    end += char.length;
+    count += 1;
+  }
+  return text.slice(0, end);
+}
+
 export interface CategoryDto {
   id: number;
   name: string;
@@ -91,10 +106,11 @@ export const categoryService = {
       );
     }
 
-    // 긴 프롬프트도 정상 입력이라 막지 않는다. 글자(코드 포인트) 단위로 잘라 이모지를 반쪽으로 보내지 않는다.
-    const classifyText = Array.from(prompt)
-      .slice(0, CATEGORY_SUGGEST_PROMPT_MAX_CHARS)
-      .join("");
+    // 긴 프롬프트도 정상 입력이라 막지 않는다.
+    const classifyText = leadingChars(
+      prompt,
+      CATEGORY_SUGGEST_PROMPT_MAX_CHARS,
+    );
 
     try {
       const settings = await prisma.llmSettings.findUnique({

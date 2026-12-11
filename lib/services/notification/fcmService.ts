@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { initFirebaseAdmin } from "@/lib/firebaseAdmin";
 import { NotificationType } from "@/lib/generated/prisma";
 import { ApiError } from "@/lib/errors/AppError";
+import { FCM_TOKEN_MAX_LENGTH } from "@/constants/notification.constants";
 
 export const fcmService = {
   /**
@@ -61,9 +62,14 @@ export const fcmService = {
   /**
    * 사용자 FCM 토큰 업데이트
    */
-  async updateFCMToken(userId: number, token: string) {
-    if (!token) {
+  async updateFCMToken(userId: number, token: unknown) {
+    // 요청 본문 값이 그대로 들어온다. 문자열이 아닌 값이 아래 where에 들어가면 Prisma가 필터로 해석해
+    // 다른 계정들의 토큰까지 지운다. 그래서 쿼리 전에 문자열인지와 길이를 본다.
+    if (typeof token !== "string" || !token) {
       throw new ApiError("토큰이 없습니다.", 400);
+    }
+    if (token.length > FCM_TOKEN_MAX_LENGTH) {
+      throw new ApiError("토큰 형식이 올바르지 않습니다.", 400);
     }
 
     // 이미 사용 중인 토큰 삭제

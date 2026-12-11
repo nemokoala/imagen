@@ -14,3 +14,6 @@ export const PUSH_PROMPT_TOAST_ID = "push-permission-prompt";
 
 /** 버튼을 읽고 고를 시간을 주려고 기본 토스트(4초)보다 길게 둔다. */
 export const PUSH_PROMPT_TOAST_DURATION_MS = 15_000;
+
+/** FCM 토큰 최대 길이. User.fcmToken 컬럼이 VARCHAR(191)이라 더 길면 저장할 수 없다. */
+export const FCM_TOKEN_MAX_LENGTH = 191;

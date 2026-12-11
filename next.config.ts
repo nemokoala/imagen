@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   reactCompiler: true,
   output: "standalone",
+  experimental: {
+    // 기본값('security')이면 next dev가 AGENTS.md에 업그레이드 알림을 따르라는 지시를 쓴다.
+    // 워크트리마다 에이전트가 함께 돌아서, 요청하지 않은 업그레이드를 각자 시작하지 않게 끈다.
+    agentUpgrade: false,
+  },
   images: {
     // /api/uploads 경로의 이미지를 _next/image 최적화에서 허용
     remotePatterns: [

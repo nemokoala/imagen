@@ -123,8 +123,8 @@ export function LlmSettingsComponent() {
     editingValues.geminiModel ?? data?.geminiModel ?? DEFAULT_GEMINI_MODEL;
   const currentOllamaModel =
     editingValues.ollamaModel ?? data?.ollamaModel ?? DEFAULT_OLLAMA_MODEL;
-  const currentTranslateEnabled =
-    editingValues.translateEnabled ?? data?.translateEnabled ?? true;
+  const currentPromptEnhanceEnabled =
+    editingValues.promptEnhanceEnabled ?? data?.promptEnhanceEnabled ?? true;
   const currentCategoryEnabled =
     editingValues.categoryEnabled ?? data?.categoryEnabled ?? true;
   const currentSexualContentFilterEnabled =
@@ -172,7 +172,7 @@ export function LlmSettingsComponent() {
       {/* 저장하면 바로 적용된다는 안내는 편집할 때만 끼워 넣지 않고 늘 제목 아래에 둔다. */}
       <AdminSectionHeader
         title="LLM 텍스트 모델 설정"
-        description="프롬프트 번역·카테고리 추천에 쓰는 기능과 모델입니다. 저장하면 바로 적용됩니다."
+        description="프롬프트 번역·보정·카테고리 추천에 쓰는 기능과 모델입니다. 저장하면 바로 적용됩니다."
         actions={
           !isEditing ? (
             <Button onClick={handleEdit} disabled={!data}>
@@ -201,15 +201,16 @@ export function LlmSettingsComponent() {
         // 다른 탭과 같은 폭을 쓰되, 넓은 화면에서 한 줄이 너무 길어지지 않게 두 묶음을 좌우로 놓는다.
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           <SettingGroup title="기능">
+            {/* 번역(SDXL용 영어 변환)은 끄면 로컬 모델 품질이 떨어져 스위치 없이 늘 돈다. */}
             <SwitchRow
-              title="프롬프트 번역"
-              description="한국어 프롬프트를 SDXL용 영어로 자동 변환"
-              checked={currentTranslateEnabled}
+              title="프롬프트 보정"
+              description="생성·편집 폼의 프롬프트 보정을 허용. 끄면 사용자가 켜 두어도 보정하지 않음"
+              checked={currentPromptEnhanceEnabled}
               disabled={locked}
               onCheckedChange={(checked) =>
                 setEditingValues((prev) => ({
                   ...prev,
-                  translateEnabled: checked,
+                  promptEnhanceEnabled: checked,
                 }))
               }
             />

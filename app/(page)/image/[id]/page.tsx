@@ -90,12 +90,14 @@ export async function generateMetadata({
     ].filter(Boolean);
 
     // 고유한 title/description 생성
+    // 설명은 프롬프트 보정 결과가 있으면 그것을 쓴다. 짧은 프롬프트보다 이미지를 잘 설명한다.
     const modelLabel = image.model || "AI";
     const pageTitle = `${truncatedPrompt} | ${modelLabel} 이미지 by ${creator}`;
+    const describedAs = image.enhancedPrompt || prompt;
     const pageDescription =
-      prompt.length > 100
-        ? `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${prompt.substring(0, 150)}..."`
-        : `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${prompt}"`;
+      describedAs.length > 100
+        ? `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${describedAs.substring(0, 150)}..."`
+        : `${creator}님이 ${modelLabel} 모델로 생성한 AI 아트: "${describedAs}"`;
 
     return {
       title: pageTitle,
@@ -211,7 +213,7 @@ export default async function ImagePage({ params }: PageProps) {
           name: image.prompt || "AI 생성 이미지",
           description: `AI로 생성된 이미지입니다. 프롬프트: ${
             image.prompt
-          }. 생성자: ${image.user?.nickname || "익명"}. 모델: ${image.model}`,
+          }.${image.enhancedPrompt ? ` 설명: ${image.enhancedPrompt.replace(/\.?$/, ".")}` : ""} 생성자: ${image.user?.nickname || "익명"}. 모델: ${image.model}`,
           creator: {
             "@type": "Person",
             name: image.user?.nickname || "익명",

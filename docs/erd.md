@@ -71,6 +71,7 @@
 | `userId` | `Int` | Yes | - | FK to `User.id` |
 | `prompt` | `String @db.Text` | Yes | - | 원본 프롬프트 |
 | `translatedPrompt` | `String @db.Text` | No | - | 번역 프롬프트 |
+| `enhancedPrompt` | `String @db.Text` | No | - | 프롬프트 보정 결과(생성은 묘사, 편집은 지시문). 상세 페이지 본문 |
 | `imageUrl` | `String` | Yes | - | 생성 이미지 URL |
 | `model` | `String` | Yes | - | 사용 모델 |
 | `size` | `String` | Yes | `"1024x1024"` | 이미지 크기 |
@@ -121,7 +122,8 @@
 | `provider` | `String` | Yes | `"ollama"` | LLM 제공자 |
 | `geminiModel` | `String` | Yes | `"gemini-2.5-flash-lite"` | Gemini 모델명 |
 | `ollamaModel` | `String` | Yes | `"gemma3:4b"` | Ollama 모델명 |
-| `translateEnabled` | `Boolean` | Yes | `true` | 프롬프트 번역 사용 여부 |
+| `translateEnabled` | `Boolean` | Yes | `true` | 쓰지 않음(번역은 늘 돈다). 다음 배포에서 지운다 |
+| `promptEnhanceEnabled` | `Boolean` | Yes | `true` | 생성·편집 폼의 프롬프트 보정 허용 여부 |
 | `categoryEnabled` | `Boolean` | Yes | `true` | 카테고리 추천 사용 여부 |
 | `updatedAt` | `DateTime` | Yes | `@updatedAt` | 수정 시각 |
 
@@ -269,6 +271,7 @@ erDiagram
     String geminiModel
     String ollamaModel
     Boolean translateEnabled
+    Boolean promptEnhanceEnabled
     Boolean categoryEnabled
     DateTime updatedAt
   }

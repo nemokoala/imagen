@@ -14,7 +14,8 @@ export interface LlmSettings {
   provider: string;
   geminiModel: string;
   ollamaModel: string;
-  translateEnabled: boolean;
+  /** 생성·편집 폼의 프롬프트 보정을 허용할지. 번역은 스위치 없이 늘 돈다. */
+  promptEnhanceEnabled: boolean;
   categoryEnabled: boolean;
   sexualContentFilterEnabled: boolean;
 }
@@ -32,7 +33,7 @@ export const llmSettingsService = {
           provider: DEFAULT_LLM_PROVIDER,
           geminiModel: DEFAULT_GEMINI_MODEL,
           ollamaModel: DEFAULT_OLLAMA_MODEL,
-          translateEnabled: true,
+          promptEnhanceEnabled: true,
           categoryEnabled: true,
           sexualContentFilterEnabled: false,
         },
@@ -43,7 +44,7 @@ export const llmSettingsService = {
       provider: settings.provider,
       geminiModel: settings.geminiModel,
       ollamaModel: settings.ollamaModel,
-      translateEnabled: settings.translateEnabled,
+      promptEnhanceEnabled: settings.promptEnhanceEnabled,
       categoryEnabled: settings.categoryEnabled,
       sexualContentFilterEnabled: settings.sexualContentFilterEnabled,
     };
@@ -75,8 +76,11 @@ export const llmSettingsService = {
     if (data.geminiModel !== undefined) {
       updateData.geminiModel = data.geminiModel;
     }
-    if (data.translateEnabled !== undefined) {
-      updateData.translateEnabled = data.translateEnabled;
+    if (data.promptEnhanceEnabled !== undefined) {
+      if (typeof data.promptEnhanceEnabled !== "boolean") {
+        throw new ApiError("프롬프트 보정 설정이 올바르지 않습니다.", 400);
+      }
+      updateData.promptEnhanceEnabled = data.promptEnhanceEnabled;
     }
     if (data.categoryEnabled !== undefined) {
       updateData.categoryEnabled = data.categoryEnabled;
@@ -109,7 +113,7 @@ export const llmSettingsService = {
         provider: DEFAULT_LLM_PROVIDER,
         geminiModel: DEFAULT_GEMINI_MODEL,
         ollamaModel: DEFAULT_OLLAMA_MODEL,
-        translateEnabled: true,
+        promptEnhanceEnabled: true,
         categoryEnabled: true,
         sexualContentFilterEnabled: false,
         ...updateData,

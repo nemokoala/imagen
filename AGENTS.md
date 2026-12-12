@@ -70,6 +70,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - `localHealth`: 서버 상태 캐시
   - `jobInputs`: 편집 입력 이미지 저장·읽기·삭제
   - `cloudJobRunner`·`cloudRunners`: 클라우드 모델 접수 즉시 실행과 공급자 호출(아래 "클라우드 모델 생성 요청")
+  - `jobPromptEnhancer`: 실행할 때 프롬프트·편집 지시문 보정과 결과 저장·재사용(아래 "프롬프트 보정")
 - 설계 배경, 상태 흐름, 실패 시나리오 표는 `docs/generation-requests.md`에 있다. 생성 요청의 동작(상태, 크레딧, 복구, 화면 추적)을 바꾸면 그 문서도 같이 고친다.
 - 크레딧은 접수할 때 먼저 차감하고, 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 돌려준다. 생성 경로(로컬·클라우드 모두)에서 `updateUserCredit`을 다시 부르지 않는다.
 - AI 서버 호출은 `localFetch`·`readLocalJson`·`readLocalBuffer`로 한다.
@@ -88,7 +89,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 대기열에 세우지 않는다. 접수할 때 RUNNING(시도 1회)으로 만들고, 요청을 받은 프로세스가 `cloudJobRunner`로 바로 실행한다. GPU를 쓰지 않으니 직렬로 돌 이유가 없고, 로컬 작업 뒤에 세우면 몇 초면 끝날 생성이 수십 분 밀린다. 워커는 클라우드 작업을 가져가지 않고, 대기 순번도 로컬 모델 작업끼리만 센다.
   - 공급자 호출에서 난 오류는 모두 `GenerationFailedError`로 바꿔 실패로 끝내고 환불한다.
   - 끊긴 클라우드 작업(재시작 때 `recoverInterrupted`, 응답 없음 `recoverStale`)은 대기열로 되돌리지 않고 실패로 끝내 환불한다. ComfyUI의 `prompt_id`처럼 이어 받을 ID가 없어서 다시 호출하면 비용을 두 번 내기 때문이다.
-  - 실행 중인 클라우드 작업은 진행 메시지를 갱신하지 않는다. 그래서 호출 제한 시간(`cloudRunners`의 `CLOUD_TIMEOUT_MS` 3분, OpenAI 재시도 1회)을 워커의 `STALE_RUNNING_MS`(15분)보다 충분히 짧게 둔다. 둘 중 하나를 바꾸면 이 관계를 지킨다.
+  - 실행 중인 클라우드 작업은 진행 메시지를 갱신하지 않는다. 그래서 프롬프트 보정 시간과 호출 제한 시간(`cloudRunners`의 `CLOUD_TIMEOUT_MS` 3분, OpenAI 재시도 1회)을 합쳐도 워커의 `STALE_RUNNING_MS`(15분)보다 충분히 짧게 둔다. 셋 중 하나를 바꾸면 이 관계를 지킨다.
   - 생성 페이지는 따라가던 작업 번호를 `sessionStorage`(`generate.trackedJobId`)에 두고, 새로고침하거나 다른 페이지에 다녀오면 요청 내용을 폼에 되살려 이어서 따라간다.
   - **하루 한도**: 관리자 **크레딧 비용 설정 → 클라우드 생성 한도**가 `credit_settings.cloudDailyLimit`을 바꾼다(기본 5, `null`이면 제한 없음, 0이면 막음). 세 모델을 합쳐 KST 하루(`kstDayStart`)에 접수한 클라우드 작업 중 성공·진행 중인 것만 센다. 실패해 환불한 작업은 세지 않는다.
   - 한도 확인은 접수 트랜잭션 안에서 설정 행을 `FOR UPDATE`로 잠근 뒤 센다. 잠그지 않으면 동시에 들어온 요청이 함께 통과한다(한도 1에 5건 동시 → 4건 접수로 확인했다). 설정 행 → 사용자 행 순서로 잠그고, 다른 트랜잭션이 이 순서를 뒤집지 않게 한다.
@@ -135,6 +136,27 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - `lib/services/image/promptSafetyService.ts`에서 생성·편집 요청의 원문 프롬프트를 검사한다. `noul` 값이 `SEXUAL_CONTENT_THRESHOLD = 0.7` 이상이면 생성 전에 차단한다. JEV 키 누락·타임아웃·오류가 발생하면 대상 모델의 요청을 503으로 중단한다.
 - 검사 대상은 `constants/model.constants.ts`의 `NSFW_CAPABLE_MODELS`에만 둔다. 현재는 `Model.QWEN_IMAGE_21` 하나이며 Qwen 생성과 Qwen 편집에서 검사한다. 다른 모델은 필터 설정 DB 조회와 선정성 JEV 호출을 모두 생략한다. NSFW 생성 가능 모델이 추가되면 이 목록을 함께 갱신한다.
 - 필터는 입력 텍스트 검사다. 생성 이미지 자체의 내용까지 검증했다고 간주하지 않는다.
+
+## 프롬프트 보정
+
+- 생성·편집 폼의 **프롬프트 보정** 체크박스(`PromptEnhanceCheckbox`, 두 탭이 같은 값을 쓴다. 기본 켜짐, `PROMPT_ENHANCE_STORAGE_KEY`로 마지막 선택 기억)가 접수 요청에 보정 여부를 싣는다. 생성은 JSON `enhancePrompt: true`, 편집은 폼 필드 `enhancePrompt=true`일 때만 켠다. 값을 보내지 않는 요청은 예전처럼 보정하지 않는다. 무료다.
+- **관리자 스위치**: 관리자 **LLM 모델 설정 → 프롬프트 보정**이 `LlmSettings.promptEnhanceEnabled`(기본 켜짐)를 바꾼다. 끄면 사용자가 체크해 두어도 보정하지 않는다.
+  - 화면은 공개 `GET /api/prompt-enhancement`(`enhanceEnabled`만 내보낸다)로 이 값을 받아 체크박스를 꺼진 채 잠그고 이유를 보여 준다. 사용자의 선택은 그대로 기억해 두어 관리자가 다시 켜면 돌아온다.
+  - 서버는 실행할 때(`jobPromptEnhancer`) `llmService.isPromptEnhanceEnabled()`로 다시 본다. 끄면 이미 대기 중인 작업과 폼을 거치지 않은 요청에도 바로 적용된다. 앞서 보정해 둔 결과(`ImageJob.enhancedPrompt`)는 꺼도 그대로 쓴다. 이미 LLM을 부른 결과이고, 제출한 이미지와 설명이 어긋나지 않게 하려는 것이다.
+- **번역은 스위치 없이 늘 돈다.** 예전 관리자 **프롬프트 번역** 스위치 자리를 프롬프트 보정 스위치가 대신한다. 번역(SDXL용 영어 키워드 변환, 편집 지시문 영어 변환)은 끄면 로컬 모델 품질이 떨어지기 때문이다. `LlmSettings.translateEnabled` 컬럼은 코드가 읽지 않는다. 배포는 마이그레이션을 빌드·재시작보다 먼저 돌려 그동안 옛 프로세스가 이 컬럼을 읽으므로, 이 변경이 배포된 다음 배포에서 지운다.
+- 실행할 때 `jobPromptEnhancer`가 관리자 LLM 설정의 provider·모델로 보정한다. 로컬은 워커가, 클라우드는 `cloudJobRunner.run`이 생성 직전에 부른다. 로컬 모델은 보정 결과를 받아 그대로 번역한다.
+  - 결과는 입력 언어와 상관없이 **영어**로 받는다. 이미지 모델은 영어를 가장 잘 따르고, 번역을 거치지 않는 모델(Qwen 생성, 클라우드 모델)에도 그대로 가기 때문이다. 상세 페이지에는 원래 프롬프트가 제목으로, 영어 보정 결과가 본문으로 실려 두 언어가 함께 보인다.
+  - 생성(`llmService.enhancePrompt`): 자세한 영어 묘사로 바꾼다.
+  - 편집(`llmService.enhanceEditInstruction`): 결과도 영어 지시문이다. LLM은 원본 이미지를 볼 수 없으므로 요청한 변경만 구체적으로 적고, 이미지 내용을 추측하거나 다른 변경을 더하지 않는다. 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. 마스크 여부를 넘긴다. 보정한 지시문은 그 뒤 `translateEditInstruction`을 거친다.
+  - 편집 보정 결과가 원문의 `<imageN>` 자리 표시를 그대로 갖지 않으면(`keepsImageSlots`) 버리고 원문을 쓴다. 빠지면 어느 이미지인지 잃고, 새로 생기면 보정 LLM이 번호를 짐작한 것이다. 이 검사는 편집에만 한다(생성 프롬프트에는 참고 이미지가 없다).
+  - 사용자는 "2번 이미지"처럼 말로 써도 된다(`<image1>`은 원본, 참고 이미지는 `<image2>`부터). 말을 자리 표시로 바꾸는 일은 영어 변환(`translateEditInstruction`, 규칙은 `imageSlotRule`)만 하고, 보정은 그 말을 말 그대로 옮긴다. 보정 LLM에도 맡겨 보았지만 "두 번째 참고 이미지"·"두 번째 사람"을 `<image2>`로 바꾸는 등 자주 틀렸고, 있는 번호로 틀리면 검사로 걸러지지 않는다. 영어 변환 결과는 원문의 자리 표시가 모두 남고 새 자리 표시가 실제 이미지만 가리킬 때만 쓴다(`hasValidImageSlots`, `lib/services/prompt/imageSlots.ts`).
+- 보정 결과가 runner에 넘기는 프롬프트가 된다(Qwen 생성은 번역 없이 그대로 받는다). 결과는 `ImageJob.enhancedPrompt`에 바로 남기고, 완성하면 `GeneratedImage.enhancedPrompt`로 옮긴다. 원래 프롬프트(`prompt`)는 제목으로 그대로 둔다.
+- 대기열로 되돌아간 작업은 남겨 둔 결과를 다시 쓴다. ComfyUI에 이미 제출한 작업(`externalId`)은 결과가 없어도 새로 보정하지 않는다. 다시 부르면 다른 결과가 나와 실제 이미지와 어긋난다.
+- 보정은 부가 기능이라 실패해도 원문으로 생성·편집한다. LLM 오류, 쓸 수 없는 응답(`parseEnhancedPrompt`가 null), 공백만 다른 결과, `PROMPT_ENHANCE_MAX_LENGTH`(1000자)를 넘는 프롬프트가 그렇다. 작업을 실패시키거나 환불하지 않는다. 오류는 번역 실패처럼 `captureUnexpectedError`로 보낸다(4xx는 거른다).
+- 이미지 상세 페이지는 `enhancedPrompt`를 접지 않은 본문("AI가 보강한 프롬프트", `lang="en"`)으로 보이고, 메타 설명·구조화 데이터에도 쓴다. 검색 엔진이 읽을 설명이 이것뿐이라 `<details>` 안에 넣지 않는다. 갤러리 검색도 이 칸을 본다.
+- 클라우드 작업은 보정 시간(Gemini 30초, Ollama 61초까지)이 `CLOUD_TIMEOUT_MS`에 더해진다. 합쳐도 `STALE_RUNNING_MS`(15분)보다 충분히 짧게 둔다.
+- 선정성 필터는 접수할 때 원문만 본다. 보정 결과는 따로 검사하지 않고 생성·편집에 쓰이고 공개된다.
+- Gemini 호출은 번역·카테고리 대체 추천과 같은 프로세스 안 요청 한도(`GEMINI_REQUEST_LIMIT` 100회, 재시작 때 0으로 돌아감)를 함께 쓴다. 보정이 기본 켜짐이라 생성·편집마다 1회씩 쓴다.
 
 ## 주간 출석
 

@@ -20,8 +20,8 @@ import {
   MaskCanvas,
   type MaskCanvasHandle,
 } from "@/components/image-gen/MaskCanvas";
-import { useGetPromptTranslationQuery } from "@/queries/admin/llmSettings";
 import { MAX_REFERENCE_IMAGES } from "@/constants/model.constants";
+import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
 import { toast } from "sonner";
 
 interface ImageEditFormProps {
@@ -32,6 +32,11 @@ interface ImageEditFormProps {
   isOffline?: boolean;
   creditCost?: number;
   onSubmit: (form: FormData) => Promise<void>;
+  /** 프롬프트 보정. 생성 탭과 같은 값이라 생성 페이지가 들고 내려준다. */
+  enhancePrompt: boolean;
+  onEnhancePromptChange: (checked: boolean) => void;
+  /** 관리자가 프롬프트 보정을 허용했는지. 끄면 체크박스를 잠그고 보정 없이 보낸다. */
+  enhanceAllowed: boolean;
   /**
    * 원본 이미지의 가로/세로 비율. 편집 결과는 원본 비율을 따르므로 결과 캔버스 틀을
    * 미리 원본 모양으로 그리는 데 쓴다. 원본이 없어지면(폼이 사라지면) null.
@@ -54,6 +59,9 @@ export function ImageEditForm({
   isOffline = false,
   creditCost,
   onSubmit,
+  enhancePrompt,
+  onEnhancePromptChange,
+  enhanceAllowed,
   onSourceAspectChange,
 }: ImageEditFormProps) {
   const [source, setSource] = useState<File | null>(null);
@@ -65,11 +73,6 @@ export function ImageEditForm({
   const maskRef = useRef<MaskCanvasHandle>(null);
   const sourceInputRef = useRef<HTMLInputElement>(null);
   const referenceInputRef = useRef<HTMLInputElement>(null);
-
-  const { data: promptTranslation } = useGetPromptTranslationQuery();
-  // 번역이 꺼져 있으면 지시문이 원문 그대로 모델에 전달된다. Qwen은 한국어 지시문을
-  // 거의 따르지 못하므로 이때만 영어 입력을 권한다.
-  const recommendEnglish = promptTranslation?.translateEnabled === false;
 
   const selectFile = (file: File | undefined, isReference: boolean) => {
     if (!file) return;
@@ -168,6 +171,7 @@ export function ImageEditForm({
       form.append("mask", mask);
     }
     form.append("prompt", prompt.trim());
+    form.append("enhancePrompt", String(enhancePrompt && enhanceAllowed));
     await onSubmit(form);
   };
 
@@ -212,7 +216,11 @@ export function ImageEditForm({
         {/* 원본 이미지 */}
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            {sectionLabel("원본 이미지")}
+            {/* 참고 이미지가 있을 때만 번호가 의미 있다. 원본이 1번이라 참고 이미지는 2번부터다. */}
+            {sectionLabel(
+              "원본 이미지",
+              references.length > 0 ? "<image1>" : undefined,
+            )}
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -323,6 +331,10 @@ export function ImageEditForm({
                   </li>
                 ))}
               </ul>
+              <p className="break-keep text-xs text-muted-foreground">
+                지시문에 &quot;2번 이미지&quot;나 &lt;image2&gt;처럼 적으면 그
+                이미지를 가리켜요. 원본이 1번이에요.
+              </p>
             </>
           )}
           {references.length < MAX_REFERENCE_IMAGES && (
@@ -360,26 +372,24 @@ export function ImageEditForm({
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
             placeholder={
-              recommendEnglish
-                ? maskEnabled
-                  ? "e.g. Replace it with a white star"
-                  : references.length > 0
-                    ? "e.g. Dress the person in the outfit from <image2>"
-                    : "e.g. Change the background to a greenhouse"
-                : maskEnabled
-                  ? "예: 흰색 별무늬로 바꿔줘"
-                  : references.length > 0
-                    ? "예: 인물에게 <image2>의 옷을 입혀줘"
-                    : "예: 배경을 온실로 바꿔줘"
+              // 지시문은 늘 영어로 바꿔 모델에 보내므로 한국어로 적어도 된다.
+              maskEnabled
+                ? "예: 흰색 별무늬로 바꿔줘"
+                : references.length > 0
+                  ? "예: 인물에게 2번 이미지의 옷을 입혀줘"
+                  : "예: 배경을 온실로 바꿔줘"
             }
             className="min-h-24 resize-none bg-background"
             disabled={isPending}
           />
-          {recommendEnglish && (
-            <p className="text-xs text-muted-foreground">
-              영어로 적으면 더 잘 따라요.
-            </p>
-          )}
+          <PromptEnhanceCheckbox
+            id="edit-enhance-prompt"
+            checked={enhancePrompt}
+            onCheckedChange={onEnhancePromptChange}
+            allowed={enhanceAllowed}
+            disabled={isPending}
+            description="AI가 바꿀 부분을 영어로 더 구체적으로 적어 편집해요. 보강한 지시문은 이미지 페이지에 공개돼요."
+          />
         </section>
       </div>
 

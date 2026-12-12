@@ -1,6 +1,8 @@
 import { prisma } from "../prisma";
 import { ApiError } from "@/lib/errors/AppError";
 import { TranslateAndClassifyResult } from "./ollamaService";
+import { imageSlotRule } from "./prompt/imageSlots";
+import { parseEnhancedPrompt } from "./prompt/promptEnhancement";
 import {
   DEFAULT_GEMINI_MODEL,
   REMOVAL_FALLBACK_RULE,
@@ -19,7 +21,14 @@ export function resetGeminiRequestCount() {
   geminiRequestCount = 0;
 }
 
-async function callGemini(model: string, prompt: string): Promise<string> {
+// 출력 토큰 한도. 이 한도에서 끊기면 JSON이 닫히지 않아 파싱에 실패한다.
+const DEFAULT_MAX_OUTPUT_TOKENS = 512;
+
+async function callGemini(
+  model: string,
+  prompt: string,
+  maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS,
+): Promise<string> {
   if (geminiRequestCount >= GEMINI_REQUEST_LIMIT) {
     throw new ApiError(
       `Gemini API 요청 한도(${GEMINI_REQUEST_LIMIT}회)에 도달했습니다.`,
@@ -48,7 +57,7 @@ async function callGemini(model: string, prompt: string): Promise<string> {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.7,
-            maxOutputTokens: 512,
+            maxOutputTokens,
             responseMimeType: "application/json",
           },
         }),
@@ -119,6 +128,7 @@ Input: ${userPrompt}`;
     userPrompt: string,
     model: string = DEFAULT_GEMINI_MODEL,
     masked = false,
+    imageCount = 1,
   ): Promise<string> {
     const systemPrompt = `Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
 ${
@@ -130,7 +140,7 @@ Rules:
 - Describe the desired RESULT, not the act of editing. Never use the words edit, select, selected, region, area, mask or painted.
 - To delete, remove, erase or hide something, name what should be there instead. ${REMOVAL_FALLBACK_RULE}
 - Keep whatever the user wants preserved. Do not invent new subjects, styles or quality keywords.
-- Keep any <image1> or <image2> placeholder exactly as written.
+${imageSlotRule(imageCount)}
 JSON: {"instruction":"..."}
 
 Input: ${userPrompt}`;
@@ -150,6 +160,19 @@ Input: ${userPrompt}`;
       console.error("Failed to parse Gemini edit instruction response");
       return userPrompt;
     }
+  },
+
+  /**
+   * 보정 지시문(promptEnhancement의 build*)을 보내 보정 결과를 받는다. 쓸 수 없는 응답이면 null이다.
+   * 보정 결과는 PROMPT_ENHANCE_MAX_LENGTH(1000자)까지 받으므로, 출력 한도에서 끊겨 JSON이 닫히지 않는 일이
+   * 없게 다른 호출보다 한도를 넉넉히 둔다.
+   */
+  async enhance(
+    instruction: string,
+    model: string = DEFAULT_GEMINI_MODEL,
+  ): Promise<string | null> {
+    const responseText = await callGemini(model, instruction, 1024);
+    return parseEnhancedPrompt(responseText);
   },
 
   async translateAndClassify(

@@ -38,6 +38,7 @@ export interface Image {
   userId: number;
   prompt: string;
   translatedPrompt: string | null; // 번역된 프롬프트
+  enhancedPrompt: string | null; // 프롬프트 보정으로 보강한 묘사. 상세 페이지 본문으로 보여 준다.
   imageUrl: string;
   model: string;
   size: string;

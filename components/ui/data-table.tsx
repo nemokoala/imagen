@@ -75,9 +75,20 @@ export function DataTable<TData, TValue>({
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => {
                 const canSort = header.column.getCanSort();
+                const direction = header.column.getIsSorted();
+                const SortIcon = direction === "asc" ? ArrowUp : ArrowDown;
                 return (
                   <TableHead
                     key={header.id}
+                    aria-sort={
+                      !header.isPlaceholder &&
+                      header.column.getSortIndex() === 0 &&
+                      direction
+                        ? direction === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
                     className="group px-3 text-xs text-muted-foreground"
                   >
                     {/* 정렬할 수 있는 열은 키보드로도 누를 수 있게 버튼으로 둔다 */}
@@ -91,15 +102,13 @@ export function DataTable<TData, TValue>({
                             header.column.columnDef.header,
                             header.getContext(),
                           )}
-                          <span className="flex w-4 flex-shrink-0 items-center justify-center">
-                            {{
-                              asc: (
-                                <ArrowUp className="w-3 h-3 text-foreground" />
-                              ),
-                              desc: (
-                                <ArrowDown className="w-3 h-3 text-foreground" />
-                              ),
-                            }[header.column.getIsSorted() as string] ?? (
+                          <span
+                            aria-hidden
+                            className="flex w-4 flex-shrink-0 items-center justify-center"
+                          >
+                            {direction ? (
+                              <SortIcon className="w-3 h-3 text-foreground" />
+                            ) : (
                               <ArrowUpDown className="w-3 h-3 opacity-0 transition-opacity group-hover:opacity-50 group-focus-within:opacity-50" />
                             )}
                           </span>

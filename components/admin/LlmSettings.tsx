@@ -1,11 +1,11 @@
 "use client";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { useState } from "react";
 import {
   useGetLlmSettingsQuery,
   useUpdateLlmSettingsMutation,
 } from "@/queries/admin/llmSettings";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import type { LlmSettings } from "@/lib/services/admin/llmSettingsService";
-import { AdminSectionHeader } from "@/components/admin/AdminSection";
+import { AdminSettingsHeader } from "@/components/admin/AdminSection";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_GEMINI_MODEL,
@@ -111,7 +111,8 @@ function SwitchRow({
 }
 
 export function LlmSettingsComponent() {
-  const { data, isLoading, error } = useGetLlmSettingsQuery();
+  const { data, isLoading, error, refetch, isFetching } =
+    useGetLlmSettingsQuery();
   const updateMutation = useUpdateLlmSettingsMutation();
 
   const [editingValues, setEditingValues] = useState<Partial<LlmSettings>>({});
@@ -160,36 +161,32 @@ export function LlmSettingsComponent() {
     }
   };
 
-  if (error)
-    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+  if (error) {
+    return (
+      <ErrorState
+        message="LLM 텍스트 모델 설정을 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
+  }
 
   // 읽기 상태에서도 편집 때와 같은 컨트롤을 잠가서 그린다.
   // 글자로 바꿔 그리면 Select·입력칸 높이만큼 줄 높이가 달라져 수정을 누를 때마다 화면이 밀린다.
-  const locked = !isEditing;
+  const locked = !isEditing || updateMutation.isPending;
 
   return (
     <div className="space-y-6">
       {/* 저장하면 바로 적용된다는 안내는 편집할 때만 끼워 넣지 않고 늘 제목 아래에 둔다. */}
-      <AdminSectionHeader
+      <AdminSettingsHeader
         title="LLM 텍스트 모델 설정"
         description="프롬프트 번역·카테고리 추천에 쓰는 기능과 모델입니다. 저장하면 바로 적용됩니다."
-        actions={
-          !isEditing ? (
-            <Button onClick={handleEdit} disabled={!data}>
-              수정
-            </Button>
-          ) : (
-            // "수정"이 있던 맨 오른쪽 자리에 "취소"가 온다. 수정을 두 번 눌러도 저장되지 않는다.
-            <>
-              <Button onClick={handleSave} disabled={updateMutation.isPending}>
-                저장
-              </Button>
-              <Button variant="outline" onClick={handleCancel}>
-                취소
-              </Button>
-            </>
-          )
-        }
+        canEdit={!!data}
+        isEditing={isEditing}
+        isSaving={updateMutation.isPending}
+        onEdit={handleEdit}
+        onSave={handleSave}
+        onCancel={handleCancel}
       />
 
       {isLoading ? (

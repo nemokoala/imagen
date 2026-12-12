@@ -1,13 +1,13 @@
 "use client";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
   useCloudLimitQuery,
   useUpdateCloudLimitMutation,
 } from "@/queries/admin/cloudLimit";
-import { AdminSectionHeader } from "@/components/admin/AdminSection";
-import { Button } from "@/components/ui/button";
+import { AdminSettingsHeader } from "@/components/admin/AdminSection";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -28,7 +28,7 @@ interface FormState {
 
 /** 크레딧 비용 설정 탭 아래에 두는 클라우드 모델 하루 생성 한도 */
 export function CloudLimitSettingsComponent() {
-  const { data, isLoading, error } = useCloudLimitQuery();
+  const { data, isLoading, error, refetch, isFetching } = useCloudLimitQuery();
   const updateMutation = useUpdateCloudLimitMutation();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -81,10 +81,16 @@ export function CloudLimitSettingsComponent() {
   };
 
   if (error) {
-    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+    return (
+      <ErrorState
+        message="클라우드 생성 한도를 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
-  const locked = !isEditing;
+  const locked = !isEditing || updateMutation.isPending;
   const used = data?.used ?? 0;
   const savedLimit = data?.dailyLimit ?? null;
   const reached = savedLimit !== null && used >= savedLimit;
@@ -97,25 +103,15 @@ export function CloudLimitSettingsComponent() {
 
   return (
     <div className="space-y-4">
-      <AdminSectionHeader
+      <AdminSettingsHeader
         title="클라우드 생성 한도"
         description="외부 API 모델(DALL-E 3·Google Imagen·Nano Banana)을 모두 합친 하루 생성 횟수입니다. KST 자정마다 다시 세고, 저장하면 다음 요청부터 적용됩니다."
-        actions={
-          !isEditing ? (
-            <Button onClick={handleEdit} disabled={!data}>
-              수정
-            </Button>
-          ) : (
-            <>
-              <Button onClick={handleSave} disabled={updateMutation.isPending}>
-                저장
-              </Button>
-              <Button variant="outline" onClick={() => setIsEditing(false)}>
-                취소
-              </Button>
-            </>
-          )
-        }
+        canEdit={!!data}
+        isEditing={isEditing}
+        isSaving={updateMutation.isPending}
+        onEdit={handleEdit}
+        onSave={handleSave}
+        onCancel={() => setIsEditing(false)}
       />
 
       {isLoading ? (

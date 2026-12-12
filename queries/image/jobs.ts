@@ -57,8 +57,16 @@ export const useImageJobHistoryInfiniteQuery = (
     // 필터를 바꾸는 동안 이전 결과를 남겨 둔다. 비우면 요약·필터 숫자가 사라지고 목록이
     // 스켈레톤으로 바뀌었다가 돌아와 화면이 들썩인다. 요약은 필터와 상관없는 전체 값이라 그대로 맞다.
     placeholderData: keepPreviousData,
-    refetchInterval: (query) =>
-      query.state.data?.pages[0]?.summary.active ? 10_000 : false,
+    refetchInterval: ({ state }) => {
+      // 정기 조회가 다음 페이지 실패를 지우면 화면 끝에서 요청을 무한 반복할 수 있다.
+      if (
+        state.status === "error" &&
+        state.fetchMeta?.fetchMore?.direction === "forward"
+      ) {
+        return false;
+      }
+      return state.data?.pages[0]?.summary.active ? 10_000 : false;
+    },
   });
 
 export const useEnqueueImageJobMutation = () => {

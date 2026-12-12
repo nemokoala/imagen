@@ -47,9 +47,9 @@ export function UserGeneratedImages({
                 : `${userInfo.nickname}님이 아직 생성한 이미지가 없습니다.`}
             </p>
             {isOwnProfile && (
-              <Link href="/generate">
-                <Button>이미지 생성하기</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/generate">이미지 생성하기</Link>
+              </Button>
             )}
           </Card>
         </div>

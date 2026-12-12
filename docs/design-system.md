@@ -1,6 +1,46 @@
 # 디자인 시스템과 토큰
 
-UI 색은 모두 `styles/tokens.css`의 토큰에서 나온다. 컴포넌트는 `bg-red-500` 같은 팔레트 클래스 대신 `bg-destructive`, `text-success`처럼 **역할 이름**을 쓴다. 이 규칙은 문서로만 두지 않는다. ESLint 규칙 하나를 AI 수정 직후, 커밋, 배포 세 시점에 걸어 막는다.
+색은 `styles/tokens.css`의 의미 토큰을 쓴다. 글자·간격·모서리·그림자는 Tailwind 기본 규격을 우선하고 제품 고유의 값만 같은 파일에서 확장한다. ESLint가 AI 수정 직후, 커밋, 배포 세 시점에 임의 값을 검사한다.
+
+## 공통 컴포넌트 선택
+
+기존 동작과 사용처를 먼저 확인한다. 입력값과 권한, 데이터 조회·저장은 기능 쪽에서 관리한다.
+
+| 목적 | 선택 기준 | 참고 구현 |
+|---|---|---|
+| 일반 동작 | `Button`의 기존 variant와 size를 우선한다. 사진 위에는 `overlay`를 쓴다. | `components/ui/button.tsx` |
+| 모양이 다른 클릭 영역 | `PlainButton`은 기본 type이 button이고 포커스 링을 제공한다. 아이콘만 있으면 이름을 지정한다. | `AttendanceChip`, `PushPromptToast` |
+| 버튼 모양의 이동 | `<Button asChild><Link href="…">…</Link></Button>`으로 링크 하나만 렌더링한다. | `UserGeneratedImages` |
+| 저장·전송 | `LoadingButton`에 `loading`을 전달한다. 요청 중 비활성화하고 너비와 이름을 유지한다. 폼 전송에는 `type="submit"`을 쓴다. | `ProfileEditDialog`, `WithdrawDialog` |
+| 입력 | 한 줄은 `Input`, 여러 줄은 `Textarea`, 파일은 `FileInput`, 단일 선택은 `Select`, 체크와 설정 전환은 `Checkbox`와 `Switch`를 쓴다. | `ProfileEditDialog`, `LlmSettings` |
+| 표·정렬 | 기본 표는 `Table`, 정렬·로딩·빈 행이 필요하면 `DataTable`을 사용한다. 주 정렬 열에만 `aria-sort`를 표시한다. | `UserManagement`, `ImageManagement` |
+| 관리자 섹션 | 목록에는 `AdminSectionHeader`와 `AdminTableFooter`, 수정·저장·취소가 있는 설정에는 `AdminSettingsHeader`를 사용한다. | `components/admin/AdminSection.tsx` |
+| 조회 결과 | 데이터가 없으면 `EmptyState`, 조회가 실패하면 `ErrorState`에 안전하게 재조회할 콜백을 넘긴다. 저장 요청을 자동으로 반복하지 않는다. | `UserCommentList`, `UserImageJobHistory` |
+| 프로필 목록 끝 | 다음 페이지가 있을 때 `ProfileListFooter`를 렌더링한다. 필터 전환 중에는 이전 결과로 더 불러오지 않는다. | `components/profile/ProfileListFooter.tsx` |
+
+### HTML 사용 기준
+
+- `app`과 `components`의 JSX에서 `button`, `input`, `textarea`, `select`, `table`을 직접 작성하면 ESLint가 대체 컴포넌트를 안내한다. 공통 검사기는 [agent-kit의 component-usage.mjs](https://github.com/nemokoala/agent-kit/blob/main/kit/presets/frontend/eslint/component-usage.mjs)에 있다.
+- 태그 매핑과 예외는 `eslint-rules/ui.mjs`에서 관리한다. 기본 요소를 구현하는 `plain-button`, `input`, `file-input`, `textarea`, `table`과 달력·사이드바 내부 구현 파일만 제외한다. 이 파일에도 토큰 검사는 적용한다.
+- `form`, `label`, 제목, 목록 등 의미가 있는 HTML은 그대로 쓸 수 있다. 멤버 표현식(`motion.button` 등)과 동적으로 결정한 태그는 자동 검사하지 않는다.
+
+## 화면 구현 규격
+
+새 화면에서는 먼저 같은 역할의 공통 컴포넌트를 찾는다. 아래 표는 직접 조합해야 할 때의 기준이다. 괄호의 크기는 루트 글자 크기가 16px일 때의 값이다.
+
+| 역할 | 기본 선택 | 제품 전용 규격 |
+|---|---|---|
+| 본문·폼 | `text-base`, `text-sm`, `leading-relaxed` | 이미지 설명 `text-body`(15px), 짧은 안내 `text-note`(13px) |
+| 작은 표시 | 보조 정보 `text-xs` | 공간이 좁은 단계명 `text-caption`(11px), 숫자 배지 `text-micro`(10px), 사진 라벨 `text-card-label`(10.5px), 달력 `text-calendar`(0.8rem) |
+| 제목 | 섹션 `text-xl`·`text-2xl`, `font-bold` | 상세 `text-detail-title`(28px), 홈 `text-hero-sm`·`md`·`lg`(34·40·52px), `leading-hero`(1.15)·`leading-hero-lg`(1.1) |
+| 자간 | `tracking-normal`, `tracking-tight` | 토스트 제목 `tracking-toast`, 카드 라벨 `tracking-card`, 제목 위 라벨 `tracking-eyebrow`, 순번 `tracking-index` |
+| 간격 | `p-4`, `px-3`, `gap-2`, `space-y-4` 등 1단위 0.25rem. 10px은 `gap-2.5` | 표 안 입력칸만 `-ml-cell-inset`으로 안쪽 여백 3단위와 테두리 1px 보정 |
+| 모서리 | `rounded-xs`(2px), `sm`·`md`·`lg`·`xl`(6·8·10·14px), `2xl`(16px), `full` | 비율 아이콘 `rounded-glyph`(3px), 체크박스 `rounded-check`(4px), 공통 모달 `rounded-modal`(20px) |
+| 그림자 | 입력·버튼 `shadow-xs`, 카드 `shadow-sm`, 떠 있는 패널 `shadow-md`·`shadow-lg` | 사이드바 외곽선 `shadow-sidebar-outline`·`shadow-sidebar-hover`, 토스트 `shadow-toast`(테마별 `--toast-shadow`) |
+
+- 작은 표시는 일반 본문에 쓰지 않는다. 크기와 간격은 사용자 글자 크기 설정에 따라 확대되도록 rem 기반으로 둔다. 선 굵기와 작은 도형 보정은 픽셀로 둘 수 있다.
+- 새로운 역할이 필요하면 `styles/tokens.css`의 `@theme inline`과 이 표, `lib/utils.ts`의 `cn()` 병합 설정을 함께 갱신한다. 예를 들어 `text-caption`을 등록하지 않으면 `text-muted-foreground`와 동시에 쓸 때 크기가 사라진다.
+- 기존 19개 UI 파일에서 임의 클래스 45곳(글자 32, 간격 4, 모서리 7, 그림자 2)을 기본 규격과 제품 토큰으로 옮겼다. Sonner의 토스트는 같은 규격을 CSS에서 사용한다.
 
 ## 한눈에
 
@@ -8,7 +48,7 @@ UI 색은 모두 `styles/tokens.css`의 토큰에서 나온다. 컴포넌트는 
 |---|---|
 | 토큰 구조 | 원시(palette) → 의미(semantic) → 컴포넌트·브랜드, 3단계 |
 | 테마 | 라이트·다크 모두 의미 토큰만 다시 가리킨다. 컴포넌트 코드에 색용 `dark:`가 필요 없다 |
-| 강제 | ESLint 규칙(`eslint-rules/design-tokens.mjs`) 하나를 AI 규칙 문서 → Claude Code 훅 → pre-commit → CI 네 단계에 건다. [강제](#강제-규칙-하나-네-단계) 참고 |
+| 강제 | 공통 UI 검사(`eslint-rules/ui.mjs`)를 AI 규칙 문서 → Claude Code 훅 → pre-commit → CI 네 단계에 건다. [강제](#강제-규칙-하나-네-단계) 참고 |
 | 결과 | 팔레트·임의 색 클래스 119곳(24개 파일)이 0곳이 됐다. 아래 [수치](#수치) 참고 |
 | 회귀 확인 | 기존 의미 토큰 36개를 라이트·다크에서 계산값으로 비교했다(72개 값). 차이는 0이다 |
 
@@ -104,16 +144,20 @@ flowchart LR
 
 ## 강제: 규칙 하나, 네 단계
 
-판정은 모두 같은 ESLint 규칙(`eslint-rules/design-tokens.mjs`)이 한다. 단계마다 걸리는 시점과 막는 대상만 다르다.
+검사 원본은 개인 [agent-kit의 frontend 프리셋](https://github.com/nemokoala/agent-kit/blob/main/kit/presets/frontend/eslint/design-tokens.mjs)에 있다. ImageGen의 `eslint-rules/design-tokens.mjs`가 공통본을 불러와 오류 메시지에 이 프로젝트의 토큰 경로를 지정한다.
+
+- 검사 패턴을 바꿀 때는 agent-kit 원본과 테스트를 수정한다. ImageGen에서는 `npm run kit:update`로 반영하고 `npm run kit:check`로 동기화 상태를 확인한다. `.agent-kit/common/`은 직접 수정하지 않는다.
+- `eslint.config.mjs`와 Claude 훅은 같은 `eslint-rules/ui.mjs`에서 검사 범위와 규칙을 가져온다. 동기화 검사와 별도로 `npm run lint`와 아래 규칙 테스트를 실행한다.
+- 커밋할 때는 설치된 공통 모듈, VERSION, MANIFEST.json도 함께 포함한다. CI에서는 체크아웃한 파일로 검사하므로 개인 저장소 인증이 필요 없다.
 
 | 단계 | 언제 | 무엇을 | 위치 |
 |---|---|---|---|
-| 1. AI 규칙 문서 | 코드를 쓰기 전 | AI가 처음부터 토큰을 쓰도록 안내한다. Claude·Codex·Cursor가 모두 읽는다 | `AGENTS.md` "코드 구조와 관례" |
-| 2. Claude Code 훅 | 파일을 수정한 직후 | 방금 고친 파일만 토큰 규칙으로 검사한다. 위반이 있으면 Claude에게 바로 돌려줘 그 자리에서 고치게 한다 | `.claude/settings.json`의 `PostToolUse` → `.claude/hooks/check-design-tokens.mjs` |
+| 1. AI 규칙 문서 | 코드를 쓰기 전 | AI가 처음부터 토큰을 쓰도록 안내한다. Claude·Codex·Gemini CLI·Cursor가 공유한다 | `AGENTS.md` "코드 구조와 관례" |
+| 2. Claude Code 훅 | 파일을 수정한 직후 | 방금 고친 파일만 토큰과 컴포넌트 규칙으로 검사한다. 위반이 있으면 Claude에게 바로 돌려줘 그 자리에서 고치게 한다 | `.claude/settings.json`의 `PostToolUse` → `.claude/hooks/check-design-tokens.mjs` |
 | 3. pre-commit | `git commit` | 스테이징한 파일 전체에 ESLint(`--fix`)와 Prettier를 돌린다. 고칠 수 없는 오류(토큰 위반 포함)가 남으면 커밋을 막는다. 사람과 다른 AI 도구도 걸린다 | `.husky/pre-commit` → `lint-staged` |
 | 4. CI | `main` 푸시 → 배포 | `npm run lint`가 실패하면 배포를 멈춘다. `--no-verify`로 훅을 건너뛴 커밋도 여기서 걸린다 | `.github/workflows/deploy.yml`의 `Lint` |
 
-- **2단계는 빠르게 돈다.** 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸린다. 그래서 훅은 토큰 규칙만 타입 정보 없이 돌리고, 한 번에 0.7초쯤 걸린다. 다른 규칙은 3·4단계가 본다.
+- **2단계는 빠르게 돈다.** 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸린다. 그래서 훅은 UI 규칙만 타입 정보 없이 돌린다. 다른 규칙은 3·4단계가 본다.
 - **2단계는 수정을 되돌리지 않는다.** PostToolUse라 파일은 이미 바뀐 상태다. 종료 코드 2로 위반을 알려 Claude가 다음 수정에서 고치게 한다. 검사 자체가 실패하면(파싱 오류 등) 조용히 넘기고 3·4단계에 맡긴다.
 - **4단계는 마이그레이션보다 먼저 돈다.** lint가 마이그레이션 뒤에 실패하면 DB 스키마만 바뀌고 코드는 배포되지 않는다.
 - **pre-commit 훅 파일은 LF로 고정한다**(`.gitattributes`). Windows에서 `core.autocrlf=true`로 CRLF가 붙으면 `sh`가 명령 끝의 CR 문자 때문에 실패한다.
@@ -129,12 +173,18 @@ flowchart LR
 | 팔레트 색 클래스(변형·투명도 포함) | `bg-red-500`, `hover:bg-red-500/30`, `dark:text-emerald-400`, `ring-offset-neutral-900`, `accent-pink-500` |
 | 임의 색 값 | `bg-[#FEE500]`, `text-[rgb(…)]`, `fill-[oklch(…)]` |
 | 원시 토큰 직접 참조(`style` 문자열 포함) | `bg-(--palette-violet-600)`, `text-[var(--palette-zinc-500)]`, `style={{ color: "var(--palette-rose-600)" }}` |
+| 글자 크기·굵기·행간·자간 | `text-[10px]`, `font-[550]`, `text-sm/[18px]`, `leading-[1.1]`, `tracking-[0.08em]` |
+| 여백·간격 | `-ml-[13px]`, `px-[7px]`, `gap-x-[10px]`, `space-y-[1rem]` |
+| 모서리·그림자 | `rounded-tl-[13px]`, `hover:shadow-[0_1px_3px_black]` |
 
 | 잡지 않는 것 | 이유 |
 |---|---|
 | `text-white`, `bg-black/50` | 위 예외 |
-| `text-[10px]`, `bg-[radial-gradient(…var(--color-border)…)]` | 색 값이 아니거나 토큰을 참조한다 |
-| CSS 파일, `style` 속성의 hex·rgb | 범위 밖이다. `globals.css`는 직접 옮겼다 |
+| `rounded-[inherit]`, `bg-[radial-gradient(…var(--color-border)…)]` | 부모 반경 상속이나 토큰 기반 배경 |
+| `top-[1px]`, `w-[13px]`, `ring-[3px]` | 위치·크기·포커스 링은 간격 척도의 검사 대상에서 제외한다 |
+| CSS 파일, 인라인 스타일 수치, 동적으로 조립한 클래스 | 정적 유틸리티 검사 범위 밖이다. 예를 들어 갤러리의 동적 열 간격과 마스크 브러시의 흑백 외곽선은 개별 동작을 확인한다 |
+
+검사 예시와 허용 예외는 `npm test -- eslint-rules lib/utils.test.ts`로 확인한다. 관리자 설정과 프로필 목록은 `npm run test:e2e -- shared-ui.spec.ts`로 확인한다.
 
 일부러 위반을 넣은 파일로 확인했다.
 - 오류로 잡힌 것: `hover:bg-red-500/30`, `bg-[#FEE500]`, 삼항 안의 `dark:text-emerald-400`, 템플릿 문자열 안의 `ring-offset-neutral-900`, 원시 토큰 참조 3가지(위 표)
@@ -187,5 +237,4 @@ flowchart LR
 
 ## 다음에 할 것
 
-- 타이포그래피 토큰: `text-[10px]` 등 임의 글자 크기가 19곳 남아 있다. `text-2xs` 같은 단계를 정하면 같은 방식으로 막을 수 있다.
 - 토큰 카탈로그 페이지: 토큰을 라이트·다크 견본으로 보여 주는 화면. 운영에 새 라우트가 생기는 일이라 따로 정한다.

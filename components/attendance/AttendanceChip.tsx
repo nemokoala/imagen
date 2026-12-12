@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainButton } from "@/components/ui/plain-button";
 import { useSyncExternalStore } from "react";
 import { CalendarCheck2 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
@@ -42,11 +43,10 @@ export function AttendanceChip({ className }: AttendanceChipProps) {
   }
 
   return (
-    <button
-      type="button"
+    <PlainButton
       onClick={() => openAttendanceModal(data, { animateToday: false })}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent",
         className,
       )}
     >
@@ -54,6 +54,6 @@ export function AttendanceChip({ className }: AttendanceChipProps) {
       <span className="tabular-nums">
         이번 주 출석 {data.claimedDates.length}/{ATTENDANCE_DAYS_PER_WEEK}
       </span>
-    </button>
+    </PlainButton>
   );
 }

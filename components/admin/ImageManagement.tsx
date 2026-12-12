@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { useState, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -32,13 +33,8 @@ export function ImageManagement() {
   const order =
     sorting.length > 0 ? (sorting[0].desc ? "desc" : "asc") : undefined;
 
-  const { data, isLoading, error } = useGetGalleryImagesQuery(
-    page,
-    limit,
-    undefined,
-    sortBy,
-    order,
-  );
+  const { data, isLoading, error, refetch, isFetching } =
+    useGetGalleryImagesQuery(page, limit, undefined, sortBy, order);
   const { mutateAsync: deleteImage, isPending: isDeleting } =
     useDeleteImageMutation();
 
@@ -184,7 +180,13 @@ export function ImageManagement() {
   );
 
   if (error) {
-    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+    return (
+      <ErrorState
+        message="이미지 목록을 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   return (

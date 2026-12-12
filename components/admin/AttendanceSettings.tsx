@@ -1,11 +1,11 @@
 "use client";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAdminAttendanceQuery } from "@/queries/attendance/queries";
 import { useUpdateAttendanceSettingsMutation } from "@/queries/attendance/mutations";
-import { AdminSectionHeader } from "@/components/admin/AdminSection";
-import { Button } from "@/components/ui/button";
+import { AdminSettingsHeader } from "@/components/admin/AdminSection";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,7 +60,8 @@ function StatCard({
 }
 
 export function AttendanceSettingsComponent() {
-  const { data, isLoading, error } = useAdminAttendanceQuery();
+  const { data, isLoading, error, refetch, isFetching } =
+    useAdminAttendanceQuery();
   const updateMutation = useUpdateAttendanceSettingsMutation();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -139,10 +140,16 @@ export function AttendanceSettingsComponent() {
   };
 
   if (error) {
-    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+    return (
+      <ErrorState
+        message="주간 출석 설정을 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
-  const locked = !isEditing;
+  const locked = !isEditing || updateMutation.isPending;
   const stats = data?.stats;
   const thisWeekSummary = stats?.recentWeeks[0];
   const maxDailyCount = Math.max(
@@ -152,25 +159,15 @@ export function AttendanceSettingsComponent() {
 
   return (
     <div className="space-y-6">
-      <AdminSectionHeader
+      <AdminSettingsHeader
         title="주간 출석 설정"
         description="금액을 바꾸면 이후 지급부터 적용되고, 끄면 즉시 중단됩니다(이미 준 크레딧은 회수하지 않습니다)."
-        actions={
-          !isEditing ? (
-            <Button onClick={handleEdit} disabled={!data}>
-              수정
-            </Button>
-          ) : (
-            <>
-              <Button onClick={handleSave} disabled={updateMutation.isPending}>
-                저장
-              </Button>
-              <Button variant="outline" onClick={handleCancel}>
-                취소
-              </Button>
-            </>
-          )
-        }
+        canEdit={!!data}
+        isEditing={isEditing}
+        isSaving={updateMutation.isPending}
+        onEdit={handleEdit}
+        onSave={handleSave}
+        onCancel={handleCancel}
       />
 
       {isLoading ? (

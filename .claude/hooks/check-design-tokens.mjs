@@ -1,8 +1,8 @@
-// Claude Code PostToolUse 훅: 방금 수정한 UI 파일에 디자인 토큰 위반이 있으면 바로 알린다.
+// Claude Code PostToolUse 훅: 방금 수정한 UI 파일에서 토큰과 컴포넌트 사용을 함께 검사한다.
 //
 // pre-commit·CI보다 앞단의 피드백이다. 커밋 때가 아니라 수정 직후에 Claude가 고치게 한다.
-// 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸려서, 여기서는 토큰 규칙만
-// 타입 정보 없이 돌린다. 규칙 정의는 eslint.config.mjs와 같은 eslint-rules/design-tokens.mjs다.
+// 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸려서, 여기서는 UI 규칙만
+// 타입 정보 없이 돌린다. eslint.config.mjs와 같은 연결 파일에서 agent-kit 규칙을 읽는다.
 //
 // 종료 코드 2 + stderr: Claude에게 위반 내용을 돌려준다(수정은 이미 반영된 상태).
 // 그 밖의 오류(파싱 실패 등)는 조용히 넘긴다. 본 검사는 pre-commit과 CI가 한다.
@@ -38,8 +38,8 @@ try {
     import(pathToFileURL(requireFromProject.resolve(name)).href);
   const { ESLint } = await load("eslint");
   const tsParser = (await load("@typescript-eslint/parser")).default;
-  const { designTokenRestrictions } = await import(
-    pathToFileURL(path.join(projectDir, "eslint-rules/design-tokens.mjs")).href
+  const { uiChecks } = await import(
+    pathToFileURL(path.join(projectDir, "eslint-rules/ui.mjs")).href
   );
 
   const eslint = new ESLint({
@@ -52,10 +52,8 @@ try {
           parser: tsParser,
           parserOptions: { ecmaFeatures: { jsx: true } },
         },
-        rules: {
-          "no-restricted-syntax": ["error", ...designTokenRestrictions],
-        },
       },
+      ...uiChecks,
     ],
   });
 
@@ -72,7 +70,7 @@ try {
     (m) => `  ${rel}:${m.line}:${m.column} ${m.message}`,
   );
   process.stderr.write(
-    `디자인 토큰 규칙 위반 ${violations.length}건. 의미 토큰으로 고쳐라(docs/design-system.md).\n${lines.join("\n")}\n`,
+    `UI 규칙 위반 ${violations.length}건. docs/design-system.md의 토큰과 공통 컴포넌트 기준을 확인하세요.\n${lines.join("\n")}\n`,
   );
   process.exit(2);
 } catch {

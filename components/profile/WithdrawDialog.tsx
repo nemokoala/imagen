@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { User } from "@/types/user.interfaces";
 import {
@@ -14,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -156,10 +156,14 @@ function WithdrawForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           취소
         </Button>
-        <Button type="submit" variant="destructive" disabled={!canSubmit}>
-          {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+        <LoadingButton
+          type="submit"
+          variant="destructive"
+          disabled={!canSubmit}
+          loading={isPending}
+        >
           탈퇴하기
-        </Button>
+        </LoadingButton>
       </div>
     </form>
   );

@@ -19,7 +19,10 @@
     "test:e2e": "playwright test",
     "thumbnails": "tsx scripts/generate-thumbnails.ts",
     "thumbnails:local": "env-cmd -f .env.local tsx scripts/generate-thumbnails.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "kit:update": "node .agent-kit/common/kit.mjs update",
+    "kit:sync": "node .agent-kit/common/kit.mjs sync",
+    "kit:check": "node .agent-kit/common/kit.mjs check"
   },
   "dependencies": {
     "@google/genai": "^1.23.0",

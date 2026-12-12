@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-/* 색·반경·글꼴 토큰은 한 파일에 둔다. 규칙은 docs/design-system.md */
+/* 디자인 토큰은 한 파일에 둔다. 규칙은 docs/design-system.md */
 @import "../styles/tokens.css";
 
 html,
@@ -216,15 +216,11 @@ html [data-sonner-toaster] {
   --toast-accent-foreground: var(--primary-foreground);
 
   align-items: center;
-  gap: 0.75rem;
   /* 오른쪽은 X 버튼(닫기) 자리 확보 */
-  padding: 14px 40px 14px 16px;
-  border-radius: var(--radius);
+  @apply gap-3 rounded-lg py-3.5 pr-10 pl-4;
   border: 1px solid var(--border);
   background: var(--popover);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 5%),
-    0 8px 24px rgb(0 0 0 / 9%);
+  box-shadow: var(--toast-shadow);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
@@ -252,8 +248,7 @@ html [data-sonner-toaster] {
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  @apply font-semibold tracking-toast;
 }
 
 [data-sonner-toaster]
@@ -271,14 +266,11 @@ html
   [data-close-button] {
   position: absolute;
   left: auto;
-  right: 8px;
+  @apply right-2 size-6 rounded-md;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
   background: transparent;
   border: none;
-  border-radius: calc(var(--radius) - 2px);
   color: var(--muted-foreground);
   transition:
     background-color 0.15s,
@@ -294,10 +286,9 @@ html
 
 /* 액션/취소 버튼 */
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
-  border-radius: calc(var(--radius) - 2px);
+  @apply rounded-md font-semibold;
   background: var(--toast-accent);
   color: var(--toast-accent-foreground);
-  font-weight: 600;
 }
 
 [data-sonner-toaster]
@@ -309,7 +300,4 @@ html
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
   background: var(--popover);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 25%),
-    0 8px 24px rgb(0 0 0 / 28%);
 }

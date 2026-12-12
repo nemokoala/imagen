@@ -1,6 +1,30 @@
 import { describe, expect, test } from "vitest";
 import { ImageRatio } from "@/types/image.interfaces";
-import { getRatio, getThumbnailUrl, parseAspectRatio } from "./utils";
+import { cn, getRatio, getThumbnailUrl, parseAspectRatio } from "./utils";
+
+describe("cn 디자인 토큰", () => {
+  test("크기와 색을 함께 유지하면서 같은 종류의 값만 교체한다", () => {
+    expect(cn("text-sm", "text-caption", "text-muted-foreground")).toBe(
+      "text-caption text-muted-foreground",
+    );
+    expect(cn("text-primary text-micro", "text-xs")).toBe(
+      "text-primary text-xs",
+    );
+    expect(cn("md:text-xl", "md:text-detail-title md:text-primary")).toBe(
+      "md:text-detail-title md:text-primary",
+    );
+  });
+
+  test.each([
+    ["rounded-lg", "rounded-modal"],
+    ["shadow-sm", "shadow-sidebar-outline"],
+    ["leading-normal", "leading-hero"],
+    ["tracking-wide", "tracking-eyebrow"],
+    ["ml-0", "-ml-cell-inset"],
+  ])("%s을 %s로 덮어쓴다", (base, token) => {
+    expect(cn(base, token)).toBe(token);
+  });
+});
 
 describe("parseAspectRatio", () => {
   test.each([

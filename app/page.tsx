@@ -139,7 +139,7 @@ function HeroFan({ images }: { images: ImageType[] }) {
           #1
         </span>
         <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/50 px-3 py-2 text-white backdrop-blur-md">
-          <div className="mb-0.5 flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-[0.08em] text-white/70">
+          <div className="mb-0.5 flex items-center justify-between gap-2 text-micro font-medium uppercase tracking-card text-white/70">
             <span>Prompt</span>
             <span className="truncate normal-case tracking-normal">
               {getModelLabel(main.model)}
@@ -177,7 +177,7 @@ function HeroCollage({ images }: { images: ImageType[] }) {
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/55 px-3.5 py-3 text-white backdrop-blur-md">
-          <div className="mb-1 flex items-center justify-between gap-3 text-[10.5px] font-medium uppercase tracking-[0.08em] text-white/70">
+          <div className="mb-1 flex items-center justify-between gap-3 text-card-label font-medium uppercase tracking-card text-white/70">
             <span>Prompt</span>
             <span className="truncate normal-case tracking-normal">
               {getModelLabel(main.model)}
@@ -220,7 +220,7 @@ export default async function LandingPage() {
     <div className="relative isolate -mt-15 overflow-hidden">
       {hasImages && <AmbientBackdrop image={heroImages[0]} />}
 
-      <main className="mx-auto flex min-h-dvh w-full max-w-6xl items-start px-5 pb-10 pt-[84px] md:px-8 lg:items-center lg:pb-16 lg:pt-[124px]">
+      <main className="mx-auto flex min-h-dvh w-full max-w-6xl items-start px-5 pb-10 pt-21 md:px-8 lg:items-center lg:pb-16 lg:pt-31">
         <NeedLoginHandler />
 
         <div
@@ -238,12 +238,12 @@ export default async function LandingPage() {
             )}
 
             <div>
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
                 <span className="size-1.5 rounded-full bg-primary" />
                 AI Image Studio
               </span>
 
-              <h1 className="mt-3 break-keep text-[34px] font-bold leading-[1.15] tracking-tight text-foreground sm:text-[40px] lg:text-[52px] lg:leading-[1.1]">
+              <h1 className="mt-3 break-keep text-hero-sm font-bold leading-hero tracking-tight text-foreground sm:text-hero-md lg:text-hero-lg lg:leading-hero-lg">
                 AI로 만드는
                 <br />
                 <span className="text-primary">특별한 사진</span>

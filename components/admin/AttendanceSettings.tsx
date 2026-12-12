@@ -348,7 +348,7 @@ export function AttendanceSettingsComponent() {
                           <p className="text-xs font-medium text-foreground">
                             {day.label}
                           </p>
-                          <p className="text-[10px] text-muted-foreground tabular-nums">
+                          <p className="text-micro text-muted-foreground tabular-nums">
                             {day.dateKey.slice(5)}
                           </p>
                         </div>
@@ -385,7 +385,7 @@ export function AttendanceSettingsComponent() {
                               {week.weekStart} ~ {week.weekEnd}
                             </span>
                             {index === 0 && (
-                              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary-soft-foreground">
+                              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-micro font-semibold text-primary-soft-foreground">
                                 이번 주
                               </span>
                             )}

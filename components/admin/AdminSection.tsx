@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * - 오른쪽 위아래 화살표는 좁은 칸에서 숫자를 가리므로 숨긴다.
  */
 export const INLINE_NUMBER_INPUT_CLASS =
-  "-ml-[13px] h-8 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+  "-ml-cell-inset h-8 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 /**
  * 관리자 탭마다 같은 모양으로 쓰는 제목 줄. 오른쪽 버튼 자리는 늘 같은 높이(h-10)로 두어

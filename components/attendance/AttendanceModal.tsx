@@ -118,7 +118,7 @@ export function AttendanceModal({
                 >
                   {ATTENDANCE_WEEKDAY_LABELS[index]}
                 </span>
-                <span className="text-[10px] text-muted-foreground tabular-nums">
+                <span className="text-micro text-muted-foreground tabular-nums">
                   {formatMonthDay(dateKey)}
                 </span>
               </div>
@@ -144,7 +144,7 @@ export function AttendanceModal({
                     <Check className="size-3.5 stroke-[2.5]" />
                   </div>
                 ) : isMissed ? (
-                  <span className="text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+                  <span className="text-caption font-medium whitespace-nowrap text-muted-foreground">
                     지남
                   </span>
                 ) : (
@@ -155,20 +155,20 @@ export function AttendanceModal({
               {/* 하단 라벨 (개근 보너스가 있으면 일요일 칸에 표시) */}
               <div className="flex min-h-[16px] max-w-full items-center justify-center">
                 {isSundayWithBonus ? (
-                  <span className="inline-flex max-w-full items-center gap-0.5 overflow-hidden rounded-full bg-warning/15 px-1 py-0.5 text-[10px] font-semibold text-warning tabular-nums">
+                  <span className="inline-flex max-w-full items-center gap-0.5 overflow-hidden rounded-full bg-warning/15 px-1 py-0.5 text-micro font-semibold text-warning tabular-nums">
                     <Gift className="size-2.5 shrink-0" />
                     <span className="truncate">
                       +{status.weeklyBonus.toLocaleString()}
                     </span>
                   </span>
                 ) : isClaimed ? (
-                  <span className="text-[10px] font-medium whitespace-nowrap text-primary">
+                  <span className="text-micro font-medium whitespace-nowrap text-primary">
                     완료
                   </span>
                 ) : isMissed ? (
-                  <span className="text-[10px] text-muted-foreground">-</span>
+                  <span className="text-micro text-muted-foreground">-</span>
                 ) : (
-                  <span className="max-w-full truncate text-[10px] text-muted-foreground tabular-nums">
+                  <span className="max-w-full truncate text-micro text-muted-foreground tabular-nums">
                     +{status.rewardPerDay.toLocaleString()}
                   </span>
                 )}

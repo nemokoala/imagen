@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <main className="relative min-h-[calc(100dvh-60px)] flex items-center justify-center px-6">
       <div className="text-center flex flex-col items-center max-w-3xl mx-auto">
-        <span className="inline-flex items-center gap-2 mb-6 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        <span className="inline-flex items-center gap-2 mb-6 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
           <span className="size-1.5 rounded-full bg-primary" />
           Page Not Found
         </span>

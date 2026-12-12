@@ -265,7 +265,7 @@ export function ImageDetail({
 
           {/* 정보 · 댓글: 구분선 없이 간격으로만 나눈다 */}
           <div className="flex min-w-0 flex-col">
-            <h1 className="break-keep text-2xl font-bold leading-snug tracking-tight text-foreground md:text-[28px]">
+            <h1 className="break-keep text-2xl font-bold leading-snug tracking-tight text-foreground md:text-detail-title">
               {title}
             </h1>
 
@@ -334,7 +334,7 @@ export function ImageDetail({
             {(isTitleTruncated || imageData.translatedPrompt) && (
               <div className="mt-7 space-y-3">
                 {isTitleTruncated && (
-                  <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-subtitle">
+                  <p className="whitespace-pre-wrap text-body leading-relaxed text-subtitle">
                     {prompt}
                   </p>
                 )}

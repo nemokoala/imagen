@@ -153,7 +153,7 @@ export function FeaturedSpotlight() {
       <div className={WIDE_CONTAINER}>
         <div className="mb-6 flex items-end justify-between gap-4 px-1">
           <div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-eyebrow text-muted-foreground">
               <span className="size-1.5 rounded-full bg-primary" />
               Top {count}
             </span>
@@ -276,7 +276,7 @@ export function FeaturedSpotlight() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                <span className="text-xs font-bold uppercase tracking-index text-primary">
                   No.{active + 1}
                 </span>
                 <Link

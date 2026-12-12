@@ -125,7 +125,7 @@ export function ImageJobQueue() {
           </Button>
           {activeCount > 0 && (
             <span
-              className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground"
+              className="rounded-full bg-primary px-1.5 py-0.5 text-micro font-semibold leading-none text-primary-foreground"
               title={summary}
             >
               {activeCount}

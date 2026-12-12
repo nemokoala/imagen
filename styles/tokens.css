@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    디자인 토큰
 
-   세 단계로 나눈다. 컴포넌트 코드는 2·3단계만 쓴다.
+   색은 세 단계로 나눈다. 컴포넌트 코드는 2·3단계만 쓴다.
      1. 원시(palette)   : 색 값 자체. `--palette-*`. 유틸리티 클래스로 노출하지 않는다.
      2. 의미(semantic)  : 역할 이름. 테마(라이트·다크)에 따라 가리키는 원시 값이 바뀐다.
      3. 컴포넌트·브랜드 : 특정 컴포넌트나 외부 브랜드 규정에 묶인 값.
@@ -65,6 +65,7 @@
    포인트(primary)는 주요 버튼·선택 상태·링크에만 쓰고, 아이콘·라벨은 뉴트럴로 둔다. */
 :root {
   --radius: 0.625rem;
+  --toast-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 8px 24px rgb(0 0 0 / 9%);
 
   /* 표면 */
   --background: var(--palette-zinc-50);
@@ -130,6 +131,7 @@
    `.dark`는 문서 전체뿐 아니라 일부 영역에도 붙일 수 있다. 테마와 상관없이
    늘 어두워야 하는 영역은 컨테이너에 `dark` 클래스를 붙여 그 안에서만 다크 값을 쓰게 한다. */
 .dark {
+  --toast-shadow: 0 1px 2px rgb(0 0 0 / 25%), 0 8px 24px rgb(0 0 0 / 28%);
   --background: var(--palette-ink-16);
   --background-plus: var(--palette-ink-24);
   --foreground: var(--palette-zinc-100);
@@ -196,10 +198,39 @@
   --font-sans: var(--font-pretendard);
   --font-mono: var(--font-geist-mono);
 
+  /* 기본 text-xs~xl 사이에 필요한 크기만 확장한다. 기존 요소의 행간은 상속한다.
+     cn()이 색상과 구분할 수 있도록 lib/utils.ts의 text 목록도 맞춘다. */
+  --text-micro: 0.625rem;
+  --text-card-label: 0.65625rem;
+  --text-caption: 0.6875rem;
+  --text-calendar: 0.8rem;
+  --text-note: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-detail-title: 1.75rem;
+  --text-hero-sm: 2.125rem;
+  --text-hero-md: 2.5rem;
+  --text-hero-lg: 3.25rem;
+  --leading-hero: 1.15;
+  --leading-hero-lg: 1.1;
+  --tracking-toast: -0.01em;
+  --tracking-card: 0.08em;
+  --tracking-eyebrow: 0.14em;
+  --tracking-index: 0.16em;
+
+  /* 표 셀과 입력칸의 숫자 시작점을 맞춘다. px-3 안쪽 여백과 테두리 한 줄. */
+  --spacing-cell-inset: calc(var(--spacing) * 3 + 1px);
+
+  --radius-glyph: 3px;
+  --radius-check: 4px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-modal: 1.25rem;
+
+  --shadow-sidebar-outline: 0 0 0 1px var(--sidebar-border);
+  --shadow-sidebar-hover: 0 0 0 1px var(--sidebar-accent);
+  --shadow-toast: var(--toast-shadow);
 
   --color-background: var(--background);
   --color-background-plus: var(--background-plus);

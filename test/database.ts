@@ -92,16 +92,12 @@ function runPrisma(databaseUrl: string, args: string[], input?: string) {
 /**
  * 테스트 DB를 지우고 다시 만든 뒤 마이그레이션을 모두 적용한다.
  * 지난 실행이 중간에 멈춰 남긴 행도 함께 사라진다.
- * --skip-generate: 개발 서버가 떠 있으면 Windows에서 엔진 DLL 교체가 실패하고, 클라이언트는 이미 생성돼 있다.
+ * migrate reset은 Prisma 6.19부터 AI 에이전트(Claude Code·Codex 등)가 실행하면 거부하므로 쓰지 않는다.
  */
 export function resetTestDatabase(databaseUrl: string) {
-  runPrisma(databaseUrl, [
-    "migrate",
-    "reset",
-    "--force",
-    "--skip-generate",
-    "--skip-seed",
-  ]);
+  dropTestDatabase(databaseUrl);
+  // migrate deploy는 DB가 없으면 만든다.
+  runPrisma(databaseUrl, ["migrate", "deploy"]);
 }
 
 /** 테스트가 끝나면 DB를 통째로 지운다. 테스트가 만든 계정·행·작업이 하나도 남지 않는다. */
@@ -109,9 +105,17 @@ export function dropTestDatabase(databaseUrl: string) {
   assertTestDatabaseUrl(databaseUrl);
   const name = decodeURIComponent(new URL(databaseUrl).pathname.slice(1));
 
-  runPrisma(
-    databaseUrl,
-    ["db", "execute", "--stdin", "--schema", "prisma/schema.prisma"],
-    `DROP DATABASE IF EXISTS \`${name}\`;`,
-  );
+  try {
+    runPrisma(
+      databaseUrl,
+      ["db", "execute", "--stdin", "--schema", "prisma/schema.prisma"],
+      `DROP DATABASE IF EXISTS \`${name}\`;`,
+    );
+  } catch (error) {
+    // db execute는 대상 DB에 먼저 접속해 DB가 없으면 P1003으로 실패한다. 지울 것이 없으니 정상이다.
+    if (String((error as { stderr?: unknown }).stderr).includes("P1003")) {
+      return;
+    }
+    throw error;
+  }
 }

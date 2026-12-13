@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { assertTestDatabaseUrl } from "./database";
 
-// 이 가드가 뚫리면 테스트 초기화(migrate reset)가 실제 DB를 지운다.
+// 이 가드가 뚫리면 DROP DATABASE가 실제 DB를 지운다.
 describe("assertTestDatabaseUrl", () => {
   test("이 PC의 _test·_e2e DB는 통과한다", () => {
     expect(() =>

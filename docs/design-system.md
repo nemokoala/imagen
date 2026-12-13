@@ -103,7 +103,7 @@ flowchart LR
 
 1. **원시(`--ref-*`)**: 값 자체다.
    - `@theme`에 넣지 않아 `bg-ref-…` 같은 클래스가 생기지 않는다.
-   - `bg-(--ref-…)`, `bg-[var(--ref-…)]`처럼 변수를 직접 부르는 길은 남아 있어서 lint가 막는다. 공통 규칙은 `--palette-`만 막으므로 `eslint-rules/design-tokens.mjs`가 `--ref-`를 더 막는다.
+   - `bg-(--ref-…)`, `bg-[var(--ref-…)]`처럼 변수를 직접 부르는 길은 남아 있어서 lint가 막는다. agent-kit 공통 규칙이 `--ref-`와 옛 이름 `--palette-`를 함께 막는다.
    - 값은 파일에 고정했다. Tailwind를 올려도 기본 팔레트 값 변화가 화면에 새지 않는다(예: Tailwind 4.1의 `violet-600`은 이 프로젝트의 primary와 채도가 다르다).
    - 다크 표면용 회색은 `ink-16`, `ink-20`처럼 OKLCH 명도(%)로 이름을 붙였다. 이름만 봐도 표면 사이 명암 차이를 알 수 있다.
    - 공통 값(zinc·ink·violet·상태색)은 `styles/nemo.css`, ImageGen에만 있는 값(zinc-150·350·600, ink-24, sky, rose)은 `styles/tokens.css`에 둔다.

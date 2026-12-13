@@ -99,8 +99,9 @@ export function AttendanceModal({
                 // 모바일(4열)에서는 마지막 일요일 칸을 2칸 폭으로 배치해 2번째 줄을 깔끔하게 채운다.
                 index === ATTENDANCE_DAYS_PER_WEEK - 1 &&
                   "col-span-2 sm:col-span-1",
+                // 모달 본문이 overflow-x-hidden이라 바깥 링은 가장자리 칸에서 잘린다. 링을 안쪽에 그린다.
                 isTodayJustClaimed &&
-                  "border-primary bg-primary-soft/70 ring-1 ring-primary/40",
+                  "border-primary bg-primary-soft/70 ring-1 ring-primary/40 ring-inset",
                 isClaimed &&
                   !isTodayJustClaimed &&
                   "border-primary/35 bg-primary-soft/40",

@@ -35,6 +35,7 @@ export function UserCommentList({
     isFetching,
     fetchNextPage,
     hasNextPage,
+    isFetchingNextPage,
     isFetchNextPageError,
   } = useGetUserCommentsInfiniteQuery(userId, 10);
 
@@ -130,6 +131,7 @@ export function UserCommentList({
         <ProfileListFooter
           fetchNextPage={fetchNextPage}
           isFetching={isFetching}
+          isFetchingNextPage={isFetchingNextPage}
           isFetchNextPageError={isFetchNextPageError}
         />
       )}

@@ -4,21 +4,29 @@ import { useEffect } from "react";
 import { useInView } from "react-intersection-observer";
 import { Loader2 } from "lucide-react";
 import { ErrorState } from "@/components/common/ErrorState";
+import { getListFooterState } from "@/lib/pagination/listFooter";
 
 export function ProfileListFooter({
   fetchNextPage,
   isFetching,
+  isFetchingNextPage,
   isFetchNextPageError,
 }: {
   fetchNextPage: () => void;
   isFetching: boolean;
+  isFetchingNextPage: boolean;
   isFetchNextPageError: boolean;
 }) {
   const { ref, inView } = useInView();
+  const { shouldFetchNext, showLoading } = getListFooterState({
+    inView,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  });
   useEffect(() => {
-    // 실패 시 감지 영역이 계속 보여도 자동 재요청하지 않는다.
-    if (inView && !isFetching && !isFetchNextPageError) fetchNextPage();
-  }, [inView, isFetching, isFetchNextPageError, fetchNextPage]);
+    if (shouldFetchNext) fetchNextPage();
+  }, [shouldFetchNext, fetchNextPage]);
 
   if (isFetchNextPageError) {
     return (
@@ -32,7 +40,7 @@ export function ProfileListFooter({
 
   return (
     <div ref={ref} className="flex h-17 items-center justify-center">
-      {isFetching && (
+      {showLoading && (
         <span role="status">
           <Loader2
             aria-hidden

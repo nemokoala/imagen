@@ -172,6 +172,7 @@ export function UserImageJobHistory() {
     isPlaceholderData,
     fetchNextPage,
     hasNextPage,
+    isFetchingNextPage,
     isFetchNextPageError,
   } = useImageJobHistoryInfiniteQuery(filter);
 
@@ -281,6 +282,7 @@ export function UserImageJobHistory() {
               <ProfileListFooter
                 fetchNextPage={fetchNextPage}
                 isFetching={isFetching}
+                isFetchingNextPage={isFetchingNextPage}
                 isFetchNextPageError={isFetchNextPageError}
               />
             )}

@@ -41,6 +41,15 @@ test.each([
   }
 });
 
+// 공통 규칙과 앱 규칙이 같은 접두사를 함께 막으면 위반이 두 번 보고된다.
+test.each([
+  "bg-(--palette-red-500)",
+  "bg-(--ref-violet-600)",
+  "text-[var(--ref-zinc-500)]",
+])("원시 토큰 %s 참조는 한 번만 보고한다", (value) => {
+  expect(violations(`<div className="${value}" />`)).toHaveLength(1);
+});
+
 test("규격과 위치·크기·상속·사진 오버레이 예외는 허용한다", () => {
   expect(
     violations(`

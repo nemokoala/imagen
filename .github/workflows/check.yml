@@ -1,0 +1,38 @@
+name: Check
+
+# PR마다 돈다. main에 머지된 뒤의 검사와 배포는 따로 한다.
+on:
+  pull_request:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # 배포용 자체 러너를 쓰지 않는다. PR의 코드는 운영 서버에서 실행하지 않는다.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # agent-kit 공통본과 규칙 문서가 원본과 같은지
+      - run: npm run kit:check
+
+      # nemo-ui 동기화 확인(prelint)과 디자인 토큰·공통 컴포넌트 규칙을 포함한다.
+      - run: npm run lint
+
+      - run: npx tsc --noEmit
+
+      - run: npm test

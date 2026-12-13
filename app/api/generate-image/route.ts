@@ -21,7 +21,8 @@ export const fetchCache = "force-no-store";
 // 생성 중에 새로고침해도 진행 상황과 결과를 이어서 볼 수 있다.
 export async function POST(req: NextRequest) {
   try {
-    const { prompt, model, categories, ratio } = await readJsonBody(req);
+    const { prompt, model, categories, ratio, enhancePrompt } =
+      await readJsonBody(req);
     const imageRatio = Object.values(ImageRatio).includes(ratio)
       ? (ratio as ImageRatio)
       : ImageRatio.RATIO_1_1;
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
       prompt,
       ratio: imageRatio,
       categorySlugs: categories,
+      // 화면 기본값은 켜짐이지만, 값을 보내지 않는 요청은 예전처럼 보정하지 않는다.
+      enhancePrompt: enhancePrompt === true,
     };
 
     // 로컬 모델은 대기열에 세워 워커가 처리하고, 클라우드 모델은 접수와 함께 바로 실행한다.

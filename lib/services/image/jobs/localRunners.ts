@@ -3,6 +3,7 @@ import { getResolution, type LocalModel } from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
 import { llmService } from "../../llmService";
+import { hasValidImageSlots } from "../../prompt/imageSlots";
 import {
   getComfyUrl,
   loadWorkflow,
@@ -201,11 +202,21 @@ async function runQwenImage21Edit(
 
       await ctx.onProgress("편집 지시문을 정리하는 중입니다...");
       let instruction = input.prompt.trim();
+      const imageCount = references.length + 1;
       try {
-        instruction = await llmService.translateEditInstruction(
+        const translated = await llmService.translateEditInstruction(
           instruction,
           Boolean(mask),
+          imageCount,
         );
+        // 자리 표시를 빼먹거나 없는 이미지를 가리키면 다른 이미지를 고치므로, 그때는 변환 전 지시문을 쓴다.
+        if (hasValidImageSlots(instruction, translated, imageCount)) {
+          instruction = translated;
+        } else {
+          console.warn(
+            "[image-job] 편집 지시문 변환 결과의 이미지 번호가 맞지 않아 원문 사용",
+          );
+        }
       } catch (error) {
         // 변환 실패는 치명적이지 않으므로 원문 지시문을 그대로 사용한다. 장애·설정 오류는 Sentry에서 보도록 알린다.
         console.error("[image-job] 편집 지시문 변환 실패, 원문 사용");

@@ -4,7 +4,12 @@ import { llmService } from "@/lib/services/llmService";
 import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
 import { loadWorkflow, runComfyWorkflow } from "./comfyClient";
-import { runLocalModel, type LocalRunContext } from "./localRunners";
+import { loadEditInputs, parseEditInputs } from "./jobInputs";
+import {
+  runLocalModel,
+  type LocalRunContext,
+  type LocalRunInput,
+} from "./localRunners";
 
 vi.mock("@/lib/services/llmService", () => ({
   llmService: { translateText: vi.fn(), translateEditInstruction: vi.fn() },
@@ -43,6 +48,15 @@ const context = (): LocalRunContext => ({
   onSubmitted: vi.fn(async () => {}),
   onProgress: vi.fn(async () => {}),
   reportError: vi.fn(),
+});
+
+// Qwen 편집 작업. 입력 파일은 jobInputs 모킹이 돌려준다.
+const editInput = (prompt: string): LocalRunInput => ({
+  kind: "EDIT",
+  model: Model.QWEN_IMAGE_21,
+  prompt,
+  ratio: ImageRatio.RATIO_1_1,
+  inputs: {},
 });
 
 const aiServerDown = () =>
@@ -109,6 +123,16 @@ describe("번역 실패", () => {
     expect(ctx.reportError).toHaveBeenCalledExactlyOnceWith(error);
   });
 
+  test("번역 결과가 원문의 이미지 표시를 빼먹으면 변환 전 지시문으로 편집한다", async () => {
+    translateEditInstruction.mockResolvedValue("Make the sky a sunset.");
+    const ctx = context();
+
+    await runLocalModel(editInput("<image1>의 하늘을 노을로"), ctx);
+
+    expect(workflow["5"].inputs.prompt).toBe("<image1>의 하늘을 노을로");
+    expect(ctx.reportError).not.toHaveBeenCalled();
+  });
+
   test("번역에 성공하면 알리지 않는다", async () => {
     translateText.mockResolvedValue("a cat");
     const ctx = context();
@@ -126,5 +150,57 @@ describe("번역 실패", () => {
 
     expect(workflow["6"].inputs.text).toBe("a cat");
     expect(ctx.reportError).not.toHaveBeenCalled();
+  });
+});
+
+// 편집 지시문 변환은 "2번 이미지"처럼 말로 쓴 이미지를 <image2>로 바꾼다. 다만 없는 이미지를 가리키면
+// 다른 이미지를 고치므로 변환 전 지시문을 쓴다.
+describe("편집 지시문의 이미지 번호", () => {
+  const withReferences = (count: number) => {
+    const references = Array.from({ length: count }, () => ({}));
+    vi.mocked(parseEditInputs).mockReturnValueOnce({
+      dir: "d",
+      source: {},
+      references,
+    } as never);
+    vi.mocked(loadEditInputs).mockResolvedValueOnce({
+      source: {},
+      references,
+    } as never);
+  };
+
+  test("참고 이미지 수를 넘기고, 있는 이미지로 바꾼 번호는 그대로 쓴다", async () => {
+    withReferences(1);
+    translateEditInstruction.mockResolvedValue(
+      "Dress the person in <image1> with the clothes from <image2>.",
+    );
+
+    await runLocalModel(
+      editInput("1번 이미지 인물에게 2번 이미지의 옷을 입혀줘"),
+      context(),
+    );
+
+    expect(translateEditInstruction).toHaveBeenCalledWith(
+      "1번 이미지 인물에게 2번 이미지의 옷을 입혀줘",
+      false,
+      2,
+    );
+    expect(workflow["5"].inputs.prompt).toBe(
+      "Dress the person in <image1> with the clothes from <image2>.",
+    );
+  });
+
+  test("없는 이미지를 가리키는 번호가 생기면 변환 전 지시문으로 편집한다", async () => {
+    withReferences(1);
+    translateEditInstruction.mockResolvedValue(
+      "Use the clothes from <image3>.",
+    );
+
+    await runLocalModel(editInput("2번 이미지의 옷을 입혀줘"), context());
+
+    // 지시문이 참고 이미지를 표시로 가리키지 않으므로 실행기가 참고 이미지 안내를 덧붙인다.
+    expect(workflow["5"].inputs.prompt).toBe(
+      "Edit <image1>: 2번 이미지의 옷을 입혀줘 Use <image2> as visual references.",
+    );
   });
 });

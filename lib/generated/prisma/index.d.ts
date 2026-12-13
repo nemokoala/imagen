@@ -6568,6 +6568,7 @@ export namespace Prisma {
     userId: number | null
     prompt: string | null
     translatedPrompt: string | null
+    enhancedPrompt: string | null
     imageUrl: string | null
     model: string | null
     size: string | null
@@ -6583,6 +6584,7 @@ export namespace Prisma {
     userId: number | null
     prompt: string | null
     translatedPrompt: string | null
+    enhancedPrompt: string | null
     imageUrl: string | null
     model: string | null
     size: string | null
@@ -6598,6 +6600,7 @@ export namespace Prisma {
     userId: number
     prompt: number
     translatedPrompt: number
+    enhancedPrompt: number
     imageUrl: number
     model: number
     size: number
@@ -6625,6 +6628,7 @@ export namespace Prisma {
     userId?: true
     prompt?: true
     translatedPrompt?: true
+    enhancedPrompt?: true
     imageUrl?: true
     model?: true
     size?: true
@@ -6640,6 +6644,7 @@ export namespace Prisma {
     userId?: true
     prompt?: true
     translatedPrompt?: true
+    enhancedPrompt?: true
     imageUrl?: true
     model?: true
     size?: true
@@ -6655,6 +6660,7 @@ export namespace Prisma {
     userId?: true
     prompt?: true
     translatedPrompt?: true
+    enhancedPrompt?: true
     imageUrl?: true
     model?: true
     size?: true
@@ -6757,6 +6763,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt: string | null
+    enhancedPrompt: string | null
     imageUrl: string
     model: string
     size: string
@@ -6791,6 +6798,7 @@ export namespace Prisma {
     userId?: boolean
     prompt?: boolean
     translatedPrompt?: boolean
+    enhancedPrompt?: boolean
     imageUrl?: boolean
     model?: boolean
     size?: boolean
@@ -6815,6 +6823,7 @@ export namespace Prisma {
     userId?: boolean
     prompt?: boolean
     translatedPrompt?: boolean
+    enhancedPrompt?: boolean
     imageUrl?: boolean
     model?: boolean
     size?: boolean
@@ -6825,7 +6834,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type GeneratedImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "prompt" | "translatedPrompt" | "imageUrl" | "model" | "size" | "ratio" | "editData" | "editedImageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["generatedImage"]>
+  export type GeneratedImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "prompt" | "translatedPrompt" | "enhancedPrompt" | "imageUrl" | "model" | "size" | "ratio" | "editData" | "editedImageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["generatedImage"]>
   export type GeneratedImageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     likes?: boolean | GeneratedImage$likesArgs<ExtArgs>
@@ -6851,6 +6860,7 @@ export namespace Prisma {
       userId: number
       prompt: string
       translatedPrompt: string | null
+      enhancedPrompt: string | null
       imageUrl: string
       model: string
       size: string
@@ -7238,6 +7248,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"GeneratedImage", 'Int'>
     readonly prompt: FieldRef<"GeneratedImage", 'String'>
     readonly translatedPrompt: FieldRef<"GeneratedImage", 'String'>
+    readonly enhancedPrompt: FieldRef<"GeneratedImage", 'String'>
     readonly imageUrl: FieldRef<"GeneratedImage", 'String'>
     readonly model: FieldRef<"GeneratedImage", 'String'>
     readonly size: FieldRef<"GeneratedImage", 'String'>
@@ -7756,6 +7767,8 @@ export namespace Prisma {
     kind: $Enums.ImageJobKind | null
     model: string | null
     prompt: string | null
+    enhancePrompt: boolean | null
+    enhancedPrompt: string | null
     ratio: string | null
     creditCost: number | null
     status: $Enums.ImageJobStatus | null
@@ -7778,6 +7791,8 @@ export namespace Prisma {
     kind: $Enums.ImageJobKind | null
     model: string | null
     prompt: string | null
+    enhancePrompt: boolean | null
+    enhancedPrompt: string | null
     ratio: string | null
     creditCost: number | null
     status: $Enums.ImageJobStatus | null
@@ -7801,6 +7816,8 @@ export namespace Prisma {
     inputs: number
     model: number
     prompt: number
+    enhancePrompt: number
+    enhancedPrompt: number
     ratio: number
     categorySlugs: number
     creditCost: number
@@ -7842,6 +7859,8 @@ export namespace Prisma {
     kind?: true
     model?: true
     prompt?: true
+    enhancePrompt?: true
+    enhancedPrompt?: true
     ratio?: true
     creditCost?: true
     status?: true
@@ -7864,6 +7883,8 @@ export namespace Prisma {
     kind?: true
     model?: true
     prompt?: true
+    enhancePrompt?: true
+    enhancedPrompt?: true
     ratio?: true
     creditCost?: true
     status?: true
@@ -7887,6 +7908,8 @@ export namespace Prisma {
     inputs?: true
     model?: true
     prompt?: true
+    enhancePrompt?: true
+    enhancedPrompt?: true
     ratio?: true
     categorySlugs?: true
     creditCost?: true
@@ -7998,6 +8021,8 @@ export namespace Prisma {
     inputs: JsonValue | null
     model: string
     prompt: string
+    enhancePrompt: boolean
+    enhancedPrompt: string | null
     ratio: string
     categorySlugs: JsonValue | null
     creditCost: number
@@ -8041,6 +8066,8 @@ export namespace Prisma {
     inputs?: boolean
     model?: boolean
     prompt?: boolean
+    enhancePrompt?: boolean
+    enhancedPrompt?: boolean
     ratio?: boolean
     categorySlugs?: boolean
     creditCost?: boolean
@@ -8069,6 +8096,8 @@ export namespace Prisma {
     inputs?: boolean
     model?: boolean
     prompt?: boolean
+    enhancePrompt?: boolean
+    enhancedPrompt?: boolean
     ratio?: boolean
     categorySlugs?: boolean
     creditCost?: boolean
@@ -8086,7 +8115,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ImageJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "kind" | "inputs" | "model" | "prompt" | "ratio" | "categorySlugs" | "creditCost" | "status" | "attempts" | "externalId" | "progress" | "error" | "notifyOnFinish" | "imageId" | "startedAt" | "finishedAt" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["imageJob"]>
+  export type ImageJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "kind" | "inputs" | "model" | "prompt" | "enhancePrompt" | "enhancedPrompt" | "ratio" | "categorySlugs" | "creditCost" | "status" | "attempts" | "externalId" | "progress" | "error" | "notifyOnFinish" | "imageId" | "startedAt" | "finishedAt" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["imageJob"]>
   export type ImageJobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     image?: boolean | ImageJob$imageArgs<ExtArgs>
@@ -8105,6 +8134,8 @@ export namespace Prisma {
       inputs: Prisma.JsonValue | null
       model: string
       prompt: string
+      enhancePrompt: boolean
+      enhancedPrompt: string | null
       ratio: string
       categorySlugs: Prisma.JsonValue | null
       creditCost: number
@@ -8497,6 +8528,8 @@ export namespace Prisma {
     readonly inputs: FieldRef<"ImageJob", 'Json'>
     readonly model: FieldRef<"ImageJob", 'String'>
     readonly prompt: FieldRef<"ImageJob", 'String'>
+    readonly enhancePrompt: FieldRef<"ImageJob", 'Boolean'>
+    readonly enhancedPrompt: FieldRef<"ImageJob", 'String'>
     readonly ratio: FieldRef<"ImageJob", 'String'>
     readonly categorySlugs: FieldRef<"ImageJob", 'Json'>
     readonly creditCost: FieldRef<"ImageJob", 'Int'>
@@ -12018,6 +12051,7 @@ export namespace Prisma {
     geminiModel: string | null
     ollamaModel: string | null
     translateEnabled: boolean | null
+    promptEnhanceEnabled: boolean | null
     categoryEnabled: boolean | null
     sexualContentFilterEnabled: boolean | null
     updatedAt: Date | null
@@ -12029,6 +12063,7 @@ export namespace Prisma {
     geminiModel: string | null
     ollamaModel: string | null
     translateEnabled: boolean | null
+    promptEnhanceEnabled: boolean | null
     categoryEnabled: boolean | null
     sexualContentFilterEnabled: boolean | null
     updatedAt: Date | null
@@ -12040,6 +12075,7 @@ export namespace Prisma {
     geminiModel: number
     ollamaModel: number
     translateEnabled: number
+    promptEnhanceEnabled: number
     categoryEnabled: number
     sexualContentFilterEnabled: number
     updatedAt: number
@@ -12061,6 +12097,7 @@ export namespace Prisma {
     geminiModel?: true
     ollamaModel?: true
     translateEnabled?: true
+    promptEnhanceEnabled?: true
     categoryEnabled?: true
     sexualContentFilterEnabled?: true
     updatedAt?: true
@@ -12072,6 +12109,7 @@ export namespace Prisma {
     geminiModel?: true
     ollamaModel?: true
     translateEnabled?: true
+    promptEnhanceEnabled?: true
     categoryEnabled?: true
     sexualContentFilterEnabled?: true
     updatedAt?: true
@@ -12083,6 +12121,7 @@ export namespace Prisma {
     geminiModel?: true
     ollamaModel?: true
     translateEnabled?: true
+    promptEnhanceEnabled?: true
     categoryEnabled?: true
     sexualContentFilterEnabled?: true
     updatedAt?: true
@@ -12181,6 +12220,7 @@ export namespace Prisma {
     geminiModel: string
     ollamaModel: string
     translateEnabled: boolean
+    promptEnhanceEnabled: boolean
     categoryEnabled: boolean
     sexualContentFilterEnabled: boolean
     updatedAt: Date
@@ -12211,6 +12251,7 @@ export namespace Prisma {
     geminiModel?: boolean
     ollamaModel?: boolean
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: boolean
@@ -12224,12 +12265,13 @@ export namespace Prisma {
     geminiModel?: boolean
     ollamaModel?: boolean
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: boolean
   }
 
-  export type LlmSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "geminiModel" | "ollamaModel" | "translateEnabled" | "categoryEnabled" | "sexualContentFilterEnabled" | "updatedAt", ExtArgs["result"]["llmSettings"]>
+  export type LlmSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "geminiModel" | "ollamaModel" | "translateEnabled" | "promptEnhanceEnabled" | "categoryEnabled" | "sexualContentFilterEnabled" | "updatedAt", ExtArgs["result"]["llmSettings"]>
 
   export type $LlmSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "LlmSettings"
@@ -12240,6 +12282,7 @@ export namespace Prisma {
       geminiModel: string
       ollamaModel: string
       translateEnabled: boolean
+      promptEnhanceEnabled: boolean
       categoryEnabled: boolean
       sexualContentFilterEnabled: boolean
       updatedAt: Date
@@ -12617,6 +12660,7 @@ export namespace Prisma {
     readonly geminiModel: FieldRef<"LlmSettings", 'String'>
     readonly ollamaModel: FieldRef<"LlmSettings", 'String'>
     readonly translateEnabled: FieldRef<"LlmSettings", 'Boolean'>
+    readonly promptEnhanceEnabled: FieldRef<"LlmSettings", 'Boolean'>
     readonly categoryEnabled: FieldRef<"LlmSettings", 'Boolean'>
     readonly sexualContentFilterEnabled: FieldRef<"LlmSettings", 'Boolean'>
     readonly updatedAt: FieldRef<"LlmSettings", 'DateTime'>
@@ -16993,6 +17037,7 @@ export namespace Prisma {
     userId: 'userId',
     prompt: 'prompt',
     translatedPrompt: 'translatedPrompt',
+    enhancedPrompt: 'enhancedPrompt',
     imageUrl: 'imageUrl',
     model: 'model',
     size: 'size',
@@ -17013,6 +17058,8 @@ export namespace Prisma {
     inputs: 'inputs',
     model: 'model',
     prompt: 'prompt',
+    enhancePrompt: 'enhancePrompt',
+    enhancedPrompt: 'enhancedPrompt',
     ratio: 'ratio',
     categorySlugs: 'categorySlugs',
     creditCost: 'creditCost',
@@ -17083,6 +17130,7 @@ export namespace Prisma {
     geminiModel: 'geminiModel',
     ollamaModel: 'ollamaModel',
     translateEnabled: 'translateEnabled',
+    promptEnhanceEnabled: 'promptEnhanceEnabled',
     categoryEnabled: 'categoryEnabled',
     sexualContentFilterEnabled: 'sexualContentFilterEnabled',
     updatedAt: 'updatedAt'
@@ -17200,6 +17248,7 @@ export namespace Prisma {
   export const GeneratedImageOrderByRelevanceFieldEnum: {
     prompt: 'prompt',
     translatedPrompt: 'translatedPrompt',
+    enhancedPrompt: 'enhancedPrompt',
     imageUrl: 'imageUrl',
     model: 'model',
     size: 'size',
@@ -17231,6 +17280,7 @@ export namespace Prisma {
   export const ImageJobOrderByRelevanceFieldEnum: {
     model: 'model',
     prompt: 'prompt',
+    enhancedPrompt: 'enhancedPrompt',
     ratio: 'ratio',
     externalId: 'externalId',
     progress: 'progress',
@@ -17702,6 +17752,7 @@ export namespace Prisma {
     userId?: IntFilter<"GeneratedImage"> | number
     prompt?: StringFilter<"GeneratedImage"> | string
     translatedPrompt?: StringNullableFilter<"GeneratedImage"> | string | null
+    enhancedPrompt?: StringNullableFilter<"GeneratedImage"> | string | null
     imageUrl?: StringFilter<"GeneratedImage"> | string
     model?: StringFilter<"GeneratedImage"> | string
     size?: StringFilter<"GeneratedImage"> | string
@@ -17723,6 +17774,7 @@ export namespace Prisma {
     userId?: SortOrder
     prompt?: SortOrder
     translatedPrompt?: SortOrderInput | SortOrder
+    enhancedPrompt?: SortOrderInput | SortOrder
     imageUrl?: SortOrder
     model?: SortOrder
     size?: SortOrder
@@ -17748,6 +17800,7 @@ export namespace Prisma {
     userId?: IntFilter<"GeneratedImage"> | number
     prompt?: StringFilter<"GeneratedImage"> | string
     translatedPrompt?: StringNullableFilter<"GeneratedImage"> | string | null
+    enhancedPrompt?: StringNullableFilter<"GeneratedImage"> | string | null
     imageUrl?: StringFilter<"GeneratedImage"> | string
     model?: StringFilter<"GeneratedImage"> | string
     size?: StringFilter<"GeneratedImage"> | string
@@ -17769,6 +17822,7 @@ export namespace Prisma {
     userId?: SortOrder
     prompt?: SortOrder
     translatedPrompt?: SortOrderInput | SortOrder
+    enhancedPrompt?: SortOrderInput | SortOrder
     imageUrl?: SortOrder
     model?: SortOrder
     size?: SortOrder
@@ -17792,6 +17846,7 @@ export namespace Prisma {
     userId?: IntWithAggregatesFilter<"GeneratedImage"> | number
     prompt?: StringWithAggregatesFilter<"GeneratedImage"> | string
     translatedPrompt?: StringNullableWithAggregatesFilter<"GeneratedImage"> | string | null
+    enhancedPrompt?: StringNullableWithAggregatesFilter<"GeneratedImage"> | string | null
     imageUrl?: StringWithAggregatesFilter<"GeneratedImage"> | string
     model?: StringWithAggregatesFilter<"GeneratedImage"> | string
     size?: StringWithAggregatesFilter<"GeneratedImage"> | string
@@ -17812,6 +17867,8 @@ export namespace Prisma {
     inputs?: JsonNullableFilter<"ImageJob">
     model?: StringFilter<"ImageJob"> | string
     prompt?: StringFilter<"ImageJob"> | string
+    enhancePrompt?: BoolFilter<"ImageJob"> | boolean
+    enhancedPrompt?: StringNullableFilter<"ImageJob"> | string | null
     ratio?: StringFilter<"ImageJob"> | string
     categorySlugs?: JsonNullableFilter<"ImageJob">
     creditCost?: IntFilter<"ImageJob"> | number
@@ -17838,6 +17895,8 @@ export namespace Prisma {
     inputs?: SortOrderInput | SortOrder
     model?: SortOrder
     prompt?: SortOrder
+    enhancePrompt?: SortOrder
+    enhancedPrompt?: SortOrderInput | SortOrder
     ratio?: SortOrder
     categorySlugs?: SortOrderInput | SortOrder
     creditCost?: SortOrder
@@ -17869,6 +17928,8 @@ export namespace Prisma {
     inputs?: JsonNullableFilter<"ImageJob">
     model?: StringFilter<"ImageJob"> | string
     prompt?: StringFilter<"ImageJob"> | string
+    enhancePrompt?: BoolFilter<"ImageJob"> | boolean
+    enhancedPrompt?: StringNullableFilter<"ImageJob"> | string | null
     ratio?: StringFilter<"ImageJob"> | string
     categorySlugs?: JsonNullableFilter<"ImageJob">
     creditCost?: IntFilter<"ImageJob"> | number
@@ -17894,6 +17955,8 @@ export namespace Prisma {
     inputs?: SortOrderInput | SortOrder
     model?: SortOrder
     prompt?: SortOrder
+    enhancePrompt?: SortOrder
+    enhancedPrompt?: SortOrderInput | SortOrder
     ratio?: SortOrder
     categorySlugs?: SortOrderInput | SortOrder
     creditCost?: SortOrder
@@ -17926,6 +17989,8 @@ export namespace Prisma {
     inputs?: JsonNullableWithAggregatesFilter<"ImageJob">
     model?: StringWithAggregatesFilter<"ImageJob"> | string
     prompt?: StringWithAggregatesFilter<"ImageJob"> | string
+    enhancePrompt?: BoolWithAggregatesFilter<"ImageJob"> | boolean
+    enhancedPrompt?: StringNullableWithAggregatesFilter<"ImageJob"> | string | null
     ratio?: StringWithAggregatesFilter<"ImageJob"> | string
     categorySlugs?: JsonNullableWithAggregatesFilter<"ImageJob">
     creditCost?: IntWithAggregatesFilter<"ImageJob"> | number
@@ -18192,6 +18257,7 @@ export namespace Prisma {
     geminiModel?: StringFilter<"LlmSettings"> | string
     ollamaModel?: StringFilter<"LlmSettings"> | string
     translateEnabled?: BoolFilter<"LlmSettings"> | boolean
+    promptEnhanceEnabled?: BoolFilter<"LlmSettings"> | boolean
     categoryEnabled?: BoolFilter<"LlmSettings"> | boolean
     sexualContentFilterEnabled?: BoolFilter<"LlmSettings"> | boolean
     updatedAt?: DateTimeFilter<"LlmSettings"> | Date | string
@@ -18203,6 +18269,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -18218,6 +18285,7 @@ export namespace Prisma {
     geminiModel?: StringFilter<"LlmSettings"> | string
     ollamaModel?: StringFilter<"LlmSettings"> | string
     translateEnabled?: BoolFilter<"LlmSettings"> | boolean
+    promptEnhanceEnabled?: BoolFilter<"LlmSettings"> | boolean
     categoryEnabled?: BoolFilter<"LlmSettings"> | boolean
     sexualContentFilterEnabled?: BoolFilter<"LlmSettings"> | boolean
     updatedAt?: DateTimeFilter<"LlmSettings"> | Date | string
@@ -18229,6 +18297,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -18248,6 +18317,7 @@ export namespace Prisma {
     geminiModel?: StringWithAggregatesFilter<"LlmSettings"> | string
     ollamaModel?: StringWithAggregatesFilter<"LlmSettings"> | string
     translateEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
+    promptEnhanceEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
     categoryEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
     sexualContentFilterEnabled?: BoolWithAggregatesFilter<"LlmSettings"> | boolean
     updatedAt?: DateTimeWithAggregatesFilter<"LlmSettings"> | Date | string
@@ -18854,6 +18924,7 @@ export namespace Prisma {
   export type GeneratedImageCreateInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -18875,6 +18946,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -18893,6 +18965,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -18914,6 +18987,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -18934,6 +19008,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -18947,6 +19022,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateManyMutationInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -18962,6 +19038,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -18977,6 +19054,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -19002,6 +19081,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -19024,6 +19105,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -19049,6 +19132,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -19073,6 +19158,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -19095,6 +19182,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -19118,6 +19207,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -19383,6 +19474,7 @@ export namespace Prisma {
     geminiModel?: string
     ollamaModel?: string
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: Date | string
@@ -19394,6 +19486,7 @@ export namespace Prisma {
     geminiModel?: string
     ollamaModel?: string
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: Date | string
@@ -19405,6 +19498,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19416,6 +19510,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19427,6 +19522,7 @@ export namespace Prisma {
     geminiModel?: string
     ollamaModel?: string
     translateEnabled?: boolean
+    promptEnhanceEnabled?: boolean
     categoryEnabled?: boolean
     sexualContentFilterEnabled?: boolean
     updatedAt?: Date | string
@@ -19438,6 +19534,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19449,6 +19546,7 @@ export namespace Prisma {
     geminiModel?: StringFieldUpdateOperationsInput | string
     ollamaModel?: StringFieldUpdateOperationsInput | string
     translateEnabled?: BoolFieldUpdateOperationsInput | boolean
+    promptEnhanceEnabled?: BoolFieldUpdateOperationsInput | boolean
     categoryEnabled?: BoolFieldUpdateOperationsInput | boolean
     sexualContentFilterEnabled?: BoolFieldUpdateOperationsInput | boolean
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20211,6 +20309,7 @@ export namespace Prisma {
     userId?: SortOrder
     prompt?: SortOrder
     translatedPrompt?: SortOrder
+    enhancedPrompt?: SortOrder
     imageUrl?: SortOrder
     model?: SortOrder
     size?: SortOrder
@@ -20231,6 +20330,7 @@ export namespace Prisma {
     userId?: SortOrder
     prompt?: SortOrder
     translatedPrompt?: SortOrder
+    enhancedPrompt?: SortOrder
     imageUrl?: SortOrder
     model?: SortOrder
     size?: SortOrder
@@ -20246,6 +20346,7 @@ export namespace Prisma {
     userId?: SortOrder
     prompt?: SortOrder
     translatedPrompt?: SortOrder
+    enhancedPrompt?: SortOrder
     imageUrl?: SortOrder
     model?: SortOrder
     size?: SortOrder
@@ -20327,6 +20428,8 @@ export namespace Prisma {
     inputs?: SortOrder
     model?: SortOrder
     prompt?: SortOrder
+    enhancePrompt?: SortOrder
+    enhancedPrompt?: SortOrder
     ratio?: SortOrder
     categorySlugs?: SortOrder
     creditCost?: SortOrder
@@ -20358,6 +20461,8 @@ export namespace Prisma {
     kind?: SortOrder
     model?: SortOrder
     prompt?: SortOrder
+    enhancePrompt?: SortOrder
+    enhancedPrompt?: SortOrder
     ratio?: SortOrder
     creditCost?: SortOrder
     status?: SortOrder
@@ -20380,6 +20485,8 @@ export namespace Prisma {
     kind?: SortOrder
     model?: SortOrder
     prompt?: SortOrder
+    enhancePrompt?: SortOrder
+    enhancedPrompt?: SortOrder
     ratio?: SortOrder
     creditCost?: SortOrder
     status?: SortOrder
@@ -20652,6 +20759,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -20667,6 +20775,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -20678,6 +20787,7 @@ export namespace Prisma {
     geminiModel?: SortOrder
     ollamaModel?: SortOrder
     translateEnabled?: SortOrder
+    promptEnhanceEnabled?: SortOrder
     categoryEnabled?: SortOrder
     sexualContentFilterEnabled?: SortOrder
     updatedAt?: SortOrder
@@ -22307,6 +22417,7 @@ export namespace Prisma {
   export type GeneratedImageCreateWithoutUserInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -22326,6 +22437,7 @@ export namespace Prisma {
     id?: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -22408,6 +22520,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -22431,6 +22545,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -22651,6 +22767,7 @@ export namespace Prisma {
     userId?: IntFilter<"GeneratedImage"> | number
     prompt?: StringFilter<"GeneratedImage"> | string
     translatedPrompt?: StringNullableFilter<"GeneratedImage"> | string | null
+    enhancedPrompt?: StringNullableFilter<"GeneratedImage"> | string | null
     imageUrl?: StringFilter<"GeneratedImage"> | string
     model?: StringFilter<"GeneratedImage"> | string
     size?: StringFilter<"GeneratedImage"> | string
@@ -22742,6 +22859,8 @@ export namespace Prisma {
     inputs?: JsonNullableFilter<"ImageJob">
     model?: StringFilter<"ImageJob"> | string
     prompt?: StringFilter<"ImageJob"> | string
+    enhancePrompt?: BoolFilter<"ImageJob"> | boolean
+    enhancedPrompt?: StringNullableFilter<"ImageJob"> | string | null
     ratio?: StringFilter<"ImageJob"> | string
     categorySlugs?: JsonNullableFilter<"ImageJob">
     creditCost?: IntFilter<"ImageJob"> | number
@@ -23365,6 +23484,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -23389,6 +23510,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -23565,6 +23688,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -23589,6 +23714,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -23666,6 +23793,7 @@ export namespace Prisma {
   export type GeneratedImageCreateWithoutImageJobInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -23686,6 +23814,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -23783,6 +23912,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateWithoutImageJobInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -23803,6 +23933,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -23878,6 +24009,7 @@ export namespace Prisma {
   export type GeneratedImageCreateWithoutLikesInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -23898,6 +24030,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -23995,6 +24128,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateWithoutLikesInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -24015,6 +24149,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -24090,6 +24225,7 @@ export namespace Prisma {
   export type GeneratedImageCreateWithoutCommentsInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -24110,6 +24246,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -24295,6 +24432,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateWithoutCommentsInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -24315,6 +24453,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -24396,6 +24535,7 @@ export namespace Prisma {
   export type GeneratedImageCreateWithoutCategoriesInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -24416,6 +24556,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -24570,6 +24711,7 @@ export namespace Prisma {
   export type GeneratedImageCreateWithoutNotificationsInput = {
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -24590,6 +24732,7 @@ export namespace Prisma {
     userId: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -24777,6 +24920,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateWithoutNotificationsInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -24797,6 +24941,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -24993,6 +25138,7 @@ export namespace Prisma {
     id?: number
     prompt: string
     translatedPrompt?: string | null
+    enhancedPrompt?: string | null
     imageUrl: string
     model: string
     size?: string
@@ -25024,6 +25170,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model: string
     prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
     ratio: string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost: number
@@ -25142,6 +25290,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateWithoutUserInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -25161,6 +25310,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -25180,6 +25330,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -25242,6 +25393,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -25265,6 +25418,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -25288,6 +25443,8 @@ export namespace Prisma {
     inputs?: NullableJsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     ratio?: StringFieldUpdateOperationsInput | string
     categorySlugs?: NullableJsonNullValueInput | InputJsonValue
     creditCost?: IntFieldUpdateOperationsInput | number
@@ -25602,6 +25759,7 @@ export namespace Prisma {
   export type GeneratedImageUpdateWithoutCategoriesInput = {
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -25622,6 +25780,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string
@@ -25641,6 +25800,7 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     prompt?: StringFieldUpdateOperationsInput | string
     translatedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
     imageUrl?: StringFieldUpdateOperationsInput | string
     model?: StringFieldUpdateOperationsInput | string
     size?: StringFieldUpdateOperationsInput | string

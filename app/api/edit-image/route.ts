@@ -111,6 +111,8 @@ export async function POST(req: NextRequest) {
       model: Model.QWEN_IMAGE_21,
       prompt: prompt.trim(),
       uploads: { source, references, mask },
+      // 화면 기본값은 켜짐이지만, 값을 보내지 않는 요청은 예전처럼 보정하지 않는다.
+      enhancePrompt: form.get("enhancePrompt") === "true",
     });
     imageJobWorker.wake();
 

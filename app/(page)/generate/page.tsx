@@ -27,12 +27,14 @@ import { CreditDisplay } from "@/components/image-gen/CreditDisplay";
 import { AttendanceChip } from "@/components/attendance/AttendanceChip";
 import { useGetUserCredit } from "@/queries/auth/queries";
 import { useGetCreditSettingsQuery } from "@/queries/admin/creditSettings";
+import { useGetPromptEnhancementQuery } from "@/queries/admin/llmSettings";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   RecommendPrompt,
   RecommendPromptRef,
 } from "@/components/image-gen/RecommendPrompt";
 import { CategorySelect } from "@/components/image-gen/CategorySelect";
+import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
 import { Model } from "@/types/model.interfaces";
 import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob } from "@/types/imageJob.interfaces";
@@ -65,6 +67,7 @@ import {
 } from "@/queries/image/jobs";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
 import { TRACKED_JOB_STORAGE_KEY } from "@/constants/image.constants";
+import { PROMPT_ENHANCE_STORAGE_KEY } from "@/constants/prompt.constants";
 import { usePushPermissionPrompt } from "@/hooks/use-push-permission-prompt";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
@@ -90,6 +93,26 @@ export default function ImageGenPage() {
   // 편집 탭에서 고른 원본의 가로/세로 비. 편집 결과도 이 모양이라 결과 전 틀에 쓴다.
   const [editSourceAspect, setEditSourceAspect] = useState<number | null>(null);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  // 프롬프트 보정. 생성·편집 탭이 같은 값을 쓴다. 기본은 켜짐이고 사용자가 바꾼 값을 기억한다.
+  // 서버 렌더와 맞추려고 저장값은 마운트 뒤에 읽는다.
+  const [enhancePrompt, setEnhancePrompt] = useState(true);
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(PROMPT_ENHANCE_STORAGE_KEY);
+      if (stored !== null) setEnhancePrompt(stored === "true");
+    } catch {}
+  }, []);
+  // 사용자가 바꿀 때 저장한다.
+  const handleEnhancePromptChange = (checked: boolean) => {
+    setEnhancePrompt(checked);
+    try {
+      localStorage.setItem(PROMPT_ENHANCE_STORAGE_KEY, String(checked));
+    } catch {}
+  };
+  // 관리자가 보정을 꺼 두면 체크박스를 잠그고 보정 없이 접수한다. 설정을 받기 전에는 허용으로 본다.
+  // 서버가 실행할 때 다시 확인하므로 여기서 놓쳐도 보정되지 않는다.
+  const { data: promptEnhancement } = useGetPromptEnhancementQuery();
+  const isEnhanceAllowed = promptEnhancement?.enhanceEnabled !== false;
 
   const queryClient = useQueryClient();
   const { setScrollPos } = useScrollStore();
@@ -249,6 +272,8 @@ export default function ImageGenPage() {
     const mode = job.kind === "EDIT" ? "edit" : "generate";
     setActiveTab(mode);
     setResultMode(mode);
+    // 보정 체크박스는 되살리지 않는다. 다음 요청에 쓸 사용자 선택(저장값)이고, 작업의 값은 관리자가 꺼 둔 동안
+    // 접수했으면 false라 그 선택을 덮어 관리자가 다시 켜도 꺼진 채로 남는다.
     if (job.kind === "GENERATE") {
       setPrompt(job.prompt);
       setRatio(job.ratio);
@@ -378,7 +403,13 @@ export default function ImageGenPage() {
     }
 
     await enqueueAndTrack("generate", () =>
-      enqueueImageJob({ prompt, model, ratio, categories: categoriesToUse }),
+      enqueueImageJob({
+        prompt,
+        model,
+        ratio,
+        categories: categoriesToUse,
+        enhancePrompt: enhancePrompt && isEnhanceAllowed,
+      }),
     );
   };
 
@@ -514,6 +545,14 @@ export default function ImageGenPage() {
                     className="min-h-[120px] resize-none bg-background"
                     disabled={isPending}
                   />
+                  <PromptEnhanceCheckbox
+                    id="generate-enhance-prompt"
+                    checked={enhancePrompt}
+                    onCheckedChange={handleEnhancePromptChange}
+                    allowed={isEnhanceAllowed}
+                    disabled={isPending}
+                    description="AI가 프롬프트를 자세한 영어 묘사로 보강해 생성해요. 보강한 묘사는 이미지 페이지에 공개돼요."
+                  />
                   <RecommendPrompt
                     ref={recommendPromptRef}
                     setPrompt={handleClickRecommendPrompt}
@@ -612,6 +651,9 @@ export default function ImageGenPage() {
                 }
                 creditCost={creditSettings?.qwenImage21}
                 onSubmit={handleImageEdit}
+                enhancePrompt={enhancePrompt}
+                onEnhancePromptChange={handleEnhancePromptChange}
+                enhanceAllowed={isEnhanceAllowed}
                 onSourceAspectChange={setEditSourceAspect}
               />
             </TabsContent>

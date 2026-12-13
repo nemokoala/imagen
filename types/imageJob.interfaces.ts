@@ -10,6 +10,10 @@ export interface ImageJob {
   kind: ImageJobKind;
   model: string;
   prompt: string;
+  /** 사용자가 프롬프트 보정을 켰는지 */
+  enhancePrompt: boolean;
+  /** 실행할 때 보정한 묘사. 아직 보정 전이거나 보정하지 못했으면 null */
+  enhancedPrompt: string | null;
   ratio: ImageRatio;
   status: ImageJobStatus;
   creditCost: number;

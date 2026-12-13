@@ -45,6 +45,7 @@ export const imageRetrievalService = {
     userId: number;
     prompt: string;
     translatedPrompt: string | null;
+    enhancedPrompt: string | null;
     imageUrl: string;
     model: string;
     size: string;
@@ -208,12 +209,13 @@ export const imageRetrievalService = {
         conditions.push({ ratio });
       }
 
-      // 검색어 필터링: 프롬프트, 번역된 프롬프트, 작성자 닉네임
+      // 검색어 필터링: 프롬프트, 번역된 프롬프트, 보정한 묘사, 작성자 닉네임
       if (search) {
         conditions.push({
           OR: [
             { prompt: { contains: search } },
             { translatedPrompt: { contains: search } },
+            { enhancedPrompt: { contains: search } },
             { user: { nickname: { contains: search } } },
           ],
         });

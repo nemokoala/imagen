@@ -86,6 +86,27 @@ describe("로컬 모델 접수", () => {
     expect((await jobOf(dto.id)).notifyOnFinish).toBe(false);
   });
 
+  test("프롬프트 보정 여부를 작업에 남기고, 값이 없으면 끈다", async () => {
+    const user = await createUser(100);
+
+    const enhanced = await imageJobService.enqueue({
+      userId: user.id,
+      model: Model.Z_IMAGE,
+      prompt: "바다 위 등대",
+      ratio: ImageRatio.RATIO_1_1,
+      categorySlugs: [],
+      enhancePrompt: true,
+    });
+    const plain = await enqueueLocal(user.id);
+
+    expect(enhanced).toMatchObject({
+      enhancePrompt: true,
+      enhancedPrompt: null,
+    });
+    expect((await jobOf(enhanced.id)).enhancePrompt).toBe(true);
+    expect((await jobOf(plain.id)).enhancePrompt).toBe(false);
+  });
+
   test("AI 서버가 꺼져 있으면 끝났을 때 알리도록 표시한다", async () => {
     vi.mocked(checkLocalModelHealth).mockResolvedValue(false);
     const user = await createUser(100);
@@ -192,6 +213,23 @@ describe("편집 접수", () => {
     expect(job.ratio).toBe(ImageRatio.RATIO_1_1);
     expect(job.model).toBe(Model.QWEN_IMAGE_21);
     expect(inputDirs()).toContain((job.inputs as { dir: string }).dir);
+    // 값을 보내지 않으면 보정하지 않는다.
+    expect(job.enhancePrompt).toBe(false);
+  });
+
+  test("프롬프트 보정을 켜면 작업에 남긴다", async () => {
+    const user = await createUser(100);
+
+    const dto = await imageJobService.enqueueEdit({
+      userId: user.id,
+      model: Model.QWEN_IMAGE_21,
+      prompt: "<image1>의 하늘을 노을로 바꿔줘",
+      uploads,
+      enhancePrompt: true,
+    });
+
+    expect(dto.enhancePrompt).toBe(true);
+    expect((await jobOf(dto.id)).enhancePrompt).toBe(true);
   });
 
   test("접수하지 못하면 저장한 입력 이미지를 지운다", async () => {

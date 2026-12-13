@@ -49,6 +49,8 @@ function fakeJob(model: Model, waitingForServer: boolean): ImageJob {
     kind: "GENERATE",
     model,
     prompt: "e2e",
+    enhancePrompt: false,
+    enhancedPrompt: null,
     ratio: "1:1" as ImageJob["ratio"],
     status: "PENDING",
     creditCost: 0,

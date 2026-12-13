@@ -4,6 +4,8 @@ import {
   DEFAULT_OLLAMA_MODEL,
   REMOVAL_FALLBACK_RULE,
 } from "@/constants/llm.constants";
+import { imageSlotRule } from "./prompt/imageSlots";
+import { parseEnhancedPrompt } from "./prompt/promptEnhancement";
 
 export interface TranslateAndClassifyResult {
   prompt: string;
@@ -111,6 +113,7 @@ export const ollamaService = {
     userPrompt: string,
     model = DEFAULT_OLLAMA_MODEL,
     masked = false,
+    imageCount = 1,
   ): Promise<string> {
     const systemPrompt = `
 Rewrite the image editing instruction below as ONE short English imperative sentence for an image editing model.
@@ -124,7 +127,7 @@ Rules:
 - Describe the desired RESULT, not the act of editing. Never use the words edit, select, selected, region, area, mask or painted.
 - To delete, remove, erase or hide something, name what should be there instead. ${REMOVAL_FALLBACK_RULE}
 - Keep whatever the user wants preserved. Do not invent new subjects, styles or quality keywords.
-- Keep any <image1> or <image2> placeholder exactly as written.
+${imageSlotRule(imageCount)}
 - Always respond in JSON format: { "instruction": "<final instruction only>" }
 
 User input:
@@ -176,6 +179,61 @@ ${userPrompt}
         undefined,
         { cause: error },
       );
+    }
+  },
+
+  /**
+   * 보정 지시문(promptEnhancement의 build*)을 보내 보정 결과를 받습니다. 쓸 수 없는 응답이면 null을 돌려줍니다.
+   * `format: "json"`으로 JSON만 내게 해 파싱 실패(= 원문으로 생성)를 줄입니다.
+   */
+  async enhance(
+    instruction: string,
+    model = DEFAULT_OLLAMA_MODEL,
+  ): Promise<string | null> {
+    // 먼저 헬스 체크 실행 (서버 다운 시 빠른 실패를 위함)
+    await this.healthCheck();
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+    try {
+      const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: instruction,
+          stream: false,
+          format: "json",
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new ApiError(
+          "프롬프트 보정 요청에 실패했습니다.",
+          response.status,
+        );
+      }
+
+      // 본문을 다 읽을 때까지 시간 제한을 둔다. 헤더만 오고 본문이 멈추면 워커가 대기열 전체를 붙잡는다.
+      const data = await response.json();
+      return typeof data.response === "string"
+        ? parseEnhancedPrompt(data.response)
+        : null;
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new ApiError("AI 배포 서버 응답 시간이 초과되었습니다.", 408);
+      }
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(
+        "AI 배포 서버 연결 중 오류가 발생했습니다.",
+        500,
+        undefined,
+        { cause: error },
+      );
+    } finally {
+      clearTimeout(timeoutId);
     }
   },
 

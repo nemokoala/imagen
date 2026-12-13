@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-/* 디자인 토큰은 한 파일에 둔다. 규칙은 docs/design-system.md */
+/* 서비스 토큰에서 공통 테마를 가져온다. 규칙은 docs/design-system.md */
 @import "../styles/tokens.css";
 
 html,
@@ -144,7 +144,7 @@ body {
   .gen-glow {
     background: radial-gradient(
       55% 45% at 50% 40%,
-      color-mix(in oklab, var(--primary) 40%, transparent),
+      color-mix(in oklab, var(--sys-color-primary) 40%, transparent),
       transparent 72%
     );
     animation: gen-breathe 3.2s ease-in-out infinite;
@@ -153,7 +153,7 @@ body {
   .gen-glow-2 {
     background: radial-gradient(
       38% 32% at 50% 50%,
-      color-mix(in oklab, var(--primary) 26%, transparent),
+      color-mix(in oklab, var(--sys-color-primary) 26%, transparent),
       transparent 70%
     );
     animation: gen-drift 7s ease-in-out infinite;
@@ -163,7 +163,7 @@ body {
     background: linear-gradient(
       105deg,
       transparent 30%,
-      color-mix(in oklab, var(--foreground) 7%, transparent) 50%,
+      color-mix(in oklab, var(--sys-color-foreground) 7%, transparent) 50%,
       transparent 70%
     );
     animation: gen-sweep 2.8s ease-in-out infinite;
@@ -212,39 +212,39 @@ html [data-sonner-toaster] {
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
   /* 상태색은 아이콘과 액션 버튼에만 쓴다. 값은 의미 토큰에서 가져온다. */
-  --toast-accent: var(--primary);
-  --toast-accent-foreground: var(--primary-foreground);
+  --comp-toast-accent: var(--sys-color-primary);
+  --comp-toast-accent-foreground: var(--sys-color-primary-foreground);
 
   align-items: center;
   /* 오른쪽은 X 버튼(닫기) 자리 확보 */
   @apply gap-3 rounded-lg py-3.5 pr-10 pl-4;
-  border: 1px solid var(--border);
-  background: var(--popover);
-  box-shadow: var(--toast-shadow);
+  border: 1px solid var(--sys-color-border);
+  background: var(--sys-color-popover);
+  box-shadow: var(--sys-shadow-toast);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
-  --toast-accent: var(--success);
-  --toast-accent-foreground: var(--success-foreground);
+  --comp-toast-accent: var(--sys-color-success);
+  --comp-toast-accent-foreground: var(--sys-color-success-foreground);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
-  --toast-accent: var(--destructive);
-  --toast-accent-foreground: var(--destructive-foreground);
+  --comp-toast-accent: var(--sys-color-destructive);
+  --comp-toast-accent-foreground: var(--sys-color-destructive-foreground);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
-  --toast-accent: var(--warning);
-  --toast-accent-foreground: var(--warning-foreground);
+  --comp-toast-accent: var(--sys-color-warning);
+  --comp-toast-accent-foreground: var(--sys-color-warning-foreground);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
-  --toast-accent: var(--info);
-  --toast-accent-foreground: var(--info-foreground);
+  --comp-toast-accent: var(--sys-color-info);
+  --comp-toast-accent-foreground: var(--sys-color-info-foreground);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
-  color: var(--toast-accent);
+  color: var(--comp-toast-accent);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
@@ -254,7 +254,7 @@ html [data-sonner-toaster] {
 [data-sonner-toaster]
   [data-sonner-toast][data-styled="true"]
   [data-description] {
-  color: var(--muted-foreground);
+  color: var(--sys-color-muted-foreground);
 }
 
 /* X 버튼: 기본(왼쪽 위 모서리 걸침)은 overflow: hidden에 잘리므로
@@ -271,7 +271,7 @@ html
   transform: translateY(-50%);
   background: transparent;
   border: none;
-  color: var(--muted-foreground);
+  color: var(--sys-color-muted-foreground);
   transition:
     background-color 0.15s,
     color 0.15s;
@@ -280,24 +280,24 @@ html
 [data-sonner-toaster]
   [data-sonner-toast][data-styled="true"]
   [data-close-button]:hover {
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: var(--sys-color-accent);
+  color: var(--sys-color-accent-foreground);
 }
 
 /* 액션/취소 버튼 */
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
   @apply rounded-md font-semibold;
-  background: var(--toast-accent);
-  color: var(--toast-accent-foreground);
+  background: var(--comp-toast-accent);
+  color: var(--comp-toast-accent-foreground);
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled="true"]
   [data-button][data-cancel] {
-  background: var(--secondary);
-  color: var(--secondary-foreground);
+  background: var(--sys-color-secondary);
+  color: var(--sys-color-secondary-foreground);
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  background: var(--popover);
+  background: var(--sys-color-popover);
 }

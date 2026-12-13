@@ -2,6 +2,19 @@
 
 색은 `styles/tokens.css`의 의미 토큰을 쓴다. 글자·간격·모서리·그림자는 Tailwind 기본 규격을 우선하고 제품 고유의 값만 같은 파일에서 확장한다. ESLint가 AI 수정 직후, 커밋, 배포 세 시점에 임의 값을 검사한다.
 
+## 공통 UI 업데이트
+
+[Nemo UI Storybook](https://nemokoala.github.io/nemo-ui/)에서 해당 서비스와 라이트·다크 모드를 선택한다. 원본은 [nemo-ui](https://github.com/nemokoala/nemo-ui)의 `src/components/ui`와 `src/themes`에 있다. 공통 컴포넌트의 동작과 테마별 스타일은 원본에서 고치고 스토리도 함께 갱신한다.
+
+- `npm run ui:update`로 GitHub main의 한 커밋에서 이 서비스에 필요한 파일만 받는다. 로컬 원본을 시험할 때는 `npm run ui:update -- --from <nemo-ui 경로>`를 실행한다.
+- `npm run ui:check`로 네트워크 없이 `nemo-ui.lock.json`과의 일치를 확인한다. 로컬 수정이 있으면 업데이트가 중단된다. 변경 내용을 검토하고 공통 수정은 원본으로 옮긴다.
+- `styles/nemo.css`와 `components/ui/appearance.ts`는 해당 서비스의 공통 테마다. 앱의 Tailwind 매핑과 `lib/utils.ts`의 클래스 병합, `lib/ui-slot.ts`의 Radix 연결은 서비스에서 관리한다.
+- 관리 대상 목록은 원본의 `nemo-ui.json`(v2)에 있고, `scripts/nemo-ui.mjs`도 관리 대상이라 앱에서 고치지 않는다. 잠금 파일에 없는 같은 이름의 파일이 있으면 덮어쓰지 않고 멈춘다.
+- `styles/nemo.css` 끝의 호환 블록(`--primary`, `--palette-*` 등 옛 이름)은 원본이 관리한다. 앱 코드는 옛 이름을 쓰지 않고 `--sys-*`를 쓴다.
+- 업데이트 후 변경 내역, 타입, 린트, 주요 화면의 라이트·다크와 키보드 조작을 확인한다. 관리 파일과 잠금 파일을 함께 반영한다.
+
+ImageGen은 기본 컨트롤 외에 Dialog, Select, Tabs, DataTable 등도 동기화한다. 관리자 설정, 페이지 이동과 목록 오류 복구는 이 저장소의 `e2e/shared-ui.spec.ts`에서 검증한다.
+
 ## 공통 컴포넌트 선택
 
 기존 동작과 사용처를 먼저 확인한다. 입력값과 권한, 데이터 조회·저장은 기능 쪽에서 관리한다.
@@ -20,7 +33,7 @@
 
 ### HTML 사용 기준
 
-- `app`과 `components`의 JSX에서 `button`, `input`, `textarea`, `select`, `table`을 직접 작성하면 ESLint가 대체 컴포넌트를 안내한다. 공통 검사기는 [agent-kit의 component-usage.mjs](https://github.com/nemokoala/agent-kit/blob/main/kit/presets/frontend/eslint/component-usage.mjs)에 있다.
+- `app`, `components`의 JSX에서 `button`, `input`, `textarea`, `select`, `table`을 직접 작성하면 ESLint가 대체 컴포넌트를 안내한다. 공통 검사기는 [agent-kit의 component-usage.mjs](https://github.com/nemokoala/agent-kit/blob/main/kit/presets/frontend/eslint/component-usage.mjs)에 있다.
 - 태그 매핑과 예외는 `eslint-rules/ui.mjs`에서 관리한다. 기본 요소를 구현하는 `plain-button`, `input`, `file-input`, `textarea`, `table`과 달력·사이드바 내부 구현 파일만 제외한다. 이 파일에도 토큰 검사는 적용한다.
 - `form`, `label`, 제목, 목록 등 의미가 있는 HTML은 그대로 쓸 수 있다. 멤버 표현식(`motion.button` 등)과 동적으로 결정한 태그는 자동 검사하지 않는다.
 
@@ -36,7 +49,7 @@
 | 자간 | `tracking-normal`, `tracking-tight` | 토스트 제목 `tracking-toast`, 카드 라벨 `tracking-card`, 제목 위 라벨 `tracking-eyebrow`, 순번 `tracking-index` |
 | 간격 | `p-4`, `px-3`, `gap-2`, `space-y-4` 등 1단위 0.25rem. 10px은 `gap-2.5` | 표 안 입력칸만 `-ml-cell-inset`으로 안쪽 여백 3단위와 테두리 1px 보정 |
 | 모서리 | `rounded-xs`(2px), `sm`·`md`·`lg`·`xl`(6·8·10·14px), `2xl`(16px), `full` | 비율 아이콘 `rounded-glyph`(3px), 체크박스 `rounded-check`(4px), 공통 모달 `rounded-modal`(20px) |
-| 그림자 | 입력·버튼 `shadow-xs`, 카드 `shadow-sm`, 떠 있는 패널 `shadow-md`·`shadow-lg` | 사이드바 외곽선 `shadow-sidebar-outline`·`shadow-sidebar-hover`, 토스트 `shadow-toast`(테마별 `--toast-shadow`) |
+| 그림자 | 입력·버튼 `shadow-xs`, 카드 `shadow-sm`, 떠 있는 패널 `shadow-md`·`shadow-lg` | 사이드바 외곽선 `shadow-sidebar-outline`·`shadow-sidebar-hover`, 토스트 `shadow-toast`(테마별 `--sys-shadow-toast`) |
 
 - 작은 표시는 일반 본문에 쓰지 않는다. 크기와 간격은 사용자 글자 크기 설정에 따라 확대되도록 rem 기반으로 둔다. 선 굵기와 작은 도형 보정은 픽셀로 둘 수 있다.
 - 새로운 역할이 필요하면 `styles/tokens.css`의 `@theme inline`과 이 표, `lib/utils.ts`의 `cn()` 병합 설정을 함께 갱신한다. 예를 들어 `text-caption`을 등록하지 않으면 `text-muted-foreground`와 동시에 쓸 때 크기가 사라진다.
@@ -46,7 +59,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 토큰 구조 | 원시(palette) → 의미(semantic) → 컴포넌트·브랜드, 3단계 |
+| 토큰 구조 | 원시(`--ref-*`) → 의미(`--sys-*`) → 컴포넌트(`--comp-*`)·브랜드, 3단계. NemoDrop·nemo-ui와 같은 이름 규약 |
 | 테마 | 라이트·다크 모두 의미 토큰만 다시 가리킨다. 컴포넌트 코드에 색용 `dark:`가 필요 없다 |
 | 강제 | 공통 UI 검사(`eslint-rules/ui.mjs`)를 AI 규칙 문서 → Claude Code 훅 → pre-commit → CI 네 단계에 건다. [강제](#강제-규칙-하나-네-단계) 참고 |
 | 결과 | 팔레트·임의 색 클래스 119곳(24개 파일)이 0곳이 됐다. 아래 [수치](#수치) 참고 |
@@ -67,28 +80,37 @@
 
 ```mermaid
 flowchart LR
-  subgraph tokens["styles/tokens.css"]
-    P["1. 원시<br/>--palette-violet-600<br/>--palette-ink-16 …"]
-    S["2. 의미<br/>:root → 라이트<br/>.dark → 다크<br/>--primary, --success …"]
-    C["3. 컴포넌트·브랜드<br/>--kakao …"]
-    T["@theme inline<br/>--color-success: var(--success)"]
-    P --> S --> T
-    C --> T
+  subgraph nemo["styles/nemo.css (nemo-ui 관리)"]
+    R["1. 원시<br/>--ref-violet-600<br/>--ref-ink-16 …"]
+    S["2. 의미<br/>:root → 라이트<br/>.dark → 다크<br/>--sys-color-primary …"]
+    K["3. 컴포넌트<br/>--comp-control-h-md<br/>--comp-card-gap …"]
+    R --> S --> K
   end
+  subgraph tokens["styles/tokens.css (제품)"]
+    PR["제품 원시·의미<br/>--ref-rose-600<br/>--sys-color-like …"]
+    B["브랜드<br/>--sys-color-kakao"]
+    T["@theme inline<br/>--color-success: var(--sys-color-success)"]
+  end
+  S --> T
+  PR --> T
+  B --> T
+  K --> A["components/ui/appearance.ts<br/>h-(--comp-control-h-md) …"]
   T --> U["유틸리티 클래스<br/>bg-success, text-like …"]
   U --> X["컴포넌트"]
-  L["ESLint<br/>design-tokens"] -. 팔레트 클래스 차단 .-> X
+  A --> X
+  L["ESLint<br/>design-tokens"] -. 팔레트 클래스·원시 토큰 차단 .-> X
 ```
 
-1. **원시(`--palette-*`)**: 색 값 자체다.
-   - `@theme`에 넣지 않아 `bg-palette-…` 같은 클래스가 생기지 않는다.
-   - `bg-(--palette-…)`, `bg-[var(--palette-…)]`처럼 변수를 직접 부르는 길은 남아 있어서 lint가 막는다.
-   - 값은 이 파일에 고정했다. Tailwind를 올려도 기본 팔레트 값 변화가 화면에 새지 않는다(예: Tailwind 4.1의 `violet-600`은 이 프로젝트의 primary와 채도가 다르다).
+1. **원시(`--ref-*`)**: 값 자체다.
+   - `@theme`에 넣지 않아 `bg-ref-…` 같은 클래스가 생기지 않는다.
+   - `bg-(--ref-…)`, `bg-[var(--ref-…)]`처럼 변수를 직접 부르는 길은 남아 있어서 lint가 막는다. 공통 규칙은 `--palette-`만 막으므로 `eslint-rules/design-tokens.mjs`가 `--ref-`를 더 막는다.
+   - 값은 파일에 고정했다. Tailwind를 올려도 기본 팔레트 값 변화가 화면에 새지 않는다(예: Tailwind 4.1의 `violet-600`은 이 프로젝트의 primary와 채도가 다르다).
    - 다크 표면용 회색은 `ink-16`, `ink-20`처럼 OKLCH 명도(%)로 이름을 붙였다. 이름만 봐도 표면 사이 명암 차이를 알 수 있다.
-2. **의미(semantic)**: 역할 이름이다. `:root`(라이트)와 `.dark`(다크)에서 같은 이름이 다른 원시 값을 가리킨다.
-3. **컴포넌트·브랜드**: 특정 컴포넌트나 외부 규정에 묶인 값이다. 지금은 카카오 로그인 버튼 색뿐이다. 필요할 때만 만든다.
+   - 공통 값(zinc·ink·violet·상태색)은 `styles/nemo.css`, ImageGen에만 있는 값(zinc-150·350·600, ink-24, sky, rose)은 `styles/tokens.css`에 둔다.
+2. **의미(`--sys-*`)**: 역할 이름이다. `:root`(라이트)와 `.dark`(다크)에서 같은 이름이 다른 원시 값을 가리킨다. 색은 `--sys-color-*`, 모서리·글자·그림자는 `--sys-radius-*`·`--sys-text-*`·`--sys-shadow-*`다. 제품 전용 역할(`background-plus`, `subtitle`, `info`, `like`, `chart-*`, `sidebar-*`, `shadow-toast`)은 `styles/tokens.css`에 같은 규약으로 둔다.
+3. **컴포넌트(`--comp-*`)·브랜드**: Button·Input·Textarea·Card의 높이·여백·모서리·굵기·그림자는 `styles/nemo.css`의 `--comp-*`이고 세 서비스가 같은 이름에 다른 값을 둔다. `appearance.ts`는 `h-(--comp-control-h-md)`처럼 이 변수를 쓴다. 브랜드 색은 카카오 로그인 버튼(`--sys-color-kakao`)뿐이다.
 
-`@theme inline`은 유틸리티가 `var(--success)`를 직접 참조하게 한다. 그래서 같은 클래스가 어느 테마 영역에 있느냐에 따라 다른 값으로 풀린다. 아래 [테마 범위 지정](#테마-범위-지정)이 이 성질을 이용한다.
+`@theme inline`은 유틸리티가 `var(--sys-color-success)`를 직접 참조하게 한다. 그래서 같은 클래스가 어느 테마 영역에 있느냐에 따라 다른 값으로 풀린다. 다른 토큰을 참조하는 공통 파생값은 `:root, .dark`에 함께 선언돼 있어 중첩 `.dark` 안에서도 다시 계산된다. 아래 [테마 범위 지정](#테마-범위-지정)이 이 성질을 이용한다.
 
 ## 의미 토큰
 
@@ -120,7 +142,7 @@ flowchart LR
 - **색은 역할로 고른다.** "초록"이 아니라 "성공"을 고른다. 맞는 역할이 없으면 `styles/tokens.css`에 원시 → 의미(라이트·다크) → `@theme inline` 순서로 추가하고 이 표에 적는다.
 - **다크 모드는 토큰이 맡는다.** 색 때문에 `dark:text-…`를 쓰고 싶어지면 토큰이 빠졌다는 뜻이다.
   - 예외: shadcn 변형이 `dark:`로 정한 값을 덮을 때만 같은 접두사를 붙이고 값은 토큰으로 쓴다.
-  - 예: 좋아요 버튼의 `dark:bg-like/15`는 `outline` 변형의 `dark:bg-input/30`을 덮는다. 이 둘은 접두사가 달라 tailwind-merge가 충돌로 보지 않는다.
+  - 예: 좋아요 버튼의 `dark:bg-like/15`는 `outline` 변형의 `dark:bg-(--comp-button-outline-bg)`를 덮는다. 공통 UI는 다크 값을 `dark:` 접두사로 한 번 더 적어, 접두사 없는 호출부 `bg-*`가 다크 값까지 덮지 않게 한다.
 - **상태 점처럼 색을 받는 컴포넌트는 tone을 받는다.** `MiniDot`은 예전에 `color="red"` 같은 CSS 색 문자열을 받았다. 지금은 `tone="destructive"`만 받는다.
 
 ### 테마 범위 지정
@@ -140,7 +162,7 @@ flowchart LR
 | 사진 위 글자·스크림(`text-white`, `bg-black/45`, 카드 하단 그라데이션) | 사진은 테마와 상관없이 그대로다. 글자와 그림자도 테마를 따라가면 한쪽 테마에서 읽히지 않는다. 그래서 lint도 white/black은 막지 않는다 |
 | shadcn 오버레이(`bg-black/50`), 스켈레톤 반짝임 | 위와 같은 이유 |
 | 마스크 편집 오버레이(`MaskCanvas`의 `OVERLAY_RGB`) | "칠한 곳"을 원본 위에 표시하는 고정색이다. 캔버스 픽셀과 브러시 커서가 같은 상수를 쓴다 |
-| `app/layout.tsx`의 `themeColor` | 브라우저 메타 태그라 CSS 변수를 못 쓴다. `--background` 값과 맞춰 둔다 |
+| `app/layout.tsx`의 `themeColor` | 브라우저 메타 태그라 CSS 변수를 못 쓴다. `--sys-color-background` 값과 맞춰 둔다 |
 
 ## 강제: 규칙 하나, 네 단계
 
@@ -172,7 +194,7 @@ flowchart LR
 |---|---|
 | 팔레트 색 클래스(변형·투명도 포함) | `bg-red-500`, `hover:bg-red-500/30`, `dark:text-emerald-400`, `ring-offset-neutral-900`, `accent-pink-500` |
 | 임의 색 값 | `bg-[#FEE500]`, `text-[rgb(…)]`, `fill-[oklch(…)]` |
-| 원시 토큰 직접 참조(`style` 문자열 포함) | `bg-(--palette-violet-600)`, `text-[var(--palette-zinc-500)]`, `style={{ color: "var(--palette-rose-600)" }}` |
+| 원시 토큰 직접 참조(`style` 문자열 포함) | `bg-(--ref-violet-600)`, `text-[var(--ref-zinc-500)]`, `style={{ color: "var(--ref-rose-600)" }}`, 옛 이름 `bg-(--palette-…)` |
 | 글자 크기·굵기·행간·자간 | `text-[10px]`, `font-[550]`, `text-sm/[18px]`, `leading-[1.1]`, `tracking-[0.08em]` |
 | 여백·간격 | `-ml-[13px]`, `px-[7px]`, `gap-x-[10px]`, `space-y-[1rem]` |
 | 모서리·그림자 | `rounded-tl-[13px]`, `hover:shadow-[0_1px_3px_black]` |
@@ -182,6 +204,7 @@ flowchart LR
 | `text-white`, `bg-black/50` | 위 예외 |
 | `rounded-[inherit]`, `bg-[radial-gradient(…var(--color-border)…)]` | 부모 반경 상속이나 토큰 기반 배경 |
 | `top-[1px]`, `w-[13px]`, `ring-[3px]` | 위치·크기·포커스 링은 간격 척도의 검사 대상에서 제외한다 |
+| `h-(--comp-control-h-md)`, `rounded-(--comp-control-radius)` | 의미·컴포넌트 변수(`--sys-*`, `--comp-*`)를 부르는 클래스. 공통 UI 규격이다 |
 | CSS 파일, 인라인 스타일 수치, 동적으로 조립한 클래스 | 정적 유틸리티 검사 범위 밖이다. 예를 들어 갤러리의 동적 열 간격과 마스크 브러시의 흑백 외곽선은 개별 동작을 확인한다 |
 
 검사 예시와 허용 예외는 `npm test -- eslint-rules lib/utils.test.ts`로 확인한다. 관리자 설정과 프로필 목록은 `npm run test:e2e -- shared-ui.spec.ts`로 확인한다.

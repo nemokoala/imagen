@@ -24,6 +24,29 @@ describe("cn 디자인 토큰", () => {
   ])("%s을 %s로 덮어쓴다", (base, token) => {
     expect(cn(base, token)).toBe(token);
   });
+
+  // 공통 UI(appearance.ts)는 --comp-* 변수 클래스를 쓴다. 화면의 className이 같은 속성만 덮어야 한다.
+  test.each([
+    ["font-(--comp-button-font-weight)", "font-semibold"],
+    ["text-(length:--comp-button-font-size-md)", "text-caption"],
+    ["text-(--comp-button-primary-fg)", "text-kakao-foreground"],
+    ["leading-(--comp-button-leading-md)", "leading-tight"],
+    ["h-(--comp-control-h-md)", "h-12"],
+    ["rounded-(--comp-control-radius)", "rounded-modal"],
+    ["shadow-(--comp-card-shadow)", "shadow-none"],
+    ["gap-(--comp-card-gap)", "gap-4"],
+  ])("공통 UI의 %s를 %s로 덮어쓴다", (base, override) => {
+    expect(cn(base, override)).toBe(override);
+  });
+
+  test("변수 클래스의 크기와 색은 서로 지우지 않는다", () => {
+    expect(cn("text-(length:--comp-button-font-size-md)", "text-primary")).toBe(
+      "text-(length:--comp-button-font-size-md) text-primary",
+    );
+    expect(cn("text-(--comp-button-primary-fg)", "text-sm")).toBe(
+      "text-(--comp-button-primary-fg) text-sm",
+    );
+  });
 });
 
 describe("parseAspectRatio", () => {

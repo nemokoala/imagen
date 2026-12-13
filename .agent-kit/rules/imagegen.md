@@ -1,5 +1,6 @@
 ## ImageGen에서 프론트엔드 프리셋 사용
 
+- [Nemo UI Storybook](https://nemokoala.github.io/nemo-ui/)에서 ImageGen의 두 모드와 사용 예시를 확인한다. `nemo-ui.lock.json`에 있는 공통 UI와 테마는 nemo-ui에서 스토리와 함께 수정하고 `npm run ui:update`로 반영한다. `npm run ui:check`로 동기화를 검사한다.
 - 화면 구현 전 [공통 컴포넌트 선택 기준](docs/design-system.md)과 유사 화면을 확인한다. 기본 동작은 `Button`, 사진 위는 `variant="overlay"`, 별도 모양은 `PlainButton`, 요청 중에는 `LoadingButton`, 버튼 모양의 링크는 `Button asChild`를 쓴다.
 - 화면에 `button`, `input`, `textarea`, `select`, `table`을 직접 작성하지 않는다. 예외는 `eslint-rules/ui.mjs`의 기본 UI 구현 파일에 한정한다. 설정 편집은 `AdminSettingsHeader`, 빈 목록과 조회 실패는 `EmptyState`와 `ErrorState`를 우선 검토한다.
 - 글자·여백·간격·모서리·그림자는 Tailwind 기본 규격과 `styles/tokens.css`의 역할 토큰을 쓴다. 임의 값 대신 `text-micro`, `gap-2.5`, `rounded-modal`, `shadow-sm` 등을 사용한다. 새 규격을 추가하면 `cn()`의 병합 설정과 디자인 시스템 표도 맞춘다.

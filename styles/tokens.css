@@ -1,13 +1,16 @@
+@import "./nemo.css";
+
 /* ═══════════════════════════════════════════════════════════════════════
    디자인 토큰
 
-   색은 세 단계로 나눈다. 컴포넌트 코드는 2·3단계만 쓴다.
-     1. 원시(palette)   : 색 값 자체. `--palette-*`. 유틸리티 클래스로 노출하지 않는다.
-     2. 의미(semantic)  : 역할 이름. 테마(라이트·다크)에 따라 가리키는 원시 값이 바뀐다.
-     3. 컴포넌트·브랜드 : 특정 컴포넌트나 외부 브랜드 규정에 묶인 값.
+   공통 테마(`styles/nemo.css`, nemo-ui에서 동기화)와 같은 세 단계를 쓴다.
+   이 파일에는 ImageGen에만 있는 값과 Tailwind 연결만 둔다. 컴포넌트 코드는 2·3단계만 쓴다.
+     1. 원시(reference)  : 값 자체. `--ref-*`. 유틸리티 클래스로 노출하지 않는다.
+     2. 의미(system)     : 역할 이름. `--sys-color-*` 등. 라이트·다크는 이 단계에서만 갈린다.
+     3. 컴포넌트·브랜드  : 특정 컴포넌트나 외부 브랜드 규정에 묶인 값.
 
    의미 토큰은 맨 아래 `@theme inline`에서 Tailwind 색 이름(`bg-primary`,
-   `text-success` …)으로 이어진다. 팔레트 클래스(`bg-red-500`)는
+   `text-success` …)으로 이어진다. 팔레트 클래스(`bg-red-500`)와 원시 토큰 직접 참조는
    ESLint 규칙(`eslint-rules/design-tokens.mjs`)이 막는다.
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -15,114 +18,57 @@
    값을 여기에 고정해 Tailwind 버전이 바뀌어도 화면 색이 흔들리지 않게 한다.
    단계 숫자는 Tailwind 관례를 따르고, 사이 단계(150·350)는 이 프로젝트에서 더한 것이다. */
 :root {
-  --palette-white: oklch(1 0 0);
-  --palette-white-a9: oklch(1 0 0 / 9%);
-  --palette-white-a14: oklch(1 0 0 / 14%);
-
   /* 라이트 테마 뉴트럴 */
-  --palette-zinc-50: oklch(0.985 0 0);
-  --palette-zinc-100: oklch(0.967 0.001 286.375);
-  --palette-zinc-150: oklch(0.955 0.003 286);
-  --palette-zinc-200: oklch(0.92 0.004 286.32);
-  --palette-zinc-350: oklch(0.8 0.01 286);
-  --palette-zinc-400: oklch(0.705 0.015 286.067);
-  --palette-zinc-500: oklch(0.552 0.016 285.938);
-  --palette-zinc-600: oklch(0.442 0.017 285.786);
-  --palette-zinc-900: oklch(0.21 0.006 285.885);
+  --ref-zinc-150: oklch(0.955 0.003 286);
+  --ref-zinc-350: oklch(0.8 0.01 286);
+  --ref-zinc-600: oklch(0.442 0.017 285.786);
 
   /* 다크 테마 표면: 바이올렛 틴트가 아주 살짝 든 회색.
      숫자는 OKLCH 명도(%)라서 표면 간 명암 차이를 이름만 보고 가늠할 수 있다. */
-  --palette-ink-16: oklch(0.163 0.008 290);
-  --palette-ink-20: oklch(0.2 0.011 290);
-  --palette-ink-22: oklch(0.222 0.012 290);
-  --palette-ink-24: oklch(0.235 0.013 290);
-  --palette-ink-26: oklch(0.255 0.014 290);
-
-  /* 브랜드 포인트 */
-  --palette-violet-100: oklch(0.943 0.029 294.588);
-  --palette-violet-300: oklch(0.811 0.111 293.571);
-  --palette-violet-400: oklch(0.702 0.183 293.541);
-  --palette-violet-500: oklch(0.606 0.25 292.717);
-  --palette-violet-500-a20: oklch(0.606 0.25 292.717 / 20%);
-  --palette-violet-600: oklch(0.541 0.247 293.009);
-  --palette-violet-800: oklch(0.432 0.232 292.759);
+  --ref-ink-24: oklch(0.235 0.013 290);
 
   /* 상태색: 라이트에서는 600(흰 배경 위 글자 대비), 다크에서는 400을 쓴다. */
-  --palette-red-400: oklch(0.704 0.191 22.216);
-  --palette-red-600: oklch(0.577 0.245 27.325);
-  --palette-emerald-400: oklch(0.765 0.177 163.223);
-  --palette-emerald-600: oklch(0.596 0.145 163.225);
-  --palette-amber-400: oklch(0.828 0.189 84.429);
-  --palette-amber-600: oklch(0.666 0.179 58.318);
-  --palette-sky-400: oklch(0.746 0.16 232.661);
-  --palette-sky-600: oklch(0.588 0.158 241.966);
-  --palette-rose-400: oklch(0.712 0.194 13.428);
-  --palette-rose-600: oklch(0.586 0.253 17.585);
+  --ref-sky-400: oklch(0.746 0.16 232.661);
+  --ref-sky-600: oklch(0.588 0.158 241.966);
+  --ref-rose-400: oklch(0.712 0.194 13.428);
+  --ref-rose-600: oklch(0.586 0.253 17.585);
 }
 
 /* ─── 2. 의미 토큰: 라이트 ─────────────────────────────────────────────
    징크 뉴트럴 + 단색 바이올렛 포인트 한 색.
    포인트(primary)는 주요 버튼·선택 상태·링크에만 쓰고, 아이콘·라벨은 뉴트럴로 둔다. */
 :root {
-  --radius: 0.625rem;
-  --toast-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 8px 24px rgb(0 0 0 / 9%);
+  --sys-shadow-toast: 0 1px 2px rgb(0 0 0 / 5%), 0 8px 24px rgb(0 0 0 / 9%);
 
   /* 표면 */
-  --background: var(--palette-zinc-50);
-  --background-plus: var(--palette-zinc-150);
-  --foreground: var(--palette-zinc-900);
-  --card: var(--palette-white);
-  --card-foreground: var(--palette-zinc-900);
-  --popover: var(--palette-white);
-  --popover-foreground: var(--palette-zinc-900);
-
-  /* 포인트 */
-  --primary: var(--palette-violet-600);
-  --primary-foreground: var(--palette-zinc-50);
-  --primary-soft: var(--palette-violet-100);
-  --primary-soft-foreground: var(--palette-violet-800);
+  --sys-color-background-plus: var(--ref-zinc-150);
 
   /* 보조·약한 강조 */
-  --secondary: var(--palette-zinc-100);
-  --secondary-foreground: var(--palette-zinc-900);
-  --muted: var(--palette-zinc-100);
-  --muted-foreground: var(--palette-zinc-500);
-  --subtitle: var(--palette-zinc-600);
-  --accent: var(--palette-zinc-100);
-  --accent-foreground: var(--palette-zinc-900);
+  --sys-color-subtitle: var(--ref-zinc-600);
 
   /* 상태 */
-  --destructive: var(--palette-red-600);
-  --destructive-foreground: var(--palette-zinc-50);
-  --success: var(--palette-emerald-600);
-  --success-foreground: var(--palette-zinc-50);
-  --warning: var(--palette-amber-600);
-  --warning-foreground: var(--palette-zinc-900);
-  --info: var(--palette-sky-600);
-  --info-foreground: var(--palette-zinc-50);
+  --sys-color-success-foreground: var(--ref-zinc-50);
+  --sys-color-warning-foreground: var(--ref-zinc-900);
+  --sys-color-info: var(--ref-sky-600);
+  --sys-color-info-foreground: var(--ref-zinc-50);
   /* 좋아요는 위험(destructive)과 뜻이 달라 따로 둔다. */
-  --like: var(--palette-rose-600);
-
-  /* 선·입력·포커스 */
-  --border: var(--palette-zinc-200);
-  --input: var(--palette-zinc-200);
-  --ring: var(--palette-violet-400);
+  --sys-color-like: var(--ref-rose-600);
 
   /* 범주형 차트 색: 이 용도로만 쓰여 원시 단계를 따로 두지 않는다. */
-  --chart-1: var(--palette-violet-600);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --sys-color-chart-1: var(--ref-violet-600);
+  --sys-color-chart-2: oklch(0.6 0.118 184.704);
+  --sys-color-chart-3: oklch(0.398 0.07 227.392);
+  --sys-color-chart-4: oklch(0.828 0.189 84.429);
+  --sys-color-chart-5: oklch(0.769 0.188 70.08);
 
-  --sidebar: var(--palette-zinc-50);
-  --sidebar-foreground: var(--palette-zinc-900);
-  --sidebar-primary: var(--palette-violet-600);
-  --sidebar-primary-foreground: var(--palette-zinc-50);
-  --sidebar-accent: var(--palette-zinc-100);
-  --sidebar-accent-foreground: var(--palette-zinc-900);
-  --sidebar-border: var(--palette-zinc-200);
-  --sidebar-ring: var(--palette-violet-400);
+  --sys-color-sidebar: var(--ref-zinc-50);
+  --sys-color-sidebar-foreground: var(--ref-zinc-900);
+  --sys-color-sidebar-primary: var(--ref-violet-600);
+  --sys-color-sidebar-primary-foreground: var(--ref-zinc-50);
+  --sys-color-sidebar-accent: var(--ref-zinc-100);
+  --sys-color-sidebar-accent-foreground: var(--ref-zinc-900);
+  --sys-color-sidebar-border: var(--ref-zinc-200);
+  --sys-color-sidebar-ring: var(--ref-violet-400);
 }
 
 /* ─── 2. 의미 토큰: 다크 ───────────────────────────────────────────────
@@ -131,68 +77,43 @@
    `.dark`는 문서 전체뿐 아니라 일부 영역에도 붙일 수 있다. 테마와 상관없이
    늘 어두워야 하는 영역은 컨테이너에 `dark` 클래스를 붙여 그 안에서만 다크 값을 쓰게 한다. */
 .dark {
-  --toast-shadow: 0 1px 2px rgb(0 0 0 / 25%), 0 8px 24px rgb(0 0 0 / 28%);
-  --background: var(--palette-ink-16);
-  --background-plus: var(--palette-ink-24);
-  --foreground: var(--palette-zinc-100);
-  --card: var(--palette-ink-20);
-  --card-foreground: var(--palette-zinc-100);
-  --popover: var(--palette-ink-22);
-  --popover-foreground: var(--palette-zinc-100);
+  --sys-shadow-toast: 0 1px 2px rgb(0 0 0 / 25%), 0 8px 24px rgb(0 0 0 / 28%);
+  --sys-color-background-plus: var(--ref-ink-24);
+  --sys-color-subtitle: var(--ref-zinc-350);
+  --sys-color-success-foreground: var(--ref-ink-16);
+  --sys-color-warning-foreground: var(--ref-ink-16);
+  --sys-color-info: var(--ref-sky-400);
+  --sys-color-info-foreground: var(--ref-ink-16);
+  --sys-color-like: var(--ref-rose-400);
 
-  --primary: var(--palette-violet-500);
-  --primary-foreground: var(--palette-zinc-50);
-  --primary-soft: var(--palette-violet-500-a20);
-  --primary-soft-foreground: var(--palette-violet-300);
+  --sys-color-chart-1: var(--ref-violet-500);
+  --sys-color-chart-2: oklch(0.62 0.19 260);
+  --sys-color-chart-3: oklch(0.7 0.15 195);
+  --sys-color-chart-4: oklch(0.68 0.2 330);
+  --sys-color-chart-5: oklch(0.75 0.16 70);
 
-  --secondary: var(--palette-ink-26);
-  --secondary-foreground: var(--palette-zinc-100);
-  --muted: var(--palette-ink-26);
-  --muted-foreground: var(--palette-zinc-400);
-  --subtitle: var(--palette-zinc-350);
-  --accent: var(--palette-ink-26);
-  --accent-foreground: var(--palette-zinc-100);
-
-  --destructive: var(--palette-red-400);
-  --destructive-foreground: var(--palette-zinc-50);
-  --success: var(--palette-emerald-400);
-  --success-foreground: var(--palette-ink-16);
-  --warning: var(--palette-amber-400);
-  --warning-foreground: var(--palette-ink-16);
-  --info: var(--palette-sky-400);
-  --info-foreground: var(--palette-ink-16);
-  --like: var(--palette-rose-400);
-
-  --border: var(--palette-white-a9);
-  --input: var(--palette-white-a14);
-  --ring: var(--palette-violet-500);
-
-  --chart-1: var(--palette-violet-500);
-  --chart-2: oklch(0.62 0.19 260);
-  --chart-3: oklch(0.7 0.15 195);
-  --chart-4: oklch(0.68 0.2 330);
-  --chart-5: oklch(0.75 0.16 70);
-
-  --sidebar: var(--palette-ink-20);
-  --sidebar-foreground: var(--palette-zinc-100);
-  --sidebar-primary: var(--palette-violet-500);
-  --sidebar-primary-foreground: var(--palette-zinc-50);
-  --sidebar-accent: var(--palette-ink-26);
-  --sidebar-accent-foreground: var(--palette-zinc-100);
-  --sidebar-border: var(--palette-white-a9);
-  --sidebar-ring: var(--palette-violet-500);
+  --sys-color-sidebar: var(--ref-ink-20);
+  --sys-color-sidebar-foreground: var(--ref-zinc-100);
+  --sys-color-sidebar-primary: var(--ref-violet-500);
+  --sys-color-sidebar-primary-foreground: var(--ref-zinc-50);
+  --sys-color-sidebar-accent: var(--ref-ink-26);
+  --sys-color-sidebar-accent-foreground: var(--ref-zinc-100);
+  --sys-color-sidebar-border: var(--ref-white-a9);
+  --sys-color-sidebar-ring: var(--ref-violet-500);
 }
 
 /* ─── 3. 컴포넌트·외부 브랜드 토큰 ─────────────────────────────────────
    테마와 무관하다. 외부 브랜드 색은 상대 서비스 규정을 따르므로 우리 팔레트로 바꾸지 않는다. */
 :root {
   /* 카카오 로그인 버튼: 카카오 디자인 가이드의 컨테이너·심볼 색 */
-  --kakao: #fee500;
-  --kakao-foreground: #000000;
+  --ref-kakao-yellow: #fee500;
+  --ref-kakao-black: #000000;
+  --sys-color-kakao: var(--ref-kakao-yellow);
+  --sys-color-kakao-foreground: var(--ref-kakao-black);
 }
 
 /* ─── Tailwind 연결 ────────────────────────────────────────────────────
-   `inline`이라 유틸리티가 `var(--primary)`를 직접 참조한다. 그래서 `.dark`가 붙은
+   `inline`이라 유틸리티가 `var(--sys-color-primary)`를 직접 참조한다. 그래서 `.dark`가 붙은
    하위 영역에서도 같은 클래스가 다크 값으로 풀린다. 원시 팔레트는 여기 넣지 않는다. */
 @theme inline {
   --font-sans: var(--font-pretendard);
@@ -222,66 +143,68 @@
 
   --radius-glyph: 3px;
   --radius-check: 4px;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--sys-radius-control) - 4px);
+  --radius-md: calc(var(--sys-radius-control) - 2px);
+  --radius-lg: var(--sys-radius-control);
+  --radius-xl: calc(var(--sys-radius-control) + 4px);
   --radius-modal: 1.25rem;
 
-  --shadow-sidebar-outline: 0 0 0 1px var(--sidebar-border);
-  --shadow-sidebar-hover: 0 0 0 1px var(--sidebar-accent);
-  --shadow-toast: var(--toast-shadow);
+  --shadow-sidebar-outline: 0 0 0 1px var(--sys-color-sidebar-border);
+  --shadow-sidebar-hover: 0 0 0 1px var(--sys-color-sidebar-accent);
+  --shadow-toast: var(--sys-shadow-toast);
 
-  --color-background: var(--background);
-  --color-background-plus: var(--background-plus);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-background: var(--sys-color-background);
+  --color-background-plus: var(--sys-color-background-plus);
+  --color-foreground: var(--sys-color-foreground);
+  --color-card: var(--sys-color-card);
+  --color-card-foreground: var(--sys-color-card-foreground);
+  --color-popover: var(--sys-color-popover);
+  --color-popover-foreground: var(--sys-color-popover-foreground);
 
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-soft: var(--primary-soft);
-  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-primary: var(--sys-color-primary);
+  --color-primary-foreground: var(--sys-color-primary-foreground);
+  --color-primary-soft: var(--sys-color-primary-soft);
+  --color-primary-soft-foreground: var(--sys-color-primary-soft-foreground);
 
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-subtitle: var(--subtitle);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--sys-color-secondary);
+  --color-secondary-foreground: var(--sys-color-secondary-foreground);
+  --color-muted: var(--sys-color-muted);
+  --color-muted-foreground: var(--sys-color-muted-foreground);
+  --color-subtitle: var(--sys-color-subtitle);
+  --color-accent: var(--sys-color-accent);
+  --color-accent-foreground: var(--sys-color-accent-foreground);
 
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-like: var(--like);
+  --color-destructive: var(--sys-color-destructive);
+  --color-destructive-foreground: var(--sys-color-destructive-foreground);
+  --color-success: var(--sys-color-success);
+  --color-success-foreground: var(--sys-color-success-foreground);
+  --color-warning: var(--sys-color-warning);
+  --color-warning-foreground: var(--sys-color-warning-foreground);
+  --color-info: var(--sys-color-info);
+  --color-info-foreground: var(--sys-color-info-foreground);
+  --color-like: var(--sys-color-like);
 
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-border: var(--sys-color-border);
+  --color-input: var(--sys-color-input);
+  --color-ring: var(--sys-color-ring);
 
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-chart-1: var(--sys-color-chart-1);
+  --color-chart-2: var(--sys-color-chart-2);
+  --color-chart-3: var(--sys-color-chart-3);
+  --color-chart-4: var(--sys-color-chart-4);
+  --color-chart-5: var(--sys-color-chart-5);
 
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar: var(--sys-color-sidebar);
+  --color-sidebar-foreground: var(--sys-color-sidebar-foreground);
+  --color-sidebar-primary: var(--sys-color-sidebar-primary);
+  --color-sidebar-primary-foreground: var(
+    --sys-color-sidebar-primary-foreground
+  );
+  --color-sidebar-accent: var(--sys-color-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sys-color-sidebar-accent-foreground);
+  --color-sidebar-border: var(--sys-color-sidebar-border);
+  --color-sidebar-ring: var(--sys-color-sidebar-ring);
 
-  --color-kakao: var(--kakao);
-  --color-kakao-foreground: var(--kakao-foreground);
+  --color-kakao: var(--sys-color-kakao);
+  --color-kakao-foreground: var(--sys-color-kakao-foreground);
 }

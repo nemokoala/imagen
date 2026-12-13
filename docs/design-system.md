@@ -8,7 +8,7 @@
 
 - `npm run ui:update`로 GitHub main의 한 커밋에서 이 서비스에 필요한 파일만 받는다. 로컬 원본을 시험할 때는 `npm run ui:update -- --from <nemo-ui 경로>`를 실행한다.
 - `npm run ui:check`로 네트워크 없이 `nemo-ui.lock.json`과의 일치를 확인한다. 로컬 수정이 있으면 업데이트가 중단된다. 변경 내용을 검토하고 공통 수정은 원본으로 옮긴다.
-- `styles/nemo.css`와 `components/ui/appearance.ts`는 해당 서비스의 공통 테마다. 앱의 Tailwind 매핑과 `lib/utils.ts`의 클래스 병합, `lib/ui-slot.ts`의 Radix 연결은 서비스에서 관리한다.
+- `styles/nemo.css`와 `components/ui/appearance.ts`는 해당 서비스의 공통 테마다. 앱의 Tailwind 매핑과 `lib/utils.ts`의 클래스 병합은 서비스에서 관리한다. Radix는 공통 컴포넌트가 `radix-ui` 패키지에서 직접 가져온다.
 - 관리 대상 목록은 원본의 `nemo-ui.json`(v2)에 있고, `scripts/nemo-ui.mjs`도 관리 대상이라 앱에서 고치지 않는다. 잠금 파일에 없는 같은 이름의 파일이 있으면 덮어쓰지 않고 멈춘다.
 - `styles/nemo.css` 끝의 호환 블록(`--primary`, `--palette-*` 등 옛 이름)은 원본이 관리한다. 앱 코드는 옛 이름을 쓰지 않고 `--sys-*`를 쓴다.
 - 업데이트 후 변경 내역, 타입, 린트, 주요 화면의 라이트·다크와 키보드 조작을 확인한다. 관리 파일과 잠금 파일을 함께 반영한다.

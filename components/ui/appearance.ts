@@ -1,8 +1,11 @@
 import { cn } from "@/lib/utils";
 import {
+  badgeBordered,
+  badgeStyles,
   buttonStyles,
   card,
   cardSections,
+  dialog,
   field as commonField,
   fieldHeight,
   fieldSelection,
@@ -34,6 +37,19 @@ export const buttonVariants = buttonStyles({
   },
 });
 
+export const badgeVariants = badgeStyles({
+  base: badgeBordered,
+  variant: {
+    default: "border-transparent",
+    secondary: "border-transparent [a&]:hover:bg-(--sys-color-secondary)/90",
+    destructive:
+      "border-transparent focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+    outline:
+      "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+    neutral: "border-transparent",
+  },
+});
+
 // 호출부의 bg-*·hover:border-*가 포커스 중에도 유지되도록 hover 테두리와 포커스 배경은 두지 않는다.
 // 다크 배경은 dark: 유틸리티로 다시 지정해 호출부의 bg-*보다 우선하게 한다.
 const field = cn(
@@ -53,11 +69,20 @@ export const fieldClassName = cn(
 
 export const appearance = {
   buttonVariants,
+  badgeVariants,
   input: fieldClassName,
   textarea: cn(field, textarea, "flex field-sizing-content"),
   ...card,
   CardHeader: cn(card.CardHeader, cardSections.CardHeader),
   CardFooter: cn(card.CardFooter, cardSections.CardFooter),
+  ...dialog,
+  DialogOverlay: cn(dialog.DialogOverlay),
+  // 호출부가 max-w-*만 바꿔도 폭이 바뀌도록 최대 폭을 화면 크기로 나누지 않는다.
+  DialogContent: cn(dialog.DialogContent, "w-[calc(100%-2rem)] max-w-lg"),
+  DialogClose: cn(
+    dialog.DialogClose,
+    "top-6 right-6 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg:not([class*='size-'])]:size-5",
+  ),
 };
 
 // 앱에서는 선택한 테마만 포함하고 카탈로그에서는 같은 인터페이스로 전환한다.

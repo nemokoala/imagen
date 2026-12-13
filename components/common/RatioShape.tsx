@@ -8,13 +8,13 @@ const SHAPE = {
     "16:9": "h-2.5 w-4",
     "9:16": "h-4 w-2.5",
     square: "size-3.5",
-    radius: "rounded-[3px]",
+    radius: "rounded-glyph",
   },
   sm: {
     "16:9": "h-2 w-3.5",
     "9:16": "h-3.5 w-2",
     square: "size-3",
-    radius: "rounded-[2px]",
+    radius: "rounded-xs",
   },
 } as const;
 

@@ -67,11 +67,11 @@ Next.js와 여러 이미지 모델을 사용한 AI 이미지 생성 웹 애플�
 
 ### 디자인 토큰
 
-UI 색은 `styles/tokens.css` 한 파일에서 나옵니다. 자세한 내용은 [디자인 시스템 문서](docs/design-system.md)에 있습니다.
+UI 색은 `styles/nemo.css`(공통)와 `styles/tokens.css`(제품)에서 나옵니다. 자세한 내용은 [디자인 시스템 문서](docs/design-system.md)에 있습니다.
 
-- **3단계 토큰**: 원시(`--palette-*`) → 의미(`--primary`, `--success`, `--like` …) → 컴포넌트·브랜드(`--kakao`). 원시 값은 Tailwind 클래스로 노출하지 않고, 변수를 직접 부르는 것도 lint가 막습니다.
+- **3단계 토큰**: 원시(`--ref-*`) → 의미(`--sys-color-primary`, `--sys-color-like` …) → 컴포넌트(`--comp-*`)·브랜드(`--sys-color-kakao`). 공통 값은 nemo-ui에서 동기화한 `styles/nemo.css`, 제품 값은 `styles/tokens.css`에 있습니다. 원시 값은 Tailwind 클래스로 노출하지 않고, 변수를 직접 부르는 것도 lint가 막습니다.
 - **테마는 토큰이 맡습니다**: 라이트·다크는 의미 토큰이 가리키는 값만 바꿉니다. 늘 어두워야 하는 사진 편집기는 컨테이너에 `dark`를 붙여 그 영역에만 다크 토큰을 적용합니다.
-- **규칙 하나를 네 단계에서 강제합니다**: `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 임의 색, `--palette-*` 직접 참조는 ESLint 오류입니다(`eslint-rules/design-tokens.mjs`). 이 규칙을 AI 규칙 문서(`AGENTS.md`), Claude Code 수정 직후 훅, pre-commit 훅(husky + lint-staged), 배포 전 CI lint에 걸어 둡니다.
+- **규칙 하나를 네 단계에서 강제합니다**: `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 임의 색, 원시 토큰(`--ref-*`·`--palette-*`) 직접 참조는 ESLint 오류입니다(`eslint-rules/design-tokens.mjs`). 이 규칙을 AI 규칙 문서(`AGENTS.md`), Claude Code 수정 직후 훅, pre-commit 훅(husky + lint-staged), 배포 전 CI lint에 걸어 둡니다.
 - **결과**: 팔레트·임의 색 클래스가 119곳에서 0곳이 됐습니다. 72곳은 쓰지 않던 옛 컴포넌트 8개를 지워서, 47곳은 토큰으로 바꿔서 없앴습니다. 기존 의미 토큰 36개를 라이트·다크 계산값으로 리팩터링 전후 비교했고 차이는 없었습니다.
 
 ### 생성 요청 (대기열과 새로고침 복원)

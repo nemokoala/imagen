@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { useState, useMemo, useCallback } from "react";
 import { Search } from "lucide-react";
 import { useGetUsersQuery } from "@/queries/admin/queries";
@@ -26,7 +27,7 @@ export function UserManagement() {
   const sortBy = sorting.length > 0 ? sorting[0].id : "";
   const order = sorting.length > 0 ? (sorting[0].desc ? "desc" : "asc") : "";
 
-  const { data, isLoading, error } = useGetUsersQuery(
+  const { data, isLoading, error, refetch, isFetching } = useGetUsersQuery(
     page,
     limit,
     search,
@@ -158,7 +159,13 @@ export function UserManagement() {
   );
 
   if (error) {
-    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+    return (
+      <ErrorState
+        message="유저 목록을 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   return (

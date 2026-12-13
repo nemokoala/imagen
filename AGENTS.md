@@ -45,8 +45,8 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 페이지가 뜰 때(마운트 `useEffect` 등) 서버 액션(`"use server"`)을 부르지 않고 API 라우트를 `fetch`한다. 서버 액션은 응답이 올 때까지 Next 라우터 상태를 바꿔 두어, 서버 컴포넌트 오류로 `app/error.tsx`를 그리는 렌더와 겹치면 운영 빌드에서 오류 화면 대신 React #310으로 화면이 빈다. `e2e/page-load.spec.ts`가 로드 중 서버 액션 요청을 막는다.
 - 타입은 `types/*.interfaces.ts`, 상수는 `constants/*.constants.ts`에 둔다. 로컬 모델인지는 `isLocalModel()`·`LOCAL_MODELS`(`constants/model.constants.ts`)로 판별하고, 모델 비교를 여러 곳에 늘어놓지 않는다.
 - 사용자에게 보이는 문구·에러 메시지와 코드 주석은 한국어로 쓴다. 주석에는 코드가 왜 그렇게 생겼는지를 적는다.
-- **색은 디자인 토큰으로만 쓴다.** `bg-destructive`, `text-success`, `text-muted-foreground`처럼 `styles/tokens.css`의 의미 토큰을 쓰고, `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 같은 임의 색, 원시 토큰(`--palette-*`) 직접 참조는 쓰지 않는다(ESLint `no-restricted-syntax`가 막는다).
-  - 맞는 역할이 없으면 토큰을 추가한다. 순서는 원시 → 의미(`:root`·`.dark`) → `@theme inline`이고, `docs/design-system.md` 표에도 적는다.
+- **색은 디자인 토큰으로만 쓴다.** `bg-destructive`, `text-success`, `text-muted-foreground`처럼 `styles/tokens.css`의 의미 토큰을 쓰고, `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 같은 임의 색, 원시 토큰(`--ref-*`, 옛 이름 `--palette-*`) 직접 참조는 쓰지 않는다(ESLint `no-restricted-syntax`가 막는다). 토큰은 원시 `--ref-*` → 의미 `--sys-*` → 컴포넌트 `--comp-*` 3단계이고 공통 값은 `styles/nemo.css`(nemo-ui 관리, 앱에서 고치지 않음), 제품 값은 `styles/tokens.css`에 둔다.
+  - 맞는 역할이 없으면 `styles/tokens.css`에 토큰을 추가한다. 순서는 원시(`--ref-*`) → 의미(`--sys-color-*`, `:root`·`.dark`) → `@theme inline`이고, `docs/design-system.md` 표에도 적는다.
   - 색 때문에 `dark:`를 쓰지 않는다. 늘 어두운 영역은 컨테이너에 `dark` 클래스를 붙인다. shadcn 변형의 `dark:` 값을 덮을 때만 같은 접두사로 토큰을 쓴다.
   - 예외는 사진 위 `text-white`·`bg-black/*`, 사용자가 고르는 콘텐츠 색, 외부 브랜드 색(토큰으로 둔다)이다.
 - `next.config.ts`에서 `reactCompiler: true`다. `react-hooks` 규칙을 `eslint-disable`로 끄지 않는다. 끄면 컴파일러가 그 컴포넌트를 최적화하지 않는다. 의존성 경고는 `useCallback` 등으로 맞춘다.
@@ -73,62 +73,18 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - `jobPromptEnhancer`: 실행할 때 프롬프트·편집 지시문 보정과 결과 저장·재사용(아래 "프롬프트 보정")
 - 설계 배경, 상태 흐름, 실패 시나리오 표는 `docs/generation-requests.md`에 있다. 생성 요청의 동작(상태, 크레딧, 복구, 화면 추적)을 바꾸면 그 문서도 같이 고친다.
 - 크레딧은 접수할 때 먼저 차감하고, 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 돌려준다. 생성 경로(로컬·클라우드 모두)에서 `updateUserCredit`을 다시 부르지 않는다.
-- AI 서버 호출은 `localFetch`·`readLocalJson`·`readLocalBuffer`로 한다.
-  - 서버에 닿지 않으면 `LocalServerUnavailableError`다. 작업을 대기열로 되돌린다.
-  - 서버가 거절하거나 생성에 실패하면 `GenerationFailedError`다. 실패로 끝내고 환불하며, 메시지는 사용자에게 그대로 보인다.
-- ComfyUI `prompt_id`는 `externalId`에 저장해 두고, 재시작 뒤에는 다시 제출하지 않고 이어서 기다린다. 작업 완료는 가져갈 때 늘린 `attempts`(펜싱 토큰)가 그대로일 때만 기록된다.
-- 워커는 프로세스 하나에서만 돈다는 전제다(PM2 fork 1개). 같은 DB를 보는 프로세스가 더 있으면 하나만 남기고 나머지는 `IMAGE_JOB_WORKER_ENABLED=false`로 끈다.
-- 실패·취소·만료 기록은 지우지 않는다. 별도 크레딧 거래 테이블이 없어서 환불했다는 근거가 이 기록뿐이다.
-- 편집 입력(원본·참고·마스크)은 접수할 때 `UPLOAD_PATH/job-inputs/<uuid>/`에 저장하고 `ImageJob.inputs`에 파일 이름만 둔다. 배포 때 앱 폴더가 바뀌므로 생성 이미지와 같은 `UPLOAD_PATH` 아래에 둔다.
-  - 작업이 끝나면(완성·실패·취소·만료) 입력 파일을 지운다. 대기열로 되돌릴 때는 남긴다. 지우지 못하고 남은 폴더는 워커가 한 시간마다 정리한다.
-  - `ImageJob.model`은 `Qwen-Image-2.1` 그대로 둔다. 갤러리에 저장하는 이미지 모델명만 `Qwen-Image-2.1-Edit`다. 작업 모델을 바꾸면 헬스체크·크레딧·모델 켜짐 확인이 모두 빗나간다.
-  - 지시문 번역과 ComfyUI 업로드는 AI 서버가 켜져 있어야 하므로 실행할 때 한다. `<imageN>` 슬롯 검증처럼 사용자가 고칠 수 있는 오류는 접수할 때 막는다.
-  - 편집 결과는 원본 비율을 그대로 따른다. 자르거나 정해진 비율로 맞추지 않는다. 접수할 때는 `ratio`를 1:1로 두고, 완성할 때 실제 크기를 `size`에, 1:1·9:16·16:9 중 가장 가까운 값을 `ratio`에 넣는다(`closestRatio`).
-  - 그래서 `ratio`는 갤러리 비율 필터용 분류일 뿐이다. 3:4 사진은 "9:16"으로 걸러진다. 이미지 틀(갤러리 카드·상세·생성 결과)은 `ratio`가 아니라 `size`로 잡는다(`parseAspectRatio`). 생성 페이지는 결과가 나오기 전에는 원본 비율로 틀을 그린다.
+- 로컬 서버 호출, 워커 복구, 편집 입력과 이미지 비율을 바꾸기 전에 [로컬 작업 지침](.agent-kit/references/local-jobs.md)을 읽는다.
 - **클라우드 모델 생성 요청**: 클라우드 모델(외부 API로 생성하는 DALL-E 3·Google Imagen·Nano Banana, `CLOUD_MODELS`)도 `ImageJob`에 생성 요청으로 기록하고 202로 응답한다. 화면이 작업 상태를 조회하므로 생성 중에 새로고침해도 진행 상황과 결과가 이어지고, 실패 기록이 환불 근거로 남는다.
   - 대기열에 세우지 않는다. 접수할 때 RUNNING(시도 1회)으로 만들고, 요청을 받은 프로세스가 `cloudJobRunner`로 바로 실행한다. GPU를 쓰지 않으니 직렬로 돌 이유가 없고, 로컬 작업 뒤에 세우면 몇 초면 끝날 생성이 수십 분 밀린다. 워커는 클라우드 작업을 가져가지 않고, 대기 순번도 로컬 모델 작업끼리만 센다.
   - 공급자 호출에서 난 오류는 모두 `GenerationFailedError`로 바꿔 실패로 끝내고 환불한다.
   - 끊긴 클라우드 작업(재시작 때 `recoverInterrupted`, 응답 없음 `recoverStale`)은 대기열로 되돌리지 않고 실패로 끝내 환불한다. ComfyUI의 `prompt_id`처럼 이어 받을 ID가 없어서 다시 호출하면 비용을 두 번 내기 때문이다.
   - 실행 중인 클라우드 작업은 진행 메시지를 갱신하지 않는다. 그래서 프롬프트 보정 시간과 호출 제한 시간(`cloudRunners`의 `CLOUD_TIMEOUT_MS` 3분, OpenAI 재시도 1회)을 합쳐도 워커의 `STALE_RUNNING_MS`(15분)보다 충분히 짧게 둔다. 셋 중 하나를 바꾸면 이 관계를 지킨다.
   - 생성 페이지는 따라가던 작업 번호를 `sessionStorage`(`generate.trackedJobId`)에 두고, 새로고침하거나 다른 페이지에 다녀오면 요청 내용을 폼에 되살려 이어서 따라간다.
-  - **하루 한도**: 관리자 **크레딧 비용 설정 → 클라우드 생성 한도**가 `credit_settings.cloudDailyLimit`을 바꾼다(기본 5, `null`이면 제한 없음, 0이면 막음). 세 모델을 합쳐 KST 하루(`kstDayStart`)에 접수한 클라우드 작업 중 성공·진행 중인 것만 센다. 실패해 환불한 작업은 세지 않는다.
-  - 한도 확인은 접수 트랜잭션 안에서 설정 행을 `FOR UPDATE`로 잠근 뒤 센다. 잠그지 않으면 동시에 들어온 요청이 함께 통과한다(한도 1에 5건 동시 → 4건 접수로 확인했다). 설정 행 → 사용자 행 순서로 잠그고, 다른 트랜잭션이 이 순서를 뒤집지 않게 한다.
-  - 한도 값과 사용량은 관리자 API(`/api/admin/cloud-limit`, `cloudLimitService`)로만 내보낸다. 공개 `/api/credit-settings`에는 넣지 않는다.
-- `/api/uploads/[...path]`는 `images/`·`profiles/` 안의 파일만 내보낸다. 새 공개 폴더가 필요하면 `SERVED_DIRS`(`lib/services/upload/uploadService.ts`)에 추가하고, 내부용 파일은 그 밖에 둔다.
-- 환경 변수(모두 선택)는 다음과 같다.
+- 클라우드 한도, 업로드 공개 범위, 워커 환경 변수를 바꾸기 전에 [한도와 저장소 지침](.agent-kit/references/limits-uploads.md)을 읽는다.
 
-| 변수 | 기본값 |
-|---|---|
-| `IMAGE_JOB_TTL_HOURS` | 72 |
-| `IMAGE_JOB_MAX_PER_USER` | 5 |
-| `IMAGE_JOB_MAX_TOTAL` | 100 |
-| `IMAGE_JOB_MAX_ATTEMPTS` | 3 |
-| `COMFY_JOB_MAX_WAIT_MS` | 30분 |
-| `IMAGE_JOB_WORKER_ENABLED` | 켜짐(`false`로 끔) |
+## 갤러리와 추천
 
-## 갤러리 썸네일
-
-- 갤러리 카드(`ImageCard`)는 Next 이미지 최적화를 거치지 않고 미리 만든 썸네일을 그대로(`unoptimized`) 받는다. 서버 CPU가 약해서 스크롤할 때마다 원본 PNG를 변환하면 스켈레톤이 오래 남기 때문이다.
-- 썸네일은 원본 옆의 `<원본 파일 이름>.thumb.webp`다(폭 640px, WebP 품질 80, `constants/image.constants.ts`). 코드는 `lib/services/image/thumbnailService.ts`에 있다.
-  - `saveImageBufferToFileSystem`이 원본을 저장할 때 만든다. 실패해도 저장은 그대로 둔다.
-  - 빠진 썸네일은 `/api/uploads`가 처음 요청될 때 만든다. 공개 GET이 파일을 쓰므로 `images/` 안이고 원본이 있을 때만 만든다.
-  - 이미지를 지울 때 썸네일도 지운다.
-- 썸네일을 만들지 못하면 `/api/uploads`는 캐시하지 않는 500을 주고, 카드는 원본을 Next 이미지 최적화로 받는다. 원본을 썸네일 주소로 대신 보내지 않는다. 1MB가 넘는 PNG가 1년 동안 캐시되기 때문이다.
-- `unoptimized`는 카드에만 쓴다. `next.config`에서 전체로 켜면 상세·프로필·스포트라이트에서 원본 PNG가 그대로 나간다.
-- 기존 이미지의 썸네일은 스크립트로 채운다. 이미 있는 것은 건너뛴다.
-  - 로컬: `npm run thumbnails:local`
-  - 서버: `UPLOAD_PATH=<업로드 폴더> npm run thumbnails`
-  - 크기나 품질을 바꾸면 `-- --force`를 붙여 모두 다시 만든다.
-
-## JEV 카테고리 추천
-
-- `app/api/categories/suggest/route.ts` → `lib/services/category/categoryService.ts` → `lib/services/category/jevCategoryService.ts` 순서로 처리한다.
-- 카테고리는 DB에서 동적으로 읽는다. JEV의 `noul` 질문으로 각 카테고리를 독립적으로 평가하고, `MATCH_THRESHOLD = 0.5` 이상 중 점수가 높은 최대 3개를 추천한다. 따라서 결과는 0~3개일 수 있다.
-- 관리자 `categoryEnabled`가 꺼져 있으면 추천하지 않는다. `TYPESAFE_API_KEY`가 없거나 JEV 호출이 실패하면 기존 Gemini/Ollama 추천으로 전환한다. 이미지 생성용 프롬프트 변환은 기존 LLM 설정을 사용한다.
-- 선정성 필터 스위치와 카테고리 추천은 독립적이다. 필터가 꺼져 있어도 카테고리 추천이 켜져 있으면 JEV 카테고리 호출이 발생할 수 있다.
-- 추천 API는 로그인한 사용자만 쓴다(`getUserIdFromCookie`). 요청마다 유료 JEV나 Gemini·Ollama를 부르기 때문이다.
-- 사용자별 횟수 제한은 `CATEGORY_SUGGEST_RATE_LIMITS`(`constants/category.constants.ts`, 1분 20번·1시간 200번)이고 넘으면 429다. 메모리(`rateLimiter`)에 세므로 프로세스가 하나라는 전제다. 생성 버튼은 추천 실패를 무시하고 카테고리 없이 생성한다.
-- 프롬프트는 앞 `CATEGORY_SUGGEST_PROMPT_MAX_CHARS`(1000자)만 LLM에 보낸다. 긴 프롬프트도 정상 입력이라 오류로 막지 않는다.
+갤러리 썸네일이나 JEV 카테고리 추천을 바꾸기 전에 [이미지 표시와 추천 지침](.agent-kit/references/gallery.md)을 읽는다.
 
 ## 선정성 프롬프트 필터
 
@@ -160,50 +116,15 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 
 ## 주간 출석
 
-- 매주 월요일 00:00 ~ 일요일 23:59(KST, `Asia/Seoul`) 주기로 하루 1회 출석 크레딧(`User.credits`)을 지급한다. 월요일 00:00 KST에 도장판이 초기화되며 이월은 없다.
-- **KST 날짜 키 규칙**: 서버·MySQL 시간대에 기대지 않고 `lib/date/kst.ts`의 순수 함수(`toKstDateKey`, `weekStartOf`, `addDays`)로 `"YYYY-MM-DD"` 문자열 키를 계산한다. DB에도 `DateTime`/`@db.Date` 대신 `VARCHAR(10)` 문자열(`dateKey`)로 저장한다. 오늘 날짜는 항상 서버가 정하고 클라이언트가 보낸 날짜를 받지 않는다.
-- **트리거 위치**: 리프레시 토큰이 14일 유지되어 사용자는 매일 로그인하지 않고, `AuthProvider`도 localStorage에 사용자 정보가 있으면 `/api/users/me`를 다시 호출하지 않는다. 따라서 로그인·토큰 갱신·GET 경로에 지급을 숨기지 않고, `app/layout.tsx`의 `AuthProvider`·`ModalProvider` 안에 마운트한 `AttendanceChecker`가 인증이 확인된 뒤 `POST /api/attendance`를 호출한다. `visibilitychange`로 탭이 다시 보일 때 KST 날짜 키가 바뀌었으면 다시 확인한다.
-- **중복 지급 방지**: 이미 받은 날은 트랜잭션 전에 이번 주 기록으로 걸러 바로 돌려주어 불필요한 쓰기와 잠금을 줄이지만, 동시에 들어온 첫 요청은 앞단 검사를 함께 통과하므로 실제 방어는 여전히 유니크 제약이다. `AttendanceCheckIn`의 `@@unique([userId, dateKey])`와 `prisma.$transaction`으로 이번 주 기존 출석 수 계산(6회면 7번째 개근 보너스 포함) → `User.credits` 증가 → 기록 생성 순서로 원자적으로 처리한다. 자식 행을 먼저 INSERT하면 InnoDB FK 검사로 부모 `User` 행에 S 잠금이 걸려 동시 요청에서 `User` X 잠금 승격 시 데드락(1213)이 발생할 수 있으므로, `User` X 잠금을 먼저 잡아 같은 사용자 요청을 직렬화한다. 이미 출석한 날이면 기록 생성의 유니크 충돌(`P2002`)로 크레딧 증가까지 함께 롤백되며, 오류로 던지지 않고 "오늘 이미 받음" 상태로 돌려준다.
-- **출석 기록 삭제 금지**: 별도 크레딧 거래 테이블이 없어 지급 근거가 `AttendanceCheckIn`뿐이다. `reward`에는 보너스를 포함한 실제 지급액을 저장하고 기록은 지우지 않는다.
-- **알림 기록**: 지급이 커밋된 뒤 `ATTENDANCE` 알림을 남겨 모달을 놓쳐도 알림 목록에서 다시 볼 수 있게 한다. 알림은 편의 기록이라 지급 트랜잭션 밖에서 만들고, 실패해도 로그만 남긴다(지급을 되돌리지 않는다). 사용자가 앱을 보고 있을 때 생기므로 FCM 푸시는 보내지 않는다(`notificationService.createSilentSystemNotification`).
-- **기본 꺼짐 및 비용 조절**: `AttendanceSettings` 설정 행(id=1)은 기본값 `enabled=false`로 생성되어 배포 직후에는 꺼져 있다. 관리자는 **출석** 탭에서 켜기/끄기(끄면 즉시 중단, 기존 지급분은 회수 안 함), 일일 보상(`rewardPerDay`), 7일 개근 보너스(`weeklyBonus`)를 조정할 수 있으며, **크레딧 비용 설정**과 함께 전체 크레딧 수급을 조절한다.
+출석·보상 변경 전 [출석 지침](.agent-kit/references/attendance.md)을 읽는다. 출석 지급 기록은 삭제하지 않는다.
 
-## 회원 탈퇴
+## 회원 탈퇴와 인증
 
-- 프로필 수정 → **회원 탈퇴** → `DELETE /api/users/me` → `withdrawalService.withdraw`(`lib/services/auth/withdrawalService.ts`) 순서로 처리한다. 로컬 계정은 비밀번호를 다시 받고, 비밀번호가 없는 카카오 계정은 확인란만 받는다. 틀린 비밀번호는 로그인했던 브라우저의 로그인 실패와 같은 신뢰 칸에 센다. 이메일만 아는 사람이 로그인 창에서 잠근 익명 칸은 탈퇴를 막지 않는다(`docs/auth-attempt-limits.md`). 관리자 계정은 탈퇴할 수 없다(관리자가 모두 빠지면 관리자 화면에 들어갈 사람이 없다).
-- **User 행은 지우지 않고 익명화한다.** 행을 지우면 `ImageJob`·`AttendanceCheckIn`이 cascade로 사라져 환불·지급 근거가 없어진다. `user.delete`를 쓰지 않는다.
-  - email·nickname은 NOT NULL UNIQUE라 자리 표시 값(`withdrawnPlaceholders`)을 넣는다. 비밀번호·카카오 ID·FCM 토큰·프로필 사진을 비우고 크레딧을 0으로, `deletedAt`을 탈퇴 시각으로 채운다. 원래 이메일과 카카오 ID가 비므로 같은 계정으로 다시 가입하면 새 계정으로 시작한다(재가입은 제한하지 않는다).
-  - 세션·인증 메일 토큰·로그인 실패 기록(두 칸 모두, IP·브라우저)·받은 알림은 지운다. 생성 이미지·댓글·좋아요·출석·생성 요청 기록은 남긴다. 남에게 보낸 좋아요·댓글 알림은 받은 사람의 기록이라 남기고, 문구에 박힌 닉네임만 "탈퇴한 사용자"로 바꾼다. 탈퇴한 뒤 남은 이미지·댓글에 반응이 달려도 그 사람 앞으로는 알림을 만들지 않는다(`createNotification`).
-  - 프로필 사진 폴더(`profiles/<id>`)는 커밋한 뒤 지운다. 생성 이미지 파일은 갤러리에 남으므로 지우지 않는다.
-  - 카카오 연결 끊기(unlink)는 아직 하지 않는다. 카카오 ID를 비우므로 다시 로그인하면 새 계정이 된다.
-- **작성자 표시**: 탈퇴한 계정의 nickname 칸에는 자리 표시 값이 있으므로 그대로 내보내지 않는다. 작성자를 내보내는 쿼리는 `AUTHOR_SELECT`로 고르고 `toPublicAuthor`(`lib/user/withdrawn.ts`)로 바꿔 "탈퇴한 사용자"로 보낸다(이미지·댓글·알림·공개 프로필). 작성자를 내보내는 쿼리를 새로 만들 때도 이 둘을 쓴다.
-  - "탈퇴한 사용자"로 시작하는 닉네임은 가입·프로필 수정·카카오 가입에서 막는다(`isReservedNickname`). 자리 표시 닉네임과 겹치면 탈퇴가 유니크 오류로 실패하고, 탈퇴한 사람의 댓글인 척할 수도 있기 때문이다.
-- **남은 토큰**: 액세스 토큰은 서명만 보므로 다른 기기에 남은 토큰이 탈퇴 뒤에도 30분 동안 통과한다. 그래서 `getUserIdFromCookie`가 사용자 행의 `deletedAt`을 한 번 확인한다(PK 조회). 인증을 통과한 직후 탈퇴가 끼어드는 경우를 위해 생성 접수의 크레딧 차감, 출석 지급, 프로필 수정, FCM 토큰 저장도 `deletedAt: null` 조건으로 갱신한다. 사용자 행에 쓰는 코드를 새로 만들 때도 이 조건을 넣는다. 잔액 0만으로는 비용 0인 모델을 막지 못한다.
-- **생성 요청**: 대기 작업은 탈퇴 트랜잭션에서 취소하고 환불하지 않는다(같은 트랜잭션에서 잔액을 0으로 만든다). 실행 중인 작업이 있으면 409로 거절한다. 끝날 때 탈퇴한 계정에 이미지를 저장하거나 크레딧을 돌려주기 때문이다. 잠금 순서는 작업 행 → 사용자 행으로 `closeWithRefund`·`failRunning`과 같게 두고 뒤집지 않는다. 생성 접수(`createJob`)는 사용자 행 → 작업 순서라 같은 사용자의 접수와 탈퇴가 겹치면 한쪽이 데드락(P2034)으로 되돌려진다. 상태는 어긋나지 않고, `errorHandler`가 P2034를 409 "잠시 후 다시 시도"로 바꾼다.
-
-## 로그인·인증 메일 시도 제한
-
-- 로그인·탈퇴 확인·인증 메일 재발송·가입의 시도 제한 규칙, 칸 두 개로 세는 계정 잠금, 신뢰 브라우저 쿠키, IP 판별, 알려진 한계는 `docs/auth-attempt-limits.md`에 있다. 정책이나 한도를 바꾸면 그 문서도 같이 고친다.
-- 한도는 `constants/auth.constants.ts`의 `AUTH_ATTEMPT_LIMITS`에서만 바꾼다.
-- 계정 잠금(`passwordAttemptService.verify`)의 잠금 순서 User → LoginAttempt를 뒤집지 않는다. 뒤집으면 탈퇴 트랜잭션(작업 → User → …)과 엇갈려 데드락이 날 수 있다.
-- 비밀번호가 틀렸을 때 트랜잭션 안에서 던지지 않는다. 방금 넣은 실패 기록이 롤백된다. `verify`가 false를 돌려주고 호출부가 커밋 뒤에 던진다.
-- 앱으로 넘기는 nginx server 블록이나 location을 새로 만들면 `proxy_set_header X-Forwarded-For $remote_addr;`를 넣는다. 설정이 레포 밖에 있어 빠뜨리기 쉽고, 빠뜨리면 IP 제한이 꺼진다.
-- IP 제한과 재발송 간격은 메모리(`rateLimiter`)에 세므로 프로세스가 하나(PM2 fork 1개)라는 전제다. 프로세스를 늘리면 프로세스마다 따로 센다.
+인증·탈퇴·사용자 정보 변경 전 [계정 지침](.agent-kit/references/auth.md)을 읽는다. 탈퇴는 익명화하고 사용자 갱신 시 `deletedAt: null` 조건을 적용한다.
 
 ## 에러 모니터링 (Sentry)
 
-- 설계와 설정 순서는 `docs/sentry.md`에 있다. 보내는 범위나 잡는 위치를 바꾸면 그 문서도 같이 고친다.
-- API 라우트 오류는 `errorHandler`가 보낸다. 라우트가 오류를 모두 잡으므로 Next의 `onRequestError`에는 닿지 않는다. 4xx `ApiError`와 P2034는 보내지 않고 5xx와 알 수 없는 오류만 보낸다. 서버는 같은 오류를 10분에 한 번만 보낸다(`lib/sentry/throttle.ts`). 외부 서비스 장애 동안 요청마다 같은 오류가 나도 무료 요금제 월 한도를 쓰지 않게 하려는 것이다.
-- 라우트에서 요청 본문은 `request.json()` 대신 `readJsonBody`, `request.formData()` 대신 `readFormDataBody`(둘 다 `lib/http/requestBody.ts`)로 읽는다. 본문이 JSON·폼이 아니면 400으로 바꾼다. 그대로 쓰면 깨진 본문이 500이 되어 Sentry·Discord로 가고 누구나 알림을 쏟아낼 수 있다. JSON은 그 오류 메시지에 본문 앞부분까지 담긴다.
-- 무료 요금제는 Sentry가 Discord로 알리지 못하므로 앱이 Discord 에러 채널로 보내고, Sentry로 보낸 오류면 `withSentryLink`(`lib/sentry/eventLink.ts`)로 이벤트 링크를 붙인다. Discord로 오류를 보내는 코드를 새로 만들 때 `captureException`이 돌려준 ID로 같이 붙인다.
-- 오류를 잡아서 삼키는 코드를 새로 만들 때, 그 오류가 버그라면 `captureUnexpectedError`(`lib/errors/errorHandler.ts`, 4xx·P2034는 거른다)나 `Sentry.captureException`을 부른다. AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)처럼 평상시 상태인 오류는 보내지 않는다.
-- 실제 오류를 잡아 `ApiError`로 다시 던질 때는 `{ cause: error }`를 넘긴다(`new ApiError(메시지, 500, undefined, { cause: error })`). Sentry가 원래 오류까지 보여 준다. Discord와 응답에는 `ApiError.message`만 가므로 원래 오류의 메시지를 문구에 이어 붙이지 않는다. 원래 오류에 개인정보가 실리면(SMTP 거절 응답의 받는 주소) 지운 사본을 넘기고 `console.error`에도 그 사본을 찍는다(`mailService`).
-- 요청 안에서 건 타이머·콜백은 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 물려받는다. 요청과 상관없는 백그라운드 작업(생성 워커 등)은 `runOutsideRequestScope`(`lib/sentry/scope.ts`) 안에서 돌린다.
-- 개인정보 수집은 `constants/sentry.constants.ts`의 `SENTRY_DATA_COLLECTION`에서 모두 끈다. v11은 비워 두면 쿠키·요청 본문·지역 변수·DB 쿼리 값·AI 입출력까지 모으고, 여기에는 JWT 쿠키·비밀번호·프롬프트가 있다. 항목을 켜려면 먼저 사용자에게 묻는다.
-- 사용자는 숫자 ID만 붙인다(`identifySentryUser`, `lib/sentry/user.ts`). 이메일·닉네임은 보내지 않는다. 요청 밖에서 도는 코드(워커 등)에서 보낼 때는 `captureException`의 `user`에 작업의 `userId`를 직접 넣는다.
-- 세션 리플레이는 오류가 난 세션만 올리고, 글자·입력·이미지를 가리는 기본값(`maskAllText`·`maskAllInputs`·`blockAllMedia`)을 풀지 않는다. 녹화의 페이지 정보(`href`)는 쿼리를 지울 수 없어서, 민감한 쿼리가 붙은 주소를 지나간 문서에서는 리플레이를 올리지 않는다(`lib/sentry/replayPrivacy.ts`). 토큰·이메일 같은 값을 쿼리로 받는 페이지를 새로 만들면 `SENSITIVE_QUERY_KEYS`에 키를 추가한다.
-- 주소에 비밀이 있는 외부 호출은 span·breadcrumb에 주소가 실린다. 쿼리의 비밀은 `urlQueryParams: false`로 빠지지만, 경로에 비밀이 있는 주소(Discord 웹훅 `/api/webhooks/<id>/<token>`)는 `lib/sentry/outgoingRequests.ts`에서 계측을 뺀다. 그런 주소를 새로 부르면 여기에 추가한다.
-- 서버 SDK는 `instrumentation.ts`에서 워커 설정보다 먼저 켠다. 워커를 끈 프로세스도 오류를 보내야 한다.
+오류 처리·로깅·외부 요청·계측 변경 전 [Sentry 지침](.agent-kit/references/sentry.md)을 읽는다. 개인정보 수집을 켜기 전에 사용자에게 묻는다.
 
 ## 환경과 비밀 값
 
@@ -241,19 +162,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - 버그를 고칠 때는 재현하는 테스트를 먼저 쓰고 실패를 확인한 뒤 고친다.
 - 테스트를 통과시키려고 기능 코드를 약하게 고치지 않는다. 앱 버그로 보이는 실패는 기대값을 맞추지 말고 보고한다.
 - 끝내기 전에 바꾼 범위의 테스트를 돌린다(`npm test`, DB를 건드렸으면 `npm run test:db`). 돌린 것과 못 돌린 것을 나눠 보고한다.
-- 루트 `.env`와 `.env.local`의 `DATABASE_URL`은 실제 `imagen`이다. 테스트 DB 주소는 `test/database.ts`에서만 만든다(`.env.local` 주소에서 DB 이름만 바꾼다). DB를 만들고 지우는 명령은 이름이 `_test`·`_e2e`로 끝나고 호스트가 이 PC일 때만 실행된다.
-- 두 테스트 DB는 실행할 때 `prisma migrate reset`으로 새로 만들고 끝나면 DROP한다. 그래서 테스트가 만든 계정·행을 하나씩 지우지 않아도 된다.
-- E2E는 `imagen_e2e`를 보는 `next dev`를 `127.0.0.1:3100`에 따로 띄운다. Next 16은 같은 폴더에서 `next dev`를 두 개 띄우지 못하게 잠그므로 개발 서버를 끈 뒤 돌린다.
-- E2E 서버의 환경 변수는 `e2e/env.ts`에서 정한다. 외부로 나가는 환경 변수를 추가하면 여기에도 빈 값이나 닫힌 주소로 넣는다. 생성 대기열 워커는 꺼져 있다.
-- E2E 테스트는 `@playwright/test`가 아니라 `e2e/support/test.ts`의 `test`를 쓴다. 브라우저 코드가 Firebase·Google Analytics에 실제 측정 ID로 보내는 요청을 끊는다.
-- 처음 설치한 뒤 한 번 `npx playwright install chromium`으로 브라우저를 받는다.
-- Vitest는 `.env.local`을 읽지 않는다. 그런데 `COMFYUI_URL`이 비면 코드가 `127.0.0.1:8188`(이 PC의 실제 ComfyUI)로 붙으므로, `vitest.config.mts`의 `SAFE_ENV`가 두 프로젝트 모두에서 외부 주소를 닫힌 주소로 덮는다. db 테스트는 `UPLOAD_PATH`를 임시 폴더로 돌린다(`test/db/uploadPath.ts`). 비워 두면 실제 `uploads/`에 쓰고 워커의 정리가 실제 `job-inputs`를 지운다.
-- 테스트에서 AI 서버·공급자 호출 모듈(`localHealth`·`localRunners`·`cloudRunners`)은 factory를 준 `vi.mock`으로 바꾼다. 오류 클래스는 모킹하지 않은 `localServer`에서 가져와야 워커의 `instanceof` 분기가 맞는다. 사용자·작업 행과 초기화는 `test/db/factories.ts`를 쓴다.
-- 테스트 데이터로 외부 호출(Discord 웹훅, JEV, Gemini·OpenAI, FCM)이 나가지 않게, 테스트 프로세스에서는 해당 환경 변수를 비운다.
-  - `next dev`는 `.env.local`을 스스로 읽지만 이미 있는 환경 변수는 덮지 않는다. 빈 값으로 넘겨도 비운 채로 유지된다.
-  - 클라우드 모델 생성은 `OPENAI_BASE_URL`·`GOOGLE_GEMINI_BASE_URL`을 가짜 서버로 돌려 시험한다. 두 SDK가 이 변수를 읽는다. Discord 웹훅도 가짜 서버 주소로 돌려 두면 보낸 내용을 확인할 수 있다.
-- 브라우저로 확인할 때 `localhost` 쿠키는 포트와 상관없이 개발 서버 세션과 공유된다. 테스트 계정은 `127.0.0.1`처럼 다른 호스트로 로그인한다.
-- 테스트로 만든 계정·DB 행·업로드 파일은 끝나면 지운다.
+DB·E2E·외부 연동 테스트를 작성하거나 실행하기 전에 [테스트 환경 지침](.agent-kit/references/test-environment.md)을 읽는다. 루트 환경 파일은 실제 DB를 가리킨다. 테스트는 전용 DB와 가짜 외부 서비스로 격리한다.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -264,3 +173,67 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- agent-kit:start -->
+## 공통 작업 기준
+
+- 먼저 프로젝트 지침, 기존 구현, 작업 트리의 사용자 변경을 확인한다. 프로젝트의 구체적인 규칙을 우선한다.
+- 기존 컴포넌트와 의존성을 우선 사용한다. 새 패키지 설치, 커밋, 푸시, 배포는 사용자가 요청한 범위에서만 한다.
+- 토큰, 쿠키, 개인 정보, 환경 변수 값은 로그·문서·테스트 결과에 남기지 않는다.
+- 변경한 동작을 검증하고 실행하지 못한 검사와 이유를 구분해 한국어로 보고한다.
+- 공통본은 .agent-kit/common/에서 직접 고치지 않는다. 프로젝트 규칙은 .agent-kit/rules/에, 로컬 스킬은 .agent-kit/skills/에 작성한 뒤 npm run kit:sync를 실행한다.
+- 공통본 업데이트 요청에는 kit-update, 변경 검증에는 kit-verify, 읽기 전용 리뷰에는 kit-review를 사용한다.
+
+## 프론트엔드 구현
+
+화면을 만들 때는 `create-page`, 재사용할 UI의 계약을 정하거나 변경할 때는 `create-component`, 실제 브라우저에서 검증할 때는 `verify-ui`를 사용한다. 아래 기준은 프로젝트의 기술 선택과 명시된 디자인 요구에 맞춰 적용한다.
+
+- 먼저 가장 가까운 기존 화면에서 라우팅, 레이아웃, 데이터 접근, 권한 처리의 위치를 찾는다. 페이지는 이 흐름과 UI를 조합하고, 공통 UI는 특정 라우트나 도메인 API에 의존하지 않도록 한다.
+- 공유할 필터와 페이지 번호는 기존 URL 규약을 따르고, 원격 데이터는 기존 조회 계층에서 관리한다. 일시적인 입력과 열림 상태는 필요한 가장 좁은 범위에 둔다.
+- 최초 로딩, 데이터 없음, 오류를 구분한다. 재조회 중 기존 결과를 유지할 수 있는지 살피고, 검색 조건이 바뀌면 오래된 응답이 새 결과를 덮지 않도록 한다.
+- 저장 중 중복 제출을 막고, 실패 시 사용자의 입력과 복구 경로를 남긴다. 화면에서 버튼을 숨기는 것만으로 접근 권한을 보장할 수 없다.
+
+### 컴포넌트 선택
+
+- 저장소의 사용 가이드와 실제 호출부부터 살핀다. 기존 화면 패턴 → 공통 컴포넌트 조합 → 기존 변형 확장 → 새 구현 순서로 적합성을 판단한다.
+- 공유 범위는 행동과 변경 이유가 같은지로 정한다. 기능 전용 상태나 권한 분기는 도메인에 두고, 비슷한 외형만으로 범용 옵션을 늘리지 않는다.
+- 기존 기본값과 키보드 동작을 보존한다. 서로 배타적인 상태를 여러 불리언으로 노출하기보다 의도가 드러나는 한 가지 상태로 표현한다.
+
+### 디자인 시스템
+
+- 색, 글자, 간격, 모서리, 그림자는 해당 프로젝트의 토큰과 컴포넌트 규격을 따른다. 성공·위험·선택 상태는 역할에 맞는 의미 토큰을 사용한다.
+- 반복되는 스타일은 호출부마다 덮어쓰기 전에 공통 변형을 검토한다. 새 토큰이 필요하면 기존 테마별 정의와 사용 가이드를 함께 갱신한다.
+- 지원하는 테마에서 기본, 포커스, 비활성, 오류 상태가 구분되는지 확인한다. 사용자 콘텐츠 색과 브랜드 표시는 제품의 예외 기준을 따른다.
+
+### 접근성
+
+- 이동은 링크, 실행은 버튼 등 기본 HTML 의미와 동작을 활용한다. 아이콘 버튼은 동작 이름을 제공하고 폼 필드에는 레이블과 관련 오류 설명을 연결한다.
+- 포커스 순서와 표시를 유지한다. 모달은 열릴 때 내부로 포커스를 옮기고 닫을 때 합리적인 위치로 돌린다. 토글, 펼침, 정렬 방향 등은 보조 기술에도 전달한다.
+- 상태를 색만으로 구분하지 않는다. 중요한 비동기 결과를 포커스를 빼앗지 않고 알리고, 반복 애니메이션은 동작 줄이기 설정을 고려한다.
+
+### 반응형 레이아웃
+
+- 실제 콘텐츠가 깨지는 폭과 제품의 중단점을 기준으로 배치한다. 긴 이름, 번역문, 큰 숫자와 확대 상태에서도 핵심 동작을 사용할 수 있게 한다.
+- 넓은 표처럼 가로 이동이 필요하면 해당 영역 안에서 처리한다. 페이지 전체에 overflow를 숨겨 잘림을 가리지 않는다.
+- 좁은 화면에서 고정 헤더·하단 바와 열린 메뉴가 입력이나 확인 버튼을 가리지 않는지 살핀다.
+
+### 성능
+
+- 첫 표시를 막는 연쇄 요청, 중복 조회, 불필요한 클라이언트 코드와 레이아웃 이동을 변경 범위에서 확인한다.
+- 이미지 표시 공간과 적절한 전송 크기를 정한다. 첫 화면의 핵심 이미지와 화면 밖의 이미지를 구분해 로딩 우선순위를 선택한다.
+- 큰 목록, 번들, 렌더링을 최적화할 때 동일한 데이터와 환경에서 변경 전후를 측정한다. 추측에 근거한 캐시나 메모이제이션을 추가하지 않는다.
+
+### 검증
+
+- 바뀐 사용자 행동에 맞춰 테스트를 고른다. 계산은 단위 테스트, 입력과 상태 전환은 컴포넌트·통합 테스트, 주요 경로는 브라우저에서 확인한다.
+- 공통 UI 변경은 다른 대표 사용처도 검증한다. 시각 회귀 기준은 의도한 변경을 확인한 뒤 갱신하고, 자동 검사와 실제 화면에서 확인한 범위를 구분해 보고한다.
+
+## ImageGen에서 프론트엔드 프리셋 사용
+
+- [Nemo UI Storybook](https://nemokoala.github.io/nemo-ui/)에서 ImageGen의 두 모드와 사용 예시를 확인한다. `nemo-ui.lock.json`에 있는 공통 UI와 테마는 nemo-ui에서 스토리와 함께 수정하고 `npm run ui:update`로 반영한다. `npm run ui:check`로 동기화를 검사한다.
+- 화면 구현 전 [공통 컴포넌트 선택 기준](docs/design-system.md)과 유사 화면을 확인한다. 기본 동작은 `Button`, 사진 위는 `variant="overlay"`, 별도 모양은 `PlainButton`, 요청 중에는 `LoadingButton`, 버튼 모양의 링크는 `Button asChild`를 쓴다.
+- 화면에 `button`, `input`, `textarea`, `select`, `table`을 직접 작성하지 않는다. 예외는 `eslint-rules/ui.mjs`의 기본 UI 구현 파일에 한정한다. 설정 편집은 `AdminSettingsHeader`, 빈 목록과 조회 실패는 `EmptyState`와 `ErrorState`를 우선 검토한다.
+- 글자·여백·간격·모서리·그림자는 Tailwind 기본 규격과 `styles/tokens.css`의 역할 토큰을 쓴다. 임의 값 대신 `text-micro`, `gap-2.5`, `rounded-modal`, `shadow-sm` 등을 사용한다. 새 규격을 추가하면 `cn()`의 병합 설정과 디자인 시스템 표도 맞춘다.
+- 관리자 목록은 `components/admin/UserManagement.tsx`의 `AdminSectionHeader`, `DataTable`, `AdminTableFooter` 조합을 참고한다. 이미지 표시와 필터를 바꿀 때는 [갤러리 지침](.agent-kit/references/gallery.md)을 읽는다.
+- 검증은 위의 「테스트와 검증」을 우선하고, 프로젝트에 `verify` 스킬이 있으면 해당 절차를 따른다. 컴포넌트 테스트 대신 화면 분기는 순수 함수 단위 테스트로, 핵심 사용자 흐름은 Playwright로 확인한다.
+<!-- agent-kit:end -->

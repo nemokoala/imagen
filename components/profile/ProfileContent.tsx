@@ -57,10 +57,8 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
     useGetUserImagesInfiniteQuery(userInfo?.id || 0, 20);
 
   // 댓글 쿼리 (탭이 'comments'일 때만 fetching)
-  const { data: userCommentsData } = useGetUserCommentsInfiniteQuery(
-    userInfo?.id || 0,
-    10,
-  );
+  const { data: userCommentsData, isError: commentsError } =
+    useGetUserCommentsInfiniteQuery(userInfo?.id || 0, 10);
 
   if ((isOwnProfile && storeLoading) || userInfoLoading) {
     return (
@@ -106,9 +104,9 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
       <Layout.Content className="flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <p className="text-muted-foreground">사용자를 찾을 수 없습니다.</p>
-          <Link href="/">
-            <Button variant="outline">홈으로 돌아가기</Button>
-          </Link>
+          <Button asChild variant="outline">
+            <Link href="/">홈으로 돌아가기</Link>
+          </Button>
         </div>
       </Layout.Content>
     );
@@ -166,7 +164,9 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
               <p className="text-muted-foreground">
                 {userCommentsData?.pages[0]?.totalCount != null
                   ? `총 ${userCommentsData.pages[0].totalCount}개의 댓글`
-                  : "댓글을 불러오는 중…"}
+                  : commentsError
+                    ? null
+                    : "댓글을 불러오는 중…"}
               </p>
             </div>
             <UserCommentList

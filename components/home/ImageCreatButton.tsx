@@ -32,12 +32,16 @@ export function ImageCreatButton({ isVisible = true }: ImageCreatButtonProps) {
         damping: 30,
       }}
     >
-      <Link href="/generate">
-        <Button className="rounded-full shadow-lg shadow-primary/25" size="lg">
+      <Button
+        asChild
+        className="rounded-full shadow-lg shadow-primary/25"
+        size="lg"
+      >
+        <Link href="/generate">
           <Sparkles className="h-4 w-4" />
           이미지 생성하기
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </motion.div>
   );
 }

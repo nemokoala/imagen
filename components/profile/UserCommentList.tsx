@@ -4,12 +4,12 @@ import { useGetUserCommentsInfiniteQuery } from "@/queries/user/queries";
 import { formatDistanceToNow } from "date-fns";
 import { ko } from "date-fns/locale";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Image as ImageIcon, Loader2 } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
-import { useEffect } from "react";
-import { useInView } from "react-intersection-observer";
+import { ProfileListFooter } from "./ProfileListFooter";
 
 interface UserCommentListProps {
   userId: number;
@@ -31,18 +31,13 @@ export function UserCommentList({
     data,
     isLoading,
     isError,
+    refetch,
+    isFetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useGetUserCommentsInfiniteQuery(userId, 10);
-
-  const { ref, inView } = useInView();
-
-  useEffect(() => {
-    if (inView && hasNextPage) {
-      fetchNextPage();
-    }
-  }, [inView, hasNextPage, fetchNextPage]);
 
   if (isLoading) {
     return (
@@ -58,16 +53,13 @@ export function UserCommentList({
     );
   }
 
-  if (isError) {
+  if (isError && !isFetchNextPageError) {
     return (
-      <Card className="border-destructive/30 bg-destructive/5 p-8 text-center">
-        <p className="text-sm font-medium text-destructive">
-          댓글을 불러오는 중 오류가 발생했습니다.
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          잠시 후 다시 시도해 주세요.
-        </p>
-      </Card>
+      <ErrorState
+        message="댓글을 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
     );
   }
 
@@ -75,18 +67,18 @@ export function UserCommentList({
 
   if (comments.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
-        <p className="text-sm font-medium text-foreground">
-          {isOwnProfile
+      <EmptyState
+        title={
+          isOwnProfile
             ? "아직 작성한 댓글이 없어요."
-            : `${nickname ?? "이 사용자"}님이 작성한 댓글이 없어요.`}
-        </p>
-        {isOwnProfile && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            갤러리에서 마음에 드는 이미지에 댓글을 남겨 보세요.
-          </p>
-        )}
-      </div>
+            : (nickname ?? "이 사용자") + "님이 작성한 댓글이 없어요."
+        }
+        description={
+          isOwnProfile
+            ? "갤러리에서 마음에 드는 이미지에 댓글을 남겨 보세요."
+            : undefined
+        }
+      />
     );
   }
 
@@ -136,13 +128,12 @@ export function UserCommentList({
       </ul>
 
       {hasNextPage && (
-        <div ref={ref} className="flex justify-center py-6">
-          {isFetchingNextPage ? (
-            <Loader2 className="size-5 animate-spin text-muted-foreground" />
-          ) : (
-            <div className="h-5" />
-          )}
-        </div>
+        <ProfileListFooter
+          fetchNextPage={fetchNextPage}
+          isFetching={isFetching}
+          isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
+        />
       )}
     </div>
   );

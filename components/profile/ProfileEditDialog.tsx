@@ -9,6 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +19,7 @@ import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { WithdrawDialog } from "./WithdrawDialog";
 import { useUpdateProfile } from "@/queries/auth/mutations";
 import { nicknameChangeError } from "@/lib/user/nickname";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProfileEditDialogProps {
@@ -171,12 +172,9 @@ export function ProfileEditDialog({
                 >
                   취소
                 </Button>
-                <Button type="submit" disabled={isPending}>
-                  {isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
+                <LoadingButton type="submit" loading={isPending}>
                   저장
-                </Button>
+                </LoadingButton>
               </div>
             </div>
           </form>

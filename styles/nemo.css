@@ -1,0 +1,342 @@
+/* ImageGen 테마 · nemo-ui에서 관리합니다. 앱에서 직접 고치지 말고 원본을 바꾼 뒤 동기화하세요.
+ *
+ * 1. 원시   --ref-*   값 자체. 컴포넌트에서 직접 쓰지 않는다.
+ * 2. 의미   --sys-*   역할 이름. 라이트·다크는 이 계층에서만 갈린다.
+ * 3. 컴포넌트 --comp-* Button·Input·Textarea·Card 규격. 세 서비스가 같은 이름을 쓴다.
+ * 4. 호환   --primary, --palette-* 등 기존 이름. 앱의 기존 사용처를 위해서만 둔다.
+ *
+ * 다른 토큰을 참조하는 값은 `:root, .dark`에 둔다. 일부 영역에만 `.dark`를 붙여도
+ * 그 안에서 다크 값으로 다시 계산된다. */
+
+/* ─── 1. 원시 ─────────────────────────────────────────────────────────── */
+:root {
+  --ref-white: oklch(1 0 0);
+  --ref-white-a6: oklch(1 0 0 / 6%);
+  --ref-white-a9: oklch(1 0 0 / 9%);
+  --ref-white-a14: oklch(1 0 0 / 14%);
+  --ref-zinc-50: oklch(0.985 0 0);
+  --ref-zinc-100: oklch(0.967 0.001 286.375);
+  --ref-zinc-200: oklch(0.92 0.004 286.32);
+  --ref-zinc-400: oklch(0.705 0.015 286.067);
+  --ref-zinc-500: oklch(0.552 0.016 285.938);
+  --ref-zinc-900: oklch(0.21 0.006 285.885);
+  --ref-ink-16: oklch(0.163 0.008 290);
+  --ref-ink-20: oklch(0.2 0.011 290);
+  --ref-ink-22: oklch(0.222 0.012 290);
+  --ref-ink-26: oklch(0.255 0.014 290);
+  --ref-violet-100: oklch(0.943 0.029 294.588);
+  --ref-violet-300: oklch(0.811 0.111 293.571);
+  --ref-violet-400: oklch(0.702 0.183 293.541);
+  --ref-violet-500: oklch(0.606 0.25 292.717);
+  --ref-violet-500-a20: oklch(0.606 0.25 292.717 / 20%);
+  --ref-violet-600: oklch(0.541 0.247 293.009);
+  --ref-violet-800: oklch(0.432 0.232 292.759);
+  --ref-red-400: oklch(0.704 0.191 22.216);
+  --ref-red-600: oklch(0.577 0.245 27.325);
+  --ref-emerald-400: oklch(0.765 0.177 163.223);
+  --ref-emerald-600: oklch(0.596 0.145 163.225);
+  --ref-amber-400: oklch(0.828 0.189 84.429);
+  --ref-amber-600: oklch(0.666 0.179 58.318);
+  --ref-shadow-a5: rgb(0 0 0 / 0.05);
+  --ref-shadow-a10: rgb(0 0 0 / 0.1);
+  --ref-font-size-12: 0.75rem;
+  --ref-font-size-14: 0.875rem;
+  --ref-font-size-16: 1rem;
+  --ref-radius-4: 4px;
+  --ref-radius-6: 6px;
+  --ref-radius-8: 8px;
+  --ref-radius-10: 0.625rem;
+  --ref-radius-14: 14px;
+  --ref-duration-150: 150ms;
+}
+
+/* ─── 2. 의미 · 라이트 ────────────────────────────────────────────────── */
+:root {
+  --sys-color-background: var(--ref-zinc-50);
+  --sys-color-foreground: var(--ref-zinc-900);
+  --sys-color-card: var(--ref-white);
+  --sys-color-card-foreground: var(--ref-zinc-900);
+  --sys-color-popover: var(--ref-white);
+  --sys-color-popover-foreground: var(--ref-zinc-900);
+  --sys-color-primary: var(--ref-violet-600);
+  --sys-color-primary-foreground: var(--ref-zinc-50);
+  --sys-color-primary-soft: var(--ref-violet-100);
+  --sys-color-primary-soft-foreground: var(--ref-violet-800);
+  --sys-color-secondary: var(--ref-zinc-100);
+  --sys-color-secondary-foreground: var(--ref-zinc-900);
+  --sys-color-muted: var(--ref-zinc-100);
+  --sys-color-muted-foreground: var(--ref-zinc-500);
+  --sys-color-subtle-foreground: var(--ref-zinc-400);
+  --sys-color-accent: var(--ref-zinc-100);
+  --sys-color-accent-foreground: var(--ref-zinc-900);
+  --sys-color-border: var(--ref-zinc-200);
+  --sys-color-border-subtle: var(--ref-zinc-100);
+  --sys-color-border-strong: var(--ref-zinc-400);
+  --sys-color-input: var(--ref-zinc-200);
+  --sys-color-ring: var(--ref-violet-400);
+  --sys-color-destructive: var(--ref-red-600);
+  --sys-color-destructive-foreground: var(--ref-zinc-50);
+  --sys-color-success: var(--ref-emerald-600);
+  --sys-color-warning: var(--ref-amber-600);
+  /* 사진·앨범 아트 위의 글자. 사진은 테마와 상관없으므로 라이트·다크 모두 흰색이다. */
+  --sys-color-on-media: var(--ref-white);
+
+  --sys-radius-xs: var(--ref-radius-4);
+  --sys-radius-sm: var(--ref-radius-6);
+  --sys-radius-control: var(--ref-radius-10);
+  --sys-radius-tile: var(--ref-radius-8);
+  --sys-radius-panel: var(--ref-radius-14);
+
+  --sys-text-caption: var(--ref-font-size-12);
+  --sys-text-caption-leading: calc(1 / 0.75);
+  --sys-text-label: var(--ref-font-size-14);
+  --sys-text-label-leading: calc(1.25 / 0.875);
+  --sys-text-body: var(--ref-font-size-16);
+  --sys-text-body-leading: 1.5;
+
+  --sys-shadow-xs: 0 1px 2px 0 var(--ref-shadow-a5);
+  --sys-shadow-raised:
+    0 1px 3px 0 var(--ref-shadow-a10), 0 1px 2px -1px var(--ref-shadow-a10);
+  --sys-shadow-overlay:
+    0 10px 15px -3px var(--ref-shadow-a10), 0 4px 6px -4px var(--ref-shadow-a10);
+  --sys-shadow-brand: 0 1px 2px 0 var(--ref-shadow-a5);
+
+  --sys-motion-fast: var(--ref-duration-150);
+}
+
+/* ─── 2. 의미 · 다크 ──────────────────────────────────────────────────── */
+.dark {
+  --sys-color-background: var(--ref-ink-16);
+  --sys-color-foreground: var(--ref-zinc-100);
+  --sys-color-card: var(--ref-ink-20);
+  --sys-color-card-foreground: var(--ref-zinc-100);
+  --sys-color-popover: var(--ref-ink-22);
+  --sys-color-popover-foreground: var(--ref-zinc-100);
+  --sys-color-primary: var(--ref-violet-500);
+  --sys-color-primary-foreground: var(--ref-zinc-50);
+  --sys-color-primary-soft: var(--ref-violet-500-a20);
+  --sys-color-primary-soft-foreground: var(--ref-violet-300);
+  --sys-color-secondary: var(--ref-ink-26);
+  --sys-color-secondary-foreground: var(--ref-zinc-100);
+  --sys-color-muted: var(--ref-ink-26);
+  --sys-color-muted-foreground: var(--ref-zinc-400);
+  --sys-color-subtle-foreground: var(--ref-zinc-500);
+  --sys-color-accent: var(--ref-ink-26);
+  --sys-color-accent-foreground: var(--ref-zinc-100);
+  --sys-color-border: var(--ref-white-a9);
+  --sys-color-border-subtle: var(--ref-white-a6);
+  --sys-color-border-strong: var(--ref-white-a14);
+  --sys-color-input: var(--ref-white-a14);
+  --sys-color-ring: var(--ref-violet-500);
+  --sys-color-destructive: var(--ref-red-400);
+  --sys-color-destructive-foreground: var(--ref-zinc-50);
+  --sys-color-success: var(--ref-emerald-400);
+  --sys-color-warning: var(--ref-amber-400);
+}
+
+/* 같은 역할의 변형(hover, 옅은 배경)은 기본 색에서 만든다. */
+:root,
+.dark {
+  --sys-color-primary-hover: color-mix(
+    in oklab,
+    var(--sys-color-primary) 90%,
+    transparent
+  );
+  --sys-color-primary-soft-hover: color-mix(
+    in oklab,
+    var(--sys-color-primary-soft) 70%,
+    transparent
+  );
+  --sys-color-destructive-hover: color-mix(
+    in oklab,
+    var(--sys-color-destructive) 90%,
+    transparent
+  );
+  --sys-color-destructive-soft: color-mix(
+    in oklab,
+    var(--sys-color-destructive) 20%,
+    transparent
+  );
+}
+.dark {
+  --sys-color-destructive-soft: color-mix(
+    in oklab,
+    var(--sys-color-destructive) 40%,
+    transparent
+  );
+}
+
+/* ─── 3. 컴포넌트 ─────────────────────────────────────────────────────── */
+:root,
+.dark {
+  --comp-control-h-xs: 1.5rem;
+  --comp-control-h-sm: 2rem;
+  --comp-control-h-md: 2.5rem;
+  --comp-control-h-lg: 3rem;
+  --comp-control-radius: var(--sys-radius-control);
+  --comp-control-radius-xs: var(--sys-radius-tile);
+
+  --comp-focus-ring-width: 3px;
+  --comp-focus-ring-color: color-mix(
+    in oklab,
+    var(--sys-color-ring) 50%,
+    transparent
+  );
+  --comp-focus-ring-offset: 0px;
+  --comp-focus-ring-offset-color: var(--sys-color-card);
+
+  --comp-button-font-weight: 500;
+  --comp-button-font-size-xs: var(--sys-text-caption);
+  --comp-button-font-size-sm: var(--sys-text-label);
+  --comp-button-font-size-md: var(--sys-text-label);
+  --comp-button-font-size-lg: var(--sys-text-body);
+  --comp-button-leading-xs: var(--sys-text-caption-leading);
+  --comp-button-leading-sm: var(--sys-text-label-leading);
+  --comp-button-leading-md: var(--sys-text-label-leading);
+  --comp-button-leading-lg: var(--sys-text-body-leading);
+  --comp-button-px-xs: 0.375rem;
+  --comp-button-px-sm: 0.75rem;
+  --comp-button-px-md: 1rem;
+  --comp-button-px-lg: 1.5rem;
+  --comp-button-py: 0.5rem;
+  --comp-button-icon-px-xs: 0.375rem;
+  --comp-button-icon-px-sm: 0.625rem;
+  --comp-button-icon-px-md: 0.75rem;
+  --comp-button-icon-px-lg: 1rem;
+  --comp-button-square-xs: 1.5rem;
+  --comp-button-square-sm: 2rem;
+  --comp-button-square-md: 2.25rem;
+  --comp-button-square-lg: 3rem;
+  --comp-button-icon-size: 1rem;
+  --comp-button-icon-size-xs: 1rem;
+
+  --comp-button-primary-bg: var(--sys-color-primary);
+  --comp-button-primary-bg-hover: var(--sys-color-primary-hover);
+  --comp-button-primary-fg: var(--sys-color-primary-foreground);
+  --comp-button-primary-shadow: var(--sys-shadow-brand);
+  --comp-button-outline-bg: var(--sys-color-background);
+  --comp-button-outline-bg-hover: var(--sys-color-accent);
+  --comp-button-outline-fg: currentcolor;
+  --comp-button-outline-fg-hover: var(--sys-color-accent-foreground);
+  --comp-button-outline-border: var(--sys-color-border);
+  --comp-button-outline-border-hover: var(--comp-button-outline-border);
+  --comp-button-outline-shadow: var(--sys-shadow-xs);
+  --comp-button-ghost-fg: currentcolor;
+  --comp-button-ghost-bg-hover: var(--sys-color-accent);
+  --comp-button-ghost-fg-hover: var(--sys-color-accent-foreground);
+  --comp-button-overlay-fg: color-mix(
+    in oklab,
+    var(--sys-color-on-media) 90%,
+    transparent
+  );
+  --comp-button-overlay-fg-hover: var(--sys-color-on-media);
+  --comp-button-overlay-bg-hover: color-mix(
+    in oklab,
+    var(--sys-color-on-media) 10%,
+    transparent
+  );
+
+  --comp-field-h: 2.25rem;
+  --comp-field-px: 0.75rem;
+  --comp-field-radius: var(--sys-radius-control);
+  --comp-field-font-size: var(--sys-text-body);
+  --comp-field-leading: var(--sys-text-body-leading);
+  --comp-field-bg: transparent;
+  --comp-field-bg-focus: var(--comp-field-bg);
+  --comp-field-border: var(--sys-color-input);
+  --comp-field-border-hover: var(--comp-field-border);
+  --comp-field-border-focus: var(--sys-color-ring);
+  --comp-field-placeholder: var(--sys-color-muted-foreground);
+  --comp-field-shadow: var(--sys-shadow-xs);
+  --comp-field-focus-ring-width: 3px;
+  --comp-field-focus-ring-color: var(--comp-focus-ring-color);
+  --comp-field-invalid-ring-color: var(--sys-color-destructive-soft);
+
+  --comp-textarea-py: 0.5rem;
+  --comp-textarea-min-h: 4rem;
+  --comp-textarea-radius: var(--sys-radius-tile);
+  --comp-textarea-leading: var(--comp-field-leading);
+
+  --comp-panel-radius: var(--sys-radius-panel);
+  --comp-panel-padding: 1.5rem;
+  --comp-card-gap: 1.5rem;
+  --comp-card-bg: var(--sys-color-card);
+  --comp-card-fg: var(--sys-color-card-foreground);
+  --comp-card-border: var(--sys-color-border);
+  --comp-card-shadow: var(--sys-shadow-raised);
+  --comp-card-header-gap: 0.375rem;
+  --comp-card-title-font-size: 1em;
+  --comp-card-title-leading: 1;
+  --comp-card-title-weight: 600;
+  --comp-card-title-tracking: normal;
+}
+.dark {
+  --comp-button-outline-bg: color-mix(
+    in oklab,
+    var(--sys-color-input) 30%,
+    transparent
+  );
+  --comp-button-outline-bg-hover: color-mix(
+    in oklab,
+    var(--sys-color-input) 50%,
+    transparent
+  );
+  --comp-button-outline-border: var(--sys-color-input);
+  --comp-button-ghost-bg-hover: color-mix(
+    in oklab,
+    var(--sys-color-accent) 50%,
+    transparent
+  );
+  --comp-field-bg: color-mix(in oklab, var(--sys-color-input) 30%, transparent);
+}
+@media (min-width: 48rem) {
+  :root,
+  .dark {
+    --comp-field-font-size: var(--sys-text-label);
+    --comp-field-leading: var(--sys-text-label-leading);
+  }
+}
+
+/* ─── 4. 호환 ─────────────────────────────────────────────────────────── */
+/* 앱 globals·tokens.css와 Tailwind 매핑이 쓰는 기존 이름. 값은 위 계층에서만 관리한다. */
+:root,
+.dark {
+  --background: var(--sys-color-background);
+  --foreground: var(--sys-color-foreground);
+  --card: var(--sys-color-card);
+  --card-foreground: var(--sys-color-card-foreground);
+  --popover: var(--sys-color-popover);
+  --popover-foreground: var(--sys-color-popover-foreground);
+  --primary: var(--sys-color-primary);
+  --primary-foreground: var(--sys-color-primary-foreground);
+  --primary-soft: var(--sys-color-primary-soft);
+  --primary-soft-foreground: var(--sys-color-primary-soft-foreground);
+  --secondary: var(--sys-color-secondary);
+  --secondary-foreground: var(--sys-color-secondary-foreground);
+  --muted: var(--sys-color-muted);
+  --muted-foreground: var(--sys-color-muted-foreground);
+  --accent: var(--sys-color-accent);
+  --accent-foreground: var(--sys-color-accent-foreground);
+  --destructive: var(--sys-color-destructive);
+  --destructive-foreground: var(--sys-color-destructive-foreground);
+  --success: var(--sys-color-success);
+  --warning: var(--sys-color-warning);
+  --border: var(--sys-color-border);
+  --input: var(--sys-color-input);
+  --ring: var(--sys-color-ring);
+}
+/* 앱 tokens.css가 사이드바·차트 색에 쓰는 원시 이름. 새 코드는 --ref-*를 쓴다. */
+:root {
+  --radius: var(--sys-radius-control);
+  --palette-zinc-50: var(--ref-zinc-50);
+  --palette-zinc-100: var(--ref-zinc-100);
+  --palette-zinc-200: var(--ref-zinc-200);
+  --palette-zinc-900: var(--ref-zinc-900);
+  --palette-ink-16: var(--ref-ink-16);
+  --palette-ink-20: var(--ref-ink-20);
+  --palette-ink-26: var(--ref-ink-26);
+  --palette-violet-400: var(--ref-violet-400);
+  --palette-violet-500: var(--ref-violet-500);
+  --palette-violet-600: var(--ref-violet-600);
+  --palette-white-a9: var(--ref-white-a9);
+}

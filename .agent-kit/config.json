@@ -1,0 +1,4 @@
+{
+  "source": "https://github.com/nemokoala/agent-kit.git",
+  "presets": ["frontend"]
+}

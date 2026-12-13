@@ -44,7 +44,7 @@ export const CommonModal = () => {
     >
       <DialogContent
         className={cn(
-          "w-fit max-w-screen-sm bg-popover rounded-[20px] p-6 px-8 gap-1.5 z-[999]",
+          "w-fit max-w-screen-sm bg-popover rounded-modal p-6 px-8 gap-1.5 z-[999]",
           modalContent.className,
         )}
         aria-describedby={undefined}
@@ -58,7 +58,7 @@ export const CommonModal = () => {
         <div className="text-subtitle text-sm font-normal text-center whitespace-pre-line max-w-full overflow-x-hidden break-words">
           {modalContent.content ?? <span />}
         </div>
-        <div className="flex justify-center gap-[10px] mt-2">
+        <div className="flex justify-center gap-2.5 mt-2">
           {modalContent.cancelable && (
             <Button
               variant="outline"

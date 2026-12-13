@@ -4,7 +4,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 import tsParser from "@typescript-eslint/parser";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import prettier from "eslint-config-prettier/flat";
-import { designTokenRestrictions } from "./eslint-rules/design-tokens.mjs";
+import { uiChecks } from "./eslint-rules/ui.mjs";
 
 export default [
   {
@@ -90,13 +90,7 @@ export default [
       ],
     },
   },
-  {
-    // UI 코드는 디자인 토큰만 쓴다. 규칙 정의와 예외 기준은 eslint-rules/design-tokens.mjs
-    files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-syntax": ["error", ...designTokenRestrictions],
-    },
-  },
+  ...uiChecks,
   // 포맷팅은 Prettier 가 맡는다. Prettier 와 겹치는 ESLint 스타일 규칙을 끈다(항상 마지막 규칙 묶음).
   prettier,
 ];

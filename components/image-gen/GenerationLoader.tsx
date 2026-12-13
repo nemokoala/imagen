@@ -106,7 +106,7 @@ export function GenerationLoader({
               </span>
               <span
                 className={cn(
-                  "text-[11px]",
+                  "text-caption",
                   index <= stage ? "text-foreground" : "text-muted-foreground",
                 )}
               >

@@ -1,18 +1,18 @@
 "use client";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import {
   useGetCreditSettingsQuery,
   useUpdateCreditSettingsMutation,
 } from "@/queries/admin/creditSettings";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { CreditSettings } from "@/lib/services/admin/creditSettingsService";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/ui/data-table";
 import { CreditSettingCell } from "@/components/admin/CreditSettingCell";
 import { Switch } from "@/components/ui/switch";
-import { AdminSectionHeader } from "@/components/admin/AdminSection";
+import { AdminSettingsHeader } from "@/components/admin/AdminSection";
 import { cn } from "@/lib/utils";
 import { isLocalModel } from "@/constants/model.constants";
 import {
@@ -81,22 +81,26 @@ function ModelEnabledCell({
 }
 
 export function CreditSettingsComponent() {
-  const { data, isLoading, error } = useGetCreditSettingsQuery();
+  const { data, isLoading, error, refetch, isFetching } =
+    useGetCreditSettingsQuery();
   const updateMutation = useUpdateCreditSettingsMutation();
 
   const editingValuesRef = useRef<Partial<CreditSettings>>({});
-  const [isEditing, setIsEditing] = useState(false);
+  // 재조회 결과가 바뀌더라도 편집 중인 셀과 제출할 값은 같은 시점에서 출발해야 한다.
+  const [editingBase, setEditingBase] = useState<CreditSettings | null>(null);
+  const isEditing = editingBase !== null;
+  const displayed = editingBase ?? data;
 
   const handleEdit = () => {
     if (data) {
       editingValuesRef.current = { ...data };
-      setIsEditing(true);
+      setEditingBase(data);
     }
   };
 
   const handleCancel = () => {
     editingValuesRef.current = {};
-    setIsEditing(false);
+    setEditingBase(null);
   };
 
   const handleCreditChange = useCallback(
@@ -118,7 +122,7 @@ export function CreditSettingsComponent() {
       await updateMutation.mutateAsync(editingValuesRef.current);
       toast.success("크레딧 설정이 저장되었습니다.");
       editingValuesRef.current = {};
-      setIsEditing(false);
+      setEditingBase(null);
     } catch (error) {
       console.error(error);
       toast.error("크레딧 설정 저장에 실패했습니다.");
@@ -131,10 +135,10 @@ export function CreditSettingsComponent() {
       enabledKey: option.enabledKey,
       name: option.label,
       isLocal: isLocalModel(option.model),
-      cost: data?.[option.creditKey] ?? option.defaultCost,
-      enabled: data?.[option.enabledKey] ?? true,
+      cost: displayed?.[option.creditKey] ?? option.defaultCost,
+      enabled: displayed?.[option.enabledKey] ?? true,
     }));
-  }, [data]);
+  }, [displayed]);
 
   const columns = useMemo<ColumnDef<SettingRow>[]>(
     () => [
@@ -181,42 +185,40 @@ export function CreditSettingsComponent() {
     [isEditing, handleCreditChange, handleEnabledChange],
   );
 
-  if (error) {
-    return <div className="p-4 text-destructive">에러가 발생했습니다.</div>;
+  if (error && !isEditing) {
+    return (
+      <ErrorState
+        message="크레딧 비용 설정을 불러오지 못했습니다."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   return (
     <div className="space-y-4">
       {/* 저장하면 바로 적용된다는 안내는 편집할 때만 끼워 넣지 않고 늘 제목 아래에 둔다.
           끼워 넣으면 편집을 여닫을 때마다 아래 내용이 밀린다. */}
-      <AdminSectionHeader
+      <AdminSettingsHeader
         title="크레딧 비용 설정"
         description="모델별 사용 여부와 생성 1회에 차감할 크레딧입니다. 저장하면 바로 적용됩니다."
-        actions={
-          !isEditing ? (
-            <Button onClick={handleEdit} disabled={!data}>
-              수정
-            </Button>
-          ) : (
-            // "수정"이 있던 맨 오른쪽 자리에 "취소"가 온다. 수정을 두 번 눌러도 저장되지 않는다.
-            <>
-              <Button onClick={handleSave} disabled={updateMutation.isPending}>
-                저장
-              </Button>
-              <Button variant="outline" onClick={handleCancel}>
-                취소
-              </Button>
-            </>
-          )
-        }
+        canEdit={!!data}
+        isEditing={isEditing}
+        isSaving={updateMutation.isPending}
+        onEdit={handleEdit}
+        onSave={handleSave}
+        onCancel={handleCancel}
       />
 
-      <DataTable
-        columns={columns}
-        data={isLoading ? [] : tableData}
-        isLoading={isLoading}
-        loadingRows={CREDIT_MODEL_SETTING_OPTIONS.length}
-      />
+      {/* 편집 모드를 유지해야 저장 실패 시 각 셀에 입력한 값을 잃지 않는다. */}
+      <fieldset disabled={updateMutation.isPending} className="min-w-0">
+        <DataTable
+          columns={columns}
+          data={isLoading ? [] : tableData}
+          isLoading={isLoading}
+          loadingRows={CREDIT_MODEL_SETTING_OPTIONS.length}
+        />
+      </fieldset>
     </div>
   );
 }

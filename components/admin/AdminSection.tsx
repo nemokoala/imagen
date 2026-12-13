@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/ui/loading-button";
 
 /**
  * 표 안에서 읽기 상태의 숫자 자리에 그대로 겹쳐 뜨는 숫자 입력칸.
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
  * - 오른쪽 위아래 화살표는 좁은 칸에서 숫자를 가리므로 숨긴다.
  */
 export const INLINE_NUMBER_INPUT_CLASS =
-  "-ml-[13px] h-8 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+  "-ml-cell-inset h-8 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 /**
  * 관리자 탭마다 같은 모양으로 쓰는 제목 줄. 오른쪽 버튼 자리는 늘 같은 높이(h-10)로 두어
@@ -34,9 +35,68 @@ export function AdminSectionHeader({
         )}
       </div>
       {actions && (
-        <div className="flex h-10 shrink-0 items-center gap-2">{actions}</div>
+        <div
+          role="group"
+          aria-label={title}
+          className="flex h-10 shrink-0 items-center gap-2"
+        >
+          {actions}
+        </div>
       )}
     </div>
+  );
+}
+
+export function AdminSettingsHeader({
+  title,
+  description,
+  canEdit,
+  isEditing,
+  isSaving,
+  onEdit,
+  onSave,
+  onCancel,
+}: {
+  title: string;
+  description: React.ReactNode;
+  canEdit: boolean;
+  isEditing: boolean;
+  isSaving: boolean;
+  onEdit: () => void;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <AdminSectionHeader
+      title={title}
+      description={description}
+      actions={
+        isEditing ? (
+          // 수정 버튼 자리에 취소를 배치해 실수로 두 번 눌러도 저장되지 않게 한다.
+          <>
+            <LoadingButton loading={isSaving} onClick={onSave}>
+              저장
+            </LoadingButton>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isSaving}
+            >
+              취소
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            onClick={onEdit}
+            disabled={!canEdit || isSaving}
+          >
+            수정
+          </Button>
+        )
+      }
+    />
   );
 }
 

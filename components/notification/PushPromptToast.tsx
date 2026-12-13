@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainButton } from "@/components/ui/plain-button";
 import { BellRing, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,14 +28,13 @@ export function PushPromptToast({
 }: PushPromptToastProps) {
   return (
     <div className="relative w-full rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg">
-      <button
-        type="button"
+      <PlainButton
         aria-label="닫기"
         onClick={() => toast.dismiss(toastId)}
         className="absolute top-2 right-2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
       >
         <X className="h-3.5 w-3.5" />
-      </button>
+      </PlainButton>
 
       <div className="flex gap-3 pr-5">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-foreground">
@@ -42,7 +42,7 @@ export function PushPromptToast({
         </div>
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-semibold leading-snug">{title}</p>
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
+          <p className="text-note leading-relaxed text-muted-foreground">
             {description}
           </p>
         </div>

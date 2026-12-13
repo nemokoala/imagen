@@ -4,7 +4,32 @@ import {
   THUMBNAIL_SUFFIX,
 } from "@/constants/image.constants";
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// 기본 설정은 text-caption을 색으로 판단해 뒤따르는 text-foreground와 합칠 때 지운다.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [
+        "micro",
+        "card-label",
+        "caption",
+        "calendar",
+        "note",
+        "body",
+        "detail-title",
+        "hero-sm",
+        "hero-md",
+        "hero-lg",
+      ],
+      leading: ["hero", "hero-lg"],
+      tracking: ["toast", "card", "eyebrow", "index"],
+      radius: ["glyph", "check", "modal"],
+      spacing: ["cell-inset"],
+      shadow: ["sidebar-outline", "sidebar-hover", "toast"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

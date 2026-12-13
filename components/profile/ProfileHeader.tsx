@@ -63,7 +63,7 @@ export function ProfileHeader({
               </h1>
               {"role" in userInfo && userInfo.role === "admin" && (
                 <Link href="/admin">
-                  <div className="px-2 py-0.5 text-[10px] font-bold bg-primary-soft text-primary-soft-foreground rounded-full uppercase tracking-widest">
+                  <div className="px-2 py-0.5 text-micro font-bold bg-primary-soft text-primary-soft-foreground rounded-full uppercase tracking-widest">
                     Admin
                   </div>
                 </Link>
@@ -81,7 +81,7 @@ export function ProfileHeader({
               <p className="text-xl font-extrabold text-foreground">
                 {userImagesCount}
               </p>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+              <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
                 Images
               </p>
             </div>
@@ -90,7 +90,7 @@ export function ProfileHeader({
               <p className="text-xl font-extrabold text-foreground">
                 {userCommentsCount}
               </p>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+              <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
                 Comments
               </p>
             </div>
@@ -102,7 +102,7 @@ export function ProfileHeader({
                     <p className="text-xl font-extrabold text-foreground">
                       {(userInfo as User).credits.toLocaleString()}
                     </p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                    <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
                       Credits
                     </p>
                   </div>

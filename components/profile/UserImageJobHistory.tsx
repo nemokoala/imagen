@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { ko } from "date-fns/locale";
-import { useInView } from "react-intersection-observer";
+import { ProfileListFooter } from "./ProfileListFooter";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   SegmentedControl,
@@ -167,17 +167,14 @@ export function UserImageJobHistory() {
     data,
     isLoading,
     isError,
+    refetch,
+    isFetching,
     isPlaceholderData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useImageJobHistoryInfiniteQuery(filter);
-  const { ref, inView } = useInView();
-
-  useEffect(() => {
-    // 필터를 바꾸는 동안 보이는 이전 결과로는 다음 페이지를 받지 않는다.
-    if (inView && hasNextPage && !isPlaceholderData) fetchNextPage();
-  }, [inView, hasNextPage, isPlaceholderData, fetchNextPage]);
 
   const firstPage = data?.pages[0];
   const summary = firstPage?.summary;
@@ -253,28 +250,27 @@ export function UserImageJobHistory() {
               </li>
             ))}
           </ul>
-        ) : isError ? (
-          <Card className="border-destructive/30 bg-destructive/5 p-8 text-center">
-            <p className="text-sm font-medium text-destructive">
-              요청 기록을 불러오지 못했습니다.
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              잠시 후 다시 시도해 주세요.
-            </p>
-          </Card>
+        ) : isError && !isFetchNextPageError ? (
+          <ErrorState
+            message="요청 기록을 불러오지 못했습니다."
+            onRetry={() => void refetch()}
+            isRetrying={isFetching}
+          />
         ) : jobs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
-            <p className="text-sm font-medium text-foreground">
-              {filter === "all"
+          <EmptyState
+            title={
+              filter === "all"
                 ? "아직 생성 요청이 없어요."
-                : "이 상태의 요청이 없어요."}
-            </p>
-            {filter === "all" && (
-              <Button asChild size="sm" className="mt-4">
-                <Link href="/generate">이미지 생성하기</Link>
-              </Button>
-            )}
-          </div>
+                : "이 상태의 요청이 없어요."
+            }
+            action={
+              filter === "all" && (
+                <Button asChild size="sm">
+                  <Link href="/generate">이미지 생성하기</Link>
+                </Button>
+              )
+            }
+          />
         ) : (
           <>
             <ul className={LIST_CLASS}>
@@ -282,14 +278,13 @@ export function UserImageJobHistory() {
                 <JobRow key={job.id} job={job} />
               ))}
             </ul>
-            {hasNextPage && (
-              <div ref={ref} className="flex justify-center py-6">
-                {isFetchingNextPage ? (
-                  <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                ) : (
-                  <div className="h-5" />
-                )}
-              </div>
+            {hasNextPage && !isPlaceholderData && (
+              <ProfileListFooter
+                fetchNextPage={fetchNextPage}
+                isFetching={isFetching}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+              />
             )}
           </>
         )}

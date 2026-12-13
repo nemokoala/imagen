@@ -12,6 +12,9 @@ import {
   fieldShape,
   fileButton,
   iconButtonText,
+  tabs,
+  tabsInline,
+  tabsListStyles,
   textarea,
 } from "@/components/ui/appearance-base";
 
@@ -67,9 +70,16 @@ export const fieldClassName = cn(
   "file:text-sm disabled:pointer-events-none",
 );
 
+// 목록 높이는 호출부가 h-*로 바꾼다(프로필의 h-11).
+export const tabsListVariants = tabsListStyles({
+  base: tabsInline,
+  variant: { default: "h-10" },
+});
+
 export const appearance = {
   buttonVariants,
   badgeVariants,
+  tabsListVariants,
   input: fieldClassName,
   textarea: cn(field, textarea, "flex field-sizing-content"),
   ...card,
@@ -82,6 +92,11 @@ export const appearance = {
   DialogClose: cn(
     dialog.DialogClose,
     "top-6 right-6 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg:not([class*='size-'])]:size-5",
+  ),
+  ...tabs,
+  TabsTrigger: cn(
+    tabs.TabsTrigger,
+    "h-full cursor-pointer gap-1.5 px-3 py-1 transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
   ),
 };
 

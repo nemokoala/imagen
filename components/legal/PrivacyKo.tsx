@@ -41,6 +41,11 @@ export function PrivacyKo({ effectiveDate }: { effectiveDate: string }) {
               "카카오 회원번호, 닉네임, 이메일·프로필 사진(카카오가 제공하는 경우)",
               "회원 식별, 카카오 로그인",
             ],
+            [
+              "Google로 가입",
+              "Google 계정 ID, 이메일, 이름(닉네임으로 씀), 프로필 사진",
+              "회원 식별, Google 로그인",
+            ],
             ["프로필 수정", "프로필 사진(올린 경우)", "프로필 표시"],
             [
               "서비스 이용",
@@ -85,10 +90,10 @@ export function PrivacyKo({ effectiveDate }: { effectiveDate: string }) {
         <LegalList>
           <li>
             회원 정보는 회원 탈퇴 시까지 보유합니다. 탈퇴하면 이메일·닉네임을
-            알아볼 수 없는 값으로 바꾸고, 비밀번호·카카오 회원번호·알림
-            토큰·프로필 사진·안내 메일 수신 동의를 지웁니다. 로그인 세션, 인증
-            메일 기록, 로그인 실패 기록(IP·브라우저 정보), 받은 알림도 함께
-            지웁니다.
+            알아볼 수 없는 값으로 바꾸고, 비밀번호·카카오 회원번호·Google 계정
+            ID·알림 토큰·프로필 사진·안내 메일 수신 동의를 지웁니다. 로그인
+            세션, 인증 메일 기록, 로그인 실패 기록(IP·브라우저 정보), 받은
+            알림도 함께 지웁니다.
           </li>
           <li>
             생성한 이미지와 그 프롬프트, 댓글, 좋아요는 갤러리에 공개된
@@ -134,8 +139,8 @@ export function PrivacyKo({ effectiveDate }: { effectiveDate: string }) {
             ],
             [
               "Google LLC(미국)",
-              "생성 프롬프트, 편집 지시문",
-              "Google Imagen·Nano Banana 이미지 생성, 프롬프트 보정·번역, 갤러리 카테고리 추천",
+              "생성 프롬프트, 편집 지시문, 편집에 올린 이미지(원본·참고 이미지, 편집 영역)",
+              "Google Imagen·Nano Banana 이미지 생성, Nano Banana 이미지 편집, 프롬프트 보정·번역, 갤러리 카테고리 추천",
               "생성·편집을 요청할 때",
             ],
             [
@@ -178,7 +183,8 @@ export function PrivacyKo({ effectiveDate }: { effectiveDate: string }) {
         </p>
         <p>
           카카오로 가입하거나 로그인하면 주식회사 카카오에서 카카오
-          회원번호·닉네임 등을 받습니다.
+          회원번호·닉네임 등을, Google로 가입하거나 로그인하면 Google LLC에서
+          Google 계정 ID·이메일·이름·프로필 사진을 받습니다.
         </p>
       </LegalSection>
 
@@ -220,7 +226,8 @@ export function PrivacyKo({ effectiveDate }: { effectiveDate: string }) {
         <LegalList>
           <li>로그인 유지와 로그인했던 브라우저 표시(계정 보호)</li>
           <li>언어 설정, 첫 방문 여부</li>
-          <li>카카오 가입 진행(가입을 마치거나 30분이 지나면 사라짐)</li>
+          <li>Google 로그인 요청 확인(로그인 보안, 10분이 지나면 사라짐)</li>
+          <li>카카오·Google 가입 진행(가입을 마치거나 30분이 지나면 사라짐)</li>
           <li>
             방문 통계(Google Analytics for Firebase). 방문한 페이지와 기기
             정보를 모아 이용 통계를 내며, 맞춤형 광고에는 쓰지 않습니다.

@@ -44,6 +44,11 @@ export function PrivacyEn({ effectiveDate }: { effectiveDate: string }) {
               "Identifying you, Kakao login",
             ],
             [
+              "Signing up with Google",
+              "Google account ID, email, name (used as your nickname), profile photo",
+              "Identifying you, Google login",
+            ],
+            [
               "Editing your profile",
               "Profile photo (if you upload one)",
               "Showing your profile",
@@ -93,10 +98,10 @@ export function PrivacyEn({ effectiveDate }: { effectiveDate: string }) {
           <li>
             We keep member information until you delete your account. When you
             do, we replace your email and nickname with unidentifiable values
-            and delete your password, Kakao member ID, notification token,
-            profile photo and service email consent. Login sessions,
-            verification email records, failed login records (IP and browser
-            details) and your notifications are deleted as well.
+            and delete your password, Kakao member ID, Google account ID,
+            notification token, profile photo and service email consent. Login
+            sessions, verification email records, failed login records (IP and
+            browser details) and your notifications are deleted as well.
           </li>
           <li>
             Generated images and their prompts, comments and likes are public
@@ -145,8 +150,8 @@ export function PrivacyEn({ effectiveDate }: { effectiveDate: string }) {
             ],
             [
               "Google LLC (USA)",
-              "Generation prompts, edit instructions",
-              "Google Imagen and Nano Banana image generation, prompt enhancement and translation, gallery category suggestions",
+              "Generation prompts, edit instructions, images uploaded for editing (original and reference images, edit area)",
+              "Google Imagen and Nano Banana image generation, Nano Banana image editing, prompt enhancement and translation, gallery category suggestions",
               "When you request a generation or edit",
             ],
             [
@@ -191,7 +196,9 @@ export function PrivacyEn({ effectiveDate }: { effectiveDate: string }) {
         </p>
         <p>
           When you sign up or log in with Kakao, we receive your Kakao member
-          ID, nickname and similar details from Kakao Corp.
+          ID, nickname and similar details from Kakao Corp. When you sign up or
+          log in with Google, we receive your Google account ID, email, name and
+          profile photo from Google LLC.
         </p>
       </LegalSection>
 
@@ -240,8 +247,12 @@ export function PrivacyEn({ effectiveDate }: { effectiveDate: string }) {
           </li>
           <li>Remember your language and whether you have visited before</li>
           <li>
-            Continue a Kakao sign-up (removed when you finish or after 30
+            Verify Google login requests (login security, removed after 10
             minutes)
+          </li>
+          <li>
+            Continue a Kakao or Google sign-up (removed when you finish or after
+            30 minutes)
           </li>
           <li>
             Collect visit statistics (Google Analytics for Firebase). It gathers

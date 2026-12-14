@@ -60,10 +60,10 @@ export function TermsEn({ effectiveDate }: { effectiveDate: string }) {
       <LegalSection title="Article 4 (Signing up)">
         <LegalList ordered>
           <li>
-            Anyone aged 14 or older can sign up with email or a Kakao account by
-            agreeing to these Terms and to the collection and use of personal
-            information. If you sign up with email, you must verify it before
-            you can log in.
+            Anyone aged 14 or older can sign up with email, a Kakao account or a
+            Google account by agreeing to these Terms and to the collection and
+            use of personal information. If you sign up with email, you must
+            verify it before you can log in.
           </li>
           <li>
             If you sign up with someone else&apos;s information or false

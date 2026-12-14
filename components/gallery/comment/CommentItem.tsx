@@ -119,21 +119,19 @@ export function CommentItem({
             {isOwner && !isEditing && (
               <div className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 group-hover/comment:opacity-100 focus-within:opacity-100">
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="muted"
+                  size="icon-sm"
                   onClick={handleEditClick}
                   aria-label="댓글 수정"
-                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                 >
                   <Edit2 className="h-4 w-4" />
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="danger-ghost"
+                  size="icon-sm"
                   onClick={handleDeleteClick}
                   disabled={loading}
                   aria-label="댓글 삭제"
-                  className="h-8 w-8 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -146,7 +144,8 @@ export function CommentItem({
               <Textarea
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
-                className="min-h-[80px] resize-none border-0 bg-muted/60 shadow-none focus-visible:ring-2 focus-visible:ring-ring/40 dark:bg-muted/60"
+                variant="muted"
+                className="min-h-[80px] resize-none"
               />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={handleEditCancel}>
@@ -169,10 +168,10 @@ export function CommentItem({
 
           {!isEditing && isAuthenticated && (
             <Button
-              variant="ghost"
-              size="sm"
+              variant="muted"
+              size="xs"
               onClick={handleReplyToggle}
-              className="-ml-2 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+              className="-ml-2"
             >
               {isReplying ? "취소" : "답글"}
             </Button>
@@ -185,7 +184,8 @@ export function CommentItem({
                 placeholder="답글을 입력하세요..."
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
-                className="min-h-[72px] resize-none border-0 bg-muted/60 shadow-none focus-visible:ring-2 focus-visible:ring-ring/40 dark:bg-muted/60"
+                variant="muted"
+                className="min-h-[72px] resize-none"
               />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={handleReplyCancel}>
@@ -232,16 +232,17 @@ export function CommentItem({
                         </p>
                       </div>
                       {currentUserId === reply.userId && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleReplyDelete(reply.id)}
-                          disabled={loading}
-                          aria-label="답글 삭제"
-                          className="h-7 w-7 p-0 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive [@media(hover:hover)]:opacity-0 group-hover/reply:opacity-100 focus-visible:opacity-100"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                        <span className="transition-opacity [@media(hover:hover)]:opacity-0 group-hover/reply:opacity-100 focus-within:opacity-100">
+                          <Button
+                            variant="danger-ghost"
+                            size="icon-xs"
+                            onClick={() => handleReplyDelete(reply.id)}
+                            disabled={loading}
+                            aria-label="답글 삭제"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </span>
                       )}
                     </div>
                     <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">

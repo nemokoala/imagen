@@ -63,9 +63,8 @@ export function CategoryFilter({
     setIsSearchOpen(false);
   };
 
-  const chipClass = "h-8 shrink-0 rounded-lg px-3 text-sm font-medium";
   // 선택된 칩은 연한 포인트색, 나머지는 배경 없이 둔다.
-  const chipVariant = (selected: boolean) => (selected ? "soft" : "ghost");
+  const chipVariant = (selected: boolean) => (selected ? "soft" : "muted");
 
   return (
     <div
@@ -90,18 +89,18 @@ export function CategoryFilter({
                 }}
                 placeholder="프롬프트로 검색"
                 aria-label="프롬프트 검색"
-                className="h-9 bg-card pl-9"
+                adornment="start"
                 autoFocus
               />
             </div>
-            <Button type="submit" size="sm" className="h-9">
+            <Button type="submit" size="sm">
               검색
             </Button>
             <Button
               type="button"
               size="sm"
-              variant="ghost"
-              className="h-9 text-muted-foreground"
+              variant="muted"
+
               onClick={() => setIsSearchOpen(false)}
             >
               취소
@@ -115,7 +114,7 @@ export function CategoryFilter({
                 variant="soft"
                 onClick={clearSearch}
                 aria-label={`검색어 "${search}" 지우기`}
-                className={cn(chipClass, "gap-1.5 pr-2")}
+                size="sm"
               >
                 <Search className="size-3.5" />
                 <span className="max-w-[120px] truncate">{search}</span>
@@ -126,7 +125,7 @@ export function CategoryFilter({
               onClick={handleSelectAll}
               variant={chipVariant(selectedCategories.length === 0)}
               aria-pressed={selectedCategories.length === 0}
-              className={chipClass}
+              size="sm"
             >
               전체
             </Button>
@@ -142,11 +141,7 @@ export function CategoryFilter({
                       onClick={() => handleToggleCategory(cat.slug)}
                       variant={chipVariant(selected)}
                       aria-pressed={selected}
-                      className={cn(
-                        chipClass,
-                        !selected &&
-                          "text-muted-foreground hover:text-foreground",
-                      )}
+                      size="sm"
                     >
                       {cat.name}
                     </Button>
@@ -187,11 +182,10 @@ export function CategoryFilter({
 
           {!isSearchOpen && setSearch && (
             <Button
-              variant="ghost"
-              size="icon"
+              variant="muted"
+              size="icon-sm"
               onClick={() => setIsSearchOpen(true)}
               aria-label="검색"
-              className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
             >
               <Search className="size-4" />
             </Button>

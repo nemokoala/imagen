@@ -41,7 +41,7 @@ export function ProfileHeader({
   );
 
   return (
-    <Card className="relative w-full overflow-hidden mb-10 border border-border bg-card shadow-none py-0">
+    <Card variant="flush" className="relative w-full overflow-hidden mb-10">
       <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6 px-8 py-8">
         {/* Avatar Section */}
         <div className="relative group my-auto">
@@ -125,10 +125,10 @@ export function ProfileHeader({
               프로필 수정
             </Button>
             <Button
-              variant="ghost"
+              variant="danger-ghost"
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
-              className="flex items-center gap-2 text-muted-foreground hover:text-destructive"
+              className="flex items-center gap-2"
             >
               <LogOut className="w-4 h-4" />
               {logoutMutation.isPending ? "로그아웃 중..." : "로그아웃"}

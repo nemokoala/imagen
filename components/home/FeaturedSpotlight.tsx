@@ -173,12 +173,12 @@ export function FeaturedSpotlight() {
                 <Button
                   key={label}
                   type="button"
-                  variant="secondary"
+                  variant="glass"
                   size="icon"
                   aria-label={label}
                   onClick={() => go(active + step)}
                   // 스포트라이트 배경 위에 뜨는 반투명 원이라 배경·테두리만 덮는다.
-                  className="rounded-full bg-card/70 text-foreground shadow-none ring-1 ring-border backdrop-blur hover:bg-card"
+                  shape="round"
                 >
                   <Icon className="size-4" />
                 </Button>

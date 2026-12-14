@@ -39,18 +39,20 @@ export function UserGeneratedImages({
       userImagesData &&
       userImagesData.pages[0]?.images.length === 0 ? (
         <div className="w-full flex-shrink-0">
-          <Card className="p-12 text-center bg-card/80 backdrop-blur-sm border-0 shadow-xl">
-            <UserIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground mb-4">
-              {isOwnProfile
-                ? "아직 생성한 이미지가 없습니다."
-                : `${userInfo.nickname}님이 아직 생성한 이미지가 없습니다.`}
-            </p>
-            {isOwnProfile && (
-              <Button asChild>
-                <Link href="/generate">이미지 생성하기</Link>
-              </Button>
-            )}
+          <Card variant="raised" className="text-center backdrop-blur-sm">
+            <div className="p-12">
+              <UserIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+              <p className="text-muted-foreground mb-4">
+                {isOwnProfile
+                  ? "아직 생성한 이미지가 없습니다."
+                  : `${userInfo.nickname}님이 아직 생성한 이미지가 없습니다.`}
+              </p>
+              {isOwnProfile && (
+                <Button asChild>
+                  <Link href="/generate">이미지 생성하기</Link>
+                </Button>
+              )}
+            </div>
           </Card>
         </div>
       ) : (

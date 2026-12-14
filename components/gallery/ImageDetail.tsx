@@ -216,10 +216,10 @@ export function ImageDetail({
     <Layout.Content className="px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto w-full max-w-6xl">
         <Button
-          variant="ghost"
+          variant="muted"
           size="sm"
           onClick={goBackToList}
-          className="-ml-2 mb-4 text-muted-foreground"
+          className="-ml-2 mb-4"
         >
           <ArrowLeft className="h-4 w-4" />
           목록으로
@@ -301,7 +301,6 @@ export function ImageDetail({
                     onClick={copyPrompt}
                     aria-label="프롬프트 복사"
                     title="프롬프트 복사"
-                    className="size-10"
                   >
                     <Copy className="h-4 w-4" />
                   </Button>
@@ -312,18 +311,16 @@ export function ImageDetail({
                   onClick={() => downloadImage(imageData.imageUrl, prompt)}
                   aria-label="다운로드"
                   title="다운로드"
-                  className="size-10"
                 >
                   <Download className="h-4 w-4" />
                 </Button>
                 {canDelete && (
                   <Button
-                    variant="ghost"
+                    variant="danger-ghost"
                     size="icon"
                     onClick={showDeleteModal}
                     aria-label="이미지 삭제"
                     title="삭제"
-                    className="size-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

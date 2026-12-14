@@ -92,10 +92,7 @@ export function UserManagement() {
               {row.original.nickname}
             </span>
             {row.original.deletedAt && (
-              <Badge
-                variant="outline"
-                className="shrink-0 text-muted-foreground"
-              >
+              <Badge variant="outline" className="shrink-0">
                 탈퇴
               </Badge>
             )}
@@ -124,9 +121,7 @@ export function UserManagement() {
         header: "역할",
         cell: ({ row }) =>
           row.original.role === "admin" ? (
-            <Badge className="border-transparent bg-primary-soft text-primary-soft-foreground">
-              관리자
-            </Badge>
+            <Badge variant="soft">관리자</Badge>
           ) : (
             <span className="text-muted-foreground">사용자</span>
           ),
@@ -183,7 +178,7 @@ export function UserManagement() {
           placeholder="이메일 또는 닉네임으로 검색"
           value={search}
           onChange={handleSearchChange}
-          className="pl-9"
+          adornment="start"
           aria-label="유저 검색"
         />
       </form>

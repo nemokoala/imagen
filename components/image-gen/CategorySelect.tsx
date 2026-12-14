@@ -2,7 +2,6 @@
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useGetCategories } from "@/queries/category/queries";
-import { cn } from "@/lib/utils";
 
 interface Category {
   id: number;
@@ -76,11 +75,8 @@ export function CategorySelect({
               type="button"
               variant={isSelected ? "soft" : "outline"}
               size="sm"
-              className={cn(
-                "h-8 rounded-lg px-3 text-xs transition-all duration-200",
-
-                disabled && "opacity-50 cursor-not-allowed",
-              )}
+              disabled={disabled || isSuggesting}
+              aria-pressed={isSelected}
               onClick={() => handleToggleCategory(category.slug)}
             >
               {category.name}

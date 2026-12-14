@@ -29,10 +29,6 @@ import {
   OLLAMA_MODEL_OPTIONS,
 } from "@/constants/llm.constants";
 
-// 읽기 상태의 잠긴 Select·입력칸. 현재 값이 또렷이 읽혀야 하므로 흐리게 하지 않고,
-// 화살표만 숨겨 고를 수 없는 상태임을 보인다. 화살표 자리는 남겨 두어 크기가 그대로다.
-const LOCKED_FIELD_CLASS = "disabled:opacity-100 [&>svg]:invisible";
-
 // 설정 묶음은 카드로 띄우지 않고 한 테두리 안에서 구분선으로 나눈다(생성 요청 목록과 같은 모양).
 const GROUP_CLASS =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
@@ -253,7 +249,8 @@ export function LlmSettingsComponent() {
                 disabled={locked}
               >
                 <SelectTrigger
-                  className={cn("w-full", locked && LOCKED_FIELD_CLASS)}
+                  locked={locked}
+                  className="w-full"
                   aria-label="프로바이더"
                 >
                   <SelectValue />
@@ -284,7 +281,8 @@ export function LlmSettingsComponent() {
                   disabled={locked}
                 >
                   <SelectTrigger
-                    className={cn("w-full", locked && LOCKED_FIELD_CLASS)}
+                    locked={locked}
+                    className="w-full"
                     aria-label="Gemini 모델"
                   >
                     <SelectValue />
@@ -321,7 +319,8 @@ export function LlmSettingsComponent() {
                     disabled={locked}
                   >
                     <SelectTrigger
-                      className={cn("w-full", locked && LOCKED_FIELD_CLASS)}
+                      locked={locked}
+                      className="w-full"
                       aria-label="Ollama 모델"
                     >
                       <SelectValue />
@@ -348,7 +347,7 @@ export function LlmSettingsComponent() {
                     }
                     placeholder="예: gemma4:e2b, gemma4:e4b"
                     disabled={locked}
-                    className={cn(locked && LOCKED_FIELD_CLASS)}
+                    locked={locked}
                     aria-label="Ollama 모델 태그"
                   />
                 </div>

@@ -32,6 +32,7 @@ jobs:
 
       # nemo-ui 동기화 확인(prelint)과 디자인 토큰·공통 컴포넌트 규칙을 포함한다.
       - run: npm run lint
+      - run: npm run test:ui
 
       - run: npx tsc --noEmit
 

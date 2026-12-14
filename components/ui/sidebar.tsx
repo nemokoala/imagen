@@ -265,8 +265,8 @@ function SidebarTrigger({
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon"
-      className={cn("size-7", className)}
+      size="icon-xs"
+      className={className}
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
@@ -326,7 +326,8 @@ function SidebarInput({
     <Input
       data-slot="sidebar-input"
       data-sidebar="input"
-      className={cn("bg-background h-8 w-full shadow-none", className)}
+      compact
+      className={cn("w-full", className)}
       {...props}
     />
   );

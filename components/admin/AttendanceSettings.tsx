@@ -17,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
 import {
   ATTENDANCE_REWARD_MIN,
   ATTENDANCE_REWARD_PER_DAY_MAX,
@@ -25,7 +24,6 @@ import {
   DEFAULT_ATTENDANCE_SETTINGS,
 } from "@/constants/attendance.constants";
 
-const LOCKED_FIELD_CLASS = "disabled:opacity-100";
 const GROUP_CLASS =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
 
@@ -236,7 +234,8 @@ export function AttendanceSettingsComponent() {
                         rewardPerDay: event.target.value,
                       }))
                     }
-                    className={cn("tabular-nums", locked && LOCKED_FIELD_CLASS)}
+                    locked={locked}
+                    className="tabular-nums"
                     aria-label="일일 출석 보상"
                   />
                 </div>
@@ -267,7 +266,8 @@ export function AttendanceSettingsComponent() {
                         weeklyBonus: event.target.value,
                       }))
                     }
-                    className={cn("tabular-nums", locked && LOCKED_FIELD_CLASS)}
+                    locked={locked}
+                    className="tabular-nums"
                     aria-label="7일 개근 보너스"
                   />
                 </div>
@@ -365,18 +365,16 @@ export function AttendanceSettingsComponent() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="px-4">주차 (KST)</TableHead>
-                      <TableHead className="px-4 text-right">참여자</TableHead>
-                      <TableHead className="px-4 text-right">총 출석</TableHead>
-                      <TableHead className="px-4 text-right">
-                        지급 크레딧
-                      </TableHead>
+                      <TableHead>주차 (KST)</TableHead>
+                      <TableHead className="text-right">참여자</TableHead>
+                      <TableHead className="text-right">총 출석</TableHead>
+                      <TableHead className="text-right">지급 크레딧</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {stats.recentWeeks.map((week, index) => (
                       <TableRow key={week.weekStart}>
-                        <TableCell className="px-4 tabular-nums">
+                        <TableCell className="tabular-nums">
                           <div className="flex items-center gap-2">
                             <span>
                               {week.weekStart} ~ {week.weekEnd}
@@ -388,13 +386,13 @@ export function AttendanceSettingsComponent() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="px-4 text-right tabular-nums">
+                        <TableCell className="text-right tabular-nums">
                           {week.participants.toLocaleString()}명
                         </TableCell>
-                        <TableCell className="px-4 text-right tabular-nums">
+                        <TableCell className="text-right tabular-nums">
                           {week.checkInCount.toLocaleString()}회
                         </TableCell>
-                        <TableCell className="px-4 text-right font-medium tabular-nums">
+                        <TableCell className="text-right tabular-nums">
                           {week.totalReward.toLocaleString()} 크레딧
                         </TableCell>
                       </TableRow>

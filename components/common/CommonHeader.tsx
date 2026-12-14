@@ -125,7 +125,9 @@ export const Header = () => {
             <Button
               asChild
               variant="ghost"
-              className="relative h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-primary/20 transition-all"
+              shape="round"
+              size="icon-sm"
+              className="relative transition-all"
             >
               <Link
                 href="/profile"

@@ -24,6 +24,9 @@
   --ref-ink-20: oklch(0.2 0.011 290);
   --ref-ink-22: oklch(0.222 0.012 290);
   --ref-ink-26: oklch(0.255 0.014 290);
+  --ref-rose-400: oklch(0.712 0.194 13.428);
+  --ref-rose-700: oklch(0.505 0.209 17.585);
+  --ref-rose-600: oklch(0.586 0.253 17.585);
   --ref-violet-100: oklch(0.943 0.029 294.588);
   --ref-violet-300: oklch(0.811 0.111 293.571);
   --ref-violet-400: oklch(0.702 0.183 293.541);
@@ -213,6 +216,9 @@
   --comp-button-primary-bg: var(--sys-color-primary);
   --comp-button-primary-bg-hover: var(--sys-color-primary-hover);
   --comp-button-primary-fg: var(--sys-color-primary-foreground);
+  --comp-button-reaction-fg: var(--ref-rose-700);
+  --comp-button-floating-bg: var(--ref-violet-600);
+  --comp-button-floating-bg-hover: var(--ref-violet-800);
   --comp-button-primary-shadow: var(--sys-shadow-brand);
   --comp-button-outline-bg: var(--sys-color-background);
   --comp-button-outline-bg-hover: var(--sys-color-accent);
@@ -271,6 +277,7 @@
   --comp-card-title-tracking: normal;
 
   --comp-dialog-scrim: color-mix(in oklab, black 50%, transparent);
+  --comp-dialog-fullscreen-bg: color-mix(in oklab, black 95%, transparent);
   --comp-dialog-bg: var(--sys-color-background);
   --comp-dialog-fg: currentColor;
   --comp-dialog-radius: var(--sys-radius-control);
@@ -393,4 +400,8 @@
   --palette-violet-500: var(--ref-violet-500);
   --palette-violet-600: var(--ref-violet-600);
   --palette-white-a9: var(--ref-white-a9);
+}
+
+.dark {
+  --comp-button-reaction-fg: var(--ref-rose-400);
 }

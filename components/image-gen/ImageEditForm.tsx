@@ -344,7 +344,7 @@ export function ImageEditForm({
               size="sm"
               disabled={isPending}
               onClick={() => referenceInputRef.current?.click()}
-              className="w-full border-dashed text-muted-foreground"
+              className="w-full"
             >
               <Plus className="h-4 w-4" />
               참고 이미지 추가
@@ -379,7 +379,7 @@ export function ImageEditForm({
                   ? "예: 인물에게 2번 이미지의 옷을 입혀줘"
                   : "예: 배경을 온실로 바꿔줘"
             }
-            className="min-h-24 resize-none bg-background"
+            className="min-h-24 resize-none"
             disabled={isPending}
           />
           <PromptEnhanceCheckbox
@@ -405,7 +405,8 @@ export function ImageEditForm({
             !prompt.trim() ||
             (maskEnabled && !hasMask)
           }
-          className="h-11 w-full text-base font-semibold"
+          size="lg"
+          className="w-full"
         >
           {isPending ? (
             <>

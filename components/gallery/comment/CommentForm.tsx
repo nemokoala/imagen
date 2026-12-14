@@ -31,7 +31,8 @@ export function CommentForm({
             if (!loading && commentContent.trim()) onSubmit();
           }
         }}
-        className="min-h-[64px] resize-none border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent"
+        variant="embedded"
+        className="min-h-[64px] resize-none"
       />
       <div className="flex items-center justify-between gap-2 pl-2">
         <span className="hidden text-xs text-muted-foreground sm:inline">

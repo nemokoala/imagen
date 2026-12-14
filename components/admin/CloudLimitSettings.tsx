@@ -17,7 +17,6 @@ import {
   DEFAULT_CLOUD_DAILY_LIMIT,
 } from "@/constants/credit.constants";
 
-const LOCKED_FIELD_CLASS = "disabled:opacity-100";
 const GROUP_CLASS =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
 
@@ -168,7 +167,8 @@ export function CloudLimitSettingsComponent() {
                       dailyLimit: event.target.value,
                     }))
                   }
-                  className={cn("tabular-nums", locked && LOCKED_FIELD_CLASS)}
+                  locked={locked}
+                  className="tabular-nums"
                   aria-label="하루 한도"
                 />
               </div>

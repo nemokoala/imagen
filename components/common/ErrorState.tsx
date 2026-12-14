@@ -11,7 +11,7 @@ export function ErrorState({
   isRetrying: boolean;
 }) {
   return (
-    <Card className="items-center gap-3 border-destructive/30 bg-destructive/5 p-6 text-center">
+    <Card variant="error" className="items-center gap-3 text-center">
       <p role="alert" className="text-sm font-medium text-destructive">
         {message}
       </p>

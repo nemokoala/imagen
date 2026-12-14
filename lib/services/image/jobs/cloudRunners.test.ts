@@ -1,11 +1,13 @@
 import sharp from "sharp";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
 import {
   NANO_BANANA_EDIT_IMAGE_MODEL,
   buildNanoBananaEditParts,
   imageLabel,
   runCloudEdit,
+  runCloudModel,
   type CloudEditInput,
 } from "./cloudRunners";
 import { loadEditInputs, parseEditInputs, type EditUpload } from "./jobInputs";
@@ -213,6 +215,84 @@ describe("runCloudEdit (Nano Banana)", () => {
     );
   });
 
+  test("두 겹으로 싸인 입력 이미지 오류도 JSON 원문 대신 한국어 문장으로 바꾼다", async () => {
+    vi.mocked(loadEditInputs).mockResolvedValue({
+      source: await upload(10, 10),
+      references: [],
+    });
+    // 깨진 참고 이미지를 보냈을 때 실제 Gemini가 돌려준 오류 모양(2026-12-14 실호출).
+    const inner = JSON.stringify(
+      {
+        error: {
+          code: 400,
+          message:
+            "Unable to process input image. Please retry or report in ...",
+          status: "INVALID_ARGUMENT",
+        },
+      },
+      null,
+      2,
+    );
+    generateContentStream.mockRejectedValue(
+      new Error(
+        JSON.stringify({
+          error: { message: inner, code: 400, status: "Bad Request" },
+        }),
+      ),
+    );
+
+    const error = await runCloudEdit(editInput()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GenerationFailedError);
+    expect((error as Error).message).toBe(
+      "입력 이미지를 처리하지 못했습니다. 다른 이미지로 다시 시도해주세요.",
+    );
+  });
+
+  test("두 겹으로 싸인 다른 오류는 안쪽 문장만 보인다", async () => {
+    vi.mocked(loadEditInputs).mockResolvedValue({
+      source: await upload(10, 10),
+      references: [],
+    });
+    const inner = JSON.stringify({
+      error: { code: 500, message: "Internal error encountered." },
+    });
+    generateContentStream.mockRejectedValue(
+      new Error(JSON.stringify({ error: { message: inner, code: 500 } })),
+    );
+
+    await expect(runCloudEdit(editInput())).rejects.toThrow(
+      "Internal error encountered.",
+    );
+    await expect(runCloudEdit(editInput())).rejects.not.toThrow("{");
+  });
+
+  // Gemini SDK는 fetch 실패를 `exception ${원래 오류} sending request` 문자열로 감싸 원인을 버린다.
+  test.each([
+    [
+      "연결 실패",
+      "exception TypeError: fetch failed sending request",
+      "AI 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.",
+    ],
+    [
+      "요청 단계 시간 초과",
+      "exception TimeoutError: The operation was aborted due to timeout sending request",
+      "AI 응답이 늦어 생성을 중단했습니다.",
+    ],
+  ])(
+    "Gemini %s는 영어 원문 대신 한국어 안내로 바꾼다",
+    async (_, raw, expected) => {
+      vi.mocked(loadEditInputs).mockResolvedValue({
+        source: await upload(10, 10),
+        references: [],
+      });
+      generateContentStream.mockRejectedValue(new Error(raw));
+
+      const error = await runCloudEdit(editInput()).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GenerationFailedError);
+      expect((error as Error).message).toBe(expected);
+    },
+  );
+
   test("결과에 이미지가 없으면 생성 실패다", async () => {
     vi.mocked(loadEditInputs).mockResolvedValue({
       source: await upload(10, 10),
@@ -260,4 +340,25 @@ describe("runCloudEdit (Nano Banana)", () => {
     expect((error as Error).message).toBe("편집을 지원하지 않는 모델입니다.");
     expect(generateContentStream).not.toHaveBeenCalled();
   });
+});
+
+describe("runCloudModel (DALL-E 3 연결 실패)", () => {
+  // 테스트 환경의 OPENAI_BASE_URL은 닫힌 주소(127.0.0.1:1)라 실제로 연결이 거부된다.
+  test("OpenAI 연결 오류도 한국어 안내로 바꾼다", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-only-key");
+    try {
+      const error = await runCloudModel({
+        model: Model.DALL_E_3,
+        prompt: "등대",
+        ratio: ImageRatio.RATIO_1_1,
+      }).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(GenerationFailedError);
+      expect((error as Error).message).toBe(
+        "AI 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.",
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }, 15_000);
 });

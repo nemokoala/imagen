@@ -258,13 +258,33 @@ const CLOUD_EDIT_RUNNERS: Partial<
   [Model.NANO_BANANA]: runNanoBananaEdit,
 };
 
+// 작업 실패 사유(ImageJob.error)로 DB에 남는 문구라 API 오류 번역표(apiErrorMessages)에 넣지 않는다.
+const TIMEOUT_REASON = "AI 응답이 늦어 생성을 중단했습니다.";
+const CONNECTION_REASON =
+  "AI 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.";
+
+// Gemini SDK는 fetch 실패를 `exception ${원래 오류} sending request` 문자열로 감싸고 원래 오류를 버린다.
+// 남은 단서가 이 문자열뿐이라 여기서 원래 오류의 이름을 꺼낸다.
+const GEMINI_REQUEST_FAILURE = /^exception (\w+)\b[\s\S]* sending request$/;
+
 /** 공급자 오류를 사용자에게 보일 문장으로 바꾼다. Gemini는 본문 JSON을 메시지에 담아 던지기도 한다. */
 function toUserMessage(error: unknown): string {
   if (
     error instanceof OpenAI.APIConnectionTimeoutError ||
     (error instanceof Error && error.name === "TimeoutError")
   ) {
-    return "AI 응답이 늦어 생성을 중단했습니다.";
+    return TIMEOUT_REASON;
+  }
+  // 시간 초과(위)를 뺀 연결 실패. SDK 원문("Connection error.", "fetch failed")은 사용자가 할 수 있는 일을 알려 주지 않는다.
+  if (error instanceof OpenAI.APIConnectionError) return CONNECTION_REASON;
+  const geminiFailure =
+    error instanceof Error
+      ? GEMINI_REQUEST_FAILURE.exec(error.message)?.[1]
+      : undefined;
+  if (geminiFailure) {
+    return geminiFailure === "TimeoutError" || geminiFailure === "AbortError"
+      ? TIMEOUT_REASON
+      : CONNECTION_REASON;
   }
 
   // OpenAI는 본문의 오류 문장만 따로 담아 두고, message에는 "400 ..."처럼 상태 코드를 붙인다.
@@ -278,11 +298,22 @@ function toUserMessage(error: unknown): string {
       : error instanceof Error
         ? error.message
         : "";
-  try {
-    message = JSON.parse(message)?.error?.message || message;
-  } catch {}
+  // Gemini는 본문 JSON의 message에 다시 JSON을 담아 두 겹으로 오기도 한다(입력 이미지 오류 400에서 확인).
+  // 사용자에게 JSON 원문이 보이지 않도록 몇 겹까지 벗긴다.
+  for (let depth = 0; depth < 3; depth++) {
+    try {
+      const inner = JSON.parse(message)?.error?.message;
+      if (typeof inner !== "string" || !inner) break;
+      message = inner;
+    } catch {
+      break;
+    }
+  }
   if (message.includes("blocked")) {
     return "이미지 생성이 차단되었습니다. 프롬프트를 수정해주세요.";
+  }
+  if (message.includes("Unable to process input image")) {
+    return "입력 이미지를 처리하지 못했습니다. 다른 이미지로 다시 시도해주세요.";
   }
   return message || "이미지 생성 중 오류가 발생했습니다.";
 }

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { compare, hash } from "bcryptjs";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
 import { mailService } from "@/lib/services/mail/mailService";
@@ -832,6 +832,43 @@ describe("소셜 가입 — 약관 동의 뒤 계정 생성", () => {
       code: "SOCIAL_ALREADY_REGISTERED",
     });
     expect(await usersWithKakaoId(profile.providerId)).toBe(1);
+  });
+
+  describe("확인한 뒤 만들기 전에 다른 가입이 끼어들 때", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("같은 이메일로 다른 가입이 끝났으면 이메일 중복 409다(다시 로그인하라고 하지 않는다)", async () => {
+      const profile = kakaoProfile();
+      await createLocalUser({ email: profile.email });
+      // 이메일을 확인하는 순간에는 아직 없었던 것으로 만든다.
+      vi.spyOn(prisma.user, "findUnique").mockResolvedValueOnce(null);
+
+      await expect(
+        authService.signUpWithSocial(profile, REQUIRED_CONSENT),
+      ).rejects.toMatchObject({
+        statusCode: 409,
+        code: "EMAIL_ALREADY_EXISTS",
+      });
+      expect(await usersWithKakaoId(profile.providerId)).toBe(0);
+    });
+
+    test("고른 닉네임을 다른 가입이 가져갔으면 다음 번호로 가입한다", async () => {
+      const name = `겹치는이름-${randomUUID().slice(0, 8)}`;
+      await prisma.user.create({
+        data: { email: `taken-${randomUUID()}@example.test`, nickname: name },
+      });
+      // 닉네임을 고르는 순간에는 비어 있던 것으로 만든다.
+      vi.spyOn(prisma.user, "findFirst").mockResolvedValueOnce(null);
+
+      const user = await authService.signUpWithSocial(
+        kakaoProfile({ name }),
+        REQUIRED_CONSENT,
+      );
+
+      expect(user.nickname).toBe(`${name}_1`);
+    });
   });
 
   test("동의 화면에 머무는 동안 같은 이메일로 다른 계정이 생기면 409다", async () => {

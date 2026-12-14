@@ -161,13 +161,39 @@ function signupConsentData(value: unknown, email: string, now = new Date()) {
  */
 async function assertSocialEmailAvailable(email: string) {
   const existingUser = await prisma.user.findUnique({ where: { email } });
-  if (existingUser) {
-    throw new ApiError(
-      "다른 방법으로 가입된 이메일입니다.",
-      409,
-      "EMAIL_ALREADY_EXISTS",
-    );
+  if (existingUser) throw emailTakenError();
+}
+
+const emailTakenError = (options?: ErrorOptions) =>
+  new ApiError(
+    "다른 방법으로 가입된 이메일입니다.",
+    409,
+    "EMAIL_ALREADY_EXISTS",
+    options,
+  );
+
+// 소셜 가입에서 고른 닉네임을 그 사이 다른 가입이 가져가면 다음 번호로 다시 만든다. 그만큼 동시에 겹치는 일은 없다.
+const SOCIAL_NICKNAME_RETRIES = 3;
+
+const isUniqueConflict = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  (error as { code?: unknown }).code === "P2002";
+
+/** 아직 아무도 쓰지 않는 첫 닉네임 후보(`이름`, `이름_1`, `이름_2` …) */
+async function firstFreeNickname(base: string): Promise<string> {
+  let nickname = base;
+  for (
+    let n = 1;
+    await prisma.user.findFirst({
+      where: { nickname },
+      select: { id: true },
+    });
+    n++
+  ) {
+    nickname = numberedNickname(base, n);
   }
+  return nickname;
 }
 
 /** 가입 폼(schemas/auth.ts)과 같은 길이 규칙. 폼을 거치지 않은 요청도 같은 규칙으로 막는다. */
@@ -730,51 +756,45 @@ export const authService = {
       name,
       `${SOCIAL_NICKNAME_PREFIX[provider]}_${providerId}`,
     );
-    let nickname = base;
-    for (
-      let n = 1;
-      await prisma.user.findFirst({
-        where: { nickname },
-        select: { id: true },
-      });
-      n++
-    ) {
-      nickname = numberedNickname(base, n);
-    }
+    const providerIdWhere =
+      provider === "kakao" ? { kakaoId: providerId } : { googleId: providerId };
 
-    let user: User;
-    try {
-      user = await prisma.user.create({
-        data: {
-          email,
-          nickname,
-          ...(provider === "kakao"
-            ? { kakaoId: providerId }
-            : { googleId: providerId }),
-          provider,
-          emailVerified: true,
-          emailVerifiedAt: new Date(),
-          password: null, // 소셜 로그인은 비밀번호 없음
-          profileImageUrl,
-          ...consentData,
-        },
-      });
-    } catch (error) {
-      // 동의 버튼을 두 번 눌러 같은 소셜 계정으로 두 요청이 겹치면 늦은 쪽이 kakaoId·googleId 유니크에 걸린다.
-      // 먼저 만든 계정이 있으므로 500 대신 다시 로그인하라고 알린다.
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        (error as { code?: unknown }).code === "P2002"
-      ) {
-        throw new ApiError(
-          "이미 가입된 계정입니다. 다시 로그인해주세요.",
-          409,
-          "SOCIAL_ALREADY_REGISTERED",
-          { cause: error },
-        );
+    let user: User | null = null;
+    for (let attempt = 0; !user; attempt++) {
+      try {
+        user = await prisma.user.create({
+          data: {
+            email,
+            nickname: await firstFreeNickname(base),
+            ...providerIdWhere,
+            provider,
+            emailVerified: true,
+            emailVerifiedAt: new Date(),
+            password: null, // 소셜 로그인은 비밀번호 없음
+            profileImageUrl,
+            ...consentData,
+          },
+        });
+      } catch (error) {
+        if (!isUniqueConflict(error)) throw error;
+        // 확인한 뒤 만들기 전에 다른 가입이 끼어들었다. DB는 먼저 검사한 유니크 인덱스 하나만 알려 주고,
+        // 같은 계정으로 두 요청이 겹치면 ID·이메일·닉네임이 한꺼번에 겹치므로 무엇이 생겼는지 다시 조회해 가른다.
+        // 동의 버튼을 두 번 눌렀다: 먼저 만든 계정이 있으니 다시 로그인하면 된다.
+        if (await prisma.user.findUnique({ where: providerIdWhere })) {
+          throw new ApiError(
+            "이미 가입된 계정입니다. 다시 로그인해주세요.",
+            409,
+            "SOCIAL_ALREADY_REGISTERED",
+            { cause: error },
+          );
+        }
+        // 같은 이메일로 다른 방식 가입이 끝났다. 동의 화면으로 보내기 전에 막는 경우와 같게 알린다.
+        if (await prisma.user.findUnique({ where: { email } })) {
+          throw emailTakenError({ cause: error });
+        }
+        // 남은 유니크 칸은 닉네임이다. 고른 닉네임을 다른 가입이 가져갔으니 다음 후보로 다시 만든다.
+        if (attempt >= SOCIAL_NICKNAME_RETRIES) throw error;
       }
-      throw error;
     }
 
     const refreshExpiresAt = await this.issueSession(user.id);

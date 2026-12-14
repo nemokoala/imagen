@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "../ui/button";
 import { useUserStore } from "@/stores/userStore";
 import { Skeleton } from "../ui/skeleton";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 import { NotificationPopover } from "./NotificationPopover";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ import { useHeaderStore } from "@/stores/headerStore";
 
 export const Header = () => {
   const { isAuthenticated, isLoading, user } = useUserStore();
+  const t = useTranslations("common.header");
+  // 언어 접두사(/en)를 뗀 경로다.
   const pathname = usePathname();
   const isPageScrolled = useHeaderStore((state) => state.isPageScrolled);
   // 랜딩은 흐린 이미지 배경이 헤더 뒤까지 깔리므로, 경계선 없는 반투명 헤더로 배경을 비친다.
@@ -28,12 +31,12 @@ export const Header = () => {
   const navItems = [
     {
       href: "/explore",
-      label: "갤러리",
+      label: t("gallery"),
       active: pathname === "/explore" || pathname.startsWith("/image/"),
     },
     {
       href: isAuthenticated ? "/generate" : "/auth/login",
-      label: "이미지 생성",
+      label: t("generate"),
       active: pathname === "/generate",
     },
   ];
@@ -56,13 +59,13 @@ export const Header = () => {
         <Link
           className="flex-shrink-0 cursor-pointer transition-opacity hover:opacity-80"
           href="/"
-          aria-label="ImageGen 홈"
+          aria-label={t("home")}
         >
           <Logo />
         </Link>
 
         <nav
-          aria-label="주요 메뉴"
+          aria-label={t("mainMenu")}
           className="hidden items-center gap-1 md:flex"
         >
           {navItems.map((item) => (
@@ -88,15 +91,16 @@ export const Header = () => {
           <Skeleton className="w-10 h-10 rounded-full" />
         ) : !isAuthenticated ? (
           <div className="flex items-center gap-2">
+            <LocaleSwitcher />
             {/* 테마 토글 */}
             <ThemeToggle />
             <Button asChild variant="ghost" size="sm">
-              <Link href="/auth/login">로그인</Link>
+              <Link href="/auth/login">{t("login")}</Link>
             </Button>
             <Button asChild size="sm">
               <Link href="/auth/register">
-                <span className="hidden sm:inline">시작하기</span>
-                <span className="sm:hidden">가입</span>
+                <span className="hidden sm:inline">{t("getStarted")}</span>
+                <span className="sm:hidden">{t("signUp")}</span>
               </Link>
             </Button>
           </div>
@@ -107,7 +111,7 @@ export const Header = () => {
               asChild
               size="icon"
               className="md:hidden"
-              aria-label="이미지 생성"
+              aria-label={t("generate")}
             >
               <Link href="/generate">
                 <Sparkles className="h-4 w-4" />
@@ -116,6 +120,8 @@ export const Header = () => {
 
             {/* 알림 */}
             <NotificationPopover />
+
+            <LocaleSwitcher />
 
             {/* 테마 토글 */}
             <ThemeToggle />
@@ -129,7 +135,7 @@ export const Header = () => {
             >
               <Link
                 href="/profile"
-                aria-label="내 프로필"
+                aria-label={t("myProfile")}
                 aria-current={pathname === "/profile" ? "page" : undefined}
               >
                 <ProfileAvatar

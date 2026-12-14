@@ -1,0 +1,21 @@
+{
+  "chip": "이번 주 출석 {claimed}/{total}",
+  "modal": {
+    "title": "주간 출석 체크",
+    "titleClaimed": "오늘의 출석 완료!",
+    "close": "닫기",
+    "goGenerate": "이미지 만들러 가기",
+    "rewardNow": "+{amount} 크레딧",
+    "weeklyBonusGranted": "7일 개근 보너스(+{amount})가 함께 지급되었어요.",
+    "rewardGranted": "오늘 출석 보상이 크레딧에 바로 지급되었어요.",
+    "dailyReward": "일일 출석 보상 +{amount} 크레딧",
+    "claimedToday": "오늘 출석을 완료했어요. 내일 다시 방문해 도장을 모아보세요.",
+    "autoClaim": "매일 첫 접속 시 자동으로 출석 보상을 받을 수 있어요.",
+    "missed": "지남",
+    "done": "완료",
+    "weeklyBonusInfo": "한 주 7일 개근 시 <strong>+{amount} 크레딧</strong> 보너스 추가 지급",
+    "weekTotal": "이번 주 누적 <strong>{total} / {max}</strong> 크레딧",
+    "resetTomorrow": "내일 초기화",
+    "resetIn": "초기화까지 {days}일"
+  }
+}

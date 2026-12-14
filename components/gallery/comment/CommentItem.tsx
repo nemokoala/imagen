@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Edit2, Trash2 } from "lucide-react";
 import { format } from "date-fns";
-import { ko } from "date-fns/locale";
+import { useTranslations } from "next-intl";
+import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
 import { Comment } from "@/types/image.interfaces";
 import { useState } from "react";
 import { ProfileAvatar } from "@/components/auth/ProfileAvatar";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 interface CommentItemProps {
   comment: Comment;
@@ -33,6 +34,8 @@ export function CommentItem({
   onDelete,
   loading,
 }: CommentItemProps) {
+  const t = useTranslations("imageDetail.comments");
+  const dateLocale = useDateFnsLocale();
   const [editContent, setEditContent] = useState("");
   const [replyContent, setReplyContent] = useState("");
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
@@ -111,9 +114,9 @@ export function CommentItem({
               </p>
               <p className="text-xs text-muted-foreground">
                 {format(new Date(comment.createdAt), "yyyy.MM.dd HH:mm", {
-                  locale: ko,
+                  locale: dateLocale,
                 })}
-                {comment.updatedAt !== comment.createdAt && " (수정됨)"}
+                {comment.updatedAt !== comment.createdAt && ` ${t("edited")}`}
               </p>
             </div>
             {isOwner && !isEditing && (
@@ -122,7 +125,7 @@ export function CommentItem({
                   variant="ghost"
                   size="sm"
                   onClick={handleEditClick}
-                  aria-label="댓글 수정"
+                  aria-label={t("edit")}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                 >
                   <Edit2 className="h-4 w-4" />
@@ -132,7 +135,7 @@ export function CommentItem({
                   size="sm"
                   onClick={handleDeleteClick}
                   disabled={loading}
-                  aria-label="댓글 삭제"
+                  aria-label={t("delete")}
                   className="h-8 w-8 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -150,14 +153,14 @@ export function CommentItem({
               />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={handleEditCancel}>
-                  취소
+                  {t("cancel")}
                 </Button>
                 <Button
                   size="sm"
                   onClick={handleEditSubmit}
                   disabled={loading || !editContent.trim()}
                 >
-                  수정
+                  {t("save")}
                 </Button>
               </div>
             </div>
@@ -174,7 +177,7 @@ export function CommentItem({
               onClick={handleReplyToggle}
               className="-ml-2 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
             >
-              {isReplying ? "취소" : "답글"}
+              {isReplying ? t("cancel") : t("reply")}
             </Button>
           )}
 
@@ -182,21 +185,21 @@ export function CommentItem({
           {isReplying && (
             <div className="mt-2 space-y-2">
               <Textarea
-                placeholder="답글을 입력하세요..."
+                placeholder={t("replyPlaceholder")}
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 className="min-h-[72px] resize-none border-0 bg-muted/60 shadow-none focus-visible:ring-2 focus-visible:ring-ring/40 dark:bg-muted/60"
               />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={handleReplyCancel}>
-                  취소
+                  {t("cancel")}
                 </Button>
                 <Button
                   size="sm"
                   onClick={handleReplySubmit}
                   disabled={loading || !replyContent.trim()}
                 >
-                  작성
+                  {t("replySubmit")}
                 </Button>
               </div>
             </div>
@@ -226,7 +229,7 @@ export function CommentItem({
                             new Date(reply.createdAt),
                             "yyyy.MM.dd HH:mm",
                             {
-                              locale: ko,
+                              locale: dateLocale,
                             },
                           )}
                         </p>
@@ -237,7 +240,7 @@ export function CommentItem({
                           size="sm"
                           onClick={() => handleReplyDelete(reply.id)}
                           disabled={loading}
-                          aria-label="답글 삭제"
+                          aria-label={t("deleteReply")}
                           className="h-7 w-7 p-0 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive [@media(hover:hover)]:opacity-0 group-hover/reply:opacity-100 focus-visible:opacity-100"
                         >
                           <Trash2 className="h-3 w-3" />

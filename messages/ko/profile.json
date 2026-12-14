@@ -1,0 +1,97 @@
+{
+  "notFound": {
+    "message": "사용자를 찾을 수 없습니다.",
+    "home": "홈으로 돌아가기"
+  },
+  "tabs": {
+    "images": "생성한 이미지",
+    "comments": "작성한 댓글",
+    "jobs": "생성 요청"
+  },
+  "header": {
+    "admin": "Admin",
+    "creatorTagline": "AI 이미지 생성 크리에이터",
+    "statImages": "Images",
+    "statComments": "Comments",
+    "statCredits": "Credits",
+    "editProfile": "프로필 수정",
+    "logout": "로그아웃",
+    "loggingOut": "로그아웃 중...",
+    "logoutSuccess": "로그아웃이 완료되었습니다.",
+    "logoutError": "로그아웃 중 오류가 발생했습니다."
+  },
+  "images": {
+    "title": "유저가 생성한 이미지",
+    "total": "총 {count}개의 이미지",
+    "emptyOwn": "아직 생성한 이미지가 없습니다.",
+    "emptyOther": "{nickname}님이 아직 생성한 이미지가 없습니다.",
+    "generate": "이미지 생성하기"
+  },
+  "comments": {
+    "titleOwn": "작성한 댓글",
+    "titleOther": "{nickname}님의 댓글",
+    "total": "총 {count}개의 댓글",
+    "loading": "댓글을 불러오는 중…",
+    "loadingLabel": "댓글 로딩 중",
+    "loadError": "댓글을 불러오지 못했습니다.",
+    "emptyOwn": "아직 작성한 댓글이 없어요.",
+    "emptyOwnDescription": "갤러리에서 마음에 드는 이미지에 댓글을 남겨 보세요.",
+    "emptyOther": "{nickname}님이 작성한 댓글이 없어요.",
+    "thisUser": "이 사용자"
+  },
+  "listFooter": {
+    "loadError": "다음 목록을 불러오지 못했습니다.",
+    "loading": "다음 목록을 불러오는 중"
+  },
+  "edit": {
+    "title": "프로필 수정",
+    "description": "프로필 정보를 수정합니다. 변경사항을 저장하려면 저장 버튼을 눌러주세요.",
+    "changeImageLabel": "프로필 이미지 변경",
+    "changeImageHint": "클릭하여 이미지 변경",
+    "nickname": "닉네임",
+    "nicknamePlaceholder": "닉네임을 입력하세요",
+    "withdraw": "회원 탈퇴",
+    "cancel": "취소",
+    "save": "저장",
+    "imageTooLarge": "이미지 크기는 5MB 이하여야 합니다.",
+    "nicknameRequired": "닉네임을 입력해주세요.",
+    "nicknameLength": "닉네임은 {min}자 이상 {max}자 이하여야 합니다."
+  },
+  "withdraw": {
+    "title": "회원 탈퇴",
+    "description": "탈퇴하면 되돌릴 수 없습니다. 아래 내용을 확인해주세요.",
+    "noticeAccount": "이메일·닉네임·프로필 사진 같은 계정 정보와 남은 크레딧 <strong>{credits}</strong>이 바로 삭제됩니다.",
+    "noticeContent": "생성한 이미지와 남긴 댓글은 갤러리에 <strong>{name}</strong>로 남고, 탈퇴한 뒤에는 지울 수 없습니다. 지우고 싶은 것은 탈퇴 전에 직접 삭제해주세요.",
+    "noticeJobs": "대기 중인 생성 요청은 취소되며 크레딧은 돌려받지 않습니다. 생성 중인 이미지가 있으면 끝난 뒤에 탈퇴할 수 있습니다.",
+    "noticeRejoin": "같은 이메일이나 카카오 계정으로 다시 가입하면 새 계정으로 시작합니다.",
+    "password": "비밀번호",
+    "passwordPlaceholder": "본인 확인을 위해 비밀번호를 입력하세요",
+    "confirm": "위 내용을 확인했으며 탈퇴합니다.",
+    "cancel": "취소",
+    "submit": "탈퇴하기",
+    "success": "탈퇴가 완료되었습니다. 그동안 이용해주셔서 감사합니다."
+  },
+  "jobs": {
+    "title": "생성 요청",
+    "description": "생성·편집 요청과 크레딧 내역이에요.",
+    "summary": "사용 <num>{spent}</num> · 진행 중 <num>{reserved}</num> · 환불 <num>{refunded}</num>",
+    "filterLabel": "요청 상태",
+    "filters": {
+      "all": "전체",
+      "active": "진행 중",
+      "succeeded": "완성",
+      "failed": "실패",
+      "canceled": "취소"
+    },
+    "loadingLabel": "요청 기록 로딩 중",
+    "loadError": "요청 기록을 불러오지 못했습니다.",
+    "emptyAll": "아직 생성 요청이 없어요.",
+    "emptyFiltered": "이 상태의 요청이 없어요.",
+    "generate": "이미지 생성하기",
+    "cancel": "취소",
+    "cancelSuccess": "예약을 취소하고 {credits} 크레딧을 돌려드렸어요.",
+    "imageDeleted": "이미지가 삭제됐어요",
+    "refunded": "{credits} 크레딧 환불",
+    "generationFailed": "생성 실패"
+  }
+}

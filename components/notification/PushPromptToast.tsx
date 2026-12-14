@@ -2,6 +2,7 @@
 
 import { PlainButton } from "@/components/ui/plain-button";
 import { BellRing, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -26,10 +27,12 @@ export function PushPromptToast({
   onEnable,
   onLater,
 }: PushPromptToastProps) {
+  const t = useTranslations("notification.prompt");
+
   return (
     <div className="relative w-full rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg">
       <PlainButton
-        aria-label="닫기"
+        aria-label={t("close")}
         onClick={() => toast.dismiss(toastId)}
         className="absolute top-2 right-2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
       >
@@ -57,7 +60,7 @@ export function PushPromptToast({
             toast.dismiss(toastId);
           }}
         >
-          나중에
+          {t("later")}
         </Button>
         <Button
           size="sm"
@@ -66,7 +69,7 @@ export function PushPromptToast({
             toast.dismiss(toastId);
           }}
         >
-          알림 받기
+          {t("enable")}
         </Button>
       </div>
     </div>

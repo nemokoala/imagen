@@ -8,6 +8,7 @@ import { useAttendanceStatusQuery } from "@/queries/attendance/queries";
 import { useOpenAttendanceModal } from "@/components/attendance/AttendanceModal";
 import { ATTENDANCE_DAYS_PER_WEEK } from "@/constants/attendance.constants";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -23,6 +24,7 @@ interface AttendanceChipProps {
  * 클릭하면 도장판 모달을 보기 모드(애니메이션 없음)로 연다.
  */
 export function AttendanceChip({ className }: AttendanceChipProps) {
+  const t = useTranslations("attendance");
   // Suspense 바깥에 마운트된 AttendanceChecker가 먼저 POST 응답으로 ["attendance"] 캐시를 채울 수 있어,
   // 페이지 본문이 하이드레이션될 때 서버(null)와 클라이언트(button) 마크업이 어긋날 수 있다.
   // useSyncExternalStore로 하이드레이션 중에는 서버와 동일하게 null을 그리고, 완료 후에만 칩을 표시한다.
@@ -52,7 +54,10 @@ export function AttendanceChip({ className }: AttendanceChipProps) {
     >
       <CalendarCheck2 className="size-3.5 text-primary" />
       <span className="tabular-nums">
-        이번 주 출석 {data.claimedDates.length}/{ATTENDANCE_DAYS_PER_WEEK}
+        {t("chip", {
+          claimed: data.claimedDates.length,
+          total: ATTENDANCE_DAYS_PER_WEEK,
+        })}
       </span>
     </PlainButton>
   );

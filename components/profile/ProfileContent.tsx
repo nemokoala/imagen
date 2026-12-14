@@ -7,7 +7,8 @@ import { Layout } from "@/components/layout/Layout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGetUserImagesInfiniteQuery } from "@/queries/image/queries";
 import { ProfileEditDialog } from "./ProfileEditDialog";
@@ -25,6 +26,7 @@ interface ProfileContentProps {
 }
 
 export function ProfileContent({ targetUserId }: ProfileContentProps) {
+  const t = useTranslations("profile");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const { user: storeUser, isLoading: storeLoading } = useUserStore();
@@ -103,9 +105,9 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
     return (
       <Layout.Content className="flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <p className="text-muted-foreground">사용자를 찾을 수 없습니다.</p>
+          <p className="text-muted-foreground">{t("notFound.message")}</p>
           <Button asChild variant="outline">
-            <Link href="/">홈으로 돌아가기</Link>
+            <Link href="/">{t("notFound.home")}</Link>
           </Button>
         </div>
       </Layout.Content>
@@ -140,9 +142,11 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           className="w-full flex flex-col items-center"
         >
           <TabsList className="mb-8 h-11 w-full max-w-md">
-            <TabsTrigger value="images">생성한 이미지</TabsTrigger>
-            <TabsTrigger value="comments">작성한 댓글</TabsTrigger>
-            {isOwnProfile && <TabsTrigger value="jobs">생성 요청</TabsTrigger>}
+            <TabsTrigger value="images">{t("tabs.images")}</TabsTrigger>
+            <TabsTrigger value="comments">{t("tabs.comments")}</TabsTrigger>
+            {isOwnProfile && (
+              <TabsTrigger value="jobs">{t("tabs.jobs")}</TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="images" className="w-full pb-8">
@@ -159,14 +163,18 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
             {/* 생성한 이미지 탭과 같은 머리말 모양 */}
             <div className="mb-4 w-full">
               <h2 className="mb-2 text-2xl font-bold text-foreground">
-                {isOwnProfile ? "작성한 댓글" : `${userInfo.nickname}님의 댓글`}
+                {isOwnProfile
+                  ? t("comments.titleOwn")
+                  : t("comments.titleOther", { nickname: userInfo.nickname })}
               </h2>
               <p className="text-muted-foreground">
                 {userCommentsData?.pages[0]?.totalCount != null
-                  ? `총 ${userCommentsData.pages[0].totalCount}개의 댓글`
+                  ? t("comments.total", {
+                      count: userCommentsData.pages[0].totalCount,
+                    })
                   : commentsError
                     ? null
-                    : "댓글을 불러오는 중…"}
+                    : t("comments.loading")}
               </p>
             </div>
             <UserCommentList

@@ -2,8 +2,9 @@
 
 import { useGetUserCommentsInfiniteQuery } from "@/queries/user/queries";
 import { formatDistanceToNow } from "date-fns";
-import { ko } from "date-fns/locale";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,6 +28,8 @@ export function UserCommentList({
   nickname,
   isOwnProfile = true,
 }: UserCommentListProps) {
+  const t = useTranslations("profile.comments");
+  const dateLocale = useDateFnsLocale();
   const {
     data,
     isLoading,
@@ -41,7 +44,11 @@ export function UserCommentList({
 
   if (isLoading) {
     return (
-      <ul className={LIST_CLASS} aria-busy="true" aria-label="댓글 로딩 중">
+      <ul
+        className={LIST_CLASS}
+        aria-busy="true"
+        aria-label={t("loadingLabel")}
+      >
         {[...Array(5)].map((_, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-2.5">
             <Skeleton className="size-10 shrink-0 rounded-md" />
@@ -56,7 +63,7 @@ export function UserCommentList({
   if (isError && !isFetchNextPageError) {
     return (
       <ErrorState
-        message="댓글을 불러오지 못했습니다."
+        message={t("loadError")}
         onRetry={() => void refetch()}
         isRetrying={isFetching}
       />
@@ -70,14 +77,10 @@ export function UserCommentList({
       <EmptyState
         title={
           isOwnProfile
-            ? "아직 작성한 댓글이 없어요."
-            : (nickname ?? "이 사용자") + "님이 작성한 댓글이 없어요."
+            ? t("emptyOwn")
+            : t("emptyOther", { nickname: nickname ?? t("thisUser") })
         }
-        description={
-          isOwnProfile
-            ? "갤러리에서 마음에 드는 이미지에 댓글을 남겨 보세요."
-            : undefined
-        }
+        description={isOwnProfile ? t("emptyOwnDescription") : undefined}
       />
     );
   }
@@ -119,7 +122,7 @@ export function UserCommentList({
               >
                 {formatDistanceToNow(new Date(comment.createdAt), {
                   addSuffix: true,
-                  locale: ko,
+                  locale: dateLocale,
                 })}
               </time>
             </Link>

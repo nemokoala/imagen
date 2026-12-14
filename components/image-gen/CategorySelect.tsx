@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useGetCategories } from "@/queries/category/queries";
@@ -25,6 +26,7 @@ export function CategorySelect({
   isSuggesting = false,
   isSuggestingCategoriesError = false,
 }: CategorySelectProps) {
+  const t = useTranslations("generate.category");
   const { data: categories = [], isLoading: isCategoriesLoading } =
     useGetCategories();
 
@@ -43,7 +45,7 @@ export function CategorySelect({
     return (
       <div className="flex items-center gap-2 text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        <span className="text-sm">카테고리 로딩 중...</span>
+        <span className="text-sm">{t("loading")}</span>
       </div>
     );
   }
@@ -51,17 +53,17 @@ export function CategorySelect({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-subtitle">카테고리</p>
+        <p className="text-sm font-medium text-subtitle">{t("title")}</p>
         {isSuggesting ? (
           <div className="flex items-center gap-1 text-xs text-primary">
             <Loader2 className="h-3 w-3 animate-spin" />
-            <span>AI 분석 중...</span>
+            <span>{t("analyzing")}</span>
           </div>
         ) : (
           isSuggestingCategoriesError && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <AlertCircle className="h-3 w-3" />
-              <span>지금은 카테고리 추천을 할 수 없습니다.</span>
+              <span>{t("suggestUnavailable")}</span>
             </div>
           )
         )}
@@ -91,7 +93,7 @@ export function CategorySelect({
 
       {selectedCategories.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          {selectedCategories.length}개 카테고리 선택됨
+          {t("selectedCount", { count: selectedCategories.length })}
         </p>
       )}
     </div>

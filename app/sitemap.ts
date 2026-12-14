@@ -1,23 +1,31 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { routing } from "@/i18n/routing";
+import { localizedUrl } from "@/lib/metadata";
+
+// 같은 페이지의 언어별 주소. 검색 엔진이 번역본끼리 묶도록 hreflang으로 알린다.
+const languageAlternates = (path: string) => ({
+  languages: Object.fromEntries(
+    routing.locales.map((locale) => [locale, localizedUrl(path, locale)]),
+  ),
+});
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL || "https://imagen.nemokoala.com";
-
   // 정적 페이지들
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
+      url: localizedUrl("/", routing.defaultLocale),
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
+      alternates: languageAlternates("/"),
     },
     {
-      url: `${baseUrl}/generate`,
+      url: localizedUrl("/generate", routing.defaultLocale),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
+      alternates: languageAlternates("/generate"),
     },
   ];
 
@@ -36,10 +44,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const imagePages: MetadataRoute.Sitemap = images.map(
       (image: { id: number; updatedAt: Date }) => ({
-        url: `${baseUrl}/image/${image.id}`,
+        url: localizedUrl(`/image/${image.id}`, routing.defaultLocale),
         lastModified: image.updatedAt,
         changeFrequency: "weekly" as const,
         priority: 0.6,
+        alternates: languageAlternates(`/image/${image.id}`),
       }),
     );
 

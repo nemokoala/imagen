@@ -42,7 +42,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - `route.ts`에는 HTTP 메서드 핸들러(`GET`·`POST` 등)와 설정(`runtime` 등)만 두고 도우미 함수를 만들지 않는다. 판단·파일 처리 같은 로직은 서비스로 옮기고, 라우트는 서비스 결과로 응답만 만든다.
 - **비즈니스 로직**은 `lib/services/<도메인>/<이름>Service.ts`에 객체 리터럴(`export const xService = { ... }`)로 둔다.
 - **클라이언트 데이터**는 `queries/<도메인>/`의 TanStack Query 훅으로 가져온다. 요청은 `FetchUtil`(`lib/Fetch.util.ts`, 401이면 토큰을 갱신해 한 번 재시도)을 쓴다.
-  - 페이지가 뜰 때(마운트 `useEffect` 등) 서버 액션(`"use server"`)을 부르지 않고 API 라우트를 `fetch`한다. 서버 액션은 응답이 올 때까지 Next 라우터 상태를 바꿔 두어, 서버 컴포넌트 오류로 `app/error.tsx`를 그리는 렌더와 겹치면 운영 빌드에서 오류 화면 대신 React #310으로 화면이 빈다. `e2e/page-load.spec.ts`가 로드 중 서버 액션 요청을 막는다.
+  - 페이지가 뜰 때(마운트 `useEffect` 등) 서버 액션(`"use server"`)을 부르지 않고 API 라우트를 `fetch`한다. 서버 액션은 응답이 올 때까지 Next 라우터 상태를 바꿔 두어, 서버 컴포넌트 오류로 `app/[locale]/error.tsx`를 그리는 렌더와 겹치면 운영 빌드에서 오류 화면 대신 React #310으로 화면이 빈다. `e2e/page-load.spec.ts`가 로드 중 서버 액션 요청을 막는다.
 - 타입은 `types/*.interfaces.ts`, 상수는 `constants/*.constants.ts`에 둔다. 로컬 모델인지는 `isLocalModel()`·`LOCAL_MODELS`(`constants/model.constants.ts`)로 판별하고, 모델 비교를 여러 곳에 늘어놓지 않는다.
 - 사용자에게 보이는 문구·에러 메시지와 코드 주석은 한국어로 쓴다. 주석에는 코드가 왜 그렇게 생겼는지를 적는다.
 - **색은 디자인 토큰으로만 쓴다.** `bg-destructive`, `text-success`, `text-muted-foreground`처럼 `styles/tokens.css`의 의미 토큰을 쓰고, `bg-red-500` 같은 팔레트 클래스, `bg-[#…]` 같은 임의 색, 원시 토큰(`--ref-*`, 옛 이름 `--palette-*`) 직접 참조는 쓰지 않는다(ESLint `no-restricted-syntax`가 막는다). 토큰은 원시 `--ref-*` → 의미 `--sys-*` → 컴포넌트 `--comp-*` 3단계이고 공통 값은 `styles/nemo.css`(nemo-ui 관리, 앱에서 고치지 않음), 제품 값은 `styles/tokens.css`에 둔다.
@@ -51,6 +51,17 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 예외는 사진 위 `text-white`·`bg-black/*`, 사용자가 고르는 콘텐츠 색, 외부 브랜드 색(토큰으로 둔다)이다.
 - `next.config.ts`에서 `reactCompiler: true`다. `react-hooks` 규칙을 `eslint-disable`로 끄지 않는다. 끄면 컴파일러가 그 컴포넌트를 최적화하지 않는다. 의존성 경고는 `useCallback` 등으로 맞춘다.
 - 크레딧을 차감할 때는 잔액 확인과 차감을 한 문장으로 한다(`user.updateMany({ where: { id, credits: { gte: cost } }, data: { credits: { decrement: cost } } })`, `count === 0`이면 부족). 먼저 조회하고 나중에 깎으면 동시 요청에서 잔액이 음수가 될 수 있다.
+
+## 다국어 (ko/en)
+
+- `next-intl`로 한국어(기본)와 영어를 지원한다. 설정은 `i18n/routing.ts`이고, 한국어는 접두사 없이(`/explore`), 영어는 `/en`을 붙인다(`localePrefix: "as-needed"`). 접두사 없는 주소에 처음 온 사용자는 Accept-Language를 보고 `/en`으로 보내고, 헤더의 언어 선택(`LocaleSwitcher`)이 `NEXT_LOCALE` 쿠키에 남긴다.
+- 페이지는 모두 `app/[locale]/` 아래에 둔다. 실제 루트 레이아웃(`<html lang>`)은 `app/[locale]/layout.tsx`이고 `app/layout.tsx`는 자식만 넘긴다. API 라우트·`robots`·`sitemap`·`global-error`는 `app/` 바로 아래에 그대로 둔다.
+- 화면 문구는 `messages/<언어>/<네임스페이스>.json`에 두고 `useTranslations("ns")`(서버는 `getTranslations`)로 쓴다. 문구를 고치거나 추가하면 ko와 en을 함께 고친다. 키는 ko 파일 기준으로 타입 검사되고(`global.d.ts`), `messages/messages.test.ts`가 두 언어의 키·값 자리(`{count}`, `<br>`)가 같은지 본다. 새 네임스페이스는 `messages/index.ts`에 두 언어 모두 등록한다.
+- 이동은 `@/i18n/navigation`의 `Link`·`useRouter`·`usePathname`·`redirect`·`getPathname`로 한다. `next/link`나 `next/navigation`의 것을 쓰면 영어 화면에서 한국어 주소로 떨어진다(ESLint `no-restricted-imports`가 막는다). `usePathname()`은 언어 접두사를 뗀 경로를 준다. 프록시(`proxy.ts`)의 로그인 검사도 접두사를 뗀 경로로 하고 같은 접두사로 보낸다(`splitLocalePath`).
+- 메타데이터는 `createPageMetadata`·`localeAlternates`(`lib/metadata.ts`)로 언어별 canonical과 hreflang을 넣는다. 사이트맵도 언어별 대체 주소를 싣는다.
+- 날짜·숫자는 언어에 맞춘다. date-fns는 `useDateFnsLocale()`(`lib/i18n/dateLocale.ts`), 숫자는 `useFormatter()`를 쓴다.
+- **서버 오류 문구는 한국어 한 벌이다.** Discord·Sentry 로그도 같은 문구를 쓰기 때문이다. 화면에 보일 때 `FetchUtil`이 `translateApiErrorMessage`(`lib/i18n/apiErrorMessages.ts`)로 영어로 바꾼다. `ApiError` 문구를 새로 만들거나 고치면 이 표에도 넣는다. `apiErrorMessages.test.ts`가 소스의 문구가 모두 표에 있는지 검사한다.
+- 번역하지 않는 것: 관리자 화면, DB에 저장된 문구(알림 본문, 작업 실패 사유, 카테고리 이름), 메일, Discord 로그, LLM 프롬프트.
 
 ## DB와 마이그레이션
 

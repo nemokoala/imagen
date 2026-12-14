@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { toast } from "sonner";
 import {
   ChevronDown,
@@ -21,9 +22,8 @@ import {
 } from "@/queries/image/jobs";
 import {
   ImageJobStatusIcon,
-  describeImageJob,
-  imageJobModelLabel,
   isActiveImageJob,
+  useImageJobText,
 } from "./imageJobStatus";
 
 const COLLAPSED_STORAGE_KEY = "imageJobQueue.collapsed";
@@ -64,6 +64,8 @@ function JobThumbnail({
  * 접으면 썸네일만 남은 좁은 레일이 된다. 모바일에서는 캔버스 아래에 쌓이고 접으면 머리글만 남는다.
  */
 export function ImageJobQueue() {
+  const t = useTranslations("generate.queue");
+  const jobText = useImageJobText();
   const { data: jobs = [] } = useImageJobsQuery();
   const {
     mutate: cancelJob,
@@ -90,21 +92,20 @@ export function ImageJobQueue() {
   if (jobs.length === 0) return null;
 
   const activeCount = jobs.filter(isActiveImageJob).length;
-  const summary = activeCount > 0 ? `진행 중 ${activeCount}개` : "최근 24시간";
+  const summary =
+    activeCount > 0 ? t("activeCount", { count: activeCount }) : t("recent");
 
   const handleCancel = (job: ImageJob) => {
     cancelJob(job.id, {
       onSuccess: () =>
-        toast.success(
-          `예약을 취소하고 ${job.creditCost} 크레딧을 돌려드렸어요.`,
-        ),
+        toast.success(t("canceled", { credits: job.creditCost })),
       onError: (error) => toast.error(error.message),
     });
   };
 
   return (
     <aside
-      aria-label="생성 요청"
+      aria-label={t("title")}
       className={cn(
         "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:transition-[width] lg:duration-200",
         collapsed ? "lg:w-16" : "lg:w-64 xl:w-80",
@@ -117,7 +118,7 @@ export function ImageJobQueue() {
             size="icon"
             variant="ghost"
             onClick={toggleCollapsed}
-            aria-label="생성 요청 펼치기"
+            aria-label={t("expand")}
             aria-expanded={false}
             className="text-muted-foreground hover:text-foreground"
           >
@@ -136,8 +137,8 @@ export function ImageJobQueue() {
               <li key={job.id}>
                 <PlainButton
                   onClick={toggleCollapsed}
-                  title={`${job.prompt}\n${describeImageJob(job)}`}
-                  aria-label={`${job.prompt} — ${describeImageJob(job)}`}
+                  title={`${job.prompt}\n${jobText.describe(job)}`}
+                  aria-label={`${job.prompt} — ${jobText.describe(job)}`}
                   className="block cursor-pointer rounded-md ring-primary transition-shadow hover:ring-2"
                 >
                   <JobThumbnail job={job} className="size-10" />
@@ -156,7 +157,9 @@ export function ImageJobQueue() {
         )}
       >
         <div className="flex min-w-0 items-baseline gap-2">
-          <h3 className="text-sm font-semibold text-foreground">생성 요청</h3>
+          <h3 className="text-sm font-semibold text-foreground">
+            {t("title")}
+          </h3>
           <span className="truncate text-xs text-muted-foreground">
             {summary}
           </span>
@@ -167,14 +170,14 @@ export function ImageJobQueue() {
               href="/profile?tab=jobs"
               className="px-1 text-xs font-medium text-primary hover:underline"
             >
-              전체 기록
+              {t("viewAll")}
             </Link>
           )}
           <Button
             size="icon"
             variant="ghost"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "생성 요청 펼치기" : "생성 요청 접기"}
+            aria-label={collapsed ? t("expand") : t("collapse")}
             aria-expanded={!collapsed}
             className="size-8 text-muted-foreground hover:text-foreground"
           >
@@ -201,7 +204,7 @@ export function ImageJobQueue() {
                     {job.prompt}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {imageJobModelLabel(job)} · {describeImageJob(job)}
+                    {jobText.modelLabel(job)} · {jobText.describe(job)}
                   </p>
                 </div>
               </>
@@ -233,8 +236,8 @@ export function ImageJobQueue() {
                     className="mr-1 size-8 flex-shrink-0 text-muted-foreground hover:text-destructive"
                     disabled={isCanceling && cancelingId === job.id}
                     onClick={() => handleCancel(job)}
-                    aria-label="예약 취소"
-                    title="예약 취소"
+                    aria-label={t("cancel")}
+                    title={t("cancel")}
                   >
                     <X className="size-4" />
                   </Button>

@@ -1,0 +1,32 @@
+{
+  "popover": {
+    "title": "알림",
+    "webPushTitle": "웹 푸시",
+    "enableWebPush": "웹 푸시 알림 켜기",
+    "markAllRead": "모두 읽음",
+    "empty": "새로운 알림이 없습니다."
+  },
+  "permission": {
+    "enabled": "웹 푸시 알림이 활성화되었습니다!",
+    "denied": "웹 푸시 권한이 거부되었습니다.",
+    "requestError": "웹 푸시 권한 요청 중 오류가 발생했습니다.",
+    "alreadyEnabled": "이미 웹 푸시 권한이 활성화되었습니다.",
+    "enableInSettings": "웹 푸시 권한을 브라우저 설정에서 활성화해주세요.",
+    "unsupported": "이 브라우저에서는 웹 푸시를 쓸 수 없어요.",
+    "checkError": "웹 푸시 권한 확인 중 오류가 발생했습니다."
+  },
+  "prompt": {
+    "close": "닫기",
+    "later": "나중에",
+    "enable": "알림 받기",
+    "enabled": "웹 푸시 알림을 켰어요.",
+    "blocked": "알림이 차단됐어요.",
+    "blockedDescription": "브라우저 사이트 설정에서 알림을 허용하면 다시 켤 수 있어요.",
+    "waitingJobTitle": "생성이 끝나면 알려드릴까요?",
+    "waitingJobDescription": "브라우저 알림을 켜 두면 이 화면을 떠나도 서버가 켜져 완성됐을 때 알려드려요.",
+    "jobTitle": "브라우저 알림을 켜 둘까요?",
+    "jobDescription": "AI 서버가 꺼져 대기열에 맡긴 생성이 끝나거나, 내 이미지에 좋아요·댓글이 달리면 알려드려요.",
+    "commentTitle": "답글이 달리면 알려드릴까요?",
+    "commentDescription": "브라우저 알림을 켜 두면 내 댓글에 답글이 달리거나, 내 이미지에 좋아요·댓글이 달리면 알려드려요."
+  }
+}

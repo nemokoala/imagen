@@ -19,6 +19,11 @@ import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { WithdrawDialog } from "./WithdrawDialog";
 import { useUpdateProfile } from "@/queries/auth/mutations";
 import { nicknameChangeError } from "@/lib/user/nickname";
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_MIN_LENGTH,
+} from "@/constants/user.constants";
+import { useTranslations } from "next-intl";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,6 +38,7 @@ export function ProfileEditDialog({
   open,
   onOpenChange,
 }: ProfileEditDialogProps) {
+  const t = useTranslations("profile.edit");
   // Add fallback for user which might be null/undefined initially in parent
   const [nickname, setNickname] = useState(user?.nickname || "");
   const [previewImage, setPreviewImage] = useState<string | null>(
@@ -63,7 +69,7 @@ export function ProfileEditDialog({
   const handleImageFiles = ([file]: File[]) => {
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        toast.error("이미지 크기는 5MB 이하여야 합니다.");
+        toast.error(t("imageTooLarge"));
         return;
       }
       setImageFile(file);
@@ -77,13 +83,18 @@ export function ProfileEditDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nickname.trim()) {
-      toast.error("닉네임을 입력해주세요.");
+      toast.error(t("nicknameRequired"));
       return;
     }
     // 서버와 같은 규칙. 바꾸지 않은 닉네임은 보지 않아 규칙 밖 기존 닉네임으로도 사진은 바꿀 수 있다.
-    const lengthError = nicknameChangeError(nickname, user?.nickname);
-    if (lengthError) {
-      toast.error(lengthError);
+    // 판단은 공용 함수에 맡기고, 문구는 화면 언어에 맞춰 메시지 파일에서 가져온다.
+    if (nicknameChangeError(nickname, user?.nickname)) {
+      toast.error(
+        t("nicknameLength", {
+          min: NICKNAME_MIN_LENGTH,
+          max: NICKNAME_MAX_LENGTH,
+        }),
+      );
       return;
     }
 
@@ -108,16 +119,13 @@ export function ProfileEditDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="bg-background">
           <DialogHeader>
-            <DialogTitle>프로필 수정</DialogTitle>
-            <DialogDescription>
-              프로필 정보를 수정합니다. 변경사항을 저장하려면 저장 버튼을
-              눌러주세요.
-            </DialogDescription>
+            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="grid gap-6 py-4">
             <div className="flex flex-col items-center gap-4">
               <PlainButton
-                aria-label="프로필 이미지 변경"
+                aria-label={t("changeImageLabel")}
                 className="group relative overflow-hidden rounded-full"
                 onClick={() => fileInputRef.current?.click()}
               >
@@ -142,16 +150,16 @@ export function ProfileEditDialog({
                 htmlFor="profile-image"
                 className="cursor-pointer text-center text-sm text-muted-foreground"
               >
-                클릭하여 이미지 변경
+                {t("changeImageHint")}
               </Label>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="nickname">닉네임</Label>
+              <Label htmlFor="nickname">{t("nickname")}</Label>
               <Input
                 id="nickname"
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                placeholder="닉네임을 입력하세요"
+                placeholder={t("nicknamePlaceholder")}
               />
             </div>
             <div className="flex items-center justify-between gap-2 mt-2">
@@ -162,7 +170,7 @@ export function ProfileEditDialog({
                 onClick={openWithdraw}
                 className="text-muted-foreground hover:text-destructive"
               >
-                회원 탈퇴
+                {t("withdraw")}
               </Button>
               <div className="flex gap-2">
                 <Button
@@ -170,10 +178,10 @@ export function ProfileEditDialog({
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                 >
-                  취소
+                  {t("cancel")}
                 </Button>
                 <LoadingButton type="submit" loading={isPending}>
-                  저장
+                  {t("save")}
                 </LoadingButton>
               </div>
             </div>

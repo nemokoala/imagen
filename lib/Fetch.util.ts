@@ -1,6 +1,16 @@
 import { useUserStore } from "@/stores/userStore";
 import { removeCookie } from "./action";
 import { REFRESH_TOKEN_COOKIE } from "@/constants/auth.constants";
+import { translateApiErrorMessage } from "@/lib/i18n/apiErrorMessages";
+import { routing } from "@/i18n/routing";
+import { hasLocale } from "next-intl";
+
+// 화면의 언어. 루트 레이아웃이 <html lang>에 넣어 둔다. React 밖 모듈이라 훅 대신 문서에서 읽는다.
+const currentLocale = () => {
+  const lang =
+    typeof document === "undefined" ? undefined : document.documentElement.lang;
+  return hasLocale(routing.locales, lang) ? lang : routing.defaultLocale;
+};
 
 // 진행 중인 토큰 갱신. 동시에 401을 받은 요청들이 갱신 한 번을 함께 기다리게 한다.
 let refreshPromise: Promise<boolean> | null = null;
@@ -46,7 +56,12 @@ const handleFetchJSON = async (
   const data = await response.json();
 
   if (!response.ok) {
-    const errorMessage = data.message || "요청에 실패했습니다";
+    const locale = currentLocale();
+    const errorMessage = data.message
+      ? translateApiErrorMessage(data.message, locale)
+      : locale === "en"
+        ? "The request failed."
+        : "요청에 실패했습니다";
     // 호출부에서 toast 등으로 처리되는 예상된 에러이므로 warn 사용
     // (console.error는 dev overlay를 띄움)
     console.warn(`[${response.status}] ${endpoint}: ${errorMessage}`);

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 
 /**
@@ -21,6 +22,7 @@ export function PromptEnhanceCheckbox({
   disabled?: boolean;
   description: string;
 }) {
+  const t = useTranslations("generate.enhance");
   return (
     <div className="flex items-start gap-2.5">
       <Checkbox
@@ -39,12 +41,10 @@ export function PromptEnhanceCheckbox({
         }
       >
         <span className="block text-sm font-medium text-foreground">
-          프롬프트 보정
+          {t("label")}
         </span>
         <span className="block break-keep text-xs text-muted-foreground">
-          {allowed
-            ? description
-            : "지금은 관리자가 프롬프트 보정을 꺼 두었어요."}
+          {allowed ? description : t("disabledByAdmin")}
         </span>
       </label>
     </div>

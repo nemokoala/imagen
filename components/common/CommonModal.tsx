@@ -10,9 +10,11 @@ import { useModal } from "@/providers/ModalProvider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { usePathname } from "@/i18n/navigation";
 
 export const CommonModal = () => {
+  const t = useTranslations("common.actions");
   const { isOpen, setIsOpen, modalContent, confirmActionRef, closeActionRef } =
     useModal();
   const pathname = usePathname();
@@ -68,7 +70,7 @@ export const CommonModal = () => {
                 setIsOpen(false);
               }}
             >
-              {modalContent.cancelText ?? "취소"}
+              {modalContent.cancelText ?? t("cancel")}
             </Button>
           )}
 
@@ -79,7 +81,7 @@ export const CommonModal = () => {
               setIsOpen(false);
             }}
           >
-            {modalContent.confirmText ?? "확인"}
+            {modalContent.confirmText ?? t("confirm")}
           </Button>
         </div>
       </DialogContent>

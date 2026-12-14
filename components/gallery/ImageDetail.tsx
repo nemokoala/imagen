@@ -15,7 +15,8 @@ import {
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
-import { ko } from "date-fns/locale";
+import { useTranslations } from "next-intl";
+import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
 import { CommentSection } from "./comment/CommentSection";
 import {
   useGetAdjacentImagesQuery,
@@ -26,11 +27,10 @@ import { useDeleteImageMutation } from "@/queries/image/mutations";
 import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
 import { useModal } from "@/providers/ModalProvider";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn, downloadImage, parseAspectRatio } from "@/lib/utils";
 import { ImageRatio, Image as ImageType } from "@/types/image.interfaces";
 import { Layout } from "../layout/Layout";
-import Link from "next/link";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { ImageCard } from "./ImageCard";
 import { useMarkAsReadByImageIdMutation } from "@/queries/notification/mutations";
@@ -90,6 +90,8 @@ export function ImageDetail({
   nextImages: serverNextImages = [],
   adjacentLikesUnresolved = false,
 }: ImageDetailProps) {
+  const t = useTranslations("imageDetail");
+  const dateLocale = useDateFnsLocale();
   const router = useRouter();
   const [imageData, setImageData] = useState<ImageType>(initialImage);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
@@ -149,11 +151,10 @@ export function ImageDetail({
   const showDeleteModal = () => {
     changeModalContent(
       {
-        title: "이미지 삭제 확인",
-        content:
-          "정말로 이 이미지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없으며, 관련된 좋아요와 댓글도 함께 삭제됩니다.",
+        title: t("deleteModal.title"),
+        content: t("deleteModal.content"),
         cancelable: true,
-        confirmText: "삭제",
+        confirmText: t("deleteModal.confirm"),
       },
       handleDelete,
     );
@@ -163,11 +164,11 @@ export function ImageDetail({
     if (!imageData) return;
     try {
       await deleteImageMutation.mutateAsync(imageData.id);
-      toast.success("이미지가 삭제되었습니다.");
+      toast.success(t("deleted"));
       router.push("/"); // 홈으로 이동
     } catch (error) {
       console.error(error);
-      toast.error("이미지 삭제에 실패했습니다.");
+      toast.error(t("deleteFailed"));
     }
   };
 
@@ -179,7 +180,7 @@ export function ImageDetail({
     ? isTitleTruncated
       ? prompt.substring(0, TITLE_MAX_LENGTH) + "..."
       : prompt
-    : "AI 생성 이미지";
+    : t("fallbackTitle");
   const modelLabel =
     MODEL_CREDIT_SETTINGS[imageData.model as Model]?.label ?? imageData.model;
   const orderedPrevImages = [...prevImages].reverse();
@@ -191,9 +192,9 @@ export function ImageDetail({
   const copyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(prompt);
-      toast.success("프롬프트를 복사했어요.");
+      toast.success(t("promptCopied"));
     } catch {
-      toast.error("프롬프트를 복사하지 못했어요.");
+      toast.error(t("promptCopyFailed"));
     }
   };
 
@@ -222,7 +223,7 @@ export function ImageDetail({
           className="-ml-2 mb-4 text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          목록으로
+          {t("backToList")}
         </Button>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
@@ -230,7 +231,7 @@ export function ImageDetail({
           <div className="lg:sticky lg:top-0 lg:self-start">
             <PlainButton
               onClick={() => setIsFullscreenOpen(true)}
-              aria-label="이미지 크게 보기"
+              aria-label={t("viewFullSize")}
               // 틀은 요청 비율(ratio)이 아니라 실제 크기(size)로 잡는다. Qwen 편집 결과처럼
               // 원본 크기를 따르는 이미지는 요청 비율과 달라서, 비율로 잡으면 위아래·좌우가 빈다.
               className="group relative mx-auto block w-full max-w-[min(100%,calc(65dvh*var(--r)))] cursor-zoom-in overflow-hidden rounded-2xl bg-muted shadow-xl shadow-black/10 lg:max-w-[min(100%,calc((100dvh-190px)*var(--r)))] dark:shadow-black/40"
@@ -243,8 +244,8 @@ export function ImageDetail({
             >
               <Image
                 src={imageData.imageUrl}
-                alt={prompt || "AI 생성 이미지"}
-                title={prompt || "AI 생성 이미지"}
+                alt={prompt || t("fallbackTitle")}
+                title={prompt || t("fallbackTitle")}
                 fill
                 className="object-contain"
                 unoptimized
@@ -259,7 +260,7 @@ export function ImageDetail({
               open={isFullscreenOpen}
               onOpenChange={setIsFullscreenOpen}
               src={imageData.imageUrl}
-              alt={prompt || "AI 생성 이미지"}
+              alt={prompt || t("fallbackTitle")}
               ratio={imageData.ratio}
             />
           </div>
@@ -286,7 +287,7 @@ export function ImageDetail({
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {format(new Date(imageData.createdAt), "yy.MM.dd HH:mm", {
-                      locale: ko,
+                      locale: dateLocale,
                     })}
                   </span>
                 </span>
@@ -299,8 +300,8 @@ export function ImageDetail({
                     variant="outline"
                     size="icon"
                     onClick={copyPrompt}
-                    aria-label="프롬프트 복사"
-                    title="프롬프트 복사"
+                    aria-label={t("copyPrompt")}
+                    title={t("copyPrompt")}
                     className="size-10"
                   >
                     <Copy className="h-4 w-4" />
@@ -310,8 +311,8 @@ export function ImageDetail({
                   variant="outline"
                   size="icon"
                   onClick={() => downloadImage(imageData.imageUrl, prompt)}
-                  aria-label="다운로드"
-                  title="다운로드"
+                  aria-label={t("download")}
+                  title={t("download")}
                   className="size-10"
                 >
                   <Download className="h-4 w-4" />
@@ -321,8 +322,8 @@ export function ImageDetail({
                     variant="ghost"
                     size="icon"
                     onClick={showDeleteModal}
-                    aria-label="이미지 삭제"
-                    title="삭제"
+                    aria-label={t("deleteImage")}
+                    title={t("delete")}
                     className="size-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -349,7 +350,7 @@ export function ImageDetail({
                       className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"
                     >
                       <Sparkles className="h-4 w-4" />
-                      AI가 보강한 프롬프트
+                      {t("enhancedPrompt")}
                     </h2>
                     {/* 보정 결과는 영어로 받는다. 한국어 페이지 안의 영어 문단임을 검색 엔진·스크린 리더에 알린다. */}
                     <p
@@ -364,7 +365,7 @@ export function ImageDetail({
                   <details className="group">
                     <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
                       <Languages className="h-4 w-4" />
-                      모델에 전달된 영문 프롬프트
+                      {t("translatedPrompt")}
                       <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
                     </summary>
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -399,7 +400,7 @@ export function ImageDetail({
             {/* 댓글 */}
             <section className="mt-10 space-y-4">
               <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-                댓글
+                {t("comments.title")}
                 <span className="font-medium text-muted-foreground">
                   {comments.length}
                 </span>
@@ -414,7 +415,7 @@ export function ImageDetail({
             좁은 화면은 가로로 넘기며 처음에는 지금 이미지를 가운데에 둔다. */}
         {(prevImages.length > 0 || nextImages.length > 0) && (
           // 제목 없이 줄만 둔다. 지금 이미지 표시만으로 앞뒤가 읽힌다
-          <section className="mt-16" aria-label="이전글과 다음글">
+          <section className="mt-16" aria-label={t("adjacentLabel")}>
             <div
               ref={adjacentStripRef}
               style={ADJACENT_STRIP_STYLE}
@@ -440,7 +441,7 @@ export function ImageDetail({
                   <ImageCard image={imageData} showInfo={false} />
                 </div>
                 <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
-                  지금 보는 이미지
+                  {t("currentImage")}
                 </span>
               </div>
 

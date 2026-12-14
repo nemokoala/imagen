@@ -162,7 +162,7 @@ flowchart LR
 | 사진 위 글자·스크림(`text-white`, `bg-black/45`, 카드 하단 그라데이션) | 사진은 테마와 상관없이 그대로다. 글자와 그림자도 테마를 따라가면 한쪽 테마에서 읽히지 않는다. 그래서 lint도 white/black은 막지 않는다 |
 | shadcn 오버레이(`bg-black/50`), 스켈레톤 반짝임 | 위와 같은 이유 |
 | 마스크 편집 오버레이(`MaskCanvas`의 `OVERLAY_RGB`) | "칠한 곳"을 원본 위에 표시하는 고정색이다. 캔버스 픽셀과 브러시 커서가 같은 상수를 쓴다 |
-| `app/layout.tsx`의 `themeColor` | 브라우저 메타 태그라 CSS 변수를 못 쓴다. `--sys-color-background` 값과 맞춰 둔다 |
+| `app/[locale]/layout.tsx`의 `themeColor` | 브라우저 메타 태그라 CSS 변수를 못 쓴다. `--sys-color-background` 값과 맞춰 둔다 |
 
 ## 강제: 규칙 하나, 네 단계
 

@@ -1,4 +1,6 @@
 import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { routing, type AppLocale } from "@/i18n/routing";
 
 export const siteConfig = {
   name: "ImageGen",
@@ -9,22 +11,62 @@ export const siteConfig = {
   locale: "ko_KR",
 };
 
+export const OG_LOCALES: Record<AppLocale, string> = {
+  ko: "ko_KR",
+  en: "en_US",
+};
+
+/** 언어별 경로. 기본 언어(ko)는 접두사 없이, 나머지는 /en처럼 붙인다(i18n/routing.ts의 as-needed). */
+export function localizedPath(path: string, locale: AppLocale): string {
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+  if (!path || path === "/") return prefix || "/";
+  return `${prefix}${path}`;
+}
+
+/** 언어별 절대 주소 */
+export function localizedUrl(path: string, locale: AppLocale): string {
+  return `${siteConfig.url}${localizedPath(path, locale)}`;
+}
+
+/**
+ * canonical과 hreflang 대체 주소. 검색 엔진이 언어별 페이지를 같은 내용의 번역으로 묶게 한다.
+ * x-default는 언어를 고르지 않은 사용자가 가는 기본 언어 주소다.
+ */
+export function localeAlternates(
+  path: string,
+  locale: AppLocale,
+): NonNullable<Metadata["alternates"]> {
+  return {
+    canonical: localizedUrl(path, locale),
+    languages: {
+      ...Object.fromEntries(
+        routing.locales.map((l) => [l, localizedUrl(path, l)]),
+      ),
+      "x-default": localizedUrl(path, routing.defaultLocale),
+    },
+  };
+}
+
 export function createMetadata({
+  locale,
   title,
   description,
+  keywords = [],
   path = "",
   image,
   noIndex = false,
 }: {
+  locale: AppLocale;
   title?: string;
-  description?: string;
+  description: string;
+  keywords?: string[];
   path?: string;
   image?: string;
   noIndex?: boolean;
 }): Metadata {
   const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
-  const fullDescription = description || siteConfig.description;
-  const fullUrl = `${siteConfig.url}${path}`;
+  const fullDescription = description;
+  const fullUrl = localizedUrl(path, locale);
   const ogImageUrl = image
     ? image.startsWith("http")
       ? image
@@ -34,15 +76,7 @@ export function createMetadata({
   return {
     title: fullTitle,
     description: fullDescription,
-    keywords: [
-      "AI 이미지 생성",
-      "이미지 생성",
-      "AI 아트",
-      "Stable Diffusion",
-      "Z Image",
-      "이미지 갤러리",
-      "AI 아트워크",
-    ],
+    keywords,
     authors: [{ name: siteConfig.name }],
     creator: siteConfig.name,
     publisher: siteConfig.name,
@@ -60,12 +94,13 @@ export function createMetadata({
       ],
       shortcut: "/icon.png",
     },
-    alternates: {
-      canonical: fullUrl,
-    },
+    alternates: localeAlternates(path, locale),
     openGraph: {
       type: "website",
-      locale: siteConfig.locale,
+      locale: OG_LOCALES[locale],
+      alternateLocale: routing.locales
+        .filter((l) => l !== locale)
+        .map((l) => OG_LOCALES[l]),
       url: fullUrl,
       title: fullTitle,
       description: fullDescription,
@@ -107,4 +142,28 @@ export function createMetadata({
   };
 }
 
-export const defaultMetadata = createMetadata({});
+/**
+ * 페이지 메타데이터. 사이트 공통 설명·키워드를 그 언어로 채운다.
+ * title·description을 넘기지 않으면 사이트 기본값을 쓴다.
+ */
+export async function createPageMetadata(
+  options: Omit<
+    Parameters<typeof createMetadata>[0],
+    "description" | "keywords"
+  > & {
+    description?: string;
+  },
+): Promise<Metadata> {
+  const t = await getTranslations({
+    locale: options.locale,
+    namespace: "metadata",
+  });
+  return createMetadata({
+    ...options,
+    description: options.description ?? t("site.description"),
+    keywords: t("site.keywords").split(","),
+  });
+}
+
+export const createDefaultMetadata = (locale: AppLocale) =>
+  createPageMetadata({ locale });

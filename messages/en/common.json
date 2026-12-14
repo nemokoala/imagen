@@ -1,0 +1,42 @@
+{
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you requested doesn't exist<br></br>or may have been moved.",
+    "home": "Go home",
+    "explore": "Browse the gallery"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "A temporary problem occurred. Refresh the page or try again in a moment.",
+    "detail": "Error details:",
+    "retry": "Try again",
+    "home": "Go home"
+  },
+  "language": {
+    "label": "Language",
+    "ko": "한국어",
+    "en": "English"
+  },
+  "header": {
+    "gallery": "Gallery",
+    "generate": "Create",
+    "home": "ImageGen home",
+    "mainMenu": "Main menu",
+    "login": "Log in",
+    "getStarted": "Get started",
+    "signUp": "Sign up",
+    "myProfile": "My profile",
+    "toggleTheme": "Toggle theme"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "OK",
+    "retry": "Try again",
+    "close": "Close"
+  },
+  "imageViewer": {
+    "defaultAlt": "Full-size image",
+    "title": "Full-screen image viewer",
+    "description": "Press ESC or the close button to exit."
+  }
+}

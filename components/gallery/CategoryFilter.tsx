@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ export function CategoryFilter({
   onToggleRatio,
   className,
 }: CategoryFilterProps) {
+  const t = useTranslations("gallery.filter");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [localSearch, setLocalSearch] = useState(search);
 
@@ -88,14 +90,14 @@ export function CategoryFilter({
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setIsSearchOpen(false);
                 }}
-                placeholder="프롬프트로 검색"
-                aria-label="프롬프트 검색"
+                placeholder={t("searchPlaceholder")}
+                aria-label={t("searchLabel")}
                 className="h-9 bg-card pl-9"
                 autoFocus
               />
             </div>
             <Button type="submit" size="sm" className="h-9">
-              검색
+              {t("search")}
             </Button>
             <Button
               type="button"
@@ -104,7 +106,7 @@ export function CategoryFilter({
               className="h-9 text-muted-foreground"
               onClick={() => setIsSearchOpen(false)}
             >
-              취소
+              {t("cancel")}
             </Button>
           </form>
         ) : (
@@ -114,7 +116,7 @@ export function CategoryFilter({
               <Button
                 variant="soft"
                 onClick={clearSearch}
-                aria-label={`검색어 "${search}" 지우기`}
+                aria-label={t("clearSearch", { search })}
                 className={cn(chipClass, "gap-1.5 pr-2")}
               >
                 <Search className="size-3.5" />
@@ -128,7 +130,7 @@ export function CategoryFilter({
               aria-pressed={selectedCategories.length === 0}
               className={chipClass}
             >
-              전체
+              {t("all")}
             </Button>
             {isLoading
               ? Array.from({ length: 7 }).map((_, i) => (
@@ -160,7 +162,7 @@ export function CategoryFilter({
             <SegmentedControl<RatioOption>
               size="sm"
               allowDeselect
-              aria-label="비율 필터"
+              aria-label={t("ratioLabel")}
               value={activeRatio}
               // 바깥 API는 "누른 비율을 토글"이다. 해제(null)는 지금 고른 비율을 다시 누른 것과 같다.
               onValueChange={(next) => {
@@ -174,8 +176,8 @@ export function CategoryFilter({
                   value={r}
                   title={
                     r === activeRatio
-                      ? "다시 누르면 해제돼요"
-                      : `${r} 비율만 보기`
+                      ? t("ratioClear")
+                      : t("ratioOnly", { ratio: r })
                   }
                 >
                   <RatioShape ratio={r} size="sm" />
@@ -190,7 +192,7 @@ export function CategoryFilter({
               variant="ghost"
               size="icon"
               onClick={() => setIsSearchOpen(true)}
-              aria-label="검색"
+              aria-label={t("search")}
               className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
             >
               <Search className="size-4" />

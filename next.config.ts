@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import createNextIntlPlugin from "next-intl/plugin";
+
+// 요청마다 언어와 메시지를 정하는 설정(i18n/request.ts)을 next-intl에 연결한다.
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
@@ -33,7 +37,7 @@ const nextConfig: NextConfig = {
 // Sentry 빌드 설정. `next build`에서만 동작하고 `next dev`에는 영향이 없다.
 // 빌드할 때 SENTRY_AUTH_TOKEN이 있으면 소스맵을 Sentry에 올려 운영 오류의 스택을 원본 코드 줄로 보여 준다.
 // 토큰이 없으면 올리지 않고 빌드는 그대로 끝난다.
-export default withSentryConfig(nextConfig, {
+export default withSentryConfig(withNextIntl(nextConfig), {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,

@@ -1,0 +1,21 @@
+{
+  "hero": {
+    "title": "Create stunning<br></br><highlight>images with AI</highlight>",
+    "description": "Generate the images you want with multiple AI models, <br></br>then share them in the gallery to collect likes and comments.",
+    "getStarted": "Get started free",
+    "galleryShort": "Gallery",
+    "gallery": "Browse the gallery",
+    "supportedModels": "Supported models"
+  },
+  "rank": {
+    "view": "View #{rank} image",
+    "goTo": "Go to #{rank}"
+  },
+  "spotlight": {
+    "title": "Most loved right now",
+    "prev": "Previous image",
+    "next": "Next image"
+  },
+  "createImage": "Create an image",
+  "loginRequired": "Please log in first."
+}

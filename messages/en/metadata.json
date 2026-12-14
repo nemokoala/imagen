@@ -1,0 +1,18 @@
+{
+  "site": {
+    "description": "Create and share images with AI",
+    "keywords": "AI image generation,image generator,AI art,Stable Diffusion,Z Image,image gallery,AI artwork"
+  },
+  "home": {
+    "title": "ImageGen - AI Image Generation Platform",
+    "description": "Create and share your own images with AI models like Google Imagen and Stable Diffusion."
+  },
+  "generate": {
+    "title": "Generate Images",
+    "description": "Create the images you imagine with AI. Supports a range of AI models including Stable Diffusion and Nano Banana."
+  },
+  "notFound": {
+    "title": "Page Not Found - ImageGen",
+    "description": "The page you requested does not exist or has been moved."
+  }
+}

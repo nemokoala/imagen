@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -25,10 +26,12 @@ export function ImageFullscreenViewer({
   open,
   onOpenChange,
   src,
-  alt = "이미지 전체보기",
+  alt,
   ratio = ImageRatio.RATIO_1_1,
   className,
 }: ImageFullscreenViewerProps) {
+  const t = useTranslations("common");
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -38,9 +41,9 @@ export function ImageFullscreenViewer({
           className,
         )}
       >
-        <DialogTitle className="sr-only">전체화면 이미지 보기</DialogTitle>
+        <DialogTitle className="sr-only">{t("imageViewer.title")}</DialogTitle>
         <DialogDescription className="sr-only">
-          ESC 또는 닫기 버튼으로 종료할 수 있습니다.
+          {t("imageViewer.description")}
         </DialogDescription>
 
         <div className="relative flex h-full w-full items-center justify-center p-4 md:p-8">
@@ -50,7 +53,7 @@ export function ImageFullscreenViewer({
             size="icon"
             onClick={() => onOpenChange(false)}
             className="absolute top-4 right-4 z-20 text-white"
-            aria-label="닫기"
+            aria-label={t("actions.close")}
           >
             <X className="h-6 w-6" />
           </Button>
@@ -63,7 +66,7 @@ export function ImageFullscreenViewer({
           >
             <Image
               src={src}
-              alt={alt}
+              alt={alt ?? t("imageViewer.defaultAlt")}
               fill
               unoptimized
               className="object-contain"

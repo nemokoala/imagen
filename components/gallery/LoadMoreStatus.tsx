@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 interface LoadMoreStatusProps {
@@ -24,6 +25,7 @@ export function LoadMoreStatus({
   loadMoreRef,
   detectHeight,
 }: LoadMoreStatusProps) {
+  const t = useTranslations("gallery.loadMore");
   return (
     <>
       {/*
@@ -58,21 +60,19 @@ export function LoadMoreStatus({
         {isFetchingNextPage ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
-            <span>더 많은 이미지를 불러오는 중...</span>
+            <span>{t("loading")}</span>
           </div>
         ) : error ? (
           <div className="text-center">
             <p className="text-destructive mb-4">
-              {error instanceof Error
-                ? error.message
-                : "이미지를 불러오는데 실패했습니다."}
+              {error instanceof Error ? error.message : t("error")}
             </p>
-            <Button onClick={onRetry}>다시 시도</Button>
+            <Button onClick={onRetry}>{t("retry")}</Button>
           </div>
         ) : !hasNextPage && imagesLength > 0 ? (
           <div className="text-center text-sm text-muted-foreground">
-            <p>모든 이미지를 불러왔습니다.</p>
-            <p className="text-xs mt-1">총 {totalImages}개의 이미지</p>
+            <p>{t("allLoaded")}</p>
+            <p className="text-xs mt-1">{t("total", { count: totalImages })}</p>
           </div>
         ) : null}
       </div>

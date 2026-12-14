@@ -1,0 +1,97 @@
+{
+  "notFound": {
+    "message": "User not found.",
+    "home": "Back to home"
+  },
+  "tabs": {
+    "images": "Images",
+    "comments": "Comments",
+    "jobs": "Requests"
+  },
+  "header": {
+    "admin": "Admin",
+    "creatorTagline": "AI image creator",
+    "statImages": "Images",
+    "statComments": "Comments",
+    "statCredits": "Credits",
+    "editProfile": "Edit profile",
+    "logout": "Log out",
+    "loggingOut": "Logging out...",
+    "logoutSuccess": "You've been logged out.",
+    "logoutError": "Couldn't log out. Please try again."
+  },
+  "images": {
+    "title": "Created images",
+    "total": "{count, plural, one {# image} other {# images}}",
+    "emptyOwn": "You haven't created any images yet.",
+    "emptyOther": "{nickname} hasn't created any images yet.",
+    "generate": "Create an image"
+  },
+  "comments": {
+    "titleOwn": "My comments",
+    "titleOther": "Comments by {nickname}",
+    "total": "{count, plural, one {# comment} other {# comments}}",
+    "loading": "Loading comments…",
+    "loadingLabel": "Loading comments",
+    "loadError": "Couldn't load comments.",
+    "emptyOwn": "You haven't posted any comments yet.",
+    "emptyOwnDescription": "Find an image you like in the gallery and leave a comment.",
+    "emptyOther": "{nickname} hasn't posted any comments.",
+    "thisUser": "This user"
+  },
+  "listFooter": {
+    "loadError": "Couldn't load more.",
+    "loading": "Loading more"
+  },
+  "edit": {
+    "title": "Edit profile",
+    "description": "Update your profile. Click Save to apply your changes.",
+    "changeImageLabel": "Change profile image",
+    "changeImageHint": "Click to change image",
+    "nickname": "Nickname",
+    "nicknamePlaceholder": "Enter a nickname",
+    "withdraw": "Delete account",
+    "cancel": "Cancel",
+    "save": "Save",
+    "imageTooLarge": "Images must be 5MB or smaller.",
+    "nicknameRequired": "Please enter a nickname.",
+    "nicknameLength": "Nickname must be {min}–{max} characters."
+  },
+  "withdraw": {
+    "title": "Delete account",
+    "description": "This can't be undone. Please review the following.",
+    "noticeAccount": "Your account details (email, nickname, profile photo) and your remaining <strong>{credits}</strong> credits will be deleted immediately.",
+    "noticeContent": "Images you created and comments you posted will stay in the gallery under <strong>{name}</strong> and can't be removed after you leave. Delete anything you want gone before deleting your account.",
+    "noticeJobs": "Queued requests will be canceled without a credit refund. If an image is being generated, you can delete your account once it finishes.",
+    "noticeRejoin": "Signing up again with the same email or Kakao account starts a new account.",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password to confirm",
+    "confirm": "I understand and want to delete my account.",
+    "cancel": "Cancel",
+    "submit": "Delete account",
+    "success": "Your account has been deleted. Thanks for using ImageGen."
+  },
+  "jobs": {
+    "title": "Requests",
+    "description": "Your create and edit requests and credit history.",
+    "summary": "Spent <num>{spent}</num> · In progress <num>{reserved}</num> · Refunded <num>{refunded}</num>",
+    "filterLabel": "Request status",
+    "filters": {
+      "all": "All",
+      "active": "In progress",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "canceled": "Canceled"
+    },
+    "loadingLabel": "Loading requests",
+    "loadError": "Couldn't load requests.",
+    "emptyAll": "No requests yet.",
+    "emptyFiltered": "No requests with this status.",
+    "generate": "Create an image",
+    "cancel": "Cancel",
+    "cancelSuccess": "Request canceled. {credits} credits refunded.",
+    "imageDeleted": "Image deleted",
+    "refunded": "{credits} credits refunded",
+    "generationFailed": "Generation failed"
+  }
+}

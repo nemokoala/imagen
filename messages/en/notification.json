@@ -1,0 +1,32 @@
+{
+  "popover": {
+    "title": "Notifications",
+    "webPushTitle": "Web push",
+    "enableWebPush": "Turn on web push notifications",
+    "markAllRead": "Mark all as read",
+    "empty": "No new notifications."
+  },
+  "permission": {
+    "enabled": "Web push notifications are on!",
+    "denied": "Web push permission was denied.",
+    "requestError": "Something went wrong while requesting web push permission.",
+    "alreadyEnabled": "Web push notifications are already on.",
+    "enableInSettings": "Allow web push in your browser settings.",
+    "unsupported": "Web push isn't available in this browser.",
+    "checkError": "Something went wrong while checking web push permission."
+  },
+  "prompt": {
+    "close": "Close",
+    "later": "Later",
+    "enable": "Notify me",
+    "enabled": "Web push notifications are on.",
+    "blocked": "Notifications are blocked.",
+    "blockedDescription": "Allow notifications in your browser's site settings to turn them back on.",
+    "waitingJobTitle": "Want a notification when it's done?",
+    "waitingJobDescription": "Turn on browser notifications and we'll let you know when the server is back and your image is ready, even if you leave this page.",
+    "jobTitle": "Turn on browser notifications?",
+    "jobDescription": "We'll let you know when a queued generation finishes while the AI server was off, or when someone likes or comments on your images.",
+    "commentTitle": "Want a notification for replies?",
+    "commentDescription": "Turn on browser notifications and we'll let you know when someone replies to your comment, or likes or comments on your images."
+  }
+}

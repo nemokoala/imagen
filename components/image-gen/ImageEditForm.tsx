@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import {
   ClipboardPaste,
   Clock,
@@ -64,6 +65,7 @@ export function ImageEditForm({
   enhanceAllowed,
   onSourceAspectChange,
 }: ImageEditFormProps) {
+  const t = useTranslations("generate.edit");
   const [source, setSource] = useState<File | null>(null);
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
   const [references, setReferences] = useState<ReferenceImage[]>([]);
@@ -77,7 +79,7 @@ export function ImageEditForm({
   const selectFile = (file: File | undefined, isReference: boolean) => {
     if (!file) return;
     if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-      toast.error("PNG, JPEG, WebP 형식의 10MB 이하 이미지를 선택해주세요.");
+      toast.error(t("invalidFile"));
       return;
     }
     const reader = new FileReader();
@@ -113,15 +115,11 @@ export function ImageEditForm({
 
   const pasteFromClipboard = async (isReference: boolean) => {
     if (isReference && references.length >= MAX_REFERENCE_IMAGES) {
-      toast.error(
-        `참고 이미지는 최대 ${MAX_REFERENCE_IMAGES}장까지 추가할 수 있습니다.`,
-      );
+      toast.error(t("maxReferences", { max: MAX_REFERENCE_IMAGES }));
       return;
     }
     if (!navigator.clipboard?.read) {
-      toast.error(
-        "이 브라우저에서는 클립보드 이미지 읽기를 지원하지 않습니다.",
-      );
+      toast.error(t("clipboardUnsupported"));
       return;
     }
 
@@ -139,11 +137,9 @@ export function ImageEditForm({
         );
         return;
       }
-      toast.error("클립보드에 PNG, JPEG 또는 WebP 이미지가 없습니다.");
+      toast.error(t("clipboardNoImage"));
     } catch {
-      toast.error(
-        "클립보드 이미지를 읽지 못했습니다. 브라우저 권한을 확인해주세요.",
-      );
+      toast.error(t("clipboardReadFailed"));
     }
   };
 
@@ -155,7 +151,10 @@ export function ImageEditForm({
       .find((index) => index > references.length + 1);
     if (missingSlot !== undefined) {
       toast.error(
-        `<image${missingSlot}>를 사용하려면 참고 이미지를 ${missingSlot - 1}장 이상 추가해주세요.`,
+        t("missingReference", {
+          tag: `<image${missingSlot}>`,
+          count: missingSlot - 1,
+        }),
       );
       return;
     }
@@ -165,7 +164,7 @@ export function ImageEditForm({
     if (maskEnabled) {
       const mask = await maskRef.current?.exportMask();
       if (!mask) {
-        toast.error("편집할 영역을 브러시로 칠해주세요.");
+        toast.error(t("maskRequired"));
         return;
       }
       form.append("mask", mask);
@@ -180,7 +179,7 @@ export function ImageEditForm({
     for (const file of files) {
       if (references.length >= MAX_REFERENCE_IMAGES) break;
       if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-        toast.error("PNG, JPEG, WebP 형식의 10MB 이하 이미지를 선택해주세요.");
+        toast.error(t("invalidFile"));
         continue;
       }
       const preview = await new Promise<string>((resolve, reject) => {
@@ -218,7 +217,7 @@ export function ImageEditForm({
           <div className="flex items-center justify-between gap-2">
             {/* 참고 이미지가 있을 때만 번호가 의미 있다. 원본이 1번이라 참고 이미지는 2번부터다. */}
             {sectionLabel(
-              "원본 이미지",
+              t("sourceImage"),
               references.length > 0 ? "<image1>" : undefined,
             )}
             <div className="flex items-center gap-1">
@@ -229,7 +228,7 @@ export function ImageEditForm({
                 disabled={isPending}
                 onClick={() => void pasteFromClipboard(false)}
               >
-                <ClipboardPaste className="h-4 w-4" /> 붙여넣기
+                <ClipboardPaste className="h-4 w-4" /> {t("paste")}
               </Button>
               {source && (
                 <Button
@@ -239,7 +238,7 @@ export function ImageEditForm({
                   disabled={isPending}
                   onClick={() => sourceInputRef.current?.click()}
                 >
-                  <ImagePlus className="h-4 w-4" /> 변경
+                  <ImagePlus className="h-4 w-4" /> {t("change")}
                 </Button>
               )}
             </div>
@@ -266,7 +265,7 @@ export function ImageEditForm({
               className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 py-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
             >
               <Upload className="h-6 w-6" />
-              이미지 선택
+              {t("selectImage")}
             </PlainButton>
           )}
           <FileInput
@@ -283,7 +282,7 @@ export function ImageEditForm({
             <>
               <div className="flex items-center justify-between gap-2">
                 {sectionLabel(
-                  "참고 이미지",
+                  t("referenceImages"),
                   `${references.length}/${MAX_REFERENCE_IMAGES}`,
                 )}
                 <Button
@@ -293,7 +292,7 @@ export function ImageEditForm({
                   disabled={isPending}
                   onClick={() => void pasteFromClipboard(true)}
                 >
-                  <ClipboardPaste className="h-4 w-4" /> 붙여넣기
+                  <ClipboardPaste className="h-4 w-4" /> {t("paste")}
                 </Button>
               </div>
               <ul className="space-y-1.5">
@@ -304,7 +303,7 @@ export function ImageEditForm({
                   >
                     <Image
                       src={item.preview}
-                      alt={`참고 이미지 ${index + 2}`}
+                      alt={t("referenceAlt", { index: index + 2 })}
                       width={96}
                       height={96}
                       unoptimized
@@ -319,7 +318,7 @@ export function ImageEditForm({
                       size="icon"
                       variant="ghost"
                       disabled={isPending}
-                      aria-label={`참고 이미지 ${index + 2} 제거`}
+                      aria-label={t("removeReference", { index: index + 2 })}
                       onClick={() =>
                         setReferences((prev) =>
                           prev.filter((_, i) => i !== index),
@@ -332,8 +331,7 @@ export function ImageEditForm({
                 ))}
               </ul>
               <p className="break-keep text-xs text-muted-foreground">
-                지시문에 &quot;2번 이미지&quot;나 &lt;image2&gt;처럼 적으면 그
-                이미지를 가리켜요. 원본이 1번이에요.
+                {t("referenceHint", { tag: "<image2>" })}
               </p>
             </>
           )}
@@ -347,7 +345,7 @@ export function ImageEditForm({
               className="w-full border-dashed text-muted-foreground"
             >
               <Plus className="h-4 w-4" />
-              참고 이미지 추가
+              {t("addReference")}
             </Button>
           )}
           <FileInput
@@ -365,7 +363,7 @@ export function ImageEditForm({
             htmlFor="edit-prompt"
             className="block text-sm font-medium text-subtitle"
           >
-            편집 지시문
+            {t("instructionLabel")}
           </label>
           <Textarea
             id="edit-prompt"
@@ -374,10 +372,10 @@ export function ImageEditForm({
             placeholder={
               // 지시문은 늘 영어로 바꿔 모델에 보내므로 한국어로 적어도 된다.
               maskEnabled
-                ? "예: 흰색 별무늬로 바꿔줘"
+                ? t("placeholderMask")
                 : references.length > 0
-                  ? "예: 인물에게 2번 이미지의 옷을 입혀줘"
-                  : "예: 배경을 온실로 바꿔줘"
+                  ? t("placeholderReference")
+                  : t("placeholderDefault")
             }
             className="min-h-24 resize-none bg-background"
             disabled={isPending}
@@ -388,7 +386,7 @@ export function ImageEditForm({
             onCheckedChange={onEnhancePromptChange}
             allowed={enhanceAllowed}
             disabled={isPending}
-            description="AI가 바꿀 부분을 영어로 더 구체적으로 적어 편집해요. 보강한 지시문은 이미지 페이지에 공개돼요."
+            description={t("enhanceDescription")}
           />
         </section>
       </div>
@@ -410,7 +408,7 @@ export function ImageEditForm({
           {isPending ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              편집 중...
+              {t("editing")}
             </>
           ) : (
             <>
@@ -419,10 +417,10 @@ export function ImageEditForm({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {isOffline ? "대기열에 추가" : "이미지 편집"}
+              {isOffline ? t("addToQueue") : t("editButton")}
               {creditCost !== undefined && (
                 <span className="text-sm font-normal opacity-80">
-                  · {creditCost} 크레딧
+                  · {t("creditCost", { cost: creditCost })}
                 </span>
               )}
             </>
@@ -431,10 +429,10 @@ export function ImageEditForm({
         {(!isAvailable || isOffline || (maskEnabled && !hasMask)) && (
           <p className="mt-2 text-center text-xs text-muted-foreground">
             {!isAvailable
-              ? "지금은 편집을 쓸 수 없어요."
+              ? t("unavailable")
               : maskEnabled && !hasMask
-                ? "바꿀 곳을 칠해주세요."
-                : "서버가 켜지면 순서대로 편집돼요."}
+                ? t("paintRequired")
+                : t("offlineHint")}
           </p>
         )}
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { Badge } from "../ui/badge";
 import { MiniDot } from "../common/MiniDot";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Select,
   SelectTrigger,
@@ -28,6 +29,7 @@ export const ModelSelect = ({
   isModelHealthy: (model: Model) => boolean;
   isHealthLoading: boolean;
 }) => {
+  const t = useTranslations("generate.modelSelect");
   const {
     data: creditSettings,
     isLoading: isCreditSettingsLoading,
@@ -75,7 +77,7 @@ export const ModelSelect = ({
   ]);
 
   const getModelDisplayText = (modelValue: Model) => {
-    return MODEL_CREDIT_SETTINGS[modelValue]?.label ?? "모델 선택";
+    return MODEL_CREDIT_SETTINGS[modelValue]?.label ?? t("placeholder");
   };
 
   const getModelOption = (modelValue: Model) =>
@@ -89,7 +91,7 @@ export const ModelSelect = ({
       return (
         <Badge variant="outline">
           <MiniDot tone="muted" />
-          설정 확인 중
+          {t("checking")}
         </Badge>
       );
     }
@@ -98,7 +100,7 @@ export const ModelSelect = ({
       return (
         <Badge variant="outline">
           <MiniDot tone="destructive" />
-          설정 오류
+          {t("settingsError")}
         </Badge>
       );
     }
@@ -107,7 +109,7 @@ export const ModelSelect = ({
       return (
         <Badge variant="outline">
           <MiniDot tone="destructive" />
-          중지됨
+          {t("stopped")}
         </Badge>
       );
     }
@@ -118,7 +120,7 @@ export const ModelSelect = ({
           <MiniDot
             tone={isLocalModel(option.model) ? "warning" : "destructive"}
           />
-          {isLocalModel(option.model) ? "오프라인 · 예약" : "오프라인"}
+          {isLocalModel(option.model) ? t("offlineQueue") : t("offline")}
         </Badge>
       );
     }
@@ -126,7 +128,7 @@ export const ModelSelect = ({
     return (
       <Badge variant="outline">
         <MiniDot />
-        {creditSettings[option.creditKey]} 크레딧
+        {t("creditCost", { cost: creditSettings[option.creditKey] })}
       </Badge>
     );
   };
@@ -148,19 +150,17 @@ export const ModelSelect = ({
       }
     >
       <SelectTrigger className="w-full transition-colors">
-        <SelectValue placeholder="모델 선택">
+        <SelectValue placeholder={t("placeholder")}>
           <div className="flex items-center gap-2">
             {isHealthLoading || isCreditSettingsLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                 <span className="text-muted-foreground">
-                  모델 설정 확인 중...
+                  {t("loadingSettings")}
                 </span>
               </>
             ) : creditSettings && visibleOptions.length === 0 ? (
-              <span className="text-muted-foreground">
-                사용 가능한 모델이 없습니다
-              </span>
+              <span className="text-muted-foreground">{t("noModels")}</span>
             ) : (
               <>
                 {getCreditText(model)}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { User } from "@/types/user.interfaces";
@@ -23,6 +24,10 @@ import { useUserStore } from "@/stores/userStore";
 import { TRACKED_JOB_STORAGE_KEY } from "@/constants/image.constants";
 import { WITHDRAWN_DISPLAY_NAME } from "@/constants/user.constants";
 
+const emphasize = (chunks: React.ReactNode) => (
+  <span className="font-semibold text-foreground">{chunks}</span>
+);
+
 interface WithdrawDialogProps {
   user: User;
   open: boolean;
@@ -34,14 +39,13 @@ export function WithdrawDialog({
   open,
   onOpenChange,
 }: WithdrawDialogProps) {
+  const t = useTranslations("profile.withdraw");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>회원 탈퇴</DialogTitle>
-          <DialogDescription>
-            탈퇴하면 되돌릴 수 없습니다. 아래 내용을 확인해주세요.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         {/* 닫으면 DialogContent가 내려가므로 입력값이 다음에 열 때 비어 있다 */}
         <WithdrawForm user={user} onCancel={() => onOpenChange(false)} />
@@ -57,6 +61,8 @@ function WithdrawForm({
   user: User;
   onCancel: () => void;
 }) {
+  const t = useTranslations("profile.withdraw");
+  const format = useFormatter();
   const router = useRouter();
   const queryClient = useQueryClient();
   const logout = useUserStore((state) => state.logout);
@@ -78,7 +84,7 @@ function WithdrawForm({
       }
       // 이전 사용자의 캐시가 남지 않게 비운다. 새로고침하면 안내 토스트가 사라지므로 라우터로 옮긴다.
       queryClient.clear();
-      toast.success("탈퇴가 완료되었습니다. 그동안 이용해주셔서 감사합니다.");
+      toast.success(t("success"));
       router.replace("/");
     },
     (withdrawError) => setError(withdrawError.message),
@@ -98,39 +104,32 @@ function WithdrawForm({
     <form onSubmit={handleSubmit} className="grid gap-5">
       <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
         <li>
-          이메일·닉네임·프로필 사진 같은 계정 정보와 남은 크레딧{" "}
-          <span className="font-semibold text-foreground">
-            {user.credits.toLocaleString()}
-          </span>
-          이 바로 삭제됩니다.
+          {t.rich("noticeAccount", {
+            credits: format.number(user.credits),
+            strong: emphasize,
+          })}
         </li>
         <li>
-          생성한 이미지와 남긴 댓글은 갤러리에{" "}
-          <span className="font-semibold text-foreground">
-            {WITHDRAWN_DISPLAY_NAME}
-          </span>
-          로 남고, 탈퇴한 뒤에는 지울 수 없습니다. 지우고 싶은 것은 탈퇴 전에
-          직접 삭제해주세요.
+          {/* 탈퇴한 사용자 표시 이름은 DB에 저장되는 값이라 언어와 상관없이 그대로 보인다. */}
+          {t.rich("noticeContent", {
+            name: WITHDRAWN_DISPLAY_NAME,
+            strong: emphasize,
+          })}
         </li>
-        <li>
-          대기 중인 생성 요청은 취소되며 크레딧은 돌려받지 않습니다. 생성 중인
-          이미지가 있으면 끝난 뒤에 탈퇴할 수 있습니다.
-        </li>
-        <li>
-          같은 이메일이나 카카오 계정으로 다시 가입하면 새 계정으로 시작합니다.
-        </li>
+        <li>{t("noticeJobs")}</li>
+        <li>{t("noticeRejoin")}</li>
       </ul>
 
       {needsPassword && (
         <div className="grid gap-2">
-          <Label htmlFor="withdraw-password">비밀번호</Label>
+          <Label htmlFor="withdraw-password">{t("password")}</Label>
           <Input
             id="withdraw-password"
             type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="본인 확인을 위해 비밀번호를 입력하세요"
+            placeholder={t("passwordPlaceholder")}
           />
         </div>
       )}
@@ -142,7 +141,7 @@ function WithdrawForm({
           onCheckedChange={(checked) => setConfirmed(checked === true)}
         />
         <Label htmlFor="withdraw-confirm" variant="regular">
-          위 내용을 확인했으며 탈퇴합니다.
+          {t("confirm")}
         </Label>
       </div>
 
@@ -154,7 +153,7 @@ function WithdrawForm({
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel}>
-          취소
+          {t("cancel")}
         </Button>
         <LoadingButton
           type="submit"
@@ -162,7 +161,7 @@ function WithdrawForm({
           disabled={!canSubmit}
           loading={isPending}
         >
-          탈퇴하기
+          {t("submit")}
         </LoadingButton>
       </div>
     </form>

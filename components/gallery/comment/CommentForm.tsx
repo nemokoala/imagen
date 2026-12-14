@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface CommentFormProps {
   commentContent: string;
@@ -17,11 +18,12 @@ export function CommentForm({
   onSubmit,
   loading,
 }: CommentFormProps) {
+  const t = useTranslations("imageDetail.comments");
   return (
     <div className="rounded-2xl bg-muted/60 p-2 transition-shadow focus-within:ring-2 focus-within:ring-ring/40">
       <Textarea
-        placeholder="댓글을 남겨 보세요"
-        aria-label="댓글 입력"
+        placeholder={t("placeholder")}
+        aria-label={t("inputLabel")}
         value={commentContent}
         onChange={(e) => setCommentContent(e.target.value)}
         onKeyDown={(e) => {
@@ -36,7 +38,7 @@ export function CommentForm({
       />
       <div className="flex items-center justify-between gap-2 pl-2">
         <span className="hidden text-xs text-muted-foreground sm:inline">
-          Ctrl + Enter로 등록
+          {t("shortcutHint")}
         </span>
         <Button
           size="sm"
@@ -45,7 +47,7 @@ export function CommentForm({
           className="ml-auto"
         >
           <Send className="h-3.5 w-3.5" />
-          등록
+          {t("submit")}
         </Button>
       </div>
     </div>

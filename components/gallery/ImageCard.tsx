@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useServerMessage } from "@/lib/i18n/apiErrorMessages";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, getPathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -44,6 +45,9 @@ export function ImageCard({
   showInfo = true,
   neighborOf,
 }: ImageCardProps) {
+  const t = useTranslations("gallery");
+  const serverMessage = useServerMessage();
+  const locale = useLocale();
   const router = useRouter();
   const prefetchedRef = useRef(false); // 중복 prefetch 방지
   const [isLoaded, setIsLoaded] = useState(false);
@@ -97,7 +101,7 @@ export function ImageCard({
     e.stopPropagation();
 
     if (!isAuthenticated) {
-      toast.error("로그인이 필요합니다.");
+      toast.error(t("like.loginRequired"));
       return;
     }
 
@@ -114,16 +118,15 @@ export function ImageCard({
         // 실패 시 롤백
         setLiked(prevLiked);
         setLikeCount(prevCount);
-        toast.error(response.message || "좋아요 처리에 실패했습니다.");
+        toast.error(
+          response.message ? serverMessage(response.message) : t("like.failed"),
+        );
       }
     } catch (error: unknown) {
       // 에러 시 롤백
       setLiked(prevLiked);
       setLikeCount(prevCount);
-      const message =
-        error instanceof Error
-          ? error.message
-          : "좋아요 처리 중 오류가 발생했습니다.";
+      const message = error instanceof Error ? error.message : t("like.error");
       toast.error(message);
     }
   };
@@ -191,7 +194,7 @@ export function ImageCard({
                     variant="overlay"
                     size="xs"
                     onClick={handleLike}
-                    aria-label={liked ? "좋아요 취소" : "좋아요"}
+                    aria-label={liked ? t("card.unlike") : t("card.like")}
                   >
                     <Heart
                       className={`size-3.5 ${liked ? "fill-like text-like" : ""}`}
@@ -207,15 +210,15 @@ export function ImageCard({
                   <Button
                     variant="overlay"
                     size="icon-xs"
-                    aria-label="링크 복사"
-
+                    aria-label={t("card.copyLink")}
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
+                      // 공유 링크도 지금 보는 언어의 주소로 복사한다
                       navigator.clipboard.writeText(
-                        `${window.location.origin}/image/${image.id}`,
+                        `${window.location.origin}${getPathname({ href: `/image/${image.id}`, locale })}`,
                       );
-                      toast.success("링크가 복사되었습니다.");
+                      toast.success(t("card.linkCopied"));
                     }}
                   >
                     <Share2 className="size-3.5" />

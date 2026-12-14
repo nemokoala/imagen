@@ -208,7 +208,7 @@ run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / 
 | `lib/services/admin/cloudLimitService.ts` | 하루 한도 값과 오늘 사용량(관리자) |
 | `app/api/admin/cloud-limit/route.ts` | 하루 한도 조회·변경 API(관리자) |
 | `components/admin/CloudLimitSettings.tsx` | 관리자 화면의 클라우드 생성 한도 |
-| `app/(page)/generate/page.tsx` | 작업 추적과 새로고침 복원 |
+| `app/[locale]/(page)/generate/page.tsx` | 작업 추적과 새로고침 복원 |
 | `queries/image/jobs.ts` | 작업 목록 조회 주기 |
 
 운영 규칙(환경 변수, 편집 입력 파일, 커밋·테스트 주의사항)은 [AGENTS.md](../AGENTS.md)의 "로컬 모델 생성 대기열" 절에 있다.

@@ -4,43 +4,61 @@ import {
   NICKNAME_MIN_LENGTH,
 } from "@/constants/user.constants";
 
-export const registerSchema = z
-  .object({
-    nickname: z
-      .string()
-      .min(
-        NICKNAME_MIN_LENGTH,
-        `닉네임은 ${NICKNAME_MIN_LENGTH}자 이상이어야 합니다.`,
-      )
-      .max(
-        NICKNAME_MAX_LENGTH,
-        `닉네임은 ${NICKNAME_MAX_LENGTH}자 이하여야 합니다.`,
-      ),
-    email: z
-      .string()
-      .email("유효한 이메일 주소를 입력해주세요.")
-      .min(1, "이메일을 입력해주세요."),
-    password: z
-      .string()
-      .min(6, "비밀번호는 6자 이상이어야 합니다.")
-      .max(100, "비밀번호는 100자 이하여야 합니다.")
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-        "비밀번호는 대문자, 소문자, 숫자를 포함해야 합니다.",
-      ),
-    confirmPassword: z.string().min(1, "비밀번호 확인을 입력해주세요."),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "비밀번호가 일치하지 않습니다.",
-    path: ["confirmPassword"],
-  });
+type AuthValidationKey =
+  | "nicknameMin"
+  | "nicknameMax"
+  | "emailInvalid"
+  | "emailRequired"
+  | "passwordMin"
+  | "passwordMax"
+  | "passwordPattern"
+  | "confirmPasswordRequired"
+  | "passwordMismatch";
 
-export type RegisterFormData = z.infer<typeof registerSchema>;
+/**
+ * 검증 문구를 화면 언어로 내도록 `useTranslations("auth.validation")`의 t를 받는다.
+ * 이 스키마는 가입·로그인 화면에서만 쓴다. 서버는 authService가 같은 상수로 따로 검사한다.
+ */
+export type AuthValidationTranslator = (
+  key: AuthValidationKey,
+  values?: Record<string, number>,
+) => string;
+
+export function createRegisterSchema(t: AuthValidationTranslator) {
+  return z
+    .object({
+      nickname: z
+        .string()
+        .min(
+          NICKNAME_MIN_LENGTH,
+          t("nicknameMin", { min: NICKNAME_MIN_LENGTH }),
+        )
+        .max(
+          NICKNAME_MAX_LENGTH,
+          t("nicknameMax", { max: NICKNAME_MAX_LENGTH }),
+        ),
+      email: z.string().email(t("emailInvalid")).min(1, t("emailRequired")),
+      password: z
+        .string()
+        .min(6, t("passwordMin", { min: 6 }))
+        .max(100, t("passwordMax", { max: 100 }))
+        .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, t("passwordPattern")),
+      confirmPassword: z.string().min(1, t("confirmPasswordRequired")),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("passwordMismatch"),
+      path: ["confirmPassword"],
+    });
+}
+
+export type RegisterFormData = z.infer<ReturnType<typeof createRegisterSchema>>;
 export type RegisterPayload = Omit<RegisterFormData, "confirmPassword">;
 
-export const loginSchema = z.object({
-  email: z.string().email("유효한 이메일 주소를 입력해주세요."),
-  password: z.string().min(6, "비밀번호는 6자 이상이어야 합니다."),
-});
+export function createLoginSchema(t: AuthValidationTranslator) {
+  return z.object({
+    email: z.string().email(t("emailInvalid")),
+    password: z.string().min(6, t("passwordMin", { min: 6 })),
+  });
+}
 
-export type LoginFormData = z.infer<typeof loginSchema>;
+export type LoginFormData = z.infer<ReturnType<typeof createLoginSchema>>;

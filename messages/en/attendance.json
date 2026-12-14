@@ -1,0 +1,21 @@
+{
+  "chip": "Check-ins this week {claimed}/{total}",
+  "modal": {
+    "title": "Weekly check-in",
+    "titleClaimed": "Checked in for today!",
+    "close": "Close",
+    "goGenerate": "Create an image",
+    "rewardNow": "+{amount} credits",
+    "weeklyBonusGranted": "Your 7-day streak bonus (+{amount}) was added too.",
+    "rewardGranted": "Today's check-in reward has been added to your credits.",
+    "dailyReward": "Daily check-in reward +{amount} credits",
+    "claimedToday": "You've checked in today. Come back tomorrow to collect another stamp.",
+    "autoClaim": "You get a check-in reward automatically on your first visit each day.",
+    "missed": "Missed",
+    "done": "Done",
+    "weeklyBonusInfo": "Check in all 7 days to get a <strong>+{amount} credit</strong> bonus",
+    "weekTotal": "This week <strong>{total} / {max}</strong> credits",
+    "resetTomorrow": "Resets tomorrow",
+    "resetIn": "Resets in {days, plural, one {# day} other {# days}}"
+  }
+}

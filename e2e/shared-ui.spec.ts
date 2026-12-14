@@ -18,7 +18,7 @@ test("편집 중 재조회 실패 후에도 표시한 크레딧과 제출하는 
   });
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.clock.install();
   let failures = 0;
   let unavailable = false;
@@ -63,7 +63,7 @@ test("진행 중 요청이 있어도 다음 페이지 실패는 10초 갱신으�
   const user = await createVerifiedUser(password);
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.clock.install();
   let reloads = 0;
   await page.route("**/api/image-jobs/history?**", (route) => {
@@ -126,7 +126,7 @@ test("관리자가 키보드로 정렬하고 조회 오류 복구 후 설정을 
 
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.goto("/admin");
   const email = page.getByRole("columnheader", { name: "이메일" });
   await expect(page.getByText(user.email, { exact: true })).toBeVisible();
@@ -199,7 +199,7 @@ test("빈 프로필에서 댓글 안내와 생성 요청의 이동 링크를 구
   const user = await createVerifiedUser(password);
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.goto("/profile");
   await page.getByRole("tab", { name: "작성한 댓글" }).click();
   await expect(page.getByText("아직 작성한 댓글이 없어요.")).toBeVisible();
@@ -207,7 +207,7 @@ test("빈 프로필에서 댓글 안내와 생성 요청의 이동 링크를 구
   await expect(page.getByText("아직 생성 요청이 없어요.")).toBeVisible();
   await expect(
     page.getByRole("tabpanel").getByRole("link", { name: "이미지 생성하기" }),
-  ).toHaveAttribute("href", "/generate");
+  ).toHaveAttribute("href", "/ko/generate");
 });
 
 test("다음 댓글 조회에 실패해도 기존 목록을 유지하고 다시 시도한다", async ({
@@ -247,7 +247,7 @@ test("다음 댓글 조회에 실패해도 기존 목록을 유지하고 다시 
   });
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.goto("/profile?tab=comments");
   const list = page.getByRole("tabpanel");
   await list.getByText("테스트 댓글 1").scrollIntoViewIfNeeded();

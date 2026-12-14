@@ -1,16 +1,14 @@
 "use client";
 
 import { useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Check, Coins, Gift, Lock } from "lucide-react";
 import { useModal } from "@/providers/ModalProvider";
 import { cn } from "@/lib/utils";
 import { formatMonthDay, getWeekDateKeys } from "@/lib/date/kst";
-import {
-  ATTENDANCE_DAYS_PER_WEEK,
-  ATTENDANCE_WEEKDAY_LABELS,
-} from "@/constants/attendance.constants";
+import { ATTENDANCE_DAYS_PER_WEEK } from "@/constants/attendance.constants";
 import type { AttendanceStatus } from "@/types/attendance.interfaces";
 
 interface AttendanceModalProps {
@@ -27,6 +25,8 @@ export function AttendanceModal({
   status,
   animateToday = false,
 }: AttendanceModalProps) {
+  const t = useTranslations("attendance.modal");
+  const format = useFormatter();
   const claimedSet = new Set(status.claimedDates);
   const weekDates = getWeekDateKeys(status.weekStart);
   const maxWeekTotal =
@@ -44,8 +44,13 @@ export function AttendanceModal({
     status.claimedDates.length >= ATTENDANCE_DAYS_PER_WEEK;
   const resetText =
     status.resetInDays <= 1
-      ? "내일 초기화"
-      : `초기화까지 ${status.resetInDays}일`;
+      ? t("resetTomorrow")
+      : t("resetIn", { days: status.resetInDays });
+  const emphasize = (chunks: React.ReactNode) => (
+    <strong className="font-semibold text-foreground tabular-nums">
+      {chunks}
+    </strong>
+  );
 
   return (
     // 한국어 안내 문구가 글자 단위로 끊기지 않고 어절 단위로 줄바꿈되도록 break-keep을 둔다.
@@ -55,13 +60,15 @@ export function AttendanceModal({
         {showRewardBanner ? (
           <>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-base font-bold text-primary-soft-foreground tabular-nums">
-              <Coins className="size-4 text-primary" />+
-              {status.rewardNow.toLocaleString()} 크레딧
+              <Coins className="size-4 text-primary" />
+              {t("rewardNow", { amount: format.number(status.rewardNow) })}
             </div>
             <p className="text-xs text-muted-foreground">
               {isWeeklyBonusGranted
-                ? `7일 개근 보너스(+${status.weeklyBonus.toLocaleString()})가 함께 지급되었어요.`
-                : "오늘 출석 보상이 크레딧에 바로 지급되었어요."}
+                ? t("weeklyBonusGranted", {
+                    amount: format.number(status.weeklyBonus),
+                  })
+                : t("rewardGranted")}
             </p>
           </>
         ) : (
@@ -69,13 +76,15 @@ export function AttendanceModal({
             <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <Coins className="size-4 text-primary" />
               <span>
-                일일 출석 보상 +{status.rewardPerDay.toLocaleString()} 크레딧
+                {t("dailyReward", {
+                  amount: format.number(status.rewardPerDay),
+                })}
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
               {claimedSet.has(status.today)
-                ? "오늘 출석을 완료했어요. 내일 다시 방문해 도장을 모아보세요."
-                : "매일 첫 접속 시 자동으로 출석 보상을 받을 수 있어요."}
+                ? t("claimedToday")
+                : t("autoClaim")}
             </p>
           </>
         )}
@@ -117,7 +126,11 @@ export function AttendanceModal({
                     isToday ? "text-primary" : "text-foreground",
                   )}
                 >
-                  {ATTENDANCE_WEEKDAY_LABELS[index]}
+                  {/* 요일 이름은 화면 언어로 포맷한다. 날짜 키는 KST 날짜라 UTC 자정으로 읽어 요일이 밀리지 않게 한다. */}
+                  {format.dateTime(new Date(`${dateKey}T00:00:00Z`), {
+                    weekday: "short",
+                    timeZone: "UTC",
+                  })}
                 </span>
                 <span className="text-micro text-muted-foreground tabular-nums">
                   {formatMonthDay(dateKey)}
@@ -146,7 +159,7 @@ export function AttendanceModal({
                   </div>
                 ) : isMissed ? (
                   <span className="text-caption font-medium whitespace-nowrap text-muted-foreground">
-                    지남
+                    {t("missed")}
                   </span>
                 ) : (
                   <Lock className="size-4 text-muted-foreground/70" />
@@ -159,18 +172,18 @@ export function AttendanceModal({
                   <span className="inline-flex max-w-full items-center gap-0.5 overflow-hidden rounded-full bg-warning/15 px-1 py-0.5 text-micro font-semibold text-warning tabular-nums">
                     <Gift className="size-2.5 shrink-0" />
                     <span className="truncate">
-                      +{status.weeklyBonus.toLocaleString()}
+                      +{format.number(status.weeklyBonus)}
                     </span>
                   </span>
                 ) : isClaimed ? (
                   <span className="text-micro font-medium whitespace-nowrap text-primary">
-                    완료
+                    {t("done")}
                   </span>
                 ) : isMissed ? (
                   <span className="text-micro text-muted-foreground">-</span>
                 ) : (
                   <span className="max-w-full truncate text-micro text-muted-foreground tabular-nums">
-                    +{status.rewardPerDay.toLocaleString()}
+                    +{format.number(status.rewardPerDay)}
                   </span>
                 )}
               </div>
@@ -183,11 +196,14 @@ export function AttendanceModal({
         <p className="flex items-center justify-center gap-1 text-center text-xs text-muted-foreground">
           <Gift className="size-3.5 shrink-0 text-warning" />
           <span>
-            한 주 7일 개근 시{" "}
-            <strong className="font-semibold text-foreground">
-              +{status.weeklyBonus.toLocaleString()} 크레딧
-            </strong>{" "}
-            보너스 추가 지급
+            {t.rich("weeklyBonusInfo", {
+              amount: format.number(status.weeklyBonus),
+              strong: (chunks) => (
+                <strong className="font-semibold text-foreground">
+                  {chunks}
+                </strong>
+              ),
+            })}
           </span>
         </p>
       )}
@@ -196,12 +212,11 @@ export function AttendanceModal({
       <div className="space-y-2 rounded-xl border border-border bg-card px-3.5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
           <span className="text-muted-foreground">
-            이번 주 누적{" "}
-            <strong className="font-semibold text-foreground tabular-nums">
-              {status.weekTotal.toLocaleString()} /{" "}
-              {maxWeekTotal.toLocaleString()}
-            </strong>{" "}
-            크레딧
+            {t.rich("weekTotal", {
+              total: format.number(status.weekTotal),
+              max: format.number(maxWeekTotal),
+              strong: emphasize,
+            })}
           </span>
           <span className="shrink-0 font-medium text-primary">{resetText}</span>
         </div>
@@ -218,6 +233,7 @@ export function AttendanceModal({
 
 /** CommonModal을 통해 주간 출석 도장판 모달을 여는 훅 */
 export function useOpenAttendanceModal() {
+  const t = useTranslations("attendance.modal");
   const { changeModalContent } = useModal();
   const router = useRouter();
 
@@ -227,15 +243,13 @@ export function useOpenAttendanceModal() {
       changeModalContent(
         {
           title:
-            animateToday && status.claimedNow
-              ? "오늘의 출석 완료!"
-              : "주간 출석 체크",
+            animateToday && status.claimedNow ? t("titleClaimed") : t("title"),
           content: (
             <AttendanceModal status={status} animateToday={animateToday} />
           ),
           cancelable: true,
-          cancelText: "닫기",
-          confirmText: "이미지 만들러 가기",
+          cancelText: t("close"),
+          confirmText: t("goGenerate"),
           // CommonModal 기본값인 w-fit은 fixed + left-1/2 배치에서 shrink-to-fit 폭이
           // 화면 절반으로 제한되므로, 도장판 7열과 안내 문구가 잘리지 않게 정해진 폭을 넘긴다.
           className: "w-[calc(100%-2rem)] max-w-lg px-5 sm:px-8",
@@ -245,6 +259,6 @@ export function useOpenAttendanceModal() {
         },
       );
     },
-    [changeModalContent, router],
+    [changeModalContent, router, t],
   );
 }

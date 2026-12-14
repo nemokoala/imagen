@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Brush, Eraser, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
@@ -74,6 +75,7 @@ export function MaskCanvas({
   onPaintedChange,
   ref,
 }: MaskCanvasProps) {
+  const t = useTranslations("generate.mask");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const strokesRef = useRef<Stroke[]>([]);
@@ -343,7 +345,7 @@ export function MaskCanvas({
         >
           <Image
             src={src}
-            alt="원본 이미지"
+            alt={t("sourceAlt")}
             fill
             unoptimized
             draggable={false}
@@ -390,7 +392,7 @@ export function MaskCanvas({
           <PlainButton
             disabled={disabled}
             onClick={onPick}
-            aria-label="원본 이미지 변경"
+            aria-label={t("changeSource")}
             className="absolute inset-0 transition-colors hover:bg-primary-soft/20"
           />
         )}
@@ -401,7 +403,7 @@ export function MaskCanvas({
           htmlFor="edit-mask-toggle"
           className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
         >
-          <span className="text-sm text-subtitle">칠한 곳만 편집</span>
+          <span className="text-sm text-subtitle">{t("maskToggle")}</span>
           <Switch
             id="edit-mask-toggle"
             checked={enabled}
@@ -420,13 +422,17 @@ export function MaskCanvas({
               onValueChange={(value) => value && setTool(value as Tool)}
               disabled={disabled}
             >
-              <ToggleGroupItem value="brush" aria-label="칠하기" title="칠하기">
+              <ToggleGroupItem
+                value="brush"
+                aria-label={t("brush")}
+                title={t("brush")}
+              >
                 <Brush className="h-4 w-4" />
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="eraser"
-                aria-label="칠 지우기"
-                title="칠 지우기"
+                aria-label={t("eraser")}
+                title={t("eraser")}
                 disabled={!painted}
               >
                 <Eraser className="h-4 w-4" />
@@ -443,7 +449,9 @@ export function MaskCanvas({
                 onValueChange={([value]) =>
                   setRatios((prev) => ({ ...prev, [tool]: value }))
                 }
-                aria-label={tool === "eraser" ? "지우개 크기" : "브러시 크기"}
+                aria-label={
+                  tool === "eraser" ? t("eraserSize") : t("brushSize")
+                }
               />
               <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                 {ratios[tool]}%
@@ -457,8 +465,8 @@ export function MaskCanvas({
                 variant="ghost"
                 onClick={undo}
                 disabled={disabled || strokeCount === 0}
-                aria-label="되돌리기"
-                title="되돌리기"
+                aria-label={t("undo")}
+                title={t("undo")}
               >
                 <Undo2 className="h-4 w-4" />
               </Button>
@@ -468,8 +476,8 @@ export function MaskCanvas({
                 variant="ghost"
                 onClick={clear}
                 disabled={disabled || strokeCount === 0}
-                aria-label="전체 지우기"
-                title="전체 지우기"
+                aria-label={t("clearAll")}
+                title={t("clearAll")}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

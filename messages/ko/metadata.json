@@ -1,0 +1,21 @@
+{
+  "site": {
+    "description": "AI로 이미지를 생성하고 공유하는 서비스",
+    "keywords": "AI 이미지 생성,이미지 생성,AI 아트,Stable Diffusion,Z Image,이미지 갤러리,AI 아트워크"
+  },
+  "home": {
+    "title": "ImageGen - AI 이미지 생성 플랫폼",
+    "description": "Google Imagen, Stable Diffusion 등 다양한 AI 모델로 나만의 이미지를 생성하고 공유하세요."
+  },
+  "generate": {
+    "title": "이미지 생성",
+    "description": "AI를 사용하여 원하는 이미지를 생성하세요. Stable Diffusion, Nano Banana 등 다양한 AI 모델을 지원합니다."
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다 - ImageGen",
+    "description": "요청하신 페이지가 존재하지 않거나 이동되었습니다."
+  },
+  "profile": {
+    "title": "프로필"
+  }
+}

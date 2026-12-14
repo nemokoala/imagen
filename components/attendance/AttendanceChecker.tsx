@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+// 언어 접두사(/en)를 뗀 경로를 받아야 "/auth" 비교가 모든 언어에서 맞는다.
+import { usePathname } from "@/i18n/navigation";
 import { useUserStore } from "@/stores/userStore";
 import { useCheckInAttendanceMutation } from "@/queries/attendance/mutations";
 import { useOpenAttendanceModal } from "@/components/attendance/AttendanceModal";

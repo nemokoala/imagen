@@ -1,0 +1,175 @@
+{
+  "page": {
+    "title": "Create image",
+    "subtitle": "Write a prompt, then pick a model and aspect ratio",
+    "tabsLabel": "Choose an image task",
+    "tabGenerate": "Create",
+    "tabEdit": "Edit",
+    "promptLabel": "Prompt",
+    "promptPlaceholder": "Describe the image you want in detail... e.g. A cute cat eating ramen, cartoon style, bright colors",
+    "enhanceDescription": "AI expands your prompt into a detailed English description before generating. The expanded description is shown publicly on the image page.",
+    "modelLabel": "AI model",
+    "ratioLabel": "Aspect ratio",
+    "generating": "Generating...",
+    "addToQueue": "Add to queue",
+    "generateButton": "Generate",
+    "creditCost": "{cost, plural, one {# credit} other {# credits}}",
+    "hint": {
+      "noCredit": "You're out of credits. Please wait until your next refill.",
+      "modelUnavailable": "The selected model isn't available right now. Please choose another model.",
+      "serverOffline": "The AI server is offline. Add your request to the queue and it'll be generated in order once the server is back."
+    },
+    "tracking": {
+      "waitingInQueue": "Waiting for {count, plural, one {# job} other {# jobs}} ahead in the queue...",
+      "startingSoon": "Starting soon..."
+    }
+  },
+  "canvas": {
+    "resultLabel": "Result",
+    "generating": "Generating",
+    "editing": "Editing",
+    "generatedImage": "Generated image",
+    "editedImage": "Edited image",
+    "preview": "Preview",
+    "originalRatio": "Original ratio",
+    "zoom": "View larger",
+    "download": "Download",
+    "viewPost": "View post",
+    "emptyGenerate": "Your generated image will appear here",
+    "emptyEdit": "Your edited image will appear here",
+    "ratioHint": "It'll be created in {ratio}.",
+    "fullscreenAlt": "Generated image in full screen"
+  },
+  "toast": {
+    "generateDone": "Image created!",
+    "generateDoneDescription": "AI has generated your image.",
+    "editDone": "Image edited!",
+    "editDoneDescription": "Your edited image has been saved to the gallery.",
+    "queuedOffline": "The AI server is offline, so we added your request to the queue",
+    "queuedOfflineDescription": "Once the server is back, we'll process requests in order and send you a notification.",
+    "enqueueFailed": "Couldn't submit your request.",
+    "generateFailed": "Couldn't generate the image.",
+    "editFailed": "Couldn't edit the image.",
+    "refunded": "We've refunded {credits, plural, one {# credit} other {# credits}}.",
+    "queuedMidway": "The AI server went offline, so your request was moved to the queue",
+    "queuedMidwayDescription": "Once the server is back, we'll pick it up and send you a notification.",
+    "promptRequired": "Please enter a prompt",
+    "promptRequiredDescription": "Describe the image you want to create.",
+    "settingsUnavailable": "Couldn't load model settings",
+    "settingsUnavailableDescription": "Please check the credit settings and try again.",
+    "modelUnavailable": "This model isn't available right now",
+    "modelUnavailableDescription": "Check the model server status or choose another model.",
+    "modelDisabled": "This model is currently unavailable",
+    "modelDisabledDescription": "This model has been disabled by an admin.",
+    "noCredit": "Not enough credits",
+    "noCreditDescription": "You need credits to create images."
+  },
+  "category": {
+    "loading": "Loading categories...",
+    "title": "Categories",
+    "analyzing": "AI is analyzing...",
+    "suggestUnavailable": "Category suggestions aren't available right now.",
+    "selectedCount": "{count, plural, one {# category} other {# categories}} selected"
+  },
+  "credit": {
+    "label": "Your credits",
+    "unit": "{count, plural, one {credit} other {credits}}"
+  },
+  "loader": {
+    "stagePrepare": "Prepare",
+    "stageGenerate": "Generate",
+    "stageSave": "Save",
+    "defaultGenerate": "Generating your image",
+    "defaultEdit": "Editing your image"
+  },
+  "enhance": {
+    "label": "Enhance prompt",
+    "disabledByAdmin": "Prompt enhancement has been turned off by an admin."
+  },
+  "modelSelect": {
+    "placeholder": "Select a model",
+    "checking": "Checking settings",
+    "settingsError": "Settings error",
+    "stopped": "Paused",
+    "offlineQueue": "Offline · Queue",
+    "offline": "Offline",
+    "creditCost": "{cost, plural, one {# credit} other {# credits}}",
+    "loadingSettings": "Checking model settings...",
+    "noModels": "No models available"
+  },
+  "edit": {
+    "invalidFile": "Please choose a PNG, JPEG, or WebP image up to 10MB.",
+    "maxReferences": "You can add up to {max, plural, one {# reference image} other {# reference images}}.",
+    "clipboardUnsupported": "This browser doesn't support reading images from the clipboard.",
+    "clipboardNoImage": "There's no PNG, JPEG, or WebP image on the clipboard.",
+    "clipboardReadFailed": "Couldn't read the clipboard image. Please check your browser permissions.",
+    "missingReference": "To use {tag}, add at least {count, plural, one {# reference image} other {# reference images}}.",
+    "maskRequired": "Paint the area you want to edit with the brush.",
+    "sourceImage": "Original image",
+    "paste": "Paste",
+    "change": "Change",
+    "selectImage": "Choose image",
+    "referenceImages": "Reference images",
+    "referenceAlt": "Reference image {index}",
+    "removeReference": "Remove reference image {index}",
+    "referenceHint": "Write \"image 2\" or {tag} in your instruction to refer to that image. The original is image 1.",
+    "addReference": "Add reference image",
+    "instructionLabel": "Edit instruction",
+    "placeholderMask": "e.g. Change it to a white star pattern",
+    "placeholderReference": "e.g. Dress the person in the outfit from image 2",
+    "placeholderDefault": "e.g. Change the background to a greenhouse",
+    "enhanceDescription": "AI rewrites the changes you want in more specific English before editing. The expanded instruction is shown publicly on the image page.",
+    "editing": "Editing...",
+    "addToQueue": "Add to queue",
+    "editButton": "Edit image",
+    "creditCost": "{cost, plural, one {# credit} other {# credits}}",
+    "unavailable": "Editing isn't available right now.",
+    "paintRequired": "Paint the area you want to change.",
+    "offlineHint": "It'll be edited in order once the server is back."
+  },
+  "mask": {
+    "sourceAlt": "Original image",
+    "changeSource": "Change original image",
+    "maskToggle": "Edit painted area only",
+    "brush": "Paint",
+    "eraser": "Erase paint",
+    "brushSize": "Brush size",
+    "eraserSize": "Eraser size",
+    "undo": "Undo",
+    "clearAll": "Clear all"
+  },
+  "queue": {
+    "title": "Requests",
+    "activeCount": "{count} in progress",
+    "recent": "Last 24 hours",
+    "canceled": "Reservation canceled. We've refunded {credits, plural, one {# credit} other {# credits}}.",
+    "expand": "Expand requests",
+    "collapse": "Collapse requests",
+    "viewAll": "View all",
+    "cancel": "Cancel reservation"
+  },
+  "jobStatus": {
+    "status": {
+      "pending": "Queued",
+      "running": "Generating",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "expired": "Expired"
+    },
+    "editModel": "{model} edit",
+    "waitingForServerGenerate": "Will generate automatically once the AI server is on",
+    "waitingForServerEdit": "Will edit automatically once the AI server is on",
+    "jobsAhead": "{count, plural, one {# job} other {# jobs}} ahead",
+    "startingSoon": "Starting soon",
+    "running": "Generating",
+    "succeededAgo": "Done {time}",
+    "succeeded": "Done",
+    "canceled": "Canceled · {credits, plural, one {# credit} other {# credits}} refunded",
+    "failed": "{error} · {credits, plural, one {# credit} other {# credits}} refunded",
+    "failedNoReason": "Generation failed · {credits, plural, one {# credit} other {# credits}} refunded"
+  },
+  "recommendPrompt": {
+    "title": "Suggested prompts"
+  }
+}

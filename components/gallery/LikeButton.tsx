@@ -1,11 +1,15 @@
+import { useServerMessage } from "@/lib/i18n/apiErrorMessages";
 import { useToggleLikeMutation } from "@/queries/image/mutations";
 import { Button } from "../ui/button";
 import { Heart } from "lucide-react";
 import { useGetLikeStatusQuery } from "@/queries/image/queries";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { useUserStore } from "@/stores/userStore";
 
 export const LikeButton = ({ imageId }: { imageId: number }) => {
+  const t = useTranslations("gallery.like");
+  const serverMessage = useServerMessage();
   const { isAuthenticated } = useUserStore();
   const { data: likeStatus } = useGetLikeStatusQuery(imageId);
   const likeMutation = useToggleLikeMutation(imageId);
@@ -16,7 +20,7 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
   // 좋아요 토글
   const handleLikeToggle = async () => {
     if (!isAuthenticated) {
-      toast.error("로그인이 필요합니다.");
+      toast.error(t("loginRequired"));
       return;
     }
     if (!imageId) return;
@@ -24,13 +28,10 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
     try {
       const response = await likeMutation.mutateAsync();
       if (response.success) {
-        toast.success(response.message);
+        toast.success(serverMessage(response.message));
       }
     } catch (error: unknown) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "좋아요 처리 중 오류가 발생했습니다.";
+      const message = error instanceof Error ? error.message : t("error");
       toast.error(message);
     }
   };

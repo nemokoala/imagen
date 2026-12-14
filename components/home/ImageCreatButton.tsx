@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Button } from "../ui/button";
 import { Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
@@ -11,6 +12,7 @@ interface ImageCreatButtonProps {
 }
 
 export function ImageCreatButton({ isVisible = true }: ImageCreatButtonProps) {
+  const t = useTranslations("home");
   const { user } = useUserStore();
   const isLoggedIn = !!user;
 
@@ -35,7 +37,7 @@ export function ImageCreatButton({ isVisible = true }: ImageCreatButtonProps) {
       <Button asChild shape="round" variant="floating" size="lg">
         <Link href="/generate">
           <Sparkles className="h-4 w-4" />
-          이미지 생성하기
+          {t("createImage")}
         </Link>
       </Button>
     </motion.div>

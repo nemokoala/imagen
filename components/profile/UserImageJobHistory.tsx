@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { formatDistanceToNow } from "date-fns";
-import { ko } from "date-fns/locale";
+import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
 import { ProfileListFooter } from "./ProfileListFooter";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,23 +27,24 @@ import {
   useImageJobHistoryInfiniteQuery,
 } from "@/queries/image/jobs";
 import {
-  IMAGE_JOB_STATUS_LABEL,
   ImageJobStatusIcon,
-  describeImageJob,
-  imageJobModelLabel,
+  useImageJobText,
 } from "@/components/image-gen/imageJobStatus";
 
+// 필터 이름은 메시지 파일의 profile.jobs.filters.<value>에 둔다.
 const FILTERS: {
   value: ImageJobHistoryFilter;
-  label: string;
   count: (summary: ImageJobHistorySummary) => number;
 }[] = [
-  { value: "all", label: "전체", count: (s) => s.total },
-  { value: "active", label: "진행 중", count: (s) => s.active },
-  { value: "succeeded", label: "완성", count: (s) => s.succeeded },
-  { value: "failed", label: "실패", count: (s) => s.failed },
-  { value: "canceled", label: "취소", count: (s) => s.canceled },
+  { value: "all", count: (s) => s.total },
+  { value: "active", count: (s) => s.active },
+  { value: "succeeded", count: (s) => s.succeeded },
+  { value: "failed", count: (s) => s.failed },
+  { value: "canceled", count: (s) => s.canceled },
 ];
+
+type JobsTranslator = ReturnType<typeof useTranslations<"profile.jobs">>;
+type ImageJobText = ReturnType<typeof useImageJobText>;
 
 // 상태는 알약 배지 대신 글자색으로만 구분한다.
 const STATUS_TEXT_CLASS: Record<ImageJob["status"], string> = {
@@ -59,35 +61,41 @@ const LIST_CLASS =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card";
 
 /** 상태 다음에 붙는 짧은 설명. 상태 이름과 겹치는 말("완성", "취소됨")은 빼고 남은 정보만 둔다. */
-function jobDetail(job: ImageJob): string | null {
+function jobDetail(
+  job: ImageJob,
+  t: JobsTranslator,
+  jobText: ImageJobText,
+): string | null {
   switch (job.status) {
     case "PENDING":
     case "RUNNING":
-      return describeImageJob(job);
+      return jobText.describe(job);
     case "SUCCEEDED":
-      return job.image ? null : "이미지가 삭제됐어요";
+      return job.image ? null : t("imageDeleted");
     case "CANCELED":
-      return `${job.creditCost} 크레딧 환불`;
+      return t("refunded", { credits: job.creditCost });
     case "FAILED":
     case "EXPIRED":
-      return `${job.error ?? "생성 실패"} · ${job.creditCost} 크레딧 환불`;
+      // job.error는 서버가 남긴 실패 사유라 그대로 보인다.
+      return `${job.error ?? t("generationFailed")} · ${t("refunded", { credits: job.creditCost })}`;
   }
 }
 
 function JobRow({ job }: { job: ImageJob }) {
+  const t = useTranslations("profile.jobs");
+  const dateLocale = useDateFnsLocale();
+  const jobText = useImageJobText();
   const { mutate: cancelJob, isPending: isCanceling } =
     useCancelImageJobMutation();
 
   const handleCancel = () =>
     cancelJob(job.id, {
       onSuccess: () =>
-        toast.success(
-          `예약을 취소하고 ${job.creditCost} 크레딧을 돌려드렸어요.`,
-        ),
+        toast.success(t("cancelSuccess", { credits: job.creditCost })),
       onError: (error) => toast.error(error.message),
     });
 
-  const detail = jobDetail(job);
+  const detail = jobDetail(job, t, jobText);
   const body = (
     <>
       <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
@@ -110,14 +118,14 @@ function JobRow({ job }: { job: ImageJob }) {
         </p>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
           <span className={cn("font-medium", STATUS_TEXT_CLASS[job.status])}>
-            {IMAGE_JOB_STATUS_LABEL[job.status]}
+            {jobText.statusLabel(job.status)}
           </span>
           {" · "}
-          {imageJobModelLabel(job)}
+          {jobText.modelLabel(job)}
           {" · "}
           {formatDistanceToNow(new Date(job.createdAt), {
             addSuffix: true,
-            locale: ko,
+            locale: dateLocale,
           })}
           {detail && ` · ${detail}`}
         </p>
@@ -150,7 +158,7 @@ function JobRow({ job }: { job: ImageJob }) {
           disabled={isCanceling}
           onClick={handleCancel}
         >
-          취소
+          {t("cancel")}
         </Button>
       )}
     </li>
@@ -162,6 +170,7 @@ function JobRow({ job }: { job: ImageJob }) {
  * 로컬 모델은 대기열을 거치고 클라우드 모델은 바로 실행하지만, 둘 다 생성 요청(ImageJob)으로 기록돼 여기 나온다.
  */
 export function UserImageJobHistory() {
+  const t = useTranslations("profile.jobs");
   const [filter, setFilter] = useState<ImageJobHistoryFilter>("all");
   const {
     data,
@@ -186,23 +195,23 @@ export function UserImageJobHistory() {
           좁은 화면에서는 제목 아래로 내려 왼쪽에 붙인다. */}
       <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h2 className="mb-2 text-2xl font-bold text-foreground">생성 요청</h2>
+          <h2 className="mb-2 text-2xl font-bold text-foreground">
+            {t("title")}
+          </h2>
           <p className="text-muted-foreground">
-            생성·편집 요청과 크레딧 내역이에요.
+            {t("description")}
             {summary && (
               <span className="ml-1.5 text-sm">
-                사용{" "}
-                <span className="font-medium text-foreground">
-                  {summary.spentCredits}
-                </span>
-                {" · "}진행 중{" "}
-                <span className="font-medium text-foreground">
-                  {summary.reservedCredits}
-                </span>
-                {" · "}환불{" "}
-                <span className="font-medium text-foreground">
-                  {summary.refundedCredits}
-                </span>
+                {t.rich("summary", {
+                  spent: summary.spentCredits,
+                  reserved: summary.reservedCredits,
+                  refunded: summary.refundedCredits,
+                  num: (chunks) => (
+                    <span className="font-medium text-foreground">
+                      {chunks}
+                    </span>
+                  ),
+                })}
               </span>
             )}
           </p>
@@ -210,7 +219,7 @@ export function UserImageJobHistory() {
 
         <SegmentedControl
           size="sm"
-          aria-label="요청 상태"
+          aria-label={t("filterLabel")}
           value={filter}
           onValueChange={setFilter}
           // 넘치면 가로로 스크롤한다. 가운데 정렬이면 넘친 왼쪽 끝이 잘려 닿지 않으므로 왼쪽 정렬로 둔다.
@@ -218,7 +227,7 @@ export function UserImageJobHistory() {
         >
           {FILTERS.map((item) => (
             <SegmentedControlItem key={item.value} value={item.value}>
-              {item.label}
+              {t(`filters.${item.value}`)}
               {summary && (
                 <span className="tabular-nums opacity-70">
                   {item.count(summary)}
@@ -238,7 +247,7 @@ export function UserImageJobHistory() {
           <ul
             className={LIST_CLASS}
             aria-busy="true"
-            aria-label="요청 기록 로딩 중"
+            aria-label={t("loadingLabel")}
           >
             {[...Array(4)].map((_, i) => (
               <li key={i} className="flex items-center gap-3 px-4 py-2.5">
@@ -252,21 +261,17 @@ export function UserImageJobHistory() {
           </ul>
         ) : isError && !isFetchNextPageError ? (
           <ErrorState
-            message="요청 기록을 불러오지 못했습니다."
+            message={t("loadError")}
             onRetry={() => void refetch()}
             isRetrying={isFetching}
           />
         ) : jobs.length === 0 ? (
           <EmptyState
-            title={
-              filter === "all"
-                ? "아직 생성 요청이 없어요."
-                : "이 상태의 요청이 없어요."
-            }
+            title={filter === "all" ? t("emptyAll") : t("emptyFiltered")}
             action={
               filter === "all" && (
                 <Button asChild size="sm">
-                  <Link href="/generate">이미지 생성하기</Link>
+                  <Link href="/generate">{t("generate")}</Link>
                 </Button>
               )
             }

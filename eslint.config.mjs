@@ -91,6 +91,46 @@ export default [
     },
   },
   ...uiChecks,
+  {
+    // 페이지 이동은 언어 접두사(/en)를 붙여 주는 @/i18n/navigation으로 한다.
+    // next/link·next/navigation의 것을 쓰면 영어 화면에서 링크를 누를 때 한국어 주소로 떨어진다.
+    // 관리자 화면은 한국어만 두므로 뺀다. 공통 UI(components/ui)는 nemo-ui가 관리한다.
+    files: [
+      "app/[[]locale]/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "hooks/**/*.{ts,tsx}",
+      "providers/**/*.{ts,tsx}",
+    ],
+    ignores: [
+      "app/[[]locale]/(page)/admin/**",
+      "components/admin/**",
+      "components/ui/**",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/link",
+              message: "@/i18n/navigation의 Link를 쓴다.",
+            },
+            {
+              name: "next/navigation",
+              importNames: [
+                "useRouter",
+                "usePathname",
+                "redirect",
+                "permanentRedirect",
+              ],
+              message:
+                "@/i18n/navigation의 useRouter·usePathname·redirect를 쓴다.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // 포맷팅은 Prettier 가 맡는다. Prettier 와 겹치는 ESLint 스타일 규칙을 끈다(항상 마지막 규칙 묶음).
   prettier,
 ];

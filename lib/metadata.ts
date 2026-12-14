@@ -1,4 +1,6 @@
 import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { routing, type AppLocale } from "@/i18n/routing";
 
 export const siteConfig = {
   name: "ImageGen",
@@ -9,22 +11,62 @@ export const siteConfig = {
   locale: "ko_KR",
 };
 
+export const OG_LOCALES: Record<AppLocale, string> = {
+  ko: "ko_KR",
+  en: "en_US",
+};
+
+/** 언어별 경로. 모든 언어가 접두사를 단다(/ko/explore, /en/explore). */
+export function localizedPath(path: string, locale: AppLocale): string {
+  if (!path || path === "/") return `/${locale}`;
+  return `/${locale}${path}`;
+}
+
+/** 언어별 절대 주소 */
+export function localizedUrl(path: string, locale: AppLocale): string {
+  return `${siteConfig.url}${localizedPath(path, locale)}`;
+}
+
+/**
+ * canonical과 hreflang 대체 주소. 검색 엔진이 언어별 페이지를 같은 내용의 번역으로 묶게 한다.
+ * x-default는 접두사 없는 주소다. 프록시가 쿠키·브라우저 언어를 보고 /ko나 /en으로 보내므로,
+ * 언어를 정하지 않은 방문자의 입구라는 x-default의 뜻에 맞다.
+ */
+export function localeAlternates(
+  path: string,
+  locale: AppLocale,
+): NonNullable<Metadata["alternates"]> {
+  return {
+    canonical: localizedUrl(path, locale),
+    languages: {
+      ...Object.fromEntries(
+        routing.locales.map((l) => [l, localizedUrl(path, l)]),
+      ),
+      "x-default": `${siteConfig.url}${path || "/"}`,
+    },
+  };
+}
+
 export function createMetadata({
+  locale,
   title,
   description,
+  keywords = [],
   path = "",
   image,
   noIndex = false,
 }: {
+  locale: AppLocale;
   title?: string;
-  description?: string;
+  description: string;
+  keywords?: string[];
   path?: string;
   image?: string;
   noIndex?: boolean;
 }): Metadata {
   const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
-  const fullDescription = description || siteConfig.description;
-  const fullUrl = `${siteConfig.url}${path}`;
+  const fullDescription = description;
+  const fullUrl = localizedUrl(path, locale);
   const ogImageUrl = image
     ? image.startsWith("http")
       ? image
@@ -34,15 +76,7 @@ export function createMetadata({
   return {
     title: fullTitle,
     description: fullDescription,
-    keywords: [
-      "AI 이미지 생성",
-      "이미지 생성",
-      "AI 아트",
-      "Stable Diffusion",
-      "Z Image",
-      "이미지 갤러리",
-      "AI 아트워크",
-    ],
+    keywords,
     authors: [{ name: siteConfig.name }],
     creator: siteConfig.name,
     publisher: siteConfig.name,
@@ -60,12 +94,13 @@ export function createMetadata({
       ],
       shortcut: "/icon.png",
     },
-    alternates: {
-      canonical: fullUrl,
-    },
+    alternates: localeAlternates(path, locale),
     openGraph: {
       type: "website",
-      locale: siteConfig.locale,
+      locale: OG_LOCALES[locale],
+      alternateLocale: routing.locales
+        .filter((l) => l !== locale)
+        .map((l) => OG_LOCALES[l]),
       url: fullUrl,
       title: fullTitle,
       description: fullDescription,
@@ -107,4 +142,43 @@ export function createMetadata({
   };
 }
 
-export const defaultMetadata = createMetadata({});
+/**
+ * 페이지 메타데이터. 사이트 공통 설명·키워드를 그 언어로 채운다.
+ * title·description을 넘기지 않으면 사이트 기본값을 쓴다.
+ */
+export async function createPageMetadata(
+  options: Omit<
+    Parameters<typeof createMetadata>[0],
+    "description" | "keywords"
+  > & {
+    description?: string;
+  },
+): Promise<Metadata> {
+  const t = await getTranslations({
+    locale: options.locale,
+    namespace: "metadata",
+  });
+  return createMetadata({
+    ...options,
+    description: options.description ?? t("site.description"),
+    keywords: t("site.keywords").split(","),
+  });
+}
+
+/**
+ * 레이아웃 기본 메타데이터. 자체 메타데이터가 없는 페이지(프로필·로그인 등)가 물려받으므로
+ * canonical·hreflang·og:url처럼 주소를 가리키는 값은 뺀다. 넣어 두면 그 페이지들이 홈 주소를
+ * 자기 canonical·번역본으로 내보내 검색 엔진이 홈의 사본으로 묶는다. 주소는 페이지가 path로 정한다.
+ */
+export async function createDefaultMetadata(
+  locale: AppLocale,
+): Promise<Metadata> {
+  const { alternates: _alternates, ...metadata } = await createPageMetadata({
+    locale,
+  });
+  if (metadata.openGraph) {
+    const { url: _url, ...openGraph } = metadata.openGraph;
+    metadata.openGraph = openGraph;
+  }
+  return metadata;
+}

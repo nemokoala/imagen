@@ -1,0 +1,21 @@
+{
+  "hero": {
+    "title": "AI로 만드는<br></br><highlight>특별한 사진</highlight>",
+    "description": "여러 AI 모델로 원하는 이미지를 만들고, <br></br>갤러리에 공유해 좋아요와 댓글을 받아 보세요.",
+    "getStarted": "무료로 시작하기",
+    "galleryShort": "갤러리",
+    "gallery": "갤러리 둘러보기",
+    "supportedModels": "지원 모델"
+  },
+  "rank": {
+    "view": "{rank}위 이미지 보기",
+    "goTo": "{rank}위로 이동"
+  },
+  "spotlight": {
+    "title": "지금 가장 사랑받는 이미지",
+    "prev": "이전 이미지",
+    "next": "다음 이미지"
+  },
+  "createImage": "이미지 생성하기",
+  "loginRequired": "로그인이 필요합니다."
+}

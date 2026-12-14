@@ -1,0 +1,41 @@
+{
+  "explore": {
+    "title": "Gallery",
+    "subtitle": "Browse images made by the community"
+  },
+  "filter": {
+    "searchPlaceholder": "Search by prompt",
+    "searchLabel": "Search prompts",
+    "search": "Search",
+    "cancel": "Cancel",
+    "clearSearch": "Clear search \"{search}\"",
+    "all": "All",
+    "ratioLabel": "Aspect ratio filter",
+    "ratioClear": "Click again to clear",
+    "ratioOnly": "Show {ratio} only"
+  },
+  "card": {
+    "like": "Like",
+    "unlike": "Unlike",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied."
+  },
+  "like": {
+    "loginRequired": "Please log in first.",
+    "failed": "Couldn't update the like.",
+    "error": "Something went wrong while updating the like."
+  },
+  "empty": {
+    "title": "No images found",
+    "search": "No results for <query>“{search}”</query>.<br></br>Try a different search term or category.",
+    "category": "No images in the selected categories. Try a different category.",
+    "none": "No images yet. Why not create the first one?"
+  },
+  "loadMore": {
+    "loading": "Loading more images...",
+    "error": "Couldn't load images.",
+    "retry": "Try again",
+    "allLoaded": "You've reached the end.",
+    "total": "{count, plural, one {# image} other {# images}} in total"
+  }
+}

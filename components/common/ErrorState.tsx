@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { LoadingButton } from "@/components/ui/loading-button";
 
@@ -10,6 +11,8 @@ export function ErrorState({
   onRetry: () => void;
   isRetrying: boolean;
 }) {
+  const t = useTranslations("common.actions");
+
   return (
     <Card variant="error" className="items-center gap-3 text-center">
       <p role="alert" className="text-sm font-medium text-destructive">
@@ -21,7 +24,7 @@ export function ErrorState({
         loading={isRetrying}
         onClick={onRetry}
       >
-        다시 시도
+        {t("retry")}
       </LoadingButton>
     </Card>
   );

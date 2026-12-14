@@ -19,10 +19,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { formatDistanceToNow } from "date-fns";
-import { ko } from "date-fns/locale";
+import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,6 +31,8 @@ import { useNotification } from "@/providers/NotificationProvider";
 import { toast } from "sonner";
 
 export function NotificationPopover() {
+  const t = useTranslations("notification");
+  const dateLocale = useDateFnsLocale();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data } = useGetNotificationsQuery();
@@ -48,32 +51,32 @@ export function NotificationPopover() {
         try {
           const newPermission = await requestPermission();
           if (newPermission === "granted") {
-            toast.success("웹 푸시 알림이 활성화되었습니다!");
+            toast.success(t("permission.enabled"));
           } else if (newPermission === "denied") {
-            toast.error("웹 푸시 권한이 거부되었습니다.");
+            toast.error(t("permission.denied"));
           }
           // 권한 창을 그냥 닫으면(default) 거부가 아니므로 아무것도 띄우지 않는다.
         } catch {
-          toast.error("웹 푸시 권한 요청 중 오류가 발생했습니다.");
+          toast.error(t("permission.requestError"));
         }
         return;
       }
 
       // 토큰은 로그인 상태에서 Provider가 이미 등록해 두었다.
       if (permission === "granted") {
-        toast.success("이미 웹 푸시 권한이 활성화되었습니다.");
+        toast.success(t("permission.alreadyEnabled"));
         return;
       }
 
       if (permission === "denied") {
-        toast.error("웹 푸시 권한을 브라우저 설정에서 활성화해주세요.");
+        toast.error(t("permission.enableInSettings"));
         return;
       }
       // 서비스 워커·보안 컨텍스트가 없는 브라우저(http 주소, 홈 화면에 추가하지 않은 iOS Safari 등)
-      toast.error("이 브라우저에서는 웹 푸시를 쓸 수 없어요.");
+      toast.error(t("permission.unsupported"));
       return;
     } catch {
-      toast.error("웹 푸시 권한 확인 중 오류가 발생했습니다.");
+      toast.error(t("permission.checkError"));
       return;
     }
   };
@@ -104,15 +107,14 @@ export function NotificationPopover() {
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0 mt-2 mr-5 md:mr-12">
         <div className="flex items-center justify-between px-4 py-2 border-b">
-          <h4 className="font-semibold text-sm">알림</h4>
+          <h4 className="font-semibold text-sm">{t("popover.title")}</h4>
           <div className="flex items-center gap-1">
             {/* 페이지가 뜰 때 권한을 묻지 않으므로, 알림이 없는 새 사용자도 직접 켤 수 있게 늘 보인다. */}
             <Button
               variant="muted"
               size="icon-xs"
-
-              title="웹 푸시"
-              aria-label="웹 푸시 알림 켜기"
+              title={t("popover.webPushTitle")}
+              aria-label={t("popover.enableWebPush")}
               onClick={handleRequestPermission}
             >
               <BellPlus className="h-3.5 w-3.5" />
@@ -124,7 +126,7 @@ export function NotificationPopover() {
 
                 onClick={() => markAllAsRead()}
               >
-                모두 읽음
+                {t("popover.markAllRead")}
               </Button>
             )}
           </div>
@@ -133,7 +135,7 @@ export function NotificationPopover() {
           {notifications.length === 0 ? (
             <div className="p-4 h-[300px] text-center text-sm text-muted-foreground flex flex-col items-center justify-center gap-2">
               <Bell className="h-8 w-8 opacity-20" />
-              <p>새로운 알림이 없습니다.</p>
+              <p>{t("popover.empty")}</p>
             </div>
           ) : (
             <div className="flex flex-col">
@@ -199,7 +201,7 @@ export function NotificationPopover() {
                       <span className="text-xs text-muted-foreground block">
                         {formatDistanceToNow(new Date(notification.createdAt), {
                           addSuffix: true,
-                          locale: ko,
+                          locale: dateLocale,
                         })}
                       </span>
                     </div>

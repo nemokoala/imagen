@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-const STAGES = ["준비", "생성", "저장"] as const;
+const STAGES = ["stagePrepare", "stageGenerate", "stageSave"] as const;
 
 /**
  * 서버가 보내는 진행 문장을 준비(0) · 생성(1) · 저장(2) 단계로 나눈다.
@@ -40,6 +41,7 @@ export function GenerationLoader({
   className,
   style,
 }: GenerationLoaderProps) {
+  const t = useTranslations("generate.loader");
   // 접수 시각(없으면 마운트 시점)부터 초를 센다. 서버 문장의 "(N초 경과)"는 대신 지운다.
   const [mountedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
@@ -51,11 +53,10 @@ export function GenerationLoader({
   const elapsed = Math.max(0, Math.floor((now - origin) / 1000));
 
   const stage = getGenerationStage(message);
+  // 서버 진행 문장은 번역하지 않고 그대로 보인다. 없을 때만 화면 언어의 기본 문구를 쓴다.
   const label =
     message?.replace(/\s*\(\d+초 경과\)/, "") ??
-    (mode === "edit"
-      ? "이미지를 편집하는 중입니다"
-      : "이미지를 생성하는 중입니다");
+    (mode === "edit" ? t("defaultEdit") : t("defaultGenerate"));
 
   return (
     <div
@@ -110,7 +111,7 @@ export function GenerationLoader({
                   index <= stage ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                {name}
+                {t(name)}
               </span>
             </li>
           ))}

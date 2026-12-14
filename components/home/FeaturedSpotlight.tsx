@@ -2,7 +2,8 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,7 @@ function visibilityClass(distance: number) {
  *   넘김도 멈추고, 움직임 줄이기 설정에서는 막대가 움직이지 않아 넘기지 않는다.
  */
 export function FeaturedSpotlight() {
+  const t = useTranslations("home");
   const { data: images, isLoading } =
     useGetTopLikedImagesQuery(SHOWCASE_IMAGE_LIMIT);
   const [active, setActive] = useState(0);
@@ -161,14 +163,14 @@ export function FeaturedSpotlight() {
               id="featured-heading"
               className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl"
             >
-              지금 가장 사랑받는 이미지
+              {t("spotlight.title")}
             </h2>
           </div>
           {count > 1 && (
             <div className="flex gap-2">
               {[
-                { label: "이전 이미지", step: -1, Icon: ChevronLeft },
-                { label: "다음 이미지", step: 1, Icon: ChevronRight },
+                { label: t("spotlight.prev"), step: -1, Icon: ChevronLeft },
+                { label: t("spotlight.next"), step: 1, Icon: ChevronRight },
               ].map(({ label, step, Icon }) => (
                 <Button
                   key={label}
@@ -220,7 +222,9 @@ export function FeaturedSpotlight() {
                   prefetch={false}
                   onClick={(e) => handleCardClick(e, index)}
                   aria-label={
-                    isActive ? image.prompt : `${index + 1}위 이미지 보기`
+                    isActive
+                      ? image.prompt
+                      : t("rank.view", { rank: index + 1 })
                   }
                   aria-current={isActive || undefined}
                   style={{
@@ -318,7 +322,7 @@ export function FeaturedSpotlight() {
                 return (
                   <PlainButton
                     key={image.id}
-                    aria-label={`${index + 1}위로 이동`}
+                    aria-label={t("rank.goTo", { rank: index + 1 })}
                     onClick={() => go(index)}
                     className={cn(
                       "relative h-2 overflow-hidden rounded-full bg-foreground/20 transition-[width] duration-300",

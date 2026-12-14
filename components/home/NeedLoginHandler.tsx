@@ -2,10 +2,12 @@
 
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { useUserStore } from "@/stores/userStore";
 import { useUrlParams } from "@/hooks/use-url-params";
 
 export function NeedLoginHandler() {
+  const t = useTranslations("home");
   const { logout } = useUserStore();
   const { getParam, removeParam } = useUrlParams();
   const needLogin = getParam("needLogin");
@@ -18,10 +20,10 @@ export function NeedLoginHandler() {
   useEffect(() => {
     if (needLogin) {
       logout();
-      toast.error("로그인이 필요합니다.");
+      toast.error(t("loginRequired"));
       removeParam("needLogin");
     }
-  }, [needLogin, removeParam, logout]);
+  }, [needLogin, removeParam, logout, t]);
 
   return null;
 }

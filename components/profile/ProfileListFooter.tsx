@@ -5,6 +5,7 @@ import { useInView } from "react-intersection-observer";
 import { Loader2 } from "lucide-react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { getListFooterState } from "@/lib/pagination/listFooter";
+import { useTranslations } from "next-intl";
 
 export function ProfileListFooter({
   fetchNextPage,
@@ -17,6 +18,7 @@ export function ProfileListFooter({
   isFetchingNextPage: boolean;
   isFetchNextPageError: boolean;
 }) {
+  const t = useTranslations("profile.listFooter");
   const { ref, inView } = useInView();
   const { shouldFetchNext, showLoading } = getListFooterState({
     inView,
@@ -31,7 +33,7 @@ export function ProfileListFooter({
   if (isFetchNextPageError) {
     return (
       <ErrorState
-        message="다음 목록을 불러오지 못했습니다."
+        message={t("loadError")}
         onRetry={() => fetchNextPage()}
         isRetrying={isFetching}
       />
@@ -46,7 +48,7 @@ export function ProfileListFooter({
             aria-hidden
             className="size-5 text-muted-foreground motion-safe:animate-spin"
           />
-          <span className="sr-only">다음 목록을 불러오는 중</span>
+          <span className="sr-only">{t("loading")}</span>
         </span>
       )}
     </div>

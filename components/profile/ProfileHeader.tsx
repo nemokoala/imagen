@@ -9,7 +9,8 @@ import { User, PublicUser } from "@/types/user.interfaces";
 import { useLogoutMutation } from "@/queries/auth/mutations";
 import { useUserStore } from "@/stores/userStore";
 import { AttendanceChip } from "@/components/attendance/AttendanceChip";
-import Link from "next/link";
+import { getPathname, Link } from "@/i18n/navigation";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 interface ProfileHeaderProps {
   userInfo: User | PublicUser;
@@ -26,16 +27,19 @@ export function ProfileHeader({
   userCommentsCount,
   setIsEditOpen,
 }: ProfileHeaderProps) {
+  const t = useTranslations("profile.header");
+  const format = useFormatter();
+  const locale = useLocale();
   const logout = useUserStore((state) => state.logout);
   const logoutMutation = useLogoutMutation(
     () => {
       logout();
-      toast.success("로그아웃이 완료되었습니다.");
+      toast.success(t("logoutSuccess"));
       // 사용자별로 캐시한 쿼리가 남지 않게 새로 불러온다
-      window.location.href = "/";
+      window.location.href = getPathname({ href: "/", locale });
     },
     (error) => {
-      toast.error("로그아웃 중 오류가 발생했습니다.");
+      toast.error(t("logoutError"));
       console.error("로그아웃 에러:", error);
     },
   );
@@ -64,15 +68,13 @@ export function ProfileHeader({
               {"role" in userInfo && userInfo.role === "admin" && (
                 <Link href="/admin">
                   <div className="px-2 py-0.5 text-micro font-bold bg-primary-soft text-primary-soft-foreground rounded-full uppercase tracking-widest">
-                    Admin
+                    {t("admin")}
                   </div>
                 </Link>
               )}
             </div>
             <p className="text-sm text-muted-foreground font-medium">
-              {isOwnProfile
-                ? (userInfo as User).email
-                : "AI 이미지 생성 크리에이터"}
+              {isOwnProfile ? (userInfo as User).email : t("creatorTagline")}
             </p>
           </div>
 
@@ -82,7 +84,7 @@ export function ProfileHeader({
                 {userImagesCount}
               </p>
               <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
-                Images
+                {t("statImages")}
               </p>
             </div>
             <div className="h-8 w-px bg-border/50" />
@@ -91,7 +93,7 @@ export function ProfileHeader({
                 {userCommentsCount}
               </p>
               <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
-                Comments
+                {t("statComments")}
               </p>
             </div>
             {isOwnProfile && "credits" in userInfo && (
@@ -100,10 +102,10 @@ export function ProfileHeader({
                 <div className="flex items-center gap-3">
                   <div className="flex flex-col items-center md:items-start">
                     <p className="text-xl font-extrabold text-foreground">
-                      {(userInfo as User).credits.toLocaleString()}
+                      {format.number((userInfo as User).credits)}
                     </p>
                     <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
-                      Credits
+                      {t("statCredits")}
                     </p>
                   </div>
                   <AttendanceChip />
@@ -122,7 +124,7 @@ export function ProfileHeader({
               className="flex items-center gap-2"
             >
               <Pencil className="w-4 h-4" />
-              프로필 수정
+              {t("editProfile")}
             </Button>
             <Button
               variant="danger-ghost"
@@ -131,7 +133,7 @@ export function ProfileHeader({
               className="flex items-center gap-2"
             >
               <LogOut className="w-4 h-4" />
-              {logoutMutation.isPending ? "로그아웃 중..." : "로그아웃"}
+              {logoutMutation.isPending ? t("loggingOut") : t("logout")}
             </Button>
           </div>
         )}

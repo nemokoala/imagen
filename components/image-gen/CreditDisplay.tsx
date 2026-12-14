@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Coins } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface CreditDisplayProps {
@@ -11,11 +12,13 @@ interface CreditDisplayProps {
 
 /** 생성 패널 머리에 두는 보유 크레딧 배지. 부족하면 경고색으로 바뀐다. */
 export function CreditDisplay({ credit, isLoading }: CreditDisplayProps) {
+  const t = useTranslations("generate.credit");
+  const format = useFormatter();
   const isInsufficient = credit !== undefined && credit < 1 && !isLoading;
 
   return (
     <div
-      title="보유 크레딧"
+      title={t("label")}
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm",
         isInsufficient
@@ -29,7 +32,7 @@ export function CreditDisplay({ credit, isLoading }: CreditDisplayProps) {
           isInsufficient ? "text-destructive" : "text-primary",
         )}
       />
-      <span className="sr-only">보유 크레딧</span>
+      <span className="sr-only">{t("label")}</span>
       <motion.span
         key={credit}
         initial={{ scale: 0.9, opacity: 0 }}
@@ -39,10 +42,12 @@ export function CreditDisplay({ credit, isLoading }: CreditDisplayProps) {
         {isLoading ? (
           <span className="animate-pulse opacity-50">...</span>
         ) : (
-          credit?.toLocaleString()
+          format.number(credit)
         )}
       </motion.span>
-      <span className="text-xs text-muted-foreground">크레딧</span>
+      <span className="text-xs text-muted-foreground">
+        {t("unit", { count: credit ?? 0 })}
+      </span>
     </div>
   );
 }

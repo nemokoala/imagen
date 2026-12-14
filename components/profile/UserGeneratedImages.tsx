@@ -1,7 +1,8 @@
 "use client";
 
 import { User as UserIcon } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { InfiniteImageGallery } from "@/components/gallery/InfiniteImageGallery";
@@ -24,14 +25,15 @@ export function UserGeneratedImages({
   imagesLoading,
   scrollContainerRef,
 }: UserGeneratedImagesProps) {
+  const t = useTranslations("profile.images");
   return (
     <div className="w-full">
       <div className="mb-4 self-start w-full">
         <h2 className="text-2xl font-bold text-foreground mb-2">
-          유저가 생성한 이미지
+          {t("title")}
         </h2>
         <p className="text-muted-foreground ">
-          총 {userImagesData?.pages[0]?.totalCount || 0}개의 이미지
+          {t("total", { count: userImagesData?.pages[0]?.totalCount || 0 })}
         </p>
       </div>
 
@@ -44,12 +46,12 @@ export function UserGeneratedImages({
               <UserIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
               <p className="text-muted-foreground mb-4">
                 {isOwnProfile
-                  ? "아직 생성한 이미지가 없습니다."
-                  : `${userInfo.nickname}님이 아직 생성한 이미지가 없습니다.`}
+                  ? t("emptyOwn")
+                  : t("emptyOther", { nickname: userInfo.nickname })}
               </p>
               {isOwnProfile && (
                 <Button asChild>
-                  <Link href="/generate">이미지 생성하기</Link>
+                  <Link href="/generate">{t("generate")}</Link>
                 </Button>
               )}
             </div>

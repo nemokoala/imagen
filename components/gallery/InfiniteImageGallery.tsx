@@ -14,6 +14,7 @@ import { CategoryFilter } from "./CategoryFilter";
 import { Skeleton } from "../ui/skeleton";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { useInView } from "react-intersection-observer";
+import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { cn, parseAspectRatio } from "@/lib/utils";
 
@@ -53,6 +54,7 @@ export function InfiniteImageGallery({
   maintainScrollPosition = false,
   filterClassName,
 }: InfiniteImageGalleryProps) {
+  const t = useTranslations("gallery");
   const parentRef = useRef<HTMLDivElement>(null);
   const scrollElement = scrollElementRef || parentRef;
   const { getParam, setParam, removeParam } = useUrlParams();
@@ -344,23 +346,22 @@ export function InfiniteImageGallery({
             <Search className="size-8 text-muted-foreground" />
           </div>
           <h3 className="text-xl font-bold text-foreground mb-2">
-            이미지를 찾지 못했어요
+            {t("empty.title")}
           </h3>
           <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">
-            {search ? (
-              <>
-                <span className="font-semibold text-foreground">
-                  &ldquo;{search}&rdquo;
-                </span>
-                에 대한 검색 결과가 없습니다.
-                <br />
-                다른 검색어나 카테고리를 선택해보세요.
-              </>
-            ) : selectedCategories.length > 0 ? (
-              "선택한 카테고리에 해당하는 이미지가 없습니다. 다른 카테고리를 선택해보세요."
-            ) : (
-              "표시할 이미지가 아직 없습니다. 첫 번째 이미지를 생성해보는 건 어떨까요?"
-            )}
+            {search
+              ? t.rich("empty.search", {
+                  search,
+                  query: (chunks) => (
+                    <span className="font-semibold text-foreground">
+                      {chunks}
+                    </span>
+                  ),
+                  br: () => <br />,
+                })
+              : selectedCategories.length > 0
+                ? t("empty.category")
+                : t("empty.none")}
           </p>
         </div>
       ) : (

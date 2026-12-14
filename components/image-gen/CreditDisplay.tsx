@@ -8,10 +8,15 @@ import { cn } from "@/lib/utils";
 interface CreditDisplayProps {
   credit: number;
   isLoading: boolean;
+  className?: string;
 }
 
 /** 생성 패널 머리에 두는 보유 크레딧 배지. 부족하면 경고색으로 바뀐다. */
-export function CreditDisplay({ credit, isLoading }: CreditDisplayProps) {
+export function CreditDisplay({
+  credit,
+  isLoading,
+  className,
+}: CreditDisplayProps) {
   const t = useTranslations("generate.credit");
   const format = useFormatter();
   const isInsufficient = credit !== undefined && credit < 1 && !isLoading;
@@ -24,6 +29,7 @@ export function CreditDisplay({ credit, isLoading }: CreditDisplayProps) {
         isInsufficient
           ? "border-destructive/40 text-destructive"
           : "border-border bg-background",
+        className,
       )}
     >
       <Coins

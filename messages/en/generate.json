@@ -84,6 +84,7 @@
   },
   "enhance": {
     "label": "Enhance prompt",
+    "infoLabel": "About prompt enhancement",
     "disabledByAdmin": "Prompt enhancement has been turned off by an admin."
   },
   "modelSelect": {

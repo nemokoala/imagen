@@ -84,6 +84,7 @@
   },
   "enhance": {
     "label": "프롬프트 보정",
+    "infoLabel": "프롬프트 보정 설명",
     "disabledByAdmin": "지금은 관리자가 프롬프트 보정을 꺼 두었어요."
   },
   "modelSelect": {

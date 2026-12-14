@@ -35,7 +35,7 @@ import {
   RecommendPromptRef,
 } from "@/components/image-gen/RecommendPrompt";
 import { CategorySelect } from "@/components/image-gen/CategorySelect";
-import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
+import { PromptEnhanceSwitch } from "@/components/image-gen/PromptEnhanceSwitch";
 import { Model } from "@/types/model.interfaces";
 import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob } from "@/types/imageJob.interfaces";
@@ -114,7 +114,7 @@ export default function ImageGenPage() {
       localStorage.setItem(PROMPT_ENHANCE_STORAGE_KEY, String(checked));
     } catch {}
   };
-  // 관리자가 보정을 꺼 두면 체크박스를 잠그고 보정 없이 접수한다. 설정을 받기 전에는 허용으로 본다.
+  // 관리자가 보정을 꺼 두면 스위치를 잠그고 보정 없이 접수한다. 설정을 받기 전에는 허용으로 본다.
   // 서버가 실행할 때 다시 확인하므로 여기서 놓쳐도 보정되지 않는다.
   const { data: promptEnhancement } = useGetPromptEnhancementQuery();
   const isEnhanceAllowed = promptEnhancement?.enhanceEnabled !== false;
@@ -282,7 +282,7 @@ export default function ImageGenPage() {
     const mode = job.kind === "EDIT" ? "edit" : "generate";
     setActiveTab(mode);
     setResultMode(mode);
-    // 보정 체크박스는 되살리지 않는다. 다음 요청에 쓸 사용자 선택(저장값)이고, 작업의 값은 관리자가 꺼 둔 동안
+    // 보정 스위치는 되살리지 않는다. 다음 요청에 쓸 사용자 선택(저장값)이고, 작업의 값은 관리자가 꺼 둔 동안
     // 접수했으면 false라 그 선택을 덮어 관리자가 다시 켜도 꺼진 채로 남는다.
     if (job.kind === "GENERATE") {
       setPrompt(job.prompt);
@@ -515,9 +515,14 @@ export default function ImageGenPage() {
                 {t("page.subtitle")}
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-1.5">
-              <CreditDisplay credit={credit ?? 0} isLoading={isCreditLoading} />
-              <AttendanceChip />
+            {/* 두 칩은 너비·높이를 맞춰 한 덩어리로 보이게 한다(긴 쪽 너비에 맞춰 늘린다). */}
+            <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+              <CreditDisplay
+                credit={credit ?? 0}
+                isLoading={isCreditLoading}
+                className="h-8 justify-center"
+              />
+              <AttendanceChip className="h-8 justify-center" />
             </div>
           </div>
 
@@ -560,7 +565,7 @@ export default function ImageGenPage() {
                     className="resize-none"
                     disabled={isPending}
                   />
-                  <PromptEnhanceCheckbox
+                  <PromptEnhanceSwitch
                     id="generate-enhance-prompt"
                     checked={enhancePrompt}
                     onCheckedChange={handleEnhancePromptChange}

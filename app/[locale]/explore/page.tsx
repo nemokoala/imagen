@@ -11,6 +11,22 @@ import {
   topLikedImagesQueryKey,
 } from "@/constants/image.constants";
 import { ExploreContent } from "./ExploreContent";
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
+import { createPageMetadata } from "@/lib/metadata";
+
+// 제목·설명은 사이트 기본값 그대로 두고, canonical·hreflang만 이 페이지 주소로 맞춘다.
+// 두지 않으면 레이아웃의 기본값(홈 주소)을 물려받아 갤러리가 홈의 중복으로 보인다.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  return createPageMetadata({ locale, path: "/explore" });
+}
 
 export default async function ExplorePage() {
   const queryClient = new QueryClient();

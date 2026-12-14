@@ -29,7 +29,7 @@ import {
   type EditModel,
 } from "@/constants/model.constants";
 import { ModelSelect } from "@/components/image-gen/ModelSelect";
-import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
+import { PromptEnhanceSwitch } from "@/components/image-gen/PromptEnhanceSwitch";
 import type { Model } from "@/types/model.interfaces";
 import { toast } from "sonner";
 
@@ -49,7 +49,7 @@ interface ImageEditFormProps {
   /** 프롬프트 보정. 생성 탭과 같은 값이라 생성 페이지가 들고 내려준다. */
   enhancePrompt: boolean;
   onEnhancePromptChange: (checked: boolean) => void;
-  /** 관리자가 프롬프트 보정을 허용했는지. 끄면 체크박스를 잠그고 보정 없이 보낸다. */
+  /** 관리자가 프롬프트 보정을 허용했는지. 끄면 스위치를 잠그고 보정 없이 보낸다. */
   enhanceAllowed: boolean;
   /**
    * 원본 이미지의 가로/세로 비율. 편집 결과는 원본 비율을 따르므로 결과 캔버스 틀을
@@ -427,7 +427,7 @@ export function ImageEditForm({
             className="resize-none"
             disabled={isPending}
           />
-          <PromptEnhanceCheckbox
+          <PromptEnhanceSwitch
             id="edit-enhance-prompt"
             checked={enhancePrompt}
             onCheckedChange={onEnhancePromptChange}

@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useServerMessage } from "@/lib/i18n/apiErrorMessages";
 
 export type SocialLoginProvider = "kakao" | "google";
 
@@ -32,6 +33,8 @@ function SocialLoginCallbackContent({ provider }: SocialLoginCallbackProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useUserStore();
+  // 서버 문구는 한국어 한 벌이라 영어 화면에서는 번역해 보인다(로그인 화면과 같다).
+  const serverMessage = useServerMessage();
   const loginStatus = searchParams.get(`${provider}_login`);
   const error = searchParams.get("error");
 
@@ -43,7 +46,7 @@ function SocialLoginCallbackContent({ provider }: SocialLoginCallbackProps) {
     // 에러가 있는 경우
     if (error) {
       toast.error(t("common.loginFailed"), {
-        description: decodeURIComponent(error),
+        description: serverMessage(decodeURIComponent(error)),
       });
       setTimeout(() => {
         router.replace("/auth/login");
@@ -60,7 +63,16 @@ function SocialLoginCallbackContent({ provider }: SocialLoginCallbackProps) {
 
       router.replace("/");
     }
-  }, [provider, loginStatus, userInfo, error, setUser, router, t]);
+  }, [
+    provider,
+    loginStatus,
+    userInfo,
+    error,
+    setUser,
+    router,
+    t,
+    serverMessage,
+  ]);
 
   // 에러 표시
   if (error) {
@@ -75,7 +87,9 @@ function SocialLoginCallbackContent({ provider }: SocialLoginCallbackProps) {
           </CardHeader>
           <CardContent>
             <Alert variant="destructive">
-              <AlertDescription>{decodeURIComponent(error)}</AlertDescription>
+              <AlertDescription>
+                {serverMessage(decodeURIComponent(error))}
+              </AlertDescription>
             </Alert>
           </CardContent>
         </Card>

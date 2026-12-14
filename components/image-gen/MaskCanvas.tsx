@@ -28,6 +28,8 @@ interface MaskCanvasProps {
   /** 칠하기를 켰는지. 꺼져 있으면 이미지만 보이고 누르면 onPick으로 원본을 바꾼다. */
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
+  /** 칠하기 스위치를 보일지. 마스크를 받지 않는 편집 모델(Nano Banana)에서는 끈다. */
+  maskAvailable?: boolean;
   onPick: () => void;
   disabled?: boolean;
   onPaintedChange?: (painted: boolean) => void;
@@ -70,6 +72,7 @@ export function MaskCanvas({
   src,
   enabled,
   onEnabledChange,
+  maskAvailable = true,
   onPick,
   disabled,
   onPaintedChange,
@@ -398,93 +401,95 @@ export function MaskCanvas({
         )}
       </div>
 
-      <div className="rounded-lg border border-border/70">
-        <label
-          htmlFor="edit-mask-toggle"
-          className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
-        >
-          <span className="text-sm text-subtitle">{t("maskToggle")}</span>
-          <Switch
-            id="edit-mask-toggle"
-            checked={enabled}
-            disabled={disabled}
-            onCheckedChange={handleEnabledChange}
-          />
-        </label>
-
-        {enabled && (
-          <div className="flex items-center gap-2 border-t border-border/70 px-2 py-1.5">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              size="sm"
-              value={tool}
-              onValueChange={(value) => value && setTool(value as Tool)}
+      {maskAvailable && (
+        <div className="rounded-lg border border-border/70">
+          <label
+            htmlFor="edit-mask-toggle"
+            className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2"
+          >
+            <span className="text-sm text-subtitle">{t("maskToggle")}</span>
+            <Switch
+              id="edit-mask-toggle"
+              checked={enabled}
               disabled={disabled}
-            >
-              <ToggleGroupItem
-                value="brush"
-                aria-label={t("brush")}
-                title={t("brush")}
-              >
-                <Brush className="h-4 w-4" />
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                value="eraser"
-                aria-label={t("eraser")}
-                title={t("eraser")}
-                disabled={!painted}
-              >
-                <Eraser className="h-4 w-4" />
-              </ToggleGroupItem>
-            </ToggleGroup>
+              onCheckedChange={handleEnabledChange}
+            />
+          </label>
 
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <Slider
-                value={[ratios[tool]]}
-                min={BRUSH_RATIO_MIN}
-                max={BRUSH_RATIO_MAX}
-                step={1}
+          {enabled && (
+            <div className="flex items-center gap-2 border-t border-border/70 px-2 py-1.5">
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                size="sm"
+                value={tool}
+                onValueChange={(value) => value && setTool(value as Tool)}
                 disabled={disabled}
-                onValueChange={([value]) =>
-                  setRatios((prev) => ({ ...prev, [tool]: value }))
-                }
-                aria-label={
-                  tool === "eraser" ? t("eraserSize") : t("brushSize")
-                }
-              />
-              <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                {ratios[tool]}%
-              </span>
-            </div>
+              >
+                <ToggleGroupItem
+                  value="brush"
+                  aria-label={t("brush")}
+                  title={t("brush")}
+                >
+                  <Brush className="h-4 w-4" />
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="eraser"
+                  aria-label={t("eraser")}
+                  title={t("eraser")}
+                  disabled={!painted}
+                >
+                  <Eraser className="h-4 w-4" />
+                </ToggleGroupItem>
+              </ToggleGroup>
 
-            <div className="flex items-center">
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={undo}
-                disabled={disabled || strokeCount === 0}
-                aria-label={t("undo")}
-                title={t("undo")}
-              >
-                <Undo2 className="h-4 w-4" />
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={clear}
-                disabled={disabled || strokeCount === 0}
-                aria-label={t("clearAll")}
-                title={t("clearAll")}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <Slider
+                  value={[ratios[tool]]}
+                  min={BRUSH_RATIO_MIN}
+                  max={BRUSH_RATIO_MAX}
+                  step={1}
+                  disabled={disabled}
+                  onValueChange={([value]) =>
+                    setRatios((prev) => ({ ...prev, [tool]: value }))
+                  }
+                  aria-label={
+                    tool === "eraser" ? t("eraserSize") : t("brushSize")
+                  }
+                />
+                <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+                  {ratios[tool]}%
+                </span>
+              </div>
+
+              <div className="flex items-center">
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={undo}
+                  disabled={disabled || strokeCount === 0}
+                  aria-label={t("undo")}
+                  title={t("undo")}
+                >
+                  <Undo2 className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={clear}
+                  disabled={disabled || strokeCount === 0}
+                  aria-label={t("clearAll")}
+                  title={t("clearAll")}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

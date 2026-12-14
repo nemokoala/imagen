@@ -88,7 +88,7 @@ flowchart LR
   end
   subgraph tokens["styles/tokens.css (제품)"]
     PR["제품 원시·의미<br/>--ref-rose-600<br/>--sys-color-like …"]
-    B["브랜드<br/>--sys-color-kakao"]
+    B["브랜드<br/>--sys-color-kakao<br/>--sys-color-google …"]
     T["@theme inline<br/>--color-success: var(--sys-color-success)"]
   end
   S --> T
@@ -108,7 +108,7 @@ flowchart LR
    - 다크 표면용 회색은 `ink-16`, `ink-20`처럼 OKLCH 명도(%)로 이름을 붙였다. 이름만 봐도 표면 사이 명암 차이를 알 수 있다.
    - 공통 값(zinc·ink·violet·상태색)은 `styles/nemo.css`, ImageGen에만 있는 값(zinc-150·350·600, ink-24, sky, rose)은 `styles/tokens.css`에 둔다.
 2. **의미(`--sys-*`)**: 역할 이름이다. `:root`(라이트)와 `.dark`(다크)에서 같은 이름이 다른 원시 값을 가리킨다. 색은 `--sys-color-*`, 모서리·글자·그림자는 `--sys-radius-*`·`--sys-text-*`·`--sys-shadow-*`다. 제품 전용 역할(`background-plus`, `subtitle`, `info`, `like`, `chart-*`, `sidebar-*`, `shadow-toast`)은 `styles/tokens.css`에 같은 규약으로 둔다.
-3. **컴포넌트(`--comp-*`)·브랜드**: Button·Input·Textarea·Card의 높이·여백·모서리·굵기·그림자는 `styles/nemo.css`의 `--comp-*`이고 세 서비스가 같은 이름에 다른 값을 둔다. `appearance.ts`는 `h-(--comp-control-h-md)`처럼 이 변수를 쓴다. 브랜드 색은 카카오 로그인 버튼(`--sys-color-kakao`)뿐이다.
+3. **컴포넌트(`--comp-*`)·브랜드**: Button·Input·Textarea·Card의 높이·여백·모서리·굵기·그림자는 `styles/nemo.css`의 `--comp-*`이고 세 서비스가 같은 이름에 다른 값을 둔다. `appearance.ts`는 `h-(--comp-control-h-md)`처럼 이 변수를 쓴다. 브랜드 색은 소셜 로그인 버튼 두 개다. 카카오(`--sys-color-kakao`, `-foreground`)와 Google(`--sys-color-google`, `-foreground`, `-border`, G 로고 4색 `--sys-color-google-logo-*`). 둘 다 상대 서비스 가이드의 색을 그대로 쓰고 테마와 무관하다. Google 버튼은 가이드의 Light 테마(흰 바탕·회색 테두리)이고, 가이드가 어두운 바탕에도 허용한다.
 
 `@theme inline`은 유틸리티가 `var(--sys-color-success)`를 직접 참조하게 한다. 그래서 같은 클래스가 어느 테마 영역에 있느냐에 따라 다른 값으로 풀린다. 다른 토큰을 참조하는 공통 파생값은 `:root, .dark`에 함께 선언돼 있어 중첩 `.dark` 안에서도 다시 계산된다. 아래 [테마 범위 지정](#테마-범위-지정)이 이 성질을 이용한다.
 

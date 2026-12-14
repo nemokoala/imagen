@@ -98,7 +98,8 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 export const AuthProvider: {
   local: 'local',
-  kakao: 'kakao'
+  kakao: 'kakao',
+  google: 'google'
 };
 
 export type AuthProvider = (typeof AuthProvider)[keyof typeof AuthProvider]
@@ -2277,6 +2278,7 @@ export namespace Prisma {
     emailVerified: boolean | null
     emailVerifiedAt: Date | null
     kakaoId: string | null
+    googleId: string | null
     fcmToken: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -2298,6 +2300,7 @@ export namespace Prisma {
     emailVerified: boolean | null
     emailVerifiedAt: Date | null
     kakaoId: string | null
+    googleId: string | null
     fcmToken: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -2319,6 +2322,7 @@ export namespace Prisma {
     emailVerified: number
     emailVerifiedAt: number
     kakaoId: number
+    googleId: number
     fcmToken: number
     createdAt: number
     updatedAt: number
@@ -2352,6 +2356,7 @@ export namespace Prisma {
     emailVerified?: true
     emailVerifiedAt?: true
     kakaoId?: true
+    googleId?: true
     fcmToken?: true
     createdAt?: true
     updatedAt?: true
@@ -2373,6 +2378,7 @@ export namespace Prisma {
     emailVerified?: true
     emailVerifiedAt?: true
     kakaoId?: true
+    googleId?: true
     fcmToken?: true
     createdAt?: true
     updatedAt?: true
@@ -2394,6 +2400,7 @@ export namespace Prisma {
     emailVerified?: true
     emailVerifiedAt?: true
     kakaoId?: true
+    googleId?: true
     fcmToken?: true
     createdAt?: true
     updatedAt?: true
@@ -2502,6 +2509,7 @@ export namespace Prisma {
     emailVerified: boolean
     emailVerifiedAt: Date | null
     kakaoId: string | null
+    googleId: string | null
     fcmToken: string | null
     createdAt: Date
     updatedAt: Date
@@ -2542,6 +2550,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: boolean
     kakaoId?: boolean
+    googleId?: boolean
     fcmToken?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -2576,6 +2585,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: boolean
     kakaoId?: boolean
+    googleId?: boolean
     fcmToken?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -2586,7 +2596,7 @@ export namespace Prisma {
     emailNoticeAgreedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "password" | "nickname" | "credits" | "role" | "provider" | "emailVerified" | "emailVerifiedAt" | "kakaoId" | "fcmToken" | "createdAt" | "updatedAt" | "profileImageUrl" | "deletedAt" | "termsAgreedAt" | "termsVersion" | "emailNoticeAgreedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "password" | "nickname" | "credits" | "role" | "provider" | "emailVerified" | "emailVerifiedAt" | "kakaoId" | "googleId" | "fcmToken" | "createdAt" | "updatedAt" | "profileImageUrl" | "deletedAt" | "termsAgreedAt" | "termsVersion" | "emailNoticeAgreedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     loginAttempts?: boolean | User$loginAttemptsArgs<ExtArgs>
     emailVerificationTokens?: boolean | User$emailVerificationTokensArgs<ExtArgs>
@@ -2626,6 +2636,7 @@ export namespace Prisma {
       emailVerified: boolean
       emailVerifiedAt: Date | null
       kakaoId: string | null
+      googleId: string | null
       fcmToken: string | null
       createdAt: Date
       updatedAt: Date
@@ -3023,6 +3034,7 @@ export namespace Prisma {
     readonly emailVerified: FieldRef<"User", 'Boolean'>
     readonly emailVerifiedAt: FieldRef<"User", 'DateTime'>
     readonly kakaoId: FieldRef<"User", 'String'>
+    readonly googleId: FieldRef<"User", 'String'>
     readonly fcmToken: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
@@ -17011,6 +17023,7 @@ export namespace Prisma {
     emailVerified: 'emailVerified',
     emailVerifiedAt: 'emailVerifiedAt',
     kakaoId: 'kakaoId',
+    googleId: 'googleId',
     fcmToken: 'fcmToken',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
@@ -17244,6 +17257,7 @@ export namespace Prisma {
     password: 'password',
     nickname: 'nickname',
     kakaoId: 'kakaoId',
+    googleId: 'googleId',
     fcmToken: 'fcmToken',
     profileImageUrl: 'profileImageUrl',
     termsVersion: 'termsVersion'
@@ -17463,6 +17477,7 @@ export namespace Prisma {
     emailVerified?: BoolFilter<"User"> | boolean
     emailVerifiedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     kakaoId?: StringNullableFilter<"User"> | string | null
+    googleId?: StringNullableFilter<"User"> | string | null
     fcmToken?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -17494,6 +17509,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailVerifiedAt?: SortOrderInput | SortOrder
     kakaoId?: SortOrderInput | SortOrder
+    googleId?: SortOrderInput | SortOrder
     fcmToken?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -17520,6 +17536,7 @@ export namespace Prisma {
     email?: string
     nickname?: string
     kakaoId?: string
+    googleId?: string
     AND?: UserWhereInput | UserWhereInput[]
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
@@ -17547,7 +17564,7 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     triggeredNotifications?: NotificationListRelationFilter
     attendanceCheckIns?: AttendanceCheckInListRelationFilter
-  }, "id" | "email" | "nickname" | "kakaoId">
+  }, "id" | "email" | "nickname" | "kakaoId" | "googleId">
 
   export type UserOrderByWithAggregationInput = {
     id?: SortOrder
@@ -17560,6 +17577,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailVerifiedAt?: SortOrderInput | SortOrder
     kakaoId?: SortOrderInput | SortOrder
+    googleId?: SortOrderInput | SortOrder
     fcmToken?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -17589,6 +17607,7 @@ export namespace Prisma {
     emailVerified?: BoolWithAggregatesFilter<"User"> | boolean
     emailVerifiedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     kakaoId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    googleId?: StringNullableWithAggregatesFilter<"User"> | string | null
     fcmToken?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -18635,6 +18654,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -18666,6 +18686,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -18696,6 +18717,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18727,6 +18749,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18758,6 +18781,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -18778,6 +18802,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18799,6 +18824,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20053,6 +20079,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailVerifiedAt?: SortOrder
     kakaoId?: SortOrder
+    googleId?: SortOrder
     fcmToken?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -20079,6 +20106,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailVerifiedAt?: SortOrder
     kakaoId?: SortOrder
+    googleId?: SortOrder
     fcmToken?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -20100,6 +20128,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailVerifiedAt?: SortOrder
     kakaoId?: SortOrder
+    googleId?: SortOrder
     fcmToken?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -23036,6 +23065,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23066,6 +23096,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23111,6 +23142,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23141,6 +23173,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23170,6 +23203,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23200,6 +23234,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23245,6 +23280,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23275,6 +23311,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23304,6 +23341,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23334,6 +23372,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23379,6 +23418,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23409,6 +23449,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23438,6 +23479,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23468,6 +23510,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23670,6 +23713,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23700,6 +23744,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23864,6 +23909,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23894,6 +23940,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -23983,6 +24030,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24013,6 +24061,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24092,6 +24141,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24122,6 +24172,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24211,6 +24262,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24241,6 +24293,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24320,6 +24373,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24350,6 +24404,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24527,6 +24582,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24557,6 +24613,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24760,6 +24817,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24790,6 +24848,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24824,6 +24883,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24854,6 +24914,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -24969,6 +25030,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24999,6 +25061,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25039,6 +25102,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25069,6 +25133,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25180,6 +25245,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -25210,6 +25276,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailVerifiedAt?: Date | string | null
     kakaoId?: string | null
+    googleId?: string | null
     fcmToken?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -25255,6 +25322,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25285,6 +25353,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
     fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

@@ -51,22 +51,22 @@ export const useRegisterMutation = (
   });
 };
 
-/** 카카오 약관 동의 화면에서 동의하고 가입한다. 가입하면 로그인된 사용자 정보를 돌려준다. */
-export const useKakaoSignupMutation = (
+/** 소셜 약관 동의 화면에서 동의하고 가입한다. 가입하면 로그인된 사용자 정보를 돌려준다. */
+export const useSocialSignupMutation = (
   onSuccess: (user: User) => void,
   onError: (error: ErrorResponse) => void,
 ) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (consent: SignupConsent): Promise<User> => {
-      const response = await FetchUtil.post("/api/auth/kakao/signup", {
+      const response = await FetchUtil.post("/api/auth/social/signup", {
         consent,
       });
       return response as User;
     },
     onSuccess: (user) => {
       queryClient.setQueryData(["userInfo"], user);
-      queryClient.removeQueries({ queryKey: ["kakaoSignupPending"] });
+      queryClient.removeQueries({ queryKey: ["socialSignupPending"] });
       onSuccess(user);
     },
     onError: (error) => onError(error as ErrorResponse),

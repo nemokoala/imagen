@@ -59,7 +59,7 @@ export function stripUrlQueryFromReplayEvent<T>(event: T): T {
 }
 
 // 값이 비밀이거나 개인정보인 쿼리 키. 메일 인증 토큰(?token=), 가입·로그인 뒤 인증 안내 페이지의
-// 이메일(?email=), 카카오 로그인 code(지금은 API 라우트만 받지만 페이지로 옮겨질 때를 대비한다).
+// 이메일(?email=), 카카오·Google 로그인 code(지금은 API 라우트만 받지만 페이지로 옮겨질 때를 대비한다).
 const SENSITIVE_QUERY_KEYS = ["token", "email", "code"];
 
 export function hasSensitiveQuery(url: string): boolean {

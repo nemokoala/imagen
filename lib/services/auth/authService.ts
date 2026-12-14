@@ -35,6 +35,8 @@ import {
   NICKNAME_LENGTH_MESSAGE,
   isNicknameLengthValid,
   nicknameChangeError,
+  numberedNickname,
+  socialNicknameCandidate,
 } from "@/lib/user/nickname";
 import { nextEmailNoticeAgreedAt, readSignupConsent } from "@/lib/user/consent";
 import { canReceiveNoticeEmail } from "@/lib/user/email";
@@ -48,13 +50,27 @@ interface CreateUserData {
   consent?: unknown;
 }
 
-/** 카카오 사용자 정보에서 가져와 가입에 쓰는 값 */
-export interface KakaoProfile {
-  kakaoId: string;
+export type SocialProvider = "kakao" | "google";
+
+/**
+ * 소셜 계정에서 받아 가입에 쓰는 값. 약관 동의를 받을 때까지 서명한 쿠키에 둔다(socialSignupService).
+ * 이 값만으로 계정을 만들므로 콜백이 확인을 마친 것(Google은 이메일 인증)만 담는다.
+ */
+export interface SocialProfile {
+  provider: SocialProvider;
+  /** 카카오 회원번호 또는 Google 계정 ID(ID 토큰의 sub) */
+  providerId: string;
   email: string;
-  nickname: string;
+  /** 계정 이름. 닉네임 규칙에 맞지 않으면 가입할 때 기본 이름으로 바꾼다. */
+  name: string | null;
   profileImageUrl: string | null;
 }
+
+// 계정 이름을 닉네임으로 쓸 수 없을 때 붙이는 이름. 가입 전 사용자에게 보이는 기본 닉네임이다.
+const SOCIAL_NICKNAME_PREFIX: Record<SocialProvider, string> = {
+  kakao: "카카오",
+  google: "구글",
+};
 
 interface LoginDTO {
   email: string;
@@ -62,6 +78,7 @@ interface LoginDTO {
 }
 
 type PublicUser = Omit<User, "password" | "fcmToken">;
+type SessionUser = PublicUser & { refreshExpiresAt: Date };
 
 /** 비밀번호·FCM 토큰 등 민감 정보를 제외한 공개용 사용자 정보를 반환한다. */
 function toPublicUser(user: User): PublicUser {
@@ -138,8 +155,11 @@ function signupConsentData(value: unknown, email: string, now = new Date()) {
   };
 }
 
-/** 같은 이메일로 이미 가입한 계정(로컬 가입 등)이 있으면 카카오로 새 계정을 만들지 않는다. */
-async function assertKakaoEmailAvailable(email: string) {
+/**
+ * 같은 이메일로 이미 가입한 계정이 있으면 소셜로 새 계정을 만들지 않고, 그 계정에 자동으로 잇지도 않는다.
+ * 인증하지 않은 로컬 계정이면 남이 미리 가입해 둔 계정일 수 있어서다.
+ */
+async function assertSocialEmailAvailable(email: string) {
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
     throw new ApiError(
@@ -293,13 +313,19 @@ export const authService = {
       throw invalidCredentialsError();
     }
 
-    // 카카오 로그인 사용자는 비밀번호가 없음
+    // 소셜 로그인으로 가입한 계정은 비밀번호가 없다. 어느 버튼을 눌러야 하는지 알려 준다.
     if (!user.password) {
-      throw new ApiError(
-        "카카오 로그인으로 가입된 계정입니다. 카카오 로그인을 사용해주세요.",
-        400,
-        "KAKAO_ACCOUNT",
-      );
+      throw user.provider === "google"
+        ? new ApiError(
+            "Google 로그인으로 가입된 계정입니다. Google 로그인을 사용해주세요.",
+            400,
+            "GOOGLE_ACCOUNT",
+          )
+        : new ApiError(
+            "카카오 로그인으로 가입된 계정입니다. 카카오 로그인을 사용해주세요.",
+            400,
+            "KAKAO_ACCOUNT",
+          );
     }
 
     const isPasswordValid = await passwordAttemptService.verify(
@@ -615,16 +641,14 @@ export const authService = {
 
   /**
    * 카카오 계정으로 로그인한다. 이미 가입한 카카오 계정이면 세션을 열어 사용자를 돌려주고,
-   * 처음 들어온 계정이면 만들지 않고 null을 돌려준다. 약관 동의를 받은 뒤 signUpWithKakao로 만든다.
+   * 처음 들어온 계정이면 만들지 않고 null을 돌려준다. 약관 동의를 받은 뒤 signUpWithSocial로 만든다.
    * 같은 이메일로 다른 방법으로 가입한 계정이 있으면 동의 화면으로 보내기 전에 409로 알린다.
    */
-  async loginWithKakao(
-    profile: KakaoProfile,
-  ): Promise<(PublicUser & { refreshExpiresAt: Date }) | null> {
-    const { kakaoId, email, nickname } = profile;
+  async loginWithKakao(profile: SocialProfile): Promise<SessionUser | null> {
+    const { providerId: kakaoId, email } = profile;
 
     // 입력 데이터 검증
-    if (!kakaoId || !email || !nickname) {
+    if (profile.provider !== "kakao" || !kakaoId || !email) {
       throw new ApiError(
         "카카오 로그인 정보가 올바르지 않습니다.",
         400,
@@ -636,7 +660,7 @@ export const authService = {
       where: { kakaoId },
     });
     if (!user) {
-      await assertKakaoEmailAvailable(email);
+      await assertSocialEmailAvailable(email);
       return null;
     }
 
@@ -645,35 +669,77 @@ export const authService = {
     return { ...toPublicUser(user), refreshExpiresAt };
   },
 
-  /** 약관 동의 화면에서 동의를 받아 카카오 계정을 만들고 로그인시킨다. */
-  async signUpWithKakao(
-    profile: KakaoProfile,
+  /**
+   * 구글 계정으로 로그인한다. 계정은 이메일이 아니라 googleId(ID 토큰의 sub)로 찾는다. 이메일은 구글 계정에서
+   * 바뀔 수 있고, 탈퇴하면 googleId를 비우므로 같은 계정으로 다시 오면 새 계정이 된다.
+   * 처음 온 계정이면 만들지 않고 null을 돌려준다. 약관 동의를 받은 뒤 signUpWithSocial로 만든다.
+   * 가입시킬 수 없는 계정(이메일 미인증, 같은 이메일의 다른 방식 계정)은 동의 화면으로 보내기 전에 알린다.
+   */
+  async loginWithGoogle(data: {
+    googleId: string;
+    email: string;
+    emailVerified: boolean;
+    name: string | null;
+    profileImageUrl: string | null;
+  }): Promise<SessionUser | null> {
+    const { googleId, email, emailVerified } = data;
+
+    if (!googleId || !email) {
+      throw new ApiError(
+        "Google 로그인 정보가 올바르지 않습니다.",
+        400,
+        "INVALID_GOOGLE_DATA",
+      );
+    }
+
+    const user = await prisma.user.findUnique({ where: { googleId } });
+    if (user) {
+      const refreshExpiresAt = await this.issueSession(user.id);
+      return { ...toPublicUser(user), refreshExpiresAt };
+    }
+
+    // 이메일은 계정마다 하나라 가입 여부를 가르는 데 쓴다. Google이 주인을 확인한 주소만 받는다.
+    if (!emailVerified) {
+      throw new ApiError(
+        "이메일 인증을 마친 Google 계정만 사용할 수 있습니다.",
+        400,
+        "GOOGLE_EMAIL_NOT_VERIFIED",
+      );
+    }
+    await assertSocialEmailAvailable(email);
+    return null;
+  },
+
+  /**
+   * 약관 동의 화면에서 동의를 받아 소셜(카카오·Google) 계정을 만들고 로그인시킨다.
+   * 프로필은 콜백이 서명해 둔 쿠키에서 온다(socialSignupService).
+   */
+  async signUpWithSocial(
+    profile: SocialProfile,
     consent: unknown,
-  ): Promise<PublicUser & { refreshExpiresAt: Date }> {
-    const { kakaoId, email, nickname, profileImageUrl } = profile;
+  ): Promise<SessionUser> {
+    const { provider, providerId, email, name, profileImageUrl } = profile;
     const consentData = signupConsentData(consent, email);
 
     // 동의 화면에 머무는 동안 같은 이메일로 가입됐을 수 있어 다시 본다.
-    await assertKakaoEmailAvailable(email);
+    await assertSocialEmailAvailable(email);
 
-    // 닉네임 중복 확인 및 처리. 카카오 닉네임이 탈퇴 표시용 이름이면 기본 이름으로 바꾼다.
-    let finalNickname = isReservedNickname(nickname)
-      ? `카카오_${kakaoId}`
-      : nickname;
-    let nicknameExists = await prisma.user.findFirst({
-      where: { nickname: finalNickname },
-    });
-
-    if (nicknameExists) {
-      // 닉네임이 중복되면 숫자 추가
-      let counter = 1;
-      while (nicknameExists) {
-        finalNickname = `${nickname}_${counter}`;
-        nicknameExists = await prisma.user.findFirst({
-          where: { nickname: finalNickname },
-        });
-        counter++;
-      }
+    // 계정 이름이 규칙(2~50자, 탈퇴 표시 이름 아님)에 맞지 않으면 "카카오_<회원번호>"·"구글_<sub>"을 쓰고,
+    // 겹치면 뒤에 번호를 붙인다.
+    const base = socialNicknameCandidate(
+      name,
+      `${SOCIAL_NICKNAME_PREFIX[provider]}_${providerId}`,
+    );
+    let nickname = base;
+    for (
+      let n = 1;
+      await prisma.user.findFirst({
+        where: { nickname },
+        select: { id: true },
+      });
+      n++
+    ) {
+      nickname = numberedNickname(base, n);
     }
 
     let user: User;
@@ -681,18 +747,20 @@ export const authService = {
       user = await prisma.user.create({
         data: {
           email,
-          nickname: finalNickname,
-          kakaoId,
-          provider: "kakao",
+          nickname,
+          ...(provider === "kakao"
+            ? { kakaoId: providerId }
+            : { googleId: providerId }),
+          provider,
           emailVerified: true,
           emailVerifiedAt: new Date(),
-          password: null, // 카카오 로그인은 비밀번호 없음
+          password: null, // 소셜 로그인은 비밀번호 없음
           profileImageUrl,
           ...consentData,
         },
       });
     } catch (error) {
-      // 동의 버튼을 두 번 눌러 같은 카카오 계정으로 두 요청이 겹치면 늦은 쪽이 kakaoId 유니크에 걸린다.
+      // 동의 버튼을 두 번 눌러 같은 소셜 계정으로 두 요청이 겹치면 늦은 쪽이 kakaoId·googleId 유니크에 걸린다.
       // 먼저 만든 계정이 있으므로 500 대신 다시 로그인하라고 알린다.
       if (
         typeof error === "object" &&
@@ -700,9 +768,9 @@ export const authService = {
         (error as { code?: unknown }).code === "P2002"
       ) {
         throw new ApiError(
-          "이미 가입된 카카오 계정입니다. 카카오로 다시 로그인해주세요.",
+          "이미 가입된 계정입니다. 다시 로그인해주세요.",
           409,
-          "KAKAO_ALREADY_REGISTERED",
+          "SOCIAL_ALREADY_REGISTERED",
           { cause: error },
         );
       }

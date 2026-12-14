@@ -65,7 +65,7 @@
     "noticeAccount": "Your account details (email, nickname, profile photo) and your remaining <strong>{credits}</strong> credits will be deleted immediately.",
     "noticeContent": "Images you created and comments you posted will stay in the gallery under <strong>{name}</strong> and can't be removed after you leave. Delete anything you want gone before deleting your account.",
     "noticeJobs": "Queued requests will be canceled without a credit refund. If an image is being generated, you can delete your account once it finishes.",
-    "noticeRejoin": "Signing up again with the same email or Kakao account starts a new account.",
+    "noticeRejoin": "Signing up again with the same email, Kakao, or Google account starts a new account.",
     "password": "Password",
     "passwordPlaceholder": "Enter your password to confirm",
     "confirm": "I understand and want to delete my account.",

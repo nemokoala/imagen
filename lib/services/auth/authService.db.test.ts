@@ -11,14 +11,14 @@ import {
 } from "@/test/db/factories";
 import { browsers } from "@/test/fakeBrowser";
 import {
-  KAKAO_SIGNUP_COOKIE,
+  SOCIAL_SIGNUP_COOKIE,
   REFRESH_TOKEN_COOKIE,
   TRUSTED_BROWSER_COOKIE,
 } from "@/constants/auth.constants";
 import { LEGAL_VERSION } from "@/constants/legal.constants";
 import { kakaoPlaceholderEmail } from "@/lib/user/email";
-import { authService, type KakaoProfile } from "./authService";
-import { kakaoSignupService } from "./kakaoSignupService";
+import { authService, type SocialProfile } from "./authService";
+import { socialSignupService } from "./socialSignupService";
 import { refreshTokenService } from "./refreshTokenService";
 
 // 테스트 환경에는 메일 서버 설정이 없어 실제 발송은 500이 된다. 발송만 바꾸고 인증 토큰 생성은 그대로 돌린다.
@@ -174,11 +174,14 @@ describe("authService.register — 문자열이 아닌 값", () => {
 const LOGIN_PASSWORD = "login-pass-1234";
 
 /** 비밀번호가 있는 로컬 계정. 해시 비용을 낮춰 테스트를 빠르게 한다. */
-async function createLocalUser({ emailVerified = true } = {}) {
+async function createLocalUser({
+  emailVerified = true,
+  email,
+}: { emailVerified?: boolean; email?: string } = {}) {
   const suffix = randomUUID().slice(0, 8);
   return prisma.user.create({
     data: {
-      email: `login-${suffix}@example.test`,
+      email: email ?? `login-${suffix}@example.test`,
       nickname: `login-${suffix}`,
       password: await hash(LOGIN_PASSWORD, 4),
       emailVerified,
@@ -681,27 +684,29 @@ describe("authService.register — 약관 동의", () => {
 const numericKakaoId = () =>
   `${Date.now()}${Math.floor(Math.random() * 1_000_000)}`;
 
-describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
-  function kakaoProfile(overrides: Partial<KakaoProfile> = {}): KakaoProfile {
-    const suffix = randomUUID().slice(0, 8);
-    return {
-      kakaoId: numericKakaoId(),
-      email: `kakao-${suffix}@example.test`,
-      nickname: `kakao-${suffix}`,
-      profileImageUrl: null,
-      ...overrides,
-    };
-  }
+/** 카카오 콜백이 사용자 정보로 만드는 프로필 */
+function kakaoProfile(overrides: Partial<SocialProfile> = {}): SocialProfile {
+  const suffix = randomUUID().slice(0, 8);
+  return {
+    provider: "kakao",
+    providerId: numericKakaoId(),
+    email: `kakao-${suffix}@example.test`,
+    name: `kakao-${suffix}`,
+    profileImageUrl: null,
+    ...overrides,
+  };
+}
 
-  const usersWithKakaoId = (kakaoId: string) =>
-    prisma.user.count({ where: { kakaoId } });
+const usersWithKakaoId = (kakaoId: string) =>
+  prisma.user.count({ where: { kakaoId } });
 
+describe("카카오 로그인 — 처음 온 계정은 동의 화면으로", () => {
   test("처음 온 카카오 계정은 콜백에서 만들지 않는다", async () => {
     const profile = kakaoProfile();
 
     await expect(authService.loginWithKakao(profile)).resolves.toBeNull();
 
-    expect(await usersWithKakaoId(profile.kakaoId)).toBe(0);
+    expect(await usersWithKakaoId(profile.providerId)).toBe(0);
     expect(
       (await browsers.cookies()).get(REFRESH_TOKEN_COOKIE),
     ).toBeUndefined();
@@ -720,8 +725,8 @@ describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
     const user = await prisma.user.create({
       data: {
         email: profile.email,
-        nickname: profile.nickname,
-        kakaoId: profile.kakaoId,
+        nickname: profile.name as string,
+        kakaoId: profile.providerId,
         provider: "kakao",
       },
     });
@@ -733,31 +738,37 @@ describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
       (await browsers.cookies()).get(REFRESH_TOKEN_COOKIE)?.value,
     ).toBeTruthy();
   });
+});
 
+describe("소셜 가입 — 약관 동의 뒤 계정 생성", () => {
   test("가입을 기다리는 쿠키가 없으면 410이고 계정을 만들지 않는다", async () => {
-    await expect(kakaoSignupService.pending()).resolves.toBeNull();
+    await expect(socialSignupService.pending()).resolves.toBeNull();
     await expect(
-      kakaoSignupService.complete({ consent: REQUIRED_CONSENT }),
-    ).rejects.toMatchObject({ statusCode: 410, code: "KAKAO_SIGNUP_EXPIRED" });
+      socialSignupService.complete({ consent: REQUIRED_CONSENT }),
+    ).rejects.toMatchObject({
+      statusCode: 410,
+      code: "SOCIAL_SIGNUP_EXPIRED",
+    });
   });
 
   test("동의하지 않으면 400이고, 쿠키를 남겨 두어 동의하면 가입된다", async () => {
     const profile = kakaoProfile();
-    await kakaoSignupService.hold(profile);
+    await socialSignupService.hold(profile);
 
-    await expect(kakaoSignupService.pending()).resolves.toEqual({
-      nickname: profile.nickname,
+    await expect(socialSignupService.pending()).resolves.toEqual({
+      provider: "kakao",
+      name: profile.name,
       canReceiveEmail: true,
     });
 
     await expect(
-      kakaoSignupService.complete({
+      socialSignupService.complete({
         consent: { ...REQUIRED_CONSENT, privacyAgreed: false },
       }),
     ).rejects.toMatchObject({ statusCode: 400, code: "CONSENT_REQUIRED" });
-    expect(await usersWithKakaoId(profile.kakaoId)).toBe(0);
+    expect(await usersWithKakaoId(profile.providerId)).toBe(0);
 
-    const user = await kakaoSignupService.complete({
+    const user = await socialSignupService.complete({
       consent: { ...REQUIRED_CONSENT, emailNotice: true },
     });
 
@@ -765,9 +776,12 @@ describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
       where: { id: user.id },
     });
     expect(saved).toMatchObject({
-      kakaoId: profile.kakaoId,
+      kakaoId: profile.providerId,
+      googleId: null,
       email: profile.email,
+      nickname: profile.name,
       provider: "kakao",
+      password: null,
       emailVerified: true,
       termsVersion: LEGAL_VERSION,
     });
@@ -777,22 +791,22 @@ describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
     const cookieStore = await browsers.cookies();
     expect(cookieStore.get(REFRESH_TOKEN_COOKIE)?.value).toBeTruthy();
     // 가입을 마치면 기다리던 프로필 쿠키를 지워 다시 가입하지 못한다.
-    expect(cookieStore.get(KAKAO_SIGNUP_COOKIE)?.value).toBe("");
-    await expect(kakaoSignupService.pending()).resolves.toBeNull();
+    expect(cookieStore.get(SOCIAL_SIGNUP_COOKIE)?.value).toBe("");
+    await expect(socialSignupService.pending()).resolves.toBeNull();
   });
 
   test("카카오가 이메일을 주지 않은 계정은 안내 메일 항목이 없고, 동의를 보내도 남기지 않는다", async () => {
     const kakaoId = numericKakaoId();
     const profile = kakaoProfile({
-      kakaoId,
+      providerId: kakaoId,
       email: kakaoPlaceholderEmail(kakaoId),
     });
-    await kakaoSignupService.hold(profile);
+    await socialSignupService.hold(profile);
 
-    await expect(kakaoSignupService.pending()).resolves.toMatchObject({
+    await expect(socialSignupService.pending()).resolves.toMatchObject({
       canReceiveEmail: false,
     });
-    const user = await kakaoSignupService.complete({
+    const user = await socialSignupService.complete({
       consent: { ...REQUIRED_CONSENT, emailNotice: true },
     });
 
@@ -807,18 +821,46 @@ describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
     const profile = kakaoProfile();
 
     const results = await Promise.allSettled([
-      authService.signUpWithKakao(profile, REQUIRED_CONSENT),
-      authService.signUpWithKakao(profile, REQUIRED_CONSENT),
+      authService.signUpWithSocial(profile, REQUIRED_CONSENT),
+      authService.signUpWithSocial(profile, REQUIRED_CONSENT),
     ]);
 
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     const rejected = results.find((r) => r.status === "rejected");
     expect(rejected?.reason).toMatchObject({
       statusCode: 409,
-      code: "KAKAO_ALREADY_REGISTERED",
+      code: "SOCIAL_ALREADY_REGISTERED",
     });
-    expect(await usersWithKakaoId(profile.kakaoId)).toBe(1);
+    expect(await usersWithKakaoId(profile.providerId)).toBe(1);
   });
+
+  test("동의 화면에 머무는 동안 같은 이메일로 다른 계정이 생기면 409다", async () => {
+    const profile = kakaoProfile();
+    await createLocalUser({ email: profile.email });
+
+    await expect(
+      authService.signUpWithSocial(profile, REQUIRED_CONSENT),
+    ).rejects.toMatchObject({ statusCode: 409, code: "EMAIL_ALREADY_EXISTS" });
+    expect(await usersWithKakaoId(profile.providerId)).toBe(0);
+  });
+
+  test.each([
+    ["이름이 없으면", null],
+    ["한 글자 이름이면", "김"],
+    ["탈퇴 표시 이름이면", "탈퇴한 사용자"],
+  ])(
+    "카카오 계정 %s 카카오_<회원번호> 닉네임으로 가입한다",
+    async (_, name) => {
+      const profile = kakaoProfile({ name });
+
+      const user = await authService.signUpWithSocial(
+        profile,
+        REQUIRED_CONSENT,
+      );
+
+      expect(user.nickname).toBe(`카카오_${profile.providerId}`);
+    },
+  );
 });
 
 describe("authService.updateUserProfile — 서비스 안내 메일 수신", () => {
@@ -876,5 +918,176 @@ describe("authService.updateUserProfile — 서비스 안내 메일 수신", () 
     await authService.updateUserProfile(user.id, { emailNoticeAgreed: true });
 
     expect(await noticeOf(user.id)).toBeNull();
+  });
+});
+
+describe("Google 로그인", () => {
+  /** ID 토큰에서 꺼낸 값 모양. sub은 Google 계정마다 다른 숫자 문자열이다. */
+  function googleAccount(overrides: Partial<GoogleLogin> = {}): GoogleLogin {
+    const suffix = randomUUID().slice(0, 8);
+    return {
+      googleId: `1101694844743862${suffix}`,
+      email: `google-${suffix}@example.test`,
+      emailVerified: true,
+      name: `구글사용자-${suffix}`,
+      profileImageUrl: "https://lh3.googleusercontent.com/a/photo",
+      ...overrides,
+    };
+  }
+
+  type GoogleLogin = Parameters<typeof authService.loginWithGoogle>[0];
+
+  /** 콜백(googleAuthService.finishLogin)이 쿠키에 담는 프로필 */
+  const googleProfile = (account: GoogleLogin): SocialProfile => ({
+    provider: "google",
+    providerId: account.googleId,
+    email: account.email,
+    name: account.name,
+    profileImageUrl: account.profileImageUrl,
+  });
+
+  /** 콜백을 지나 약관 동의 화면에서 동의해 가입한다. */
+  async function signUpGoogle(account: GoogleLogin) {
+    await expect(authService.loginWithGoogle(account)).resolves.toBeNull();
+    return authService.signUpWithSocial(
+      googleProfile(account),
+      REQUIRED_CONSENT,
+    );
+  }
+
+  test("처음 온 Google 계정은 콜백에서 만들지 않는다", async () => {
+    const account = googleAccount();
+    const browser = browsers.open();
+
+    await expect(authService.loginWithGoogle(account)).resolves.toBeNull();
+
+    expect(
+      await prisma.user.count({ where: { googleId: account.googleId } }),
+    ).toBe(0);
+    expect(browser.jar.has(REFRESH_TOKEN_COOKIE)).toBe(false);
+  });
+
+  test("동의하면 비밀번호 없는 Google 계정으로 가입시키고 로그인 쿠키를 굽는다", async () => {
+    const account = googleAccount();
+    const browser = browsers.open();
+
+    const result = await signUpGoogle(account);
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: result.id },
+    });
+    expect(user).toMatchObject({
+      email: account.email,
+      nickname: account.name,
+      googleId: account.googleId,
+      kakaoId: null,
+      provider: "google",
+      password: null,
+      emailVerified: true,
+      role: "user",
+      credits: 100,
+      profileImageUrl: account.profileImageUrl,
+      deletedAt: null,
+      termsVersion: LEGAL_VERSION,
+    });
+    expect(user.emailVerifiedAt).not.toBeNull();
+    expect(user.termsAgreedAt).not.toBeNull();
+    expect(
+      await prisma.refreshToken.count({ where: { userId: user.id } }),
+    ).toBe(1);
+    expect(browser.jar.has(REFRESH_TOKEN_COOKIE)).toBe(true);
+  });
+
+  test("콜백에서 쿠키에 둔 Google 프로필은 동의 화면에서 Google로 보인다", async () => {
+    const account = googleAccount({ name: null });
+    await socialSignupService.hold(googleProfile(account));
+
+    await expect(socialSignupService.pending()).resolves.toEqual({
+      provider: "google",
+      name: null,
+      canReceiveEmail: true,
+    });
+  });
+
+  test("이미 가입한 Google 계정은 이메일이 바뀌어도 googleId로 같은 계정에 로그인한다", async () => {
+    const account = googleAccount();
+    const first = await signUpGoogle(account);
+
+    const second = await authService.loginWithGoogle({
+      ...account,
+      email: `changed-${randomUUID().slice(0, 8)}@example.test`,
+      name: "바뀐 이름",
+    });
+
+    expect(second?.id).toBe(first.id);
+    expect(
+      await prisma.user.count({ where: { googleId: account.googleId } }),
+    ).toBe(1);
+    // 가입한 뒤 바뀐 이름·이메일로 닉네임을 덮지 않는다.
+    expect(second?.nickname).toBe(account.name);
+  });
+
+  test("이메일 인증을 마치지 않은 Google 계정은 동의 화면에 보내지 않는다", async () => {
+    const account = googleAccount({ emailVerified: false });
+
+    await expect(authService.loginWithGoogle(account)).rejects.toMatchObject({
+      statusCode: 400,
+      code: "GOOGLE_EMAIL_NOT_VERIFIED",
+    });
+    expect(await prisma.user.count({ where: { email: account.email } })).toBe(
+      0,
+    );
+  });
+
+  test("같은 이메일로 가입한 로컬 계정이 있으면 409이고 그 계정에 잇지 않는다", async () => {
+    const local = await createLocalUser();
+
+    await expect(
+      authService.loginWithGoogle(googleAccount({ email: local.email })),
+    ).rejects.toMatchObject({ statusCode: 409, code: "EMAIL_ALREADY_EXISTS" });
+
+    const after = await prisma.user.findUniqueOrThrow({
+      where: { id: local.id },
+    });
+    expect(after.googleId).toBeNull();
+    expect(after.provider).toBe("local");
+  });
+
+  test("닉네임이 겹치면 뒤에 번호를 붙인다", async () => {
+    const name = `겹치는이름-${randomUUID().slice(0, 8)}`;
+    const first = await signUpGoogle(googleAccount({ name }));
+    const second = await signUpGoogle(googleAccount({ name }));
+    const third = await signUpGoogle(googleAccount({ name }));
+
+    expect([first.nickname, second.nickname, third.nickname]).toEqual([
+      name,
+      `${name}_1`,
+      `${name}_2`,
+    ]);
+  });
+
+  test.each([
+    ["이름이 없으면", null],
+    ["탈퇴 표시 이름이면", "탈퇴한 사용자"],
+  ])("%s 구글_<sub> 닉네임으로 가입한다", async (_, name) => {
+    const account = googleAccount({ name });
+
+    const result = await signUpGoogle(account);
+
+    expect(result.nickname).toBe(`구글_${account.googleId}`);
+  });
+
+  test("Google 계정으로 비밀번호 로그인을 하면 Google 로그인을 쓰라고 안내한다", async () => {
+    const account = googleAccount();
+    await signUpGoogle(account);
+
+    await expect(
+      login(account.email, "any-password", freshIp()),
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      code: "GOOGLE_ACCOUNT",
+      message:
+        "Google 로그인으로 가입된 계정입니다. Google 로그인을 사용해주세요.",
+    });
   });
 });

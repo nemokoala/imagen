@@ -6,10 +6,14 @@ import {
   MODEL_CREDIT_SETTINGS,
 } from "./credit.constants";
 import {
+  DEFAULT_EDIT_MODEL,
+  EDIT_MODELS,
   MODEL_RATIO_CONFIG,
   getResolution,
   isCloudModel,
+  isEditModel,
   isLocalModel,
+  isMaskEditModel,
   isSupportedRatio,
 } from "./model.constants";
 
@@ -61,5 +65,35 @@ describe("getResolution / isSupportedRatio", () => {
       ImageRatio.RATIO_9_16,
     );
     expect(height).toBeGreaterThan(width);
+  });
+});
+
+describe("편집 모델", () => {
+  test("편집 탭에서는 Qwen과 Nano Banana를 고를 수 있다", () => {
+    expect([...EDIT_MODELS].sort()).toEqual(
+      [Model.QWEN_IMAGE_21, Model.NANO_BANANA].sort(),
+    );
+    expect(isEditModel(Model.QWEN_IMAGE_21)).toBe(true);
+    expect(isEditModel(Model.NANO_BANANA)).toBe(true);
+  });
+
+  test.each([
+    Model.DALL_E_3,
+    Model.GOOGLE_IMAGEN,
+    Model.Z_IMAGE,
+    Model.STABLE_DIFFUSION_XL,
+    "unknown",
+  ])("%s는 편집할 수 없다", (model) => {
+    expect(isEditModel(model)).toBe(false);
+    expect(isMaskEditModel(model)).toBe(false);
+  });
+
+  test("model 없이 온 예전 요청은 Qwen으로 받는다", () => {
+    expect(DEFAULT_EDIT_MODEL).toBe(Model.QWEN_IMAGE_21);
+  });
+
+  test("칠한 곳만 편집은 Qwen만 된다", () => {
+    expect(isMaskEditModel(Model.QWEN_IMAGE_21)).toBe(true);
+    expect(isMaskEditModel(Model.NANO_BANANA)).toBe(false);
   });
 });

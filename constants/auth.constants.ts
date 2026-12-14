@@ -8,14 +8,16 @@ export const REFRESH_TOKEN_TTL_SECONDS = 14 * 24 * 60 * 60;
 export const ACCESS_TOKEN_COOKIE = "accessToken";
 export const REFRESH_TOKEN_COOKIE = "refreshToken";
 
-// 카카오로 처음 들어온 사람의 프로필을 약관 동의 화면에서 가입을 마칠 때까지 들고 있는 쿠키
-// (kakaoSignupService). 콜백과 가입 API에서만 읽으므로 그 경로에만 싣는다.
-export const KAKAO_SIGNUP_COOKIE = "kakaoSignup";
-export const KAKAO_SIGNUP_COOKIE_PATH = "/api/auth/kakao";
+// 소셜(카카오·Google)로 처음 들어온 사람의 프로필을 약관 동의 화면에서 가입을 마칠 때까지 들고 있는 쿠키
+// (socialSignupService). 각 콜백이 굽고 가입 API에서만 읽으므로 그 경로에만 싣는다.
+export const SOCIAL_SIGNUP_COOKIE = "socialSignup";
+export const SOCIAL_SIGNUP_COOKIE_PATH = "/api/auth/social";
 // 쿠키에 담는 JWT의 type. 액세스 토큰(type: "access")과 같은 비밀 키로 서명하므로 type으로 서로 통과하지 못하게 한다.
-export const KAKAO_SIGNUP_TOKEN_TYPE = "kakao-signup";
-// 약관을 읽고 동의하기에 넉넉한 시간. 지나면 카카오 로그인부터 다시 한다.
-export const KAKAO_SIGNUP_TTL_SECONDS = 30 * 60;
+export const SOCIAL_SIGNUP_TOKEN_TYPE = "social-signup";
+// 약관을 읽고 동의하기에 넉넉한 시간. 지나면 소셜 로그인부터 다시 한다.
+export const SOCIAL_SIGNUP_TTL_SECONDS = 30 * 60;
+// 콜백이 처음 온 소셜 계정을 보내는 약관 동의 화면. 언어 접두사 없이 보내면 프록시가 /ko·/en을 붙인다.
+export const SOCIAL_CONSENT_PATH = "/auth/social/consent";
 
 /** 인증 쿠키(두 토큰, 신뢰 브라우저 쿠키)에 함께 쓰는 속성. */
 export const AUTH_COOKIE_OPTIONS = {
@@ -23,6 +25,15 @@ export const AUTH_COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === "production",
   sameSite: "lax" as const,
 };
+
+/**
+ * 구글 로그인을 시작한 브라우저를 콜백에서 알아보는 state 쿠키. 시작 라우트가 굽고 콜백이 비교한 뒤 지운다.
+ * 콜백(/api/auth/google/callback)에만 실리게 경로를 좁힌다. Google에서 돌아오는 이동은 최상위 GET이라
+ * SameSite=Lax 쿠키가 실린다. 동의 화면에서 오래 머물러도 될 만큼만 산다.
+ */
+export const GOOGLE_OAUTH_STATE_COOKIE = "googleOAuthState";
+export const GOOGLE_OAUTH_STATE_COOKIE_PATH = "/api/auth/google";
+export const GOOGLE_OAUTH_STATE_TTL_SECONDS = 10 * 60;
 
 /**
  * 이 브라우저에서 로그인했던 계정 목록을 담은 쿠키. 로그인 쿠키가 아니다. 비밀번호를 틀렸을 때

@@ -105,6 +105,7 @@
     "clipboardReadFailed": "클립보드 이미지를 읽지 못했습니다. 브라우저 권한을 확인해주세요.",
     "missingReference": "{tag}를 사용하려면 참고 이미지를 {count}장 이상 추가해주세요.",
     "maskRequired": "편집할 영역을 브러시로 칠해주세요.",
+    "modelLabel": "AI 모델",
     "sourceImage": "원본 이미지",
     "paste": "붙여넣기",
     "change": "변경",

@@ -83,6 +83,18 @@ async function createKakaoUser() {
   });
 }
 
+async function createGoogleUser() {
+  const suffix = randomUUID().slice(0, 8);
+  return prisma.user.create({
+    data: {
+      email: `google-${suffix}@example.test`,
+      nickname: `google-${suffix}`,
+      provider: "google",
+      googleId: `google-${suffix}`,
+    },
+  });
+}
+
 const userOf = (id: number) => prisma.user.findUniqueOrThrow({ where: { id } });
 
 const createImage = (userId: number) =>
@@ -422,20 +434,50 @@ describe("회원 탈퇴 — 다시 가입", () => {
     await withdrawalService.withdraw(user.id, {});
 
     const profile = {
-      kakaoId: user.kakaoId as string,
+      provider: "kakao" as const,
+      providerId: user.kakaoId as string,
       email: user.email,
-      nickname: user.nickname,
+      name: user.nickname,
       profileImageUrl: null,
     };
     // 탈퇴하면 카카오 ID를 비우므로 처음 온 계정으로 보고 약관 동의부터 받는다.
     expect(await authService.loginWithKakao(profile)).toBeNull();
-    const rejoined = await authService.signUpWithKakao(
+    const rejoined = await authService.signUpWithSocial(
       profile,
       REQUIRED_CONSENT,
     );
     expect(rejoined.id).not.toBe(user.id);
     expect(rejoined.credits).toBe(100);
     expect((await userOf(user.id)).kakaoId).toBeNull();
+  });
+
+  test("Google 계정은 비밀번호 없이 탈퇴하고, 다시 로그인하면 새 계정으로 시작한다", async () => {
+    const user = await createGoogleUser();
+
+    await withdrawalService.withdraw(user.id, {});
+
+    const login = {
+      googleId: user.googleId as string,
+      email: user.email,
+      emailVerified: true,
+      name: user.nickname,
+      profileImageUrl: null,
+    };
+    // 탈퇴하면 Google ID를 비우므로 처음 온 계정으로 보고 약관 동의부터 받는다.
+    expect(await authService.loginWithGoogle(login)).toBeNull();
+    const rejoined = await authService.signUpWithSocial(
+      {
+        provider: "google",
+        providerId: login.googleId,
+        email: login.email,
+        name: login.name,
+        profileImageUrl: null,
+      },
+      REQUIRED_CONSENT,
+    );
+    expect(rejoined.id).not.toBe(user.id);
+    expect(rejoined.credits).toBe(100);
+    expect((await userOf(user.id)).googleId).toBeNull();
   });
 
   test("같은 이메일·닉네임으로 다시 가입할 수 있다", async () => {

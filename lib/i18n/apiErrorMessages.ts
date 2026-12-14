@@ -57,6 +57,8 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
     "This email is registered with a different sign-in method.",
   "카카오 로그인으로 가입된 계정입니다. 카카오 로그인을 사용해주세요.":
     "This account was created with Kakao. Please log in with Kakao.",
+  "Google 로그인으로 가입된 계정입니다. Google 로그인을 사용해주세요.":
+    "This account was created with Google. Please sign in with Google.",
   "유효하지 않은 토큰입니다.": "Invalid token.",
   "액세스 토큰이 없습니다.": "Access token is missing.",
   "리프레시 토큰이 없습니다.": "Refresh token is missing.",
@@ -101,11 +103,25 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "카카오 로그인 중 오류가 발생했습니다.":
     "Something went wrong during Kakao login.",
 
-  // 카카오 가입 (약관 동의 화면)
-  "카카오 가입 정보가 없거나 만료되었습니다. 카카오로 다시 시작해주세요.":
-    "Your Kakao sign-up details are missing or expired. Please start again with Kakao.",
-  "이미 가입된 카카오 계정입니다. 카카오로 다시 로그인해주세요.":
-    "This Kakao account is already registered. Please log in with Kakao again.",
+  // Google 로그인 (콜백이 ?error=로 로그인 화면에 넘긴다)
+  "Google 로그인이 취소되었습니다.": "Google login was canceled.",
+  "Google 로그인 설정이 완료되지 않았습니다.": "Google login isn't configured.",
+  "로그인 요청이 만료되었습니다. 다시 시도해주세요.":
+    "Your login request expired. Please try again.",
+  "Google 토큰을 받을 수 없습니다.": "Couldn't get a token from Google.",
+  "Google 계정 정보를 확인할 수 없습니다.":
+    "Couldn't verify your Google account details.",
+  "Google 로그인 정보가 올바르지 않습니다.": "Invalid Google login details.",
+  "이메일 인증을 마친 Google 계정만 사용할 수 있습니다.":
+    "Only Google accounts with a verified email can be used.",
+  "Google 로그인 중 오류가 발생했습니다.":
+    "Something went wrong during Google login.",
+
+  // 소셜 가입 (약관 동의 화면)
+  "가입 정보가 없거나 만료되었습니다. 처음부터 다시 시작해주세요.":
+    "Your sign-up details are missing or expired. Please start over.",
+  "이미 가입된 계정입니다. 다시 로그인해주세요.":
+    "This account is already registered. Please log in again.",
 
   // 프로필 이미지
   "지원되지 않는 이미지 형식입니다. (jpg, jpeg, png, gif, webp만 지원)":
@@ -126,6 +142,9 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "편집 지시문이 필요합니다.": "Edit instructions are required.",
   "원본 이미지가 필요합니다.": "An original image is required.",
   "편집 영역 마스크는 PNG여야 합니다.": "The edit mask must be a PNG.",
+  "편집을 지원하지 않는 모델입니다.": "This model doesn't support editing.",
+  "이 모델은 칠한 곳만 편집하기를 지원하지 않습니다.":
+    "This model doesn't support editing only the painted area.",
   "잘못된 작업 ID입니다.": "Invalid job ID.",
   "작업을 찾을 수 없습니다.": "Job not found.",
   "이미 시작했거나 끝난 작업은 취소할 수 없습니다.":

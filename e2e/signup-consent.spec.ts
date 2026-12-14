@@ -1,8 +1,9 @@
 import jwt from "jsonwebtoken";
+import type { BrowserContext } from "@playwright/test";
 import {
-  KAKAO_SIGNUP_COOKIE,
-  KAKAO_SIGNUP_COOKIE_PATH,
-  KAKAO_SIGNUP_TOKEN_TYPE,
+  SOCIAL_SIGNUP_COOKIE,
+  SOCIAL_SIGNUP_COOKIE_PATH,
+  SOCIAL_SIGNUP_TOKEN_TYPE,
 } from "@/constants/auth.constants";
 import { LEGAL_VERSION } from "@/constants/legal.constants";
 import { E2E_BASE_URL, e2eServerEnv } from "./env";
@@ -14,6 +15,36 @@ test.afterAll(async () => {
 });
 
 const HOST = new URL(E2E_BASE_URL).hostname;
+
+/**
+ * 소셜 콜백(socialSignupService.hold)이 굽는 가입 대기 쿠키를 그대로 만든다.
+ * 카카오·Google OAuth는 테스트에서 거칠 수 없어 동의 화면부터 확인한다.
+ */
+async function holdSocialSignup(
+  context: BrowserContext,
+  profile: {
+    provider: "kakao" | "google";
+    providerId: string;
+    email: string;
+    name: string | null;
+  },
+) {
+  const token = jwt.sign(
+    { type: SOCIAL_SIGNUP_TOKEN_TYPE, ...profile, profileImageUrl: null },
+    e2eServerEnv().JWT_SECRET,
+    { expiresIn: 600 },
+  );
+  await context.addCookies([
+    {
+      name: SOCIAL_SIGNUP_COOKIE,
+      value: token,
+      domain: HOST,
+      path: SOCIAL_SIGNUP_COOKIE_PATH,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+}
 
 test("가입 폼을 채우면 약관 동의 모달이 뜨고, 필수 항목에 동의해야 동의 값과 함께 가입을 보낸다", async ({
   page,
@@ -87,31 +118,17 @@ test("카카오로 처음 들어온 사람은 약관에 동의해야 계정이 �
 }) => {
   const kakaoId = `${Date.now()}`;
   const email = `kakao-${kakaoId}@example.test`;
-  // 콜백(kakaoSignupService.hold)이 굽는 쿠키를 그대로 만든다. 카카오 OAuth는 테스트에서 거칠 수 없다.
-  const token = jwt.sign(
-    {
-      type: KAKAO_SIGNUP_TOKEN_TYPE,
-      kakaoId,
-      email,
-      nickname: `카카오-${kakaoId}`,
-      profileImageUrl: null,
-    },
-    e2eServerEnv().JWT_SECRET,
-    { expiresIn: 600 },
-  );
-  await context.addCookies([
-    {
-      name: KAKAO_SIGNUP_COOKIE,
-      value: token,
-      domain: HOST,
-      path: KAKAO_SIGNUP_COOKIE_PATH,
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
+  await holdSocialSignup(context, {
+    provider: "kakao",
+    providerId: kakaoId,
+    email,
+    name: `카카오-${kakaoId}`,
+  });
 
-  await page.goto("/auth/kakao/consent", { waitUntil: "networkidle" });
-  await expect(page.getByText(`카카오-${kakaoId}님`)).toBeVisible();
+  await page.goto("/auth/social/consent", { waitUntil: "networkidle" });
+  await expect(
+    page.getByText(`카카오-${kakaoId}님, 카카오 계정으로 가입하려면`),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "동의하고 시작하기" }).click();
   await expect(page.getByText("필수 항목에 모두 동의해주세요.")).toBeVisible();
@@ -133,7 +150,50 @@ test("카카오로 처음 들어온 사람은 약관에 동의해야 계정이 �
   expect(user.emailNoticeAgreedAt).not.toBeNull();
 });
 
-test("가입을 기다리는 카카오 계정이 없으면 다시 시작하라고 알리고, 여는 동안 서버 액션을 부르지 않는다", async ({
+test("Google로 처음 들어온 사람도 약관 동의를 거쳐 가입하고, 필수만 고르면 안내 메일은 받지 않는다", async ({
+  page,
+  context,
+}) => {
+  const googleId = `1101694844${Date.now()}`;
+  const email = `google-${googleId}@example.test`;
+  // 이름이 없는 Google 계정이다. 화면은 이름 없이 묻고 닉네임은 구글_<sub>이 된다.
+  await holdSocialSignup(context, {
+    provider: "google",
+    providerId: googleId,
+    email,
+    name: null,
+  });
+
+  await page.goto("/auth/social/consent", { waitUntil: "networkidle" });
+  await expect(
+    page.getByText("Google 계정으로 가입하려면 약관에 동의해주세요."),
+  ).toBeVisible();
+
+  for (const name of [
+    /만 14세 이상입니다/,
+    /이용약관 동의/,
+    /개인정보 수집·이용 동의/,
+  ]) {
+    await page.getByRole("checkbox", { name }).click();
+  }
+  await page.getByRole("button", { name: "동의하고 시작하기" }).click();
+
+  await expect(page.getByText("가입이 완료되었습니다")).toBeVisible();
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
+
+  const user = await e2ePrisma.user.findUniqueOrThrow({ where: { googleId } });
+  expect(user).toMatchObject({
+    email,
+    nickname: `구글_${googleId}`,
+    provider: "google",
+    kakaoId: null,
+    termsVersion: LEGAL_VERSION,
+    emailNoticeAgreedAt: null,
+  });
+  expect(user.termsAgreedAt).not.toBeNull();
+});
+
+test("가입을 기다리는 소셜 계정이 없으면 다시 시작하라고 알리고, 여는 동안 서버 액션을 부르지 않는다", async ({
   page,
 }) => {
   const actionRequests: string[] = [];
@@ -141,11 +201,14 @@ test("가입을 기다리는 카카오 계정이 없으면 다시 시작하라�
     if (request.headers()["next-action"]) actionRequests.push(request.url());
   });
 
-  await page.goto("/auth/kakao/consent", { waitUntil: "networkidle" });
+  await page.goto("/auth/social/consent", { waitUntil: "networkidle" });
 
   await expect(page.getByText("가입 정보를 찾을 수 없습니다")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "카카오로 시작하기" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Google 계정으로 계속하기" }),
   ).toBeVisible();
   expect(actionRequests).toEqual([]);
 });

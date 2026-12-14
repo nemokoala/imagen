@@ -23,11 +23,16 @@ export const ModelSelect = ({
   setModel,
   isModelHealthy,
   isHealthLoading,
+  models,
+  disabled = false,
 }: {
   model: Model;
   setModel: (value: Model) => void;
   isModelHealthy: (model: Model) => boolean;
   isHealthLoading: boolean;
+  /** 고를 수 있는 모델(예: 편집 탭은 편집 모델만). 없으면 모든 모델이다. */
+  models?: readonly Model[];
+  disabled?: boolean;
 }) => {
   const t = useTranslations("generate.modelSelect");
   const {
@@ -36,8 +41,11 @@ export const ModelSelect = ({
     error: creditSettingsError,
   } = useGetCreditSettingsQuery();
 
+  // 자동 전환·"고를 모델 없음" 판정도 같은 목록으로 해야 편집 탭이 편집 못 하는 모델로 넘어가지 않는다.
   const modelOptions = useMemo(() => {
-    return CREDIT_MODEL_SETTING_OPTIONS.map((option) => {
+    return CREDIT_MODEL_SETTING_OPTIONS.filter(
+      (option) => !models || models.includes(option.model),
+    ).map((option) => {
       const isEnabled = creditSettings?.[option.enabledKey] ?? false;
       const isHealthy = isModelHealthy(option.model);
 
@@ -49,7 +57,7 @@ export const ModelSelect = ({
         isAvailable: isEnabled && (isHealthy || isLocalModel(option.model)),
       };
     });
-  }, [creditSettings, isModelHealthy]);
+  }, [creditSettings, isModelHealthy, models]);
 
   useEffect(() => {
     if (isHealthLoading || isCreditSettingsLoading || creditSettingsError) {
@@ -143,6 +151,7 @@ export const ModelSelect = ({
       value={model}
       onValueChange={(value: Model) => setModel(value)}
       disabled={
+        disabled ||
         isHealthLoading ||
         isCreditSettingsLoading ||
         Boolean(creditSettingsError) ||

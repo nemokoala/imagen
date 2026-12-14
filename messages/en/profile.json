@@ -55,7 +55,9 @@
     "save": "Save",
     "imageTooLarge": "Images must be 5MB or smaller.",
     "nicknameRequired": "Please enter a nickname.",
-    "nicknameLength": "Nickname must be {min}–{max} characters."
+    "nicknameLength": "Nickname must be {min}–{max} characters.",
+    "emailNotice": "Receive service emails",
+    "emailNoticeHint": "Only notices such as maintenance or major feature changes, never ads."
   },
   "withdraw": {
     "title": "Delete account",

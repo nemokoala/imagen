@@ -66,6 +66,7 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "액세스 토큰이 갱신되었습니다.": "Access token refreshed.",
   "회원가입이 완료되었습니다. 인증 메일을 확인해주세요.":
     "You're signed up. Check your email to verify your account.",
+  "필수 약관에 모두 동의해주세요.": "Please agree to all required items.",
 
   // 이메일 인증
   "이메일을 입력해주세요.": "Please enter your email.",
@@ -99,6 +100,12 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "카카오 로그인 정보가 올바르지 않습니다.": "Invalid Kakao login details.",
   "카카오 로그인 중 오류가 발생했습니다.":
     "Something went wrong during Kakao login.",
+
+  // 카카오 가입 (약관 동의 화면)
+  "카카오 가입 정보가 없거나 만료되었습니다. 카카오로 다시 시작해주세요.":
+    "Your Kakao sign-up details are missing or expired. Please start again with Kakao.",
+  "이미 가입된 카카오 계정입니다. 카카오로 다시 로그인해주세요.":
+    "This Kakao account is already registered. Please log in with Kakao again.",
 
   // 프로필 이미지
   "지원되지 않는 이미지 형식입니다. (jpg, jpeg, png, gif, webp만 지원)":

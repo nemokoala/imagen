@@ -88,6 +88,9 @@ async function anonymizeUser(tx: Prisma.TransactionClient, userId: number) {
       kakaoId: null,
       fcmToken: null,
       profileImageUrl: null,
+      // 이메일을 자리 표시 값으로 바꾸므로 안내 메일 동의도 지운다. 가입 약관 동의 기록(termsAgreedAt)은
+      // 생성 요청·출석 기록처럼 남겨 둔다.
+      emailNoticeAgreedAt: null,
       credits: 0,
       role: "user",
       deletedAt: new Date(),

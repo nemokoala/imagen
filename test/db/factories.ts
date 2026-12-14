@@ -7,6 +7,14 @@ import type { ImageRunResult } from "@/lib/services/image/jobs/imageJobService";
 import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
 
+/** 가입 화면에서 필수 항목에 모두 동의하고 선택 항목(안내 메일)은 고르지 않은 값 */
+export const REQUIRED_CONSENT = {
+  ageConfirmed: true,
+  termsAgreed: true,
+  privacyAgreed: true,
+  emailNotice: false,
+} as const;
+
 /** 테스트 사용자. 이메일 도메인(@example.test)으로 실제 DB에 새지 않았는지 확인할 수 있다. */
 export function createUser(credits = 100) {
   const suffix = randomUUID().slice(0, 8);

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
 import { kakaoAuthService } from "@/lib/services/auth/kakaoAuthService";
+import { kakaoSignupService } from "@/lib/services/auth/kakaoSignupService";
+import { kakaoPlaceholderEmail } from "@/lib/user/email";
 import { discordService } from "@/lib/services/logs/logService";
 import { captureUnexpectedError } from "@/lib/errors/errorHandler";
 
@@ -135,18 +137,25 @@ export async function GET(req: NextRequest) {
 
     const kakaoUserInfo: KakaoUserInfo = await userInfoResponse.json();
 
-    // 3. 카카오 로그인 처리 (사용자 생성 또는 업데이트, 토큰 발급)
-    const user = await authService.loginWithKakao({
+    // 3. 카카오 로그인 처리. 처음 들어온 계정은 여기서 만들지 않고 약관 동의 화면으로 보낸다.
+    const kakaoProfile = {
       kakaoId: kakaoUserInfo.id.toString(),
       email:
         kakaoUserInfo.kakao_account.email ||
-        `kakao_${kakaoUserInfo.id}@kakao.com`,
+        kakaoPlaceholderEmail(kakaoUserInfo.id.toString()),
       nickname:
         kakaoUserInfo.kakao_account.profile?.nickname ||
         `카카오_${kakaoUserInfo.id}`,
       profileImageUrl:
         kakaoUserInfo.kakao_account.profile?.profile_image_url || null,
-    });
+    };
+    const user = await authService.loginWithKakao(kakaoProfile);
+
+    if (!user) {
+      await kakaoSignupService.hold(kakaoProfile);
+      // 언어 접두사 없이 보내면 프록시가 NEXT_LOCALE 쿠키·Accept-Language로 /ko·/en을 붙인다.
+      return NextResponse.redirect(new URL("/auth/kakao/consent", baseUrl));
+    }
 
     // Discord 로그 전송 (비동기, 응답 대기 안 함). 일반 채널이라 이메일·닉네임은 넣지 않고 ID만 보낸다.
     discordService.sendLog(`카카오 로그인 성공: user #${user.id}`);

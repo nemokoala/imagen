@@ -3,6 +3,7 @@ import {
   NICKNAME_MAX_LENGTH,
   NICKNAME_MIN_LENGTH,
 } from "@/constants/user.constants";
+import type { SignupConsent } from "@/lib/user/consent";
 
 type AuthValidationKey =
   | "nicknameMin"
@@ -52,7 +53,10 @@ export function createRegisterSchema(t: AuthValidationTranslator) {
 }
 
 export type RegisterFormData = z.infer<ReturnType<typeof createRegisterSchema>>;
-export type RegisterPayload = Omit<RegisterFormData, "confirmPassword">;
+/** 가입 요청 본문. 약관 동의는 폼이 아니라 폼 다음에 뜨는 약관 동의 모달에서 받는다. */
+export type RegisterPayload = Omit<RegisterFormData, "confirmPassword"> & {
+  consent: SignupConsent;
+};
 
 export function createLoginSchema(t: AuthValidationTranslator) {
   return z.object({

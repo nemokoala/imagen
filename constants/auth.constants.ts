@@ -8,6 +8,15 @@ export const REFRESH_TOKEN_TTL_SECONDS = 14 * 24 * 60 * 60;
 export const ACCESS_TOKEN_COOKIE = "accessToken";
 export const REFRESH_TOKEN_COOKIE = "refreshToken";
 
+// 카카오로 처음 들어온 사람의 프로필을 약관 동의 화면에서 가입을 마칠 때까지 들고 있는 쿠키
+// (kakaoSignupService). 콜백과 가입 API에서만 읽으므로 그 경로에만 싣는다.
+export const KAKAO_SIGNUP_COOKIE = "kakaoSignup";
+export const KAKAO_SIGNUP_COOKIE_PATH = "/api/auth/kakao";
+// 쿠키에 담는 JWT의 type. 액세스 토큰(type: "access")과 같은 비밀 키로 서명하므로 type으로 서로 통과하지 못하게 한다.
+export const KAKAO_SIGNUP_TOKEN_TYPE = "kakao-signup";
+// 약관을 읽고 동의하기에 넉넉한 시간. 지나면 카카오 로그인부터 다시 한다.
+export const KAKAO_SIGNUP_TTL_SECONDS = 30 * 60;
+
 /** 인증 쿠키(두 토큰, 신뢰 브라우저 쿠키)에 함께 쓰는 속성. */
 export const AUTH_COOKIE_OPTIONS = {
   httpOnly: true,

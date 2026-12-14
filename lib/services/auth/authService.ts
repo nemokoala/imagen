@@ -36,11 +36,24 @@ import {
   isNicknameLengthValid,
   nicknameChangeError,
 } from "@/lib/user/nickname";
+import { nextEmailNoticeAgreedAt, readSignupConsent } from "@/lib/user/consent";
+import { canReceiveNoticeEmail } from "@/lib/user/email";
+import { LEGAL_VERSION } from "@/constants/legal.constants";
 
 interface CreateUserData {
   email: string;
   password: string;
   nickname: string;
+  // 가입 화면의 약관 동의 값(SignupConsent). 본문 JSON 그대로라 모양을 readSignupConsent로 확인한다.
+  consent?: unknown;
+}
+
+/** 카카오 사용자 정보에서 가져와 가입에 쓰는 값 */
+export interface KakaoProfile {
+  kakaoId: string;
+  email: string;
+  nickname: string;
+  profileImageUrl: string | null;
 }
 
 interface LoginDTO {
@@ -99,6 +112,40 @@ function consumeOrThrow(
       message(waitText(result.retryAfterMs)),
       429,
       "TOO_MANY_ATTEMPTS",
+    );
+  }
+}
+
+/**
+ * 가입 동의를 확인하고 User에 남길 값을 만든다. 필수 항목(만 14세 이상, 이용약관, 개인정보 수집·이용)이
+ * 하나라도 빠지면 계정을 만들지 않는다. 시각은 화면이 보낸 값이 아니라 서버가 받은 때로 남긴다.
+ * 안내 메일은 받을 수 있는 주소일 때만 동의로 남긴다(카카오 자리 표시 주소는 가입한 사람의 주소가 아니다).
+ */
+function signupConsentData(value: unknown, email: string, now = new Date()) {
+  const consent = readSignupConsent(value);
+  if (!consent) {
+    throw new ApiError(
+      "필수 약관에 모두 동의해주세요.",
+      400,
+      "CONSENT_REQUIRED",
+    );
+  }
+  return {
+    termsAgreedAt: now,
+    termsVersion: LEGAL_VERSION,
+    emailNoticeAgreedAt:
+      consent.emailNotice && canReceiveNoticeEmail(email) ? now : null,
+  };
+}
+
+/** 같은 이메일로 이미 가입한 계정(로컬 가입 등)이 있으면 카카오로 새 계정을 만들지 않는다. */
+async function assertKakaoEmailAvailable(email: string) {
+  const existingUser = await prisma.user.findUnique({ where: { email } });
+  if (existingUser) {
+    throw new ApiError(
+      "다른 방법으로 가입된 이메일입니다.",
+      409,
+      "EMAIL_ALREADY_EXISTS",
     );
   }
 }
@@ -173,8 +220,9 @@ export const authService = {
     baseUrl: string,
     ip: string | null,
   ): Promise<RegisterResult> {
-    // 데이터 검증
+    // 데이터 검증. 동의 확인도 형식 검사라 아래 IP 제한보다 먼저 한다(400은 세지 않는다).
     await this.validateRegisterData(data);
+    const consentData = signupConsentData(data.consent, data.email);
 
     // 중복 확인(409로 가입 여부가 드러난다)·bcrypt·메일 발송보다 먼저 센다. 성공이 곧 메일 발송이라 되돌리지 않는다.
     if (ip) {
@@ -198,6 +246,7 @@ export const authService = {
         nickname: data.nickname,
         password: hashedPassword,
         emailVerified: false,
+        ...consentData,
       },
     });
 
@@ -564,13 +613,15 @@ export const authService = {
     return toPublicUser(user);
   },
 
-  async loginWithKakao(data: {
-    kakaoId: string;
-    email: string;
-    nickname: string;
-    profileImageUrl: string | null;
-  }): Promise<PublicUser & { refreshExpiresAt: Date }> {
-    const { kakaoId, email, nickname, profileImageUrl } = data;
+  /**
+   * 카카오 계정으로 로그인한다. 이미 가입한 카카오 계정이면 세션을 열어 사용자를 돌려주고,
+   * 처음 들어온 계정이면 만들지 않고 null을 돌려준다. 약관 동의를 받은 뒤 signUpWithKakao로 만든다.
+   * 같은 이메일로 다른 방법으로 가입한 계정이 있으면 동의 화면으로 보내기 전에 409로 알린다.
+   */
+  async loginWithKakao(
+    profile: KakaoProfile,
+  ): Promise<(PublicUser & { refreshExpiresAt: Date }) | null> {
+    const { kakaoId, email, nickname } = profile;
 
     // 입력 데이터 검증
     if (!kakaoId || !email || !nickname) {
@@ -581,63 +632,84 @@ export const authService = {
       );
     }
 
-    // 기존 카카오 사용자 확인
-    let user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { kakaoId },
     });
-
     if (!user) {
-      // 새 사용자: 이메일 중복 확인
-      const existingUser = await prisma.user.findUnique({
-        where: { email },
-      });
-
-      if (existingUser) {
-        // 이미 같은 이메일로 가입된 사용자가 있으면 카카오 ID 연결
-        throw new ApiError(
-          "다른 방법으로 가입된 이메일입니다.",
-          409,
-          "EMAIL_ALREADY_EXISTS",
-        );
-      } else {
-        // 닉네임 중복 확인 및 처리. 카카오 닉네임이 탈퇴 표시용 이름이면 기본 이름으로 바꾼다.
-        let finalNickname = isReservedNickname(nickname)
-          ? `카카오_${kakaoId}`
-          : nickname;
-        let nicknameExists = await prisma.user.findFirst({
-          where: { nickname: finalNickname },
-        });
-
-        if (nicknameExists) {
-          // 닉네임이 중복되면 숫자 추가
-          let counter = 1;
-          while (nicknameExists) {
-            finalNickname = `${nickname}_${counter}`;
-            nicknameExists = await prisma.user.findFirst({
-              where: { nickname: finalNickname },
-            });
-            counter++;
-          }
-        }
-
-        // 새 사용자 생성
-        user = await prisma.user.create({
-          data: {
-            email,
-            nickname: finalNickname,
-            kakaoId,
-            provider: "kakao",
-            emailVerified: true,
-            emailVerifiedAt: new Date(),
-            password: null, // 카카오 로그인은 비밀번호 없음
-            profileImageUrl,
-          },
-        });
-      }
+      await assertKakaoEmailAvailable(email);
+      return null;
     }
 
     const refreshExpiresAt = await this.issueSession(user.id);
     // 비밀번호를 제외한 사용자 정보 반환
+    return { ...toPublicUser(user), refreshExpiresAt };
+  },
+
+  /** 약관 동의 화면에서 동의를 받아 카카오 계정을 만들고 로그인시킨다. */
+  async signUpWithKakao(
+    profile: KakaoProfile,
+    consent: unknown,
+  ): Promise<PublicUser & { refreshExpiresAt: Date }> {
+    const { kakaoId, email, nickname, profileImageUrl } = profile;
+    const consentData = signupConsentData(consent, email);
+
+    // 동의 화면에 머무는 동안 같은 이메일로 가입됐을 수 있어 다시 본다.
+    await assertKakaoEmailAvailable(email);
+
+    // 닉네임 중복 확인 및 처리. 카카오 닉네임이 탈퇴 표시용 이름이면 기본 이름으로 바꾼다.
+    let finalNickname = isReservedNickname(nickname)
+      ? `카카오_${kakaoId}`
+      : nickname;
+    let nicknameExists = await prisma.user.findFirst({
+      where: { nickname: finalNickname },
+    });
+
+    if (nicknameExists) {
+      // 닉네임이 중복되면 숫자 추가
+      let counter = 1;
+      while (nicknameExists) {
+        finalNickname = `${nickname}_${counter}`;
+        nicknameExists = await prisma.user.findFirst({
+          where: { nickname: finalNickname },
+        });
+        counter++;
+      }
+    }
+
+    let user: User;
+    try {
+      user = await prisma.user.create({
+        data: {
+          email,
+          nickname: finalNickname,
+          kakaoId,
+          provider: "kakao",
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
+          password: null, // 카카오 로그인은 비밀번호 없음
+          profileImageUrl,
+          ...consentData,
+        },
+      });
+    } catch (error) {
+      // 동의 버튼을 두 번 눌러 같은 카카오 계정으로 두 요청이 겹치면 늦은 쪽이 kakaoId 유니크에 걸린다.
+      // 먼저 만든 계정이 있으므로 500 대신 다시 로그인하라고 알린다.
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        (error as { code?: unknown }).code === "P2002"
+      ) {
+        throw new ApiError(
+          "이미 가입된 카카오 계정입니다. 카카오로 다시 로그인해주세요.",
+          409,
+          "KAKAO_ALREADY_REGISTERED",
+          { cause: error },
+        );
+      }
+      throw error;
+    }
+
+    const refreshExpiresAt = await this.issueSession(user.id);
     return { ...toPublicUser(user), refreshExpiresAt };
   },
   async deleteProfileImage(imageUrl: string): Promise<void> {
@@ -669,7 +741,12 @@ export const authService = {
 
   async updateUserProfile(
     userId: number,
-    data: { nickname?: string; profileImageUrl?: string },
+    data: {
+      nickname?: string;
+      profileImageUrl?: string;
+      // 서비스 안내 메일 수신. 보내지 않으면 그대로 둔다.
+      emailNoticeAgreed?: boolean;
+    },
   ): Promise<PublicUser> {
     // 라우트는 폼 값을 그대로 넘기므로 파일 같은 문자열이 아닌 값이 올 수 있다.
     if (data.nickname !== undefined && typeof data.nickname !== "string") {
@@ -681,7 +758,12 @@ export const authService = {
     // 기존 이미지 삭제에도 이 조회를 쓴다.
     const currentUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { profileImageUrl: true, nickname: true },
+      select: {
+        profileImageUrl: true,
+        nickname: true,
+        email: true,
+        emailNoticeAgreedAt: true,
+      },
     });
     const lengthError = data.nickname
       ? nicknameChangeError(data.nickname, currentUser?.nickname)
@@ -734,6 +816,15 @@ export const authService = {
       data: {
         ...(data.nickname && { nickname: data.nickname }),
         ...(data.profileImageUrl && { profileImageUrl: data.profileImageUrl }),
+        ...(data.emailNoticeAgreed !== undefined &&
+          currentUser && {
+            emailNoticeAgreedAt: nextEmailNoticeAgreedAt({
+              current: currentUser.emailNoticeAgreedAt,
+              agreed: data.emailNoticeAgreed,
+              canReceive: canReceiveNoticeEmail(currentUser.email),
+              now: new Date(),
+            }),
+          }),
       },
     });
     if (count !== 1) {

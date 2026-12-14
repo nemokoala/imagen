@@ -55,7 +55,9 @@
     "save": "저장",
     "imageTooLarge": "이미지 크기는 5MB 이하여야 합니다.",
     "nicknameRequired": "닉네임을 입력해주세요.",
-    "nicknameLength": "닉네임은 {min}자 이상 {max}자 이하여야 합니다."
+    "nicknameLength": "닉네임은 {min}자 이상 {max}자 이하여야 합니다.",
+    "emailNotice": "서비스 안내 메일 받기",
+    "emailNoticeHint": "점검, 주요 기능 변경 같은 안내만 보내고 광고는 보내지 않습니다."
   },
   "withdraw": {
     "title": "회원 탈퇴",

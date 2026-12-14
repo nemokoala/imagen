@@ -1,8 +1,17 @@
+## 가입 약관 동의
+
+- 가입할 때 필수 셋(만 14세 이상, 이용약관, 개인정보 수집·이용)과 선택 하나(서비스 안내 메일 수신)를 받는다. 화면은 `SignupConsentForm`(`components/auth/`, 항목은 `SignupConsentFields`)을 이메일 가입의 약관 동의 모달과 카카오 동의 화면이 함께 쓰고, 값 모양은 `SignupConsent`(`lib/user/consent.ts`)다. 이메일 가입은 폼이 길어지지 않게 폼에 동의 항목을 두지 않고, 입력 검사를 통과하면 모달을 띄워 동의를 받은 뒤 보낸다. 가입이 실패하면(이미 쓰는 이메일 등) 모달을 닫고 폼 위에 오류를 보이며, 고른 동의 항목은 남긴다. 서버는 `readSignupConsent`로 필수 셋이 정확히 `true`일 때만 가입시키고(`CONSENT_REQUIRED` 400), 시각은 서버가 받은 때로 `termsAgreedAt`·`termsVersion`(`LEGAL_VERSION`)·`emailNoticeAgreedAt`에 남긴다. 이 기능 전에 가입한 계정은 비어 있고, 다시 동의받는 화면은 두지 않는다.
+- **카카오 가입은 동의를 받은 뒤 계정을 만든다.** 콜백의 `loginWithKakao`는 처음 온 카카오 계정이면 만들지 않고 null을 돌려준다. 콜백은 카카오 프로필을 서명한 단기 쿠키(`kakaoSignup`, 경로 `/api/auth/kakao`, 30분, `type: "kakao-signup"`)에 두고 `/auth/kakao/consent`로 보낸다. 동의 화면이 `POST /api/auth/kakao/signup`으로 동의를 보내면 `signUpWithKakao`가 계정을 만들고 로그인시킨 뒤 쿠키를 지운다. 같은 이메일의 다른 방식 계정(409)은 동의 화면에 가기 전에 알린다. 서버에 따로 저장하지 않으므로 동의하지 않고 떠나면 아무것도 남지 않는다.
+  - 동의 화면은 뜰 때 `GET /api/auth/kakao/signup`으로 기다리는 가입을 묻는다. 없으면 오류 대신 `{ pending: null }`이다. 401을 쓰면 `FetchUtil`이 토큰 갱신을 시도하고 실패하면 서버 액션(`removeCookie`)을 불러 로드 중 서버 액션 금지(`e2e/page-load.spec.ts`)에 걸린다. 가입 요청에서 쿠키가 없으면 410이다.
+- **안내 메일 수신**은 선택이고 광고를 보내지 않는다. 인증 메일과 약관 변경 같은 법정 고지는 이 값과 상관없이 보낸다. 프로필 수정의 스위치가 `PATCH /api/users/me`의 `emailNotice`(`"true"`·`"false"`)로 바꾸며, 켠 채로 다시 저장하면 처음 동의한 시각을 둔다(`nextEmailNoticeAgreedAt`).
+  - 카카오가 이메일을 주지 않은 계정의 자리 표시 주소(`kakao_<회원번호>@kakao.com`, `kakaoPlaceholderEmail`)와 탈퇴 주소는 가입한 사람의 주소가 아니다. `canReceiveNoticeEmail`이 false이면 항목을 보이지 않고 동의를 보내도 남기지 않는다. 안내 메일을 보내는 기능을 만들 때도 `emailNoticeAgreedAt`과 이 함수를 함께 본다.
+- 이용약관(`/terms`)·개인정보 처리방침(`/privacy`) 본문은 `components/legal/{Terms,Privacy}{Ko,En}.tsx` 서버 컴포넌트다. 긴 문서를 messages에 넣으면 레이아웃이 모든 페이지 HTML에 싣기 때문이다. 수집 항목·외부 서비스(AI 공급자, Firebase, Sentry, Discord, 메일)·탈퇴 처리가 바뀌면 두 언어 문서와 가입 화면의 요약(`auth.consent.privacy*`)을 함께 고치고 `LEGAL_VERSION`을 새 시행일로 올린다. 운영자·보호책임자는 `LEGAL_OPERATOR`(`constants/legal.constants.ts`)에 있다.
+
 ## 회원 탈퇴
 
 - 프로필 수정 → **회원 탈퇴** → `DELETE /api/users/me` → `withdrawalService.withdraw`(`lib/services/auth/withdrawalService.ts`) 순서로 처리한다. 로컬 계정은 비밀번호를 다시 받고, 비밀번호가 없는 카카오 계정은 확인란만 받는다. 틀린 비밀번호는 로그인했던 브라우저의 로그인 실패와 같은 신뢰 칸에 센다. 이메일만 아는 사람이 로그인 창에서 잠근 익명 칸은 탈퇴를 막지 않는다(`docs/auth-attempt-limits.md`). 관리자 계정은 탈퇴할 수 없다(관리자가 모두 빠지면 관리자 화면에 들어갈 사람이 없다).
 - **User 행은 지우지 않고 익명화한다.** 행을 지우면 `ImageJob`·`AttendanceCheckIn`이 cascade로 사라져 환불·지급 근거가 없어진다. `user.delete`를 쓰지 않는다.
-  - email·nickname은 NOT NULL UNIQUE라 자리 표시 값(`withdrawnPlaceholders`)을 넣는다. 비밀번호·카카오 ID·FCM 토큰·프로필 사진을 비우고 크레딧을 0으로, `deletedAt`을 탈퇴 시각으로 채운다. 원래 이메일과 카카오 ID가 비므로 같은 계정으로 다시 가입하면 새 계정으로 시작한다(재가입은 제한하지 않는다).
+  - email·nickname은 NOT NULL UNIQUE라 자리 표시 값(`withdrawnPlaceholders`)을 넣는다. 비밀번호·카카오 ID·FCM 토큰·프로필 사진·안내 메일 동의를 비우고 크레딧을 0으로, `deletedAt`을 탈퇴 시각으로 채운다. 가입 약관 동의 기록(`termsAgreedAt`)은 남긴다. 원래 이메일과 카카오 ID가 비므로 같은 계정으로 다시 가입하면 새 계정으로 시작한다(재가입은 제한하지 않는다).
   - 세션·인증 메일 토큰·로그인 실패 기록(두 칸 모두, IP·브라우저)·받은 알림은 지운다. 생성 이미지·댓글·좋아요·출석·생성 요청 기록은 남긴다. 남에게 보낸 좋아요·댓글 알림은 받은 사람의 기록이라 남기고, 문구에 박힌 닉네임만 "탈퇴한 사용자"로 바꾼다. 탈퇴한 뒤 남은 이미지·댓글에 반응이 달려도 그 사람 앞으로는 알림을 만들지 않는다(`createNotification`).
   - 프로필 사진 폴더(`profiles/<id>`)는 커밋한 뒤 지운다. 생성 이미지 파일은 갤러리에 남으므로 지우지 않는다.
   - 카카오 연결 끊기(unlink)는 아직 하지 않는다. 카카오 ID를 비우므로 다시 로그인하면 새 계정이 된다.

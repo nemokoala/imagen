@@ -1,9 +1,5 @@
 import { FetchUtil } from "@/lib/Fetch.util";
-import {
-  LoginFormData,
-  RegisterFormData,
-  RegisterPayload,
-} from "@/schemas/auth";
+import { LoginFormData, RegisterPayload } from "@/schemas/auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ErrorResponse } from "@/types/common.interfaces";
 import {
@@ -12,6 +8,7 @@ import {
   LogoutResponse,
 } from "@/types/auth.interfaces";
 import { User } from "@/types/user.interfaces";
+import type { SignupConsent } from "@/lib/user/consent";
 
 export const useLoginMutation = (
   onSuccess: (data: LoginResponse) => void,
@@ -35,11 +32,12 @@ export const useRegisterMutation = (
   onError: (error: ErrorResponse) => void,
 ) => {
   return useMutation({
-    mutationFn: async (data: RegisterFormData): Promise<RegisterResponse> => {
+    mutationFn: async (data: RegisterPayload): Promise<RegisterResponse> => {
       const registerPayload: RegisterPayload = {
         nickname: data.nickname,
         email: data.email,
         password: data.password,
+        consent: data.consent,
       };
 
       const response = await FetchUtil.post<RegisterPayload>(
@@ -49,6 +47,28 @@ export const useRegisterMutation = (
       return response as RegisterResponse;
     },
     onSuccess: (response) => onSuccess(response),
+    onError: (error) => onError(error as ErrorResponse),
+  });
+};
+
+/** 카카오 약관 동의 화면에서 동의하고 가입한다. 가입하면 로그인된 사용자 정보를 돌려준다. */
+export const useKakaoSignupMutation = (
+  onSuccess: (user: User) => void,
+  onError: (error: ErrorResponse) => void,
+) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (consent: SignupConsent): Promise<User> => {
+      const response = await FetchUtil.post("/api/auth/kakao/signup", {
+        consent,
+      });
+      return response as User;
+    },
+    onSuccess: (user) => {
+      queryClient.setQueryData(["userInfo"], user);
+      queryClient.removeQueries({ queryKey: ["kakaoSignupPending"] });
+      onSuccess(user);
+    },
     onError: (error) => onError(error as ErrorResponse),
   });
 };

@@ -9,6 +9,7 @@ interface CreateUserData {
   email: string;
   password: string;
   nickname: string;
+  consent?: unknown;
 }
 
 export async function POST(req: NextRequest) {

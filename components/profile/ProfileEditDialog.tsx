@@ -13,12 +13,15 @@ import { LoadingButton } from "@/components/ui/loading-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { FileInput } from "@/components/ui/file-input";
 import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { WithdrawDialog } from "./WithdrawDialog";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { useUpdateProfile } from "@/queries/auth/mutations";
 import { nicknameChangeError } from "@/lib/user/nickname";
+import { canReceiveNoticeEmail } from "@/lib/user/email";
 import {
   NICKNAME_MAX_LENGTH,
   NICKNAME_MIN_LENGTH,
@@ -45,6 +48,11 @@ export function ProfileEditDialog({
     user?.profileImageUrl || null,
   );
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [emailNotice, setEmailNotice] = useState(
+    Boolean(user?.emailNoticeAgreedAt),
+  );
+  // 카카오가 이메일을 주지 않은 계정은 받을 주소가 없어 수신 설정을 보이지 않는다.
+  const canReceiveEmail = user ? canReceiveNoticeEmail(user.email) : false;
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -63,6 +71,7 @@ export function ProfileEditDialog({
       setNickname(user.nickname);
       setPreviewImage(user.profileImageUrl);
       setImageFile(null);
+      setEmailNotice(Boolean(user.emailNoticeAgreedAt));
     }
   }, [open, user]);
 
@@ -102,6 +111,9 @@ export function ProfileEditDialog({
     formData.append("nickname", nickname);
     if (imageFile) {
       formData.append("image", imageFile);
+    }
+    if (canReceiveEmail) {
+      formData.append("emailNotice", String(emailNotice));
     }
     updateProfile(formData);
   };
@@ -163,6 +175,26 @@ export function ProfileEditDialog({
                 placeholder={t("nicknamePlaceholder")}
               />
             </div>
+            {canReceiveEmail && (
+              <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
+                <div className="space-y-1">
+                  <Label htmlFor="email-notice">{t("emailNotice")}</Label>
+                  <p
+                    id="email-notice-hint"
+                    className="text-xs leading-relaxed text-muted-foreground"
+                  >
+                    {t("emailNoticeHint")}
+                  </p>
+                </div>
+                <Switch
+                  id="email-notice"
+                  checked={emailNotice}
+                  onCheckedChange={setEmailNotice}
+                  aria-describedby="email-notice-hint"
+                />
+              </div>
+            )}
+            <LegalLinks className="justify-center" />
             <div className="flex items-center justify-between gap-2 mt-2">
               <Button
                 type="button"

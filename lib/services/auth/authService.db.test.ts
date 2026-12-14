@@ -4,13 +4,21 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
 import { mailService } from "@/lib/services/mail/mailService";
-import { createJobRow, createUser } from "@/test/db/factories";
+import {
+  createJobRow,
+  createUser,
+  REQUIRED_CONSENT,
+} from "@/test/db/factories";
 import { browsers } from "@/test/fakeBrowser";
 import {
+  KAKAO_SIGNUP_COOKIE,
   REFRESH_TOKEN_COOKIE,
   TRUSTED_BROWSER_COOKIE,
 } from "@/constants/auth.constants";
-import { authService } from "./authService";
+import { LEGAL_VERSION } from "@/constants/legal.constants";
+import { kakaoPlaceholderEmail } from "@/lib/user/email";
+import { authService, type KakaoProfile } from "./authService";
+import { kakaoSignupService } from "./kakaoSignupService";
 import { refreshTokenService } from "./refreshTokenService";
 
 // 테스트 환경에는 메일 서버 설정이 없어 실제 발송은 500이 된다. 발송만 바꾸고 인증 토큰 생성은 그대로 돌린다.
@@ -36,6 +44,7 @@ function signupFields() {
     email: `signup-${suffix}@example.test`,
     nickname: `signup-${suffix}`,
     password: PASSWORD,
+    consent: REQUIRED_CONSENT,
   };
 }
 
@@ -595,5 +604,277 @@ describe("authService.updateUserProfile — 닉네임 길이", () => {
     });
 
     expect(updated.nickname).toBe(nickname);
+  });
+});
+
+describe("authService.register — 약관 동의", () => {
+  const CONSENT_REQUIRED = { statusCode: 400, code: "CONSENT_REQUIRED" };
+
+  async function expectNotRegistered(body: Record<string, unknown>) {
+    await expect(register(body)).rejects.toMatchObject(CONSENT_REQUIRED);
+    expect(
+      await prisma.user.count({ where: { email: body.email as string } }),
+    ).toBe(0);
+    expect(mailService.sendVerificationEmail).not.toHaveBeenCalled();
+  }
+
+  test("동의 값 없이 보내면 400이고 계정도 메일도 만들지 않는다", async () => {
+    const { consent: _consent, ...fields } = signupFields();
+    await expectNotRegistered(fields);
+  });
+
+  test.each(["ageConfirmed", "termsAgreed", "privacyAgreed"] as const)(
+    "필수 항목 %s를 빼면 400이다",
+    async (key) => {
+      const fields = signupFields();
+      await expectNotRegistered({
+        ...fields,
+        consent: { ...REQUIRED_CONSENT, [key]: false },
+      });
+    },
+  );
+
+  test('true 대신 "true" 문자열을 보내면 동의로 보지 않는다', async () => {
+    const fields = signupFields();
+    await expectNotRegistered({
+      ...fields,
+      consent: { ...REQUIRED_CONSENT, termsAgreed: "true" },
+    });
+  });
+
+  test("필수 항목에 동의하면 서버 시각과 문서 버전을 남기고, 안내 메일은 동의하지 않은 채로 둔다", async () => {
+    const fields = signupFields();
+    const before = Date.now();
+
+    await register({
+      ...fields,
+      // 화면이 보낸 시각은 쓰지 않는다.
+      termsAgreedAt: "2000-01-01T00:00:00.000Z",
+      emailNoticeAgreedAt: "2000-01-01T00:00:00.000Z",
+    });
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: fields.email },
+    });
+    expect(user.termsVersion).toBe(LEGAL_VERSION);
+    expect(user.termsAgreedAt?.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(user.emailNoticeAgreedAt).toBeNull();
+  });
+
+  test("안내 메일 수신에 동의하면 그 시각을 남긴다", async () => {
+    const fields = signupFields();
+
+    await register({
+      ...fields,
+      consent: { ...REQUIRED_CONSENT, emailNotice: true },
+    });
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: fields.email },
+    });
+    expect(user.emailNoticeAgreedAt).not.toBeNull();
+    expect(user.emailNoticeAgreedAt).toEqual(user.termsAgreedAt);
+  });
+});
+
+/** 카카오 회원번호처럼 숫자만 있는 겹치지 않는 값. 자리 표시 이메일(kakao_<숫자>@kakao.com)에도 쓴다. */
+const numericKakaoId = () =>
+  `${Date.now()}${Math.floor(Math.random() * 1_000_000)}`;
+
+describe("카카오 가입 — 약관 동의 뒤 계정 생성", () => {
+  function kakaoProfile(overrides: Partial<KakaoProfile> = {}): KakaoProfile {
+    const suffix = randomUUID().slice(0, 8);
+    return {
+      kakaoId: numericKakaoId(),
+      email: `kakao-${suffix}@example.test`,
+      nickname: `kakao-${suffix}`,
+      profileImageUrl: null,
+      ...overrides,
+    };
+  }
+
+  const usersWithKakaoId = (kakaoId: string) =>
+    prisma.user.count({ where: { kakaoId } });
+
+  test("처음 온 카카오 계정은 콜백에서 만들지 않는다", async () => {
+    const profile = kakaoProfile();
+
+    await expect(authService.loginWithKakao(profile)).resolves.toBeNull();
+
+    expect(await usersWithKakaoId(profile.kakaoId)).toBe(0);
+    expect(
+      (await browsers.cookies()).get(REFRESH_TOKEN_COOKIE),
+    ).toBeUndefined();
+  });
+
+  test("같은 이메일로 다른 방법으로 가입한 계정이 있으면 동의 화면에 가기 전에 409다", async () => {
+    const taken = await createLocalUser();
+
+    await expect(
+      authService.loginWithKakao(kakaoProfile({ email: taken.email })),
+    ).rejects.toMatchObject({ statusCode: 409, code: "EMAIL_ALREADY_EXISTS" });
+  });
+
+  test("이미 가입한 카카오 계정은 동의 없이 바로 로그인된다", async () => {
+    const profile = kakaoProfile();
+    const user = await prisma.user.create({
+      data: {
+        email: profile.email,
+        nickname: profile.nickname,
+        kakaoId: profile.kakaoId,
+        provider: "kakao",
+      },
+    });
+
+    await expect(authService.loginWithKakao(profile)).resolves.toMatchObject({
+      id: user.id,
+    });
+    expect(
+      (await browsers.cookies()).get(REFRESH_TOKEN_COOKIE)?.value,
+    ).toBeTruthy();
+  });
+
+  test("가입을 기다리는 쿠키가 없으면 410이고 계정을 만들지 않는다", async () => {
+    await expect(kakaoSignupService.pending()).resolves.toBeNull();
+    await expect(
+      kakaoSignupService.complete({ consent: REQUIRED_CONSENT }),
+    ).rejects.toMatchObject({ statusCode: 410, code: "KAKAO_SIGNUP_EXPIRED" });
+  });
+
+  test("동의하지 않으면 400이고, 쿠키를 남겨 두어 동의하면 가입된다", async () => {
+    const profile = kakaoProfile();
+    await kakaoSignupService.hold(profile);
+
+    await expect(kakaoSignupService.pending()).resolves.toEqual({
+      nickname: profile.nickname,
+      canReceiveEmail: true,
+    });
+
+    await expect(
+      kakaoSignupService.complete({
+        consent: { ...REQUIRED_CONSENT, privacyAgreed: false },
+      }),
+    ).rejects.toMatchObject({ statusCode: 400, code: "CONSENT_REQUIRED" });
+    expect(await usersWithKakaoId(profile.kakaoId)).toBe(0);
+
+    const user = await kakaoSignupService.complete({
+      consent: { ...REQUIRED_CONSENT, emailNotice: true },
+    });
+
+    const saved = await prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    expect(saved).toMatchObject({
+      kakaoId: profile.kakaoId,
+      email: profile.email,
+      provider: "kakao",
+      emailVerified: true,
+      termsVersion: LEGAL_VERSION,
+    });
+    expect(saved.termsAgreedAt).not.toBeNull();
+    expect(saved.emailNoticeAgreedAt).not.toBeNull();
+
+    const cookieStore = await browsers.cookies();
+    expect(cookieStore.get(REFRESH_TOKEN_COOKIE)?.value).toBeTruthy();
+    // 가입을 마치면 기다리던 프로필 쿠키를 지워 다시 가입하지 못한다.
+    expect(cookieStore.get(KAKAO_SIGNUP_COOKIE)?.value).toBe("");
+    await expect(kakaoSignupService.pending()).resolves.toBeNull();
+  });
+
+  test("카카오가 이메일을 주지 않은 계정은 안내 메일 항목이 없고, 동의를 보내도 남기지 않는다", async () => {
+    const kakaoId = numericKakaoId();
+    const profile = kakaoProfile({
+      kakaoId,
+      email: kakaoPlaceholderEmail(kakaoId),
+    });
+    await kakaoSignupService.hold(profile);
+
+    await expect(kakaoSignupService.pending()).resolves.toMatchObject({
+      canReceiveEmail: false,
+    });
+    const user = await kakaoSignupService.complete({
+      consent: { ...REQUIRED_CONSENT, emailNotice: true },
+    });
+
+    const saved = await prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    expect(saved.termsAgreedAt).not.toBeNull();
+    expect(saved.emailNoticeAgreedAt).toBeNull();
+  });
+
+  test("동의 버튼을 두 번 눌러 요청이 겹치면 계정은 하나만 생기고 늦은 쪽은 409다", async () => {
+    const profile = kakaoProfile();
+
+    const results = await Promise.allSettled([
+      authService.signUpWithKakao(profile, REQUIRED_CONSENT),
+      authService.signUpWithKakao(profile, REQUIRED_CONSENT),
+    ]);
+
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const rejected = results.find((r) => r.status === "rejected");
+    expect(rejected?.reason).toMatchObject({
+      statusCode: 409,
+      code: "KAKAO_ALREADY_REGISTERED",
+    });
+    expect(await usersWithKakaoId(profile.kakaoId)).toBe(1);
+  });
+});
+
+describe("authService.updateUserProfile — 서비스 안내 메일 수신", () => {
+  const noticeOf = async (id: number) =>
+    (
+      await prisma.user.findUniqueOrThrow({
+        where: { id },
+        select: { emailNoticeAgreedAt: true },
+      })
+    ).emailNoticeAgreedAt;
+
+  test("켜면 시각을 남기고, 켠 채로 다시 저장해도 처음 시각을 그대로 둔다", async () => {
+    const user = await createUser();
+
+    await authService.updateUserProfile(user.id, { emailNoticeAgreed: true });
+    const agreedAt = await noticeOf(user.id);
+    expect(agreedAt).not.toBeNull();
+
+    await authService.updateUserProfile(user.id, {
+      nickname: user.nickname,
+      emailNoticeAgreed: true,
+    });
+    expect(await noticeOf(user.id)).toEqual(agreedAt);
+  });
+
+  test("끄면 비운다", async () => {
+    const user = await createUser();
+    await authService.updateUserProfile(user.id, { emailNoticeAgreed: true });
+
+    await authService.updateUserProfile(user.id, { emailNoticeAgreed: false });
+
+    expect(await noticeOf(user.id)).toBeNull();
+  });
+
+  test("값을 보내지 않으면 바꾸지 않는다", async () => {
+    const user = await createUser();
+    await authService.updateUserProfile(user.id, { emailNoticeAgreed: true });
+
+    await authService.updateUserProfile(user.id, { nickname: user.nickname });
+
+    expect(await noticeOf(user.id)).not.toBeNull();
+  });
+
+  test("카카오 자리 표시 주소인 계정은 켜도 남기지 않는다", async () => {
+    const kakaoId = numericKakaoId();
+    const user = await prisma.user.create({
+      data: {
+        email: kakaoPlaceholderEmail(kakaoId),
+        nickname: `kakao-${randomUUID().slice(0, 8)}`,
+        kakaoId,
+        provider: "kakao",
+      },
+    });
+
+    await authService.updateUserProfile(user.id, { emailNoticeAgreed: true });
+
+    expect(await noticeOf(user.id)).toBeNull();
   });
 });

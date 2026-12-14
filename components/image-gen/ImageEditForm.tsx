@@ -21,12 +21,25 @@ import {
   MaskCanvas,
   type MaskCanvasHandle,
 } from "@/components/image-gen/MaskCanvas";
-import { MAX_REFERENCE_IMAGES } from "@/constants/model.constants";
+import {
+  EDIT_MODELS,
+  MAX_REFERENCE_IMAGES,
+  isEditModel,
+  isMaskEditModel,
+  type EditModel,
+} from "@/constants/model.constants";
+import { ModelSelect } from "@/components/image-gen/ModelSelect";
 import { PromptEnhanceCheckbox } from "@/components/image-gen/PromptEnhanceCheckbox";
+import type { Model } from "@/types/model.interfaces";
 import { toast } from "sonner";
 
 interface ImageEditFormProps {
   isPending: boolean;
+  /** 편집 모델. 작업을 이어 따라갈 때 되살리려고 생성 페이지가 들고 있다. */
+  model: EditModel;
+  onModelChange: (model: EditModel) => void;
+  isModelHealthy: (model: Model) => boolean;
+  isHealthLoading: boolean;
   /** 관리자가 모델을 켜 두었는지 */
   isAvailable: boolean;
   /** AI 서버가 꺼져 있으면 대기열에 넣어 두고 켜질 때 편집한다. */
@@ -56,6 +69,10 @@ interface ReferenceImage {
 
 export function ImageEditForm({
   isPending,
+  model,
+  onModelChange,
+  isModelHealthy,
+  isHealthLoading,
   isAvailable,
   isOffline = false,
   creditCost,
@@ -75,6 +92,21 @@ export function ImageEditForm({
   const maskRef = useRef<MaskCanvasHandle>(null);
   const sourceInputRef = useRef<HTMLInputElement>(null);
   const referenceInputRef = useRef<HTMLInputElement>(null);
+  // 마스크를 받지 않는 모델(Nano Banana)에서는 칠하기를 숨기고 요청에도 싣지 않는다.
+  // 서버도 그 모델의 mask 필드를 거절하므로 켜진 상태가 남아도 보내지 않게 한 번 더 막는다.
+  const maskAvailable = isMaskEditModel(model);
+  const isMasking = maskEnabled && maskAvailable;
+
+  const handleModelChange = (next: Model) => {
+    if (!isEditModel(next)) return;
+    if (!isMaskEditModel(next)) {
+      // 그려 둔 마스크를 버린다. 다시 마스크 모델로 돌아와도 예전 칠이 몰래 살아나지 않게 한다.
+      maskRef.current?.clear();
+      setMaskEnabled(false);
+      setHasMask(false);
+    }
+    onModelChange(next);
+  };
 
   const selectFile = (file: File | undefined, isReference: boolean) => {
     if (!file) return;
@@ -161,7 +193,8 @@ export function ImageEditForm({
     const form = new FormData();
     form.append("source", source);
     for (const item of references) form.append("reference", item.file);
-    if (maskEnabled) {
+    form.append("model", model);
+    if (isMasking) {
       const mask = await maskRef.current?.exportMask();
       if (!mask) {
         toast.error(t("maskRequired"));
@@ -212,6 +245,18 @@ export function ImageEditForm({
     <>
       {/* 생성 패널 안에서 쓰인다: 데스크톱에서는 이 영역만 스크롤되고 제출 버튼은 아래에 고정된다 */}
       <div className="space-y-4 px-5 py-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        <section className="space-y-2">
+          {sectionLabel(t("modelLabel"))}
+          <ModelSelect
+            model={model}
+            setModel={handleModelChange}
+            isModelHealthy={isModelHealthy}
+            isHealthLoading={isHealthLoading}
+            models={EDIT_MODELS}
+            disabled={isPending}
+          />
+        </section>
+
         {/* 원본 이미지 */}
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2">
@@ -249,7 +294,8 @@ export function ImageEditForm({
             <MaskCanvas
               ref={maskRef}
               src={sourcePreview}
-              enabled={maskEnabled}
+              enabled={isMasking}
+              maskAvailable={maskAvailable}
               onEnabledChange={(checked) => {
                 setMaskEnabled(checked);
                 if (!checked) setHasMask(false);
@@ -370,8 +416,8 @@ export function ImageEditForm({
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
             placeholder={
-              // 지시문은 늘 영어로 바꿔 모델에 보내므로 한국어로 적어도 된다.
-              maskEnabled
+              // 어느 언어로 적어도 된다. Qwen은 지시문을 영어로 바꿔 보내고, Nano Banana는 그대로 알아듣는다.
+              isMasking
                 ? t("placeholderMask")
                 : references.length > 0
                   ? t("placeholderReference")
@@ -402,7 +448,7 @@ export function ImageEditForm({
             !isAvailable ||
             !source ||
             !prompt.trim() ||
-            (maskEnabled && !hasMask)
+            (isMasking && !hasMask)
           }
           size="lg"
           className="w-full"
@@ -428,11 +474,11 @@ export function ImageEditForm({
             </>
           )}
         </Button>
-        {(!isAvailable || isOffline || (maskEnabled && !hasMask)) && (
+        {(!isAvailable || isOffline || (isMasking && !hasMask)) && (
           <p className="mt-2 text-center text-xs text-muted-foreground">
             {!isAvailable
               ? t("unavailable")
-              : maskEnabled && !hasMask
+              : isMasking && !hasMask
                 ? t("paintRequired")
                 : t("offlineHint")}
           </p>

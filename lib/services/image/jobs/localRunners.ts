@@ -12,6 +12,7 @@ import {
   uploadComfyImage,
 } from "./comfyClient";
 import type { ImageRunResult } from "./imageJobService";
+import { closestRatio } from "./imageDimensions";
 import { loadEditInputs, parseEditInputs } from "./jobInputs";
 import {
   GenerationFailedError,
@@ -168,19 +169,6 @@ function getPngDimensions(image: Buffer): { width: number; height: number } {
     throw new GenerationFailedError("편집 결과가 PNG 형식이 아닙니다.");
   }
   return { width: image.readUInt32BE(16), height: image.readUInt32BE(20) };
-}
-
-// 편집 결과는 원본 비율을 그대로 따른다(자르지 않는다). ratio는 갤러리 비율 필터용 분류라서
-// 1:1·9:16·16:9 중 가장 가까운 값을 넣고, 실제 모양은 size에 둔다. 화면 틀은 size로 잡는다.
-function closestRatio(width: number, height: number): ImageRatio {
-  const ratio = width / height;
-  return (Object.values(ImageRatio) as ImageRatio[]).reduce((best, current) => {
-    const [w, h] = current.split(":").map(Number);
-    const [bestW, bestH] = best.split(":").map(Number);
-    return Math.abs(ratio - w / h) < Math.abs(ratio - bestW / bestH)
-      ? current
-      : best;
-  }, ImageRatio.RATIO_1_1);
 }
 
 // 편집 지시문 변환 LLM과 ComfyUI 업로드 모두 AI 서버가 켜져 있어야 하므로 새로 제출할 때만 한다.

@@ -50,7 +50,21 @@ run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / 
    failRunning  = FAILED + 환불                             (한 트랜잭션)
 ```
 
-편집(`POST /api/edit-image`)은 Qwen Image 2.1 하나라 로컬 갈래만 탄다.
+편집(`POST /api/edit-image`)도 모델로 두 갈래로 나뉜다. 폼 필드 `model`이 없거나 Qwen Image 2.1이면 로컬 갈래(`imageJobService.enqueueEdit` → 워커), Nano Banana면 클라우드 갈래(`cloudJobRunner.submitEdit` → `run` → `runCloudEdit`)다. 편집할 수 없는 모델은 `400`이다. 접수 순서와 크레딧·한도 처리는 생성과 같고, 입력 이미지를 먼저 저장한 뒤 작업을 만들지 못하면 지운다.
+
+```
+브라우저 ── POST /api/edit-image (FormData: model·source·reference·mask·prompt) ──▶ route.ts
+   │  editRequestService: 모델 확인 → 모델 켜짐 → 마스크 허용 → 지시문·선정성 → 이미지 검사 → <imageN> 번호
+   │                                       ├ Qwen        → enqueueEdit       (PENDING, worker.wake())
+   │                                       └ Nano Banana → submitEdit        (RUNNING, 바로 실행)
+   ◀── 202 { job }
+```
+
+**마스크.** 칠한 곳만 편집하기는 Qwen만 된다(`MASK_EDIT_MODELS`). Nano Banana를 고르면 화면은 칠하기 스위치를 숨기고 그려 둔 마스크를 버린다. 화면에서 숨기는 것만으로는 직접 보낸 요청을 막지 못하므로, 서버도 그 모델의 요청에 `mask` 필드가 있기만 하면 입력을 읽거나 크레딧을 잡기 전에 `400`(`MASK_NOT_SUPPORTED`)으로 거절한다. 마스크를 버리고 편집하면 사용자가 칠하지 않은 곳까지 바뀌기 때문이다.
+
+**Nano Banana 편집 요청 모양.** `gemini-nano-banana-3`의 `generateContentStream`에 원본·참고 이미지를 `inlineData` 파트로 싣고, 이미지마다 앞에 번호 라벨(`<image2> (image 2, "2번 이미지", reference image 1):`)을, 맨 끝에 지시문을 둔다. Qwen과 달리 지시문을 자리 표시로 바꾸는 영어 변환을 거치지 않으므로, 사용자가 `<image2>`·"2번 이미지"로 쓰든 보정이 "image 2"·"the first reference image"로 옮기든 라벨에서 짝을 찾게 한다. 출력 비율은 원본에 가장 가까운 Gemini 비율로 명시한다. 참고 이미지 비율이 다를 때 공급자 기본값이 어느 이미지를 따를지 믿지 않기 위해서다. 결과 `size`·`ratio`는 결과 이미지에서 읽는다(결과는 JPEG로 왔다). 갤러리 모델명은 `nano-banana-edit`, 작업 모델은 `nano-banana`다.
+
+**편집 단가.** 따로 두지 않고 그 모델의 생성 단가(`MODEL_CREDIT_SETTINGS[model].creditKey`)를 쓴다. 하루 한도는 모델로 세므로 Nano Banana 편집도 클라우드 하루 한도에 들어간다.
 
 ## 상태
 
@@ -101,8 +115,8 @@ run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / 
 
 | 상황 | 로컬 모델 | 클라우드 모델 |
 |---|---|---|
-| 공급자·AI 서버가 거절 | 실패 + 환불 | 실패 + 환불. 공급자 문구를 보여준다(차단은 한국어 안내) |
-| 서버에 닿지 않음 | 대기열로 되돌림. 세 번째 시도에서도 끊기면 실패 + 환불 | 실패 + 환불 |
+| 공급자·AI 서버가 거절 | 실패 + 환불 | 실패 + 환불. 공급자 문구를 보여준다(차단·입력 이미지 오류는 한국어 안내, 두 겹 JSON으로 온 오류는 안쪽 문장만) |
+| 서버에 닿지 않음 | 대기열로 되돌림. 세 번째 시도에서도 끊기면 실패 + 환불 | 실패 + 환불 "AI 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해주세요." (SDK 원문 "Connection error."·"exception TypeError: fetch failed sending request"를 바꾼다. Gemini가 문자열로 감싼 시간 초과는 "AI 응답이 늦어 생성을 중단했습니다.") |
 | 프로세스 재시작(배포 등) | 대기열로 되돌리고 `prompt_id`로 이어 받음 | 실패 + 환불 "서버가 재시작돼 생성이 중단됐습니다." |
 | 15분 넘게 갱신 없음 | 대기열로 되돌림 | 실패 + 환불 "응답이 없어 생성을 중단했습니다." |
 | 실패 처리된 뒤 결과가 늦게 옴 | 버림 | 버림 |
@@ -155,7 +169,7 @@ run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / 
 - **실행할 때 한다**(`jobPromptEnhancer`). 번역과 같은 이유다. 보정 LLM(Ollama)이 AI 서버에 있을 수 있고, 접수 응답을 LLM 호출만큼 늦추지 않는다. 로컬은 워커가, 클라우드는 `run`이 생성 직전에 부른다.
 - 보정 결과는 입력 언어와 상관없이 영어다. 이미지 모델은 영어를 가장 잘 따르고, 번역을 거치지 않는 모델에도 그대로 가기 때문이다. 상세 페이지에는 원래 프롬프트가 제목으로, 영어 보정 결과가 본문으로 실린다.
 - 생성은 자세한 영어 묘사로 보정한다. 보정한 묘사가 runner의 프롬프트가 된다. 로컬 모델은 이 묘사를 다시 번역하고(Qwen은 번역 없이 그대로), 클라우드 모델은 그대로 공급자에 보낸다.
-- 편집은 요청한 변경만 구체적으로 적은 영어 지시문으로 보정한다. LLM은 원본 이미지를 볼 수 없으므로 이미지 내용을 추측하지 않고, 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. 보정한 지시문은 그 뒤 영어 편집 지시문 변환을 거친다. 원문의 `<imageN>` 자리 표시가 그대로 남지 않거나 새로 생긴 결과는 버린다. "2번 이미지"처럼 말로 쓴 이미지는 보정이 말 그대로 옮기고, 영어 변환이 자리 표시로 바꾼다(`imageSlots.ts`).
+- 편집은 요청한 변경만 구체적으로 적은 영어 지시문으로 보정한다. LLM은 원본 이미지를 볼 수 없으므로 이미지 내용을 추측하지 않고, 대체할 것을 말하지 않은 제거 요청은 제거로 둔다. Qwen 편집은 보정한 지시문이 그 뒤 영어 편집 지시문 변환을 거치고, Nano Banana 편집은 변환 없이 이미지 라벨로 번호를 짝짓는다. 원문의 `<imageN>` 자리 표시가 그대로 남지 않거나 새로 생긴 결과는 버린다. "2번 이미지"처럼 말로 쓴 이미지는 보정이 말 그대로 옮기고, 영어 변환이 자리 표시로 바꾼다(`imageSlots.ts`).
 - 결과는 `ImageJob.enhancedPrompt`에 바로 남기고, 완성하면 `GeneratedImage.enhancedPrompt`로 옮긴다. 이미지 상세 페이지가 이것을 본문("AI가 보강한 프롬프트")과 메타 설명으로 쓴다. 원래 프롬프트는 제목으로 그대로 둔다.
 - **재시도·재시작**: 대기열로 되돌아간 작업은 남겨 둔 묘사를 다시 쓰고 LLM을 부르지 않는다. ComfyUI에 이미 제출한 작업(`externalId`)은 보정 결과가 없어도 새로 보정하지 않는다. 다시 부르면 다른 묘사가 나와 실제 이미지와 어긋난다.
 - **실패해도 생성은 계속한다.** LLM 오류, 형식이 틀린 응답, 원문과 공백만 다른 결과, 1000자가 넘는 프롬프트는 보정 없이 원문으로 생성한다. 작업을 실패시키거나 환불하지 않는다. 오류는 번역 실패처럼 4xx를 거르고 Sentry로 보낸다.
@@ -190,21 +204,31 @@ run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / 
 - 잠금을 뺀 같은 시험: 한도 1에 5건 동시 → 4건 접수(잠금이 한도를 지킨다는 확인)
 - 브라우저: 관리자 화면에서 한도 1 저장 → 생성 1회 성공, 2회째 한도 안내 → 관리자 화면 1 / 1회와 도달 표시 → 한도 끄기. 비로그인 관리자 API는 401, 공개 크레딧 설정에는 한도가 나오지 않음
 
+2026-12-14 Nano Banana 편집을 붙일 때는 `runCloudEdit`(생성 1회는 `runCloudModel`)를 실제 Gemini로 10번 불러 확인했다(DB는 쓰지 않음). 앞의 4번은 2.1, 나머지는 3이다.
+
+- 2.1·3 모두 `generateContentStream`에 `inlineData` 파트 여러 장을 받았다. 2:3 원본 → 2.1은 848x1264, 3은 832x1248, 16:9 원본 → 1376x768(2.1)·1344x756(3). 결과는 JPEG였다.
+- 세로 원본 + 가로 참고 이미지에서 `<image2>`로 쓰든 "2번 이미지"로 쓰든 참고 이미지의 모자가 원본에 씌워졌고, 출력은 원본(세로) 비율을 따랐다(2.1·3 모두).
+- 깨진 참고 이미지는 `400 Unable to process input image`가 두 겹 JSON으로 왔다. `GenerationFailedError`로 바뀌고, 안내 문구는 한국어로 바꾼다.
+- 픽셀은 가로이고 EXIF로 세로로 보이는 휴대폰 사진 같은 원본도 세로로 바르게 편집됐다(3). 그래서 비율은 EXIF를 반영한 크기로 고른다.
+- 3의 생성 9:16은 756x1344로 2.1 해상도 표(768x1376)와 달랐다. 그래서 생성도 크기를 결과에서 읽는다.
+
 ## 코드 위치
 
 | 파일 | 역할 |
 |---|---|
 | `app/api/generate-image/route.ts` | 검증 후 로컬·클라우드로 나눠 접수, `202` |
-| `app/api/edit-image/route.ts` | Qwen 편집 접수(로컬) |
+| `app/api/edit-image/route.ts` | 편집 접수. Qwen은 로컬, Nano Banana는 클라우드 |
+| `lib/services/image/editRequestService.ts` | 편집 요청 검사(모델·마스크·이미지·`<imageN>` 번호) |
+| `lib/services/image/jobs/imageDimensions.ts` | 결과 크기 읽기, `closestRatio`, Gemini 비율 고르기 |
 | `lib/services/image/jobs/imageJobService.ts` | 접수·조회·취소·완료·실패·환불·복구 |
 | `lib/services/image/jobs/imageJobWorker.ts` | 로컬 작업 처리 루프. `instrumentation.ts`에서 시작 |
 | `lib/services/image/jobs/localRunners.ts` | 로컬 모델별 실행 |
 | `lib/services/image/jobs/cloudJobRunner.ts` | 클라우드 작업 접수 즉시 실행 |
-| `lib/services/image/jobs/cloudRunners.ts` | 공급자 호출, 제한 시간, 오류 문구 변환 |
+| `lib/services/image/jobs/cloudRunners.ts` | 공급자 호출(생성 `runCloudModel`, 편집 `runCloudEdit`), 제한 시간, 오류 문구 변환 |
 | `lib/services/image/jobs/jobPromptEnhancer.ts` | 실행할 때 프롬프트·편집 지시문 보정, 결과 저장과 재사용 |
 | `lib/services/prompt/promptEnhancement.ts` | 생성·편집 보정 지시문, 응답 파싱 |
 | `lib/services/prompt/imageSlots.ts` | 편집 지시문의 `<imageN>` 자리 표시 규칙과 검사 |
-| `constants/model.constants.ts` | `LOCAL_MODELS`·`CLOUD_MODELS` |
+| `constants/model.constants.ts` | `LOCAL_MODELS`·`CLOUD_MODELS`·`EDIT_MODELS`·`MASK_EDIT_MODELS` |
 | `lib/services/admin/cloudLimitService.ts` | 하루 한도 값과 오늘 사용량(관리자) |
 | `app/api/admin/cloud-limit/route.ts` | 하루 한도 조회·변경 API(관리자) |
 | `components/admin/CloudLimitSettings.tsx` | 관리자 화면의 클라우드 생성 한도 |

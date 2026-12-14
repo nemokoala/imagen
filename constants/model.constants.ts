@@ -143,7 +143,8 @@ export const MODEL_RATIO_CONFIG: Record<Model, ModelRatioConfig> = {
       [ImageRatio.RATIO_16_9]: { width: 1376, height: 768, size: "1376x768" },
     },
   },
-  // 해상도는 gemini-nano-banana-2.1에 imageConfig.aspectRatio를 넣어 실제로 받은 크기다(2026-12-09 확인).
+  // 저장하는 크기는 결과 이미지에서 읽는다(cloudRunners). 아래 값은 gemini-nano-banana-2.1에서 받은 크기이고(2026-12-09),
+  // gemini-nano-banana-3은 9:16이 756x1344였다(2026-12-14). 비율 목록 확인 용도로만 남긴다.
   [Model.NANO_BANANA]: {
     supportedRatios: [
       ImageRatio.RATIO_1_1,

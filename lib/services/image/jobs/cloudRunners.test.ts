@@ -136,6 +136,26 @@ describe("이미지 라벨", () => {
   });
 });
 
+describe("runCloudModel (Nano Banana 생성)", () => {
+  test("요청 비율로 만들고, 저장할 크기는 결과 이미지에서 읽는다", async () => {
+    generateContentStream.mockResolvedValue(
+      stream([await imagePart(756, 1344)]),
+    );
+
+    const result = await runCloudModel({
+      model: Model.NANO_BANANA,
+      prompt: "눈 덮인 오두막",
+      ratio: ImageRatio.RATIO_9_16,
+    });
+
+    expect(generateContentStream.mock.calls[0][0].config.imageConfig).toEqual({
+      aspectRatio: "9:16",
+    });
+    // 해상도 표(768x1376)가 아니라 실제 크기다.
+    expect(result.size).toBe("756x1344");
+  });
+});
+
 describe("runCloudEdit (Nano Banana)", () => {
   test("원본 비율로 요청하고, 결과 크기·비율은 실제 결과 이미지에서 읽는다", async () => {
     // 세로 원본(1:2)과 가로 참고 이미지. 출력은 원본에 가장 가까운 9:16으로 요청해야 한다.

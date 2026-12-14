@@ -105,14 +105,14 @@ async function runGoogleImagen(input: CloudRunInput): Promise<ImageRunResult> {
   };
 }
 
-// 생성·편집이 같은 모델을 쓴다.
-const NANO_BANANA_MODEL_ID = "gemini-nano-banana-2.1";
+// 생성·편집이 같은 모델을 쓴다. Nano Banana 3은 2.1과 단가가 같아(2026-12 기준 1K 이미지 1장 $0.0336) 바꿨다.
+const NANO_BANANA_MODEL_ID = "gemini-nano-banana-3";
 // 갤러리에 저장하는 편집 결과의 모델 이름. Qwen 편집(Qwen-Image-2.1-Edit)처럼 생성과 구분한다.
 // 작업(ImageJob.model)은 nano-banana 그대로 두어야 크레딧·하루 한도·모델 켜짐 확인이 맞는다.
 export const NANO_BANANA_EDIT_IMAGE_MODEL = "nano-banana-edit";
 
 /**
- * Nano Banana 2.1은 생각 단계에서 구도를 잡는 중간 이미지를 먼저 만들고 마지막 이미지가 최종 결과다.
+ * Nano Banana(2.1·3)는 생각 단계에서 구도를 잡는 중간 이미지를 먼저 만들고 마지막 이미지가 최종 결과다.
  * 텍스트 파트가 이미지보다 앞에 올 수도 있어서 모든 파트를 보고, 생각 파트를 건너뛴 마지막 이미지를 쓴다.
  */
 async function readFinalImage(
@@ -152,10 +152,11 @@ async function runNanoBanana(input: CloudRunInput): Promise<ImageRunResult> {
     ],
   });
 
-  return {
-    buffer: await readFinalImage(response),
-    size: getResolution(Model.NANO_BANANA, input.ratio).size,
-  };
+  // 크기는 해상도 표가 아니라 결과에서 읽는다. 모델 버전마다 같은 비율의 크기가 달라서다
+  // (9:16이 2.1은 768x1376, 3은 756x1344였다). 이미지 틀은 이 크기로 잡는다.
+  const buffer = await readFinalImage(response);
+  const { width, height } = await readImageSize(buffer);
+  return { buffer, size: `${width}x${height}` };
 }
 
 /**

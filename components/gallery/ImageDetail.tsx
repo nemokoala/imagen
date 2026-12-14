@@ -54,19 +54,15 @@ const RATIO_VALUE: Record<ImageRatio, number> = {
   [ImageRatio.RATIO_16_9]: 16 / 9,
 };
 
-/**
- * 이전글·지금·다음글 줄의 칸 하나. 좁은 화면은 고정 폭으로 가로로 넘기고,
- * 넓은 화면은 모든 칸(`ADJACENT_SLOT_COUNT`)이 한 줄에 들어가는 폭(`--adjacent-slot-w`, 줄에서 정한다)으로 둔다.
- */
-const ADJACENT_SLOT_CLASS =
-  "aspect-square w-40 shrink-0 snap-center sm:w-44 lg:w-(--adjacent-slot-w)";
+/** 좁은 화면 이전글·지금·다음글 줄의 칸 하나. 고정 폭으로 가로로 넘긴다 */
+const ADJACENT_SLOT_CLASS = "aspect-square w-40 shrink-0 snap-center sm:w-44";
 
 /**
- * 넓은 화면의 칸 폭. 칸 수는 `ADJACENT_PER_SIDE`에서 오므로 Tailwind 클래스에 숫자를 박지 않고 CSS 변수로 둔다.
- * 100%는 이 변수를 쓰는 칸의 부모(줄) 폭이다. 0.75rem은 줄의 `gap-3`이다.
+ * 넓은 화면 이미지 아래 썸네일 줄. 모든 칸(`ADJACENT_SLOT_COUNT`)을 한 줄에 같은 폭으로 놓는다.
+ * 칸 수는 `ADJACENT_PER_SIDE`에서 오므로 Tailwind 클래스에 숫자를 박지 않는다.
  */
-const ADJACENT_STRIP_STYLE = {
-  "--adjacent-slot-w": `calc((100% - ${(ADJACENT_SLOT_COUNT - 1) * 0.75}rem) / ${ADJACENT_SLOT_COUNT})`,
+const ADJACENT_FILMSTRIP_STYLE = {
+  gridTemplateColumns: `repeat(${ADJACENT_SLOT_COUNT}, minmax(0, 1fr))`,
 } as CSSProperties;
 
 /** 제목으로 보여줄 프롬프트 최대 길이 (넘으면 아래에 전체 프롬프트를 따로 보여준다) */
@@ -120,7 +116,7 @@ export function ImageDetail({
   }, [imageData?.id, user?.id]);
 
   // 좁은 화면에서 이전글·다음글 줄은 가로로 넘기는데, 처음에는 왼쪽 끝(가장 오래된 이미지)이 보인다.
-  // 지금 이미지 칸을 가운데로 옮겨 둔다. 넓은 화면은 넘칠 것이 없어 0으로 남는다.
+  // 지금 이미지 칸을 가운데로 옮겨 둔다. 넓은 화면은 이 줄을 숨기므로(크기 0) 아무 일도 없다.
   const adjacentStripRef = useRef<HTMLDivElement>(null);
   const currentSlotRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -184,6 +180,7 @@ export function ImageDetail({
   const modelLabel =
     MODEL_CREDIT_SETTINGS[imageData.model as Model]?.label ?? imageData.model;
   const orderedPrevImages = [...prevImages].reverse();
+  const hasAdjacent = prevImages.length > 0 || nextImages.length > 0;
   const imageAspectRatio = parseAspectRatio(
     imageData.size,
     RATIO_VALUE[imageData.ratio] ?? 1,
@@ -227,35 +224,82 @@ export function ImageDetail({
         </Button>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
-          {/* 이미지: 틀 없이 화면 높이에 맞춰 보여준다 */}
-          <div className="lg:sticky lg:top-0 lg:self-start">
-            <PlainButton
-              onClick={() => setIsFullscreenOpen(true)}
-              aria-label={t("viewFullSize")}
-              // 틀은 요청 비율(ratio)이 아니라 실제 크기(size)로 잡는다. Qwen 편집 결과처럼
-              // 원본 크기를 따르는 이미지는 요청 비율과 달라서, 비율로 잡으면 위아래·좌우가 빈다.
-              className="group relative mx-auto block w-full max-w-[min(100%,calc(65dvh*var(--r)))] cursor-zoom-in overflow-hidden rounded-2xl bg-muted shadow-xl shadow-black/10 lg:max-w-[min(100%,calc((100dvh-190px)*var(--r)))] dark:shadow-black/40"
-              style={
-                {
-                  "--r": imageAspectRatio,
-                  aspectRatio: imageAspectRatio,
-                } as CSSProperties
-              }
-            >
-              <Image
-                src={imageData.imageUrl}
-                alt={prompt || t("fallbackTitle")}
-                title={prompt || t("fallbackTitle")}
-                fill
-                className="object-contain"
-                unoptimized
-                priority
-                itemProp="image"
-              />
-              <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <Maximize2 className="size-4" />
-              </span>
-            </PlainButton>
+          {/* 이미지: 틀 없이 화면 높이에 맞춰 보여준다.
+              넓은 화면은 이 칸의 높이를 고정하고 이웃 썸네일 줄을 바닥에 둔다. 칸 높이가 이미지 비율을 따르면
+              이웃으로 넘길 때마다 줄이 수백 px씩 오르내려, 방금 누른 자리에서 줄이 도망간다.
+              sticky 위치는 칸의 원래 자리("목록으로" 버튼 + mb-4. 스크롤 영역의 위 여백은 sticky 기준에 이미 들어 있다)와
+              같게 둔다. 0에 붙이면 댓글을 읽느라 내린 뒤 이웃을 누를 때, 새 페이지가 맨 위부터 그려지며 칸이 그만큼 다시 내려온다. */}
+          <div className="lg:sticky lg:top-[calc(var(--comp-control-h-sm)+1rem)] lg:flex lg:h-[calc(100dvh-190px)] lg:flex-col lg:gap-3 lg:self-start">
+            {/* 남은 높이를 이미지 무대로 쓴다. 무대 크기(cqw·cqh) 안에 비율을 지켜 들어가는 가장 큰 틀을 가운데에 둔다 */}
+            <div className="lg:flex lg:min-h-0 lg:flex-1 lg:items-center lg:justify-center lg:[container-type:size]">
+              <PlainButton
+                onClick={() => setIsFullscreenOpen(true)}
+                aria-label={t("viewFullSize")}
+                // 틀은 요청 비율(ratio)이 아니라 실제 크기(size)로 잡는다. Qwen 편집 결과처럼
+                // 원본 크기를 따르는 이미지는 요청 비율과 달라서, 비율로 잡으면 위아래·좌우가 빈다.
+                // 무대가 이미지보다 넓거나 높아도 틀은 이미지에 맞춘다. 빈 곳은 틀 밖으로 남긴다.
+                className="group relative mx-auto block w-full max-w-[min(100%,calc(65dvh*var(--r)))] cursor-zoom-in overflow-hidden rounded-2xl bg-muted shadow-xl shadow-black/10 lg:w-[min(100cqw,calc(100cqh*var(--r)))] lg:max-w-none dark:shadow-black/40"
+                style={
+                  {
+                    "--r": imageAspectRatio,
+                    aspectRatio: imageAspectRatio,
+                  } as CSSProperties
+                }
+              >
+                <Image
+                  src={imageData.imageUrl}
+                  alt={prompt || t("fallbackTitle")}
+                  title={prompt || t("fallbackTitle")}
+                  fill
+                  className="object-contain"
+                  unoptimized
+                  priority
+                  itemProp="image"
+                />
+                <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <Maximize2 className="size-4" />
+                </span>
+              </PlainButton>
+            </div>
+
+            {/* 넓은 화면 이웃 썸네일 줄: 왼쪽이 오래된 쪽인 시간순. 칸이 작아 카드 정보 줄과 배지는 빼고 테두리로만 표시한다.
+                좁은 화면 줄(아래)과 따로 그린다. 한 벌로 옮겨 놓으면 좁은 화면에서 탭 순서와 보이는 순서가 어긋난다. */}
+            {hasAdjacent && (
+              <section
+                aria-label={t("adjacentLabel")}
+                style={ADJACENT_FILMSTRIP_STYLE}
+                className="hidden shrink-0 gap-2 lg:grid"
+              >
+                {orderedPrevImages.map((prevImage) => (
+                  <div key={prevImage.id} className="aspect-square min-w-0">
+                    <ImageCard
+                      image={prevImage}
+                      showInfo={false}
+                      neighborOf={imageData.id}
+                    />
+                  </div>
+                ))}
+                <div
+                  aria-current="page"
+                  className="relative aspect-square min-w-0 rounded-xl ring-2 ring-primary ring-offset-2 ring-offset-background"
+                >
+                  <div inert className="h-full">
+                    <ImageCard image={imageData} showInfo={false} />
+                  </div>
+                  <span className="sr-only">{t("currentImage")}</span>
+                </div>
+                {nextImages.map((nextImage) => (
+                  <div key={nextImage.id} className="aspect-square min-w-0">
+                    <ImageCard
+                      image={nextImage}
+                      showInfo={false}
+                      neighborOf={imageData.id}
+                    />
+                  </div>
+                ))}
+              </section>
+            )}
+
             <ImageFullscreenViewer
               open={isFullscreenOpen}
               onOpenChange={setIsFullscreenOpen}
@@ -407,16 +451,15 @@ export function ImageDetail({
           </div>
         </div>
 
-        {/* 이전/다음 이미지: 이전글 · 지금 이미지 · 다음글을 왼쪽이 오래된 쪽인 시간순으로 한 줄에 놓아,
-            지금 이미지가 어디쯤인지 보이게 한다. 넓은 화면은 일곱 칸이 한 줄에 들어가고,
-            좁은 화면은 가로로 넘기며 처음에는 지금 이미지를 가운데에 둔다. */}
-        {(prevImages.length > 0 || nextImages.length > 0) && (
+        {/* 좁은 화면 이전/다음 이미지: 이전글 · 지금 이미지 · 다음글을 왼쪽이 오래된 쪽인 시간순으로 한 줄에 놓아,
+            지금 이미지가 어디쯤인지 보이게 한다. 가로로 넘기며 처음에는 지금 이미지를 가운데에 둔다.
+            넓은 화면은 이미지 아래 썸네일 줄(위)을 쓴다. */}
+        {hasAdjacent && (
           // 제목 없이 줄만 둔다. 지금 이미지 표시만으로 앞뒤가 읽힌다
-          <section className="mt-16" aria-label={t("adjacentLabel")}>
+          <section className="mt-16 lg:hidden" aria-label={t("adjacentLabel")}>
             <div
               ref={adjacentStripRef}
-              style={ADJACENT_STRIP_STYLE}
-              className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-1 md:-mx-8 md:px-8 lg:mx-0 lg:justify-center lg:overflow-visible lg:px-0"
+              className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-1 md:-mx-8 md:px-8"
             >
               {orderedPrevImages.map((prevImage) => (
                 <div key={prevImage.id} className={ADJACENT_SLOT_CLASS}>

@@ -17,5 +17,13 @@
   },
   "profile": {
     "title": "프로필"
+  },
+  "terms": {
+    "title": "이용약관",
+    "description": "ImageGen 서비스 이용약관입니다."
+  },
+  "privacy": {
+    "title": "개인정보 처리방침",
+    "description": "ImageGen이 처리하는 개인정보와 이용자의 권리를 안내합니다."
   }
 }

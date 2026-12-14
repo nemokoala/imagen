@@ -25,7 +25,11 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx next dev --port ${E2E_PORT} --hostname 127.0.0.1`,
+    // 브라우저는 127.0.0.1로 접속하지만(baseURL) 서버는 0.0.0.0에 띄운다. --hostname 127.0.0.1이면 Next가
+    // 프록시의 request.url은 localhost로, 라우터의 기준 주소는 127.0.0.1로 만들어 둘이 어긋난다.
+    // 그러면 언어 처리(next-intl)가 /explore를 /ko/explore로 바꾸는 rewrite를 다른 호스트로 보고
+    // 프록시를 다시 거쳐, 기본 언어 접두사(/ko)를 떼는 이동과 맞물려 무한 이동이 된다.
+    command: `npx next dev --port ${E2E_PORT} --hostname 0.0.0.0`,
     // globalSetup보다 먼저 뜨므로 DB를 쓰지 않는 주소로 준비를 확인한다.
     url: `${E2E_BASE_URL}/robots.txt`,
     // 환경 변수를 모르는 서버(개발 서버 등)에 붙지 않는다.

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-// 루트 레이아웃까지 대신 그리므로 번역 공급자(NextIntlClientProvider) 밖이다. 주소의 언어 접두사로 고른다.
+// 루트 레이아웃까지 대신 그리므로 번역 공급자(NextIntlClientProvider) 밖이다. 주소의 언어 접두사로 고른다(없으면 ko).
 const COPY = {
   ko: {
     title: "일시적인 오류가 발생했습니다",
@@ -87,9 +87,7 @@ export default function GlobalError({
                 {copy.retry}
               </Button>
               <Button
-                onClick={() =>
-                  (window.location.href = locale === "en" ? "/en" : "/")
-                }
+                onClick={() => (window.location.href = `/${locale}`)}
                 variant="outline"
               >
                 {copy.home}

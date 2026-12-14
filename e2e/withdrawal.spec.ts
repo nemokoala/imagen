@@ -15,7 +15,7 @@ test("프로필 수정에서 탈퇴하면 홈으로 나가고 같은 계정으�
 
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
 
   await page.goto("/profile");
   await page.getByRole("button", { name: "프로필 수정" }).click();
@@ -30,7 +30,7 @@ test("프로필 수정에서 탈퇴하면 홈으로 나가고 같은 계정으�
   await submit.click();
 
   await expect(page.getByText("탈퇴가 완료되었습니다")).toBeVisible();
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko`);
 
   const after = await e2ePrisma.user.findUniqueOrThrow({
     where: { id: user.id },
@@ -53,7 +53,7 @@ test("비밀번호가 틀리면 탈퇴하지 않고 오류를 보여준다", asy
 
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
 
   await page.goto("/profile");
   await page.getByRole("button", { name: "프로필 수정" }).click();

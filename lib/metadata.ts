@@ -16,11 +16,10 @@ export const OG_LOCALES: Record<AppLocale, string> = {
   en: "en_US",
 };
 
-/** 언어별 경로. 기본 언어(ko)는 접두사 없이, 나머지는 /en처럼 붙인다(i18n/routing.ts의 as-needed). */
+/** 언어별 경로. 모든 언어가 접두사를 단다(/ko/explore, /en/explore). */
 export function localizedPath(path: string, locale: AppLocale): string {
-  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
-  if (!path || path === "/") return prefix || "/";
-  return `${prefix}${path}`;
+  if (!path || path === "/") return `/${locale}`;
+  return `/${locale}${path}`;
 }
 
 /** 언어별 절대 주소 */
@@ -30,7 +29,8 @@ export function localizedUrl(path: string, locale: AppLocale): string {
 
 /**
  * canonical과 hreflang 대체 주소. 검색 엔진이 언어별 페이지를 같은 내용의 번역으로 묶게 한다.
- * x-default는 언어를 고르지 않은 사용자가 가는 기본 언어 주소다.
+ * x-default는 접두사 없는 주소다. 프록시가 쿠키·브라우저 언어를 보고 /ko나 /en으로 보내므로,
+ * 언어를 정하지 않은 방문자의 입구라는 x-default의 뜻에 맞다.
  */
 export function localeAlternates(
   path: string,
@@ -42,7 +42,7 @@ export function localeAlternates(
       ...Object.fromEntries(
         routing.locales.map((l) => [l, localizedUrl(path, l)]),
       ),
-      "x-default": localizedUrl(path, routing.defaultLocale),
+      "x-default": `${siteConfig.url}${path || "/"}`,
     },
   };
 }

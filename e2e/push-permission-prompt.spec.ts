@@ -70,7 +70,7 @@ async function login(page: Page) {
   const user = await createVerifiedUser(password);
   await openLoginPage(page);
   await submitLogin(page, user.email, password);
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   return user;
 }
 

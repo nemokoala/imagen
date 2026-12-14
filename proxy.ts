@@ -4,12 +4,16 @@ import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { splitLocalePath } from "@/lib/i18n/localePath";
 
-// 언어 접두사 처리(/en, 기본 언어 ko는 접두사 없음)와 Accept-Language·NEXT_LOCALE 쿠키에 따른 이동
+// 언어 접두사 처리(/ko, /en)와 Accept-Language·NEXT_LOCALE 쿠키에 따른 이동
 const handleI18nRouting = createMiddleware(routing);
 
 export function proxy(request: NextRequest) {
+  const localePath = splitLocalePath(request.nextUrl.pathname);
+  // 언어 접두사가 없으면 먼저 언어를 정해 /ko·/en 주소로 보낸다. 로그인 검사는 그 다음 요청에서 한다.
+  if (!localePath) return handleI18nRouting(request);
+
   // 로그인 검사는 언어 접두사를 뗀 경로로 하고, 보낼 때는 같은 접두사를 붙인다.
-  const { pathname, prefix } = splitLocalePath(request.nextUrl.pathname);
+  const { pathname, prefix } = localePath;
   const accessToken = request.cookies.get("accessToken");
   const refreshToken = request.cookies.get("refreshToken");
   const notLogin = !accessToken && !refreshToken;

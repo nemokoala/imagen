@@ -18,8 +18,8 @@ test("테스트 DB에 만든 계정으로 로그인하면 갤러리로 이동한
   await submitLogin(page, user.email, password);
 
   await expect(page.getByText("로그인이 완료되었습니다")).toBeVisible();
-  // 폼은 /로 보내고, proxy.ts가 로그인한 사용자를 갤러리로 넘긴다.
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+  // 폼은 /ko로 보내고, proxy.ts가 로그인한 사용자를 같은 언어의 갤러리로 넘긴다.
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
 });
 
 test("비밀번호가 틀리면 오류를 보여준다", async ({ page }) => {
@@ -34,5 +34,5 @@ test("비밀번호가 틀리면 오류를 보여준다", async ({ page }) => {
       .getByRole("alert")
       .filter({ hasText: "이메일 또는 비밀번호가 올바르지 않습니다." }),
   ).toBeVisible();
-  await expect(page).toHaveURL(`${E2E_BASE_URL}/auth/login`);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/auth/login`);
 });

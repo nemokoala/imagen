@@ -9,7 +9,15 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/api/uploads/"],
-        disallow: ["/api/", "/admin/", "/auth/", "/en/admin/", "/en/auth/"],
+        disallow: [
+          "/api/",
+          "/admin/",
+          "/auth/",
+          "/ko/admin/",
+          "/ko/auth/",
+          "/en/admin/",
+          "/en/auth/",
+        ],
       },
       {
         userAgent: "Googlebot-Image",

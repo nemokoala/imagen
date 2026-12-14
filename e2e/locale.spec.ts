@@ -6,7 +6,16 @@ test.afterAll(async () => {
   await e2ePrisma.$disconnect();
 });
 
-// 한국어는 접두사 없이, 영어는 /en을 붙인다(i18n/routing.ts).
+// 모든 언어가 접두사를 단다(/ko, /en). 접두사 없는 주소는 쿠키·브라우저 언어로 보낸다(i18n/routing.ts).
+test("한국어 브라우저로 접두사 없는 주소에 오면 /ko 주소로 보낸다", async ({
+  page,
+}) => {
+  await page.goto("/auth/login?from=e2e", { waitUntil: "networkidle" });
+
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/auth/login?from=e2e`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+});
+
 test.describe("영어 브라우저", () => {
   test.use({ locale: "en-US" });
 
@@ -30,11 +39,11 @@ test.describe("영어 브라우저", () => {
     await page.getByRole("button", { name: "Language" }).click();
     await page.getByRole("menuitemradio", { name: "한국어" }).click();
 
-    await expect(page).toHaveURL(`${E2E_BASE_URL}/auth/login?from=e2e`);
+    await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/auth/login?from=e2e`);
     await expect(page.locator("html")).toHaveAttribute("lang", "ko");
     // 브라우저는 영어지만 고른 언어(NEXT_LOCALE 쿠키)가 우선한다.
     await page.goto("/explore", { waitUntil: "networkidle" });
-    await expect(page).toHaveURL(`${E2E_BASE_URL}/explore`);
+    await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   });
 
   test("영어 화면에서 로그인하면 영어 갤러리로 간다", async ({ page }) => {
@@ -46,7 +55,7 @@ test.describe("영어 브라우저", () => {
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Log in", exact: true }).click();
 
-    // 폼은 /로 보내고, 프록시가 같은 언어 접두사로 갤러리에 넘긴다.
+    // 폼은 /en으로 보내고, 프록시가 같은 언어 접두사로 갤러리에 넘긴다.
     await expect(page).toHaveURL(`${E2E_BASE_URL}/en/explore`);
   });
 

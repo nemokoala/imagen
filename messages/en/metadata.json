@@ -14,5 +14,8 @@
   "notFound": {
     "title": "Page Not Found - ImageGen",
     "description": "The page you requested does not exist or has been moved."
+  },
+  "profile": {
+    "title": "Profile"
   }
 }

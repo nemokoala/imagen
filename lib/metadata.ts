@@ -165,5 +165,20 @@ export async function createPageMetadata(
   });
 }
 
-export const createDefaultMetadata = (locale: AppLocale) =>
-  createPageMetadata({ locale });
+/**
+ * 레이아웃 기본 메타데이터. 자체 메타데이터가 없는 페이지(프로필·로그인 등)가 물려받으므로
+ * canonical·hreflang·og:url처럼 주소를 가리키는 값은 뺀다. 넣어 두면 그 페이지들이 홈 주소를
+ * 자기 canonical·번역본으로 내보내 검색 엔진이 홈의 사본으로 묶는다. 주소는 페이지가 path로 정한다.
+ */
+export async function createDefaultMetadata(
+  locale: AppLocale,
+): Promise<Metadata> {
+  const { alternates: _alternates, ...metadata } = await createPageMetadata({
+    locale,
+  });
+  if (metadata.openGraph) {
+    const { url: _url, ...openGraph } = metadata.openGraph;
+    metadata.openGraph = openGraph;
+  }
+  return metadata;
+}

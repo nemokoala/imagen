@@ -7,6 +7,9 @@ export const routing = defineRouting({
   locales: ["ko", "en"],
   defaultLocale: "ko",
   localePrefix: "always",
+  // hreflang은 메타데이터(localeAlternates)가 siteConfig.url 기준으로 한 벌만 낸다. 켜 두면 미들웨어가
+  // 요청 호스트·프로토콜로 만든 Link 헤더를 한 벌 더 붙여, 프록시 뒤에서 http/https가 어긋날 수 있다.
+  alternateLinks: false,
 });
 
 export type AppLocale = (typeof routing.locales)[number];

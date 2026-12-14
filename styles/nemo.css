@@ -16,6 +16,7 @@
   --ref-white-a14: oklch(1 0 0 / 14%);
   --ref-zinc-50: oklch(0.985 0 0);
   --ref-zinc-100: oklch(0.967 0.001 286.375);
+  --ref-zinc-150: oklch(0.955 0.003 286);
   --ref-zinc-200: oklch(0.92 0.004 286.32);
   --ref-zinc-400: oklch(0.705 0.015 286.067);
   --ref-zinc-500: oklch(0.552 0.016 285.938);
@@ -23,7 +24,11 @@
   --ref-ink-16: oklch(0.163 0.008 290);
   --ref-ink-20: oklch(0.2 0.011 290);
   --ref-ink-22: oklch(0.222 0.012 290);
+  --ref-ink-24: oklch(0.235 0.013 290);
   --ref-ink-26: oklch(0.255 0.014 290);
+  --ref-rose-400: oklch(0.712 0.194 13.428);
+  --ref-rose-700: oklch(0.505 0.209 17.585);
+  --ref-rose-600: oklch(0.586 0.253 17.585);
   --ref-violet-100: oklch(0.943 0.029 294.588);
   --ref-violet-300: oklch(0.811 0.111 293.571);
   --ref-violet-400: oklch(0.702 0.183 293.541);
@@ -58,6 +63,7 @@
   --sys-color-card-foreground: var(--ref-zinc-900);
   --sys-color-popover: var(--ref-white);
   --sys-color-popover-foreground: var(--ref-zinc-900);
+  --sys-color-media: var(--ref-zinc-150);
   --sys-color-primary: var(--ref-violet-600);
   --sys-color-primary-foreground: var(--ref-zinc-50);
   --sys-color-primary-soft: var(--ref-violet-100);
@@ -112,6 +118,7 @@
   --sys-color-card-foreground: var(--ref-zinc-100);
   --sys-color-popover: var(--ref-ink-22);
   --sys-color-popover-foreground: var(--ref-zinc-100);
+  --sys-color-media: var(--ref-ink-24);
   --sys-color-primary: var(--ref-violet-500);
   --sys-color-primary-foreground: var(--ref-zinc-50);
   --sys-color-primary-soft: var(--ref-violet-500-a20);
@@ -213,6 +220,9 @@
   --comp-button-primary-bg: var(--sys-color-primary);
   --comp-button-primary-bg-hover: var(--sys-color-primary-hover);
   --comp-button-primary-fg: var(--sys-color-primary-foreground);
+  --comp-button-reaction-fg: var(--ref-rose-700);
+  --comp-button-floating-bg: var(--ref-violet-600);
+  --comp-button-floating-bg-hover: var(--ref-violet-800);
   --comp-button-primary-shadow: var(--sys-shadow-brand);
   --comp-button-outline-bg: var(--sys-color-background);
   --comp-button-outline-bg-hover: var(--sys-color-accent);
@@ -260,6 +270,7 @@
   --comp-panel-radius: var(--sys-radius-panel);
   --comp-panel-padding: 1.5rem;
   --comp-card-gap: 1.5rem;
+  --comp-card-media-bg: var(--sys-color-media);
   --comp-card-bg: var(--sys-color-card);
   --comp-card-fg: var(--sys-color-card-foreground);
   --comp-card-border: var(--sys-color-border);
@@ -271,6 +282,7 @@
   --comp-card-title-tracking: normal;
 
   --comp-dialog-scrim: color-mix(in oklab, black 50%, transparent);
+  --comp-dialog-fullscreen-bg: color-mix(in oklab, black 95%, transparent);
   --comp-dialog-bg: var(--sys-color-background);
   --comp-dialog-fg: currentColor;
   --comp-dialog-radius: var(--sys-radius-control);
@@ -393,4 +405,8 @@
   --palette-violet-500: var(--ref-violet-500);
   --palette-violet-600: var(--ref-violet-600);
   --palette-white-a9: var(--ref-white-a9);
+}
+
+.dark {
+  --comp-button-reaction-fg: var(--ref-rose-400);
 }

@@ -153,8 +153,8 @@ function JobRow({ job }: { job: ImageJob }) {
       {job.status === "PENDING" && (
         <Button
           size="sm"
-          variant="ghost"
-          className="shrink-0 text-muted-foreground hover:text-destructive"
+          variant="danger-ghost"
+          className="shrink-0"
           disabled={isCanceling}
           onClick={handleCancel}
         >

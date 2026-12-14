@@ -116,11 +116,10 @@ export function ImageJobQueue() {
         <div className="hidden min-h-0 flex-1 flex-col items-center gap-2 py-3 lg:flex">
           <Button
             size="icon"
-            variant="ghost"
+            variant="muted"
             onClick={toggleCollapsed}
             aria-label={t("expand")}
             aria-expanded={false}
-            className="text-muted-foreground hover:text-foreground"
           >
             <PanelRightOpen className="size-4" />
           </Button>
@@ -174,12 +173,11 @@ export function ImageJobQueue() {
             </Link>
           )}
           <Button
-            size="icon"
-            variant="ghost"
+            size="icon-sm"
+            variant="muted"
             onClick={toggleCollapsed}
             aria-label={collapsed ? t("expand") : t("collapse")}
             aria-expanded={!collapsed}
-            className="size-8 text-muted-foreground hover:text-foreground"
           >
             {collapsed ? (
               <ChevronDown className="size-4" />
@@ -231,9 +229,9 @@ export function ImageJobQueue() {
 
                 {job.status === "PENDING" && (
                   <Button
-                    size="icon"
-                    variant="ghost"
-                    className="mr-1 size-8 flex-shrink-0 text-muted-foreground hover:text-destructive"
+                    size="icon-sm"
+                    variant="danger-ghost"
+                    className="mr-1 flex-shrink-0"
                     disabled={isCanceling && cancelingId === job.id}
                     onClick={() => handleCancel(job)}
                     aria-label={t("cancel")}

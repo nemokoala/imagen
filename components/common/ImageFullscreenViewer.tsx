@@ -35,11 +35,9 @@ export function ImageFullscreenViewer({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn(
-          "top-0 left-0 h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-black/95 p-0",
-          "[&>button]:hidden",
-          className,
-        )}
+        variant="fullscreen"
+        showCloseButton={false}
+        className={className}
       >
         <DialogTitle className="sr-only">{t("imageViewer.title")}</DialogTitle>
         <DialogDescription className="sr-only">
@@ -52,7 +50,7 @@ export function ImageFullscreenViewer({
             variant="overlay"
             size="icon"
             onClick={() => onOpenChange(false)}
-            className="absolute top-4 right-4 z-20 text-white"
+            className="absolute top-4 right-4 z-20"
             aria-label={t("actions.close")}
           >
             <X className="h-6 w-6" />

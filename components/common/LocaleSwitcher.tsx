@@ -36,9 +36,9 @@ export function LocaleSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant="muted"
           size="icon"
-          className="rounded-full text-muted-foreground hover:text-foreground"
+          shape="round"
           aria-label={t("label")}
           disabled={isPending}
         >

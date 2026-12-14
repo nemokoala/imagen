@@ -40,13 +40,8 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
     <Button
       onClick={handleLikeToggle}
       disabled={likeMutation.isPending || !isAuthenticated}
-      variant="outline"
-      className={`flex items-center gap-2 ${
-        liked
-          ? // outline 변형이 다크에서 배경·링을 `dark:`로 다시 정하므로 같은 접두사로 덮는다(색 값은 토큰 그대로).
-            "bg-like/10 text-like ring-like/30 hover:bg-like/15 hover:text-like dark:bg-like/15 dark:ring-like/30"
-          : ""
-      }`}
+      variant={liked ? "reaction" : "outline"}
+      aria-pressed={liked}
     >
       <Heart className={`h-5 w-5 ${liked ? "fill-current" : ""}`} />
       <span>{likeCount}</span>

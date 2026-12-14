@@ -89,7 +89,7 @@ export const ModelSelect = ({
 
     if (isCreditSettingsLoading) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot tone="muted" />
           {t("checking")}
         </Badge>
@@ -98,7 +98,7 @@ export const ModelSelect = ({
 
     if (creditSettingsError || !creditSettings) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot tone="destructive" />
           {t("settingsError")}
         </Badge>
@@ -107,7 +107,7 @@ export const ModelSelect = ({
 
     if (!option.isEnabled) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot tone="destructive" />
           {t("stopped")}
         </Badge>
@@ -116,7 +116,7 @@ export const ModelSelect = ({
 
     if (!option.isHealthy) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot
             tone={isLocalModel(option.model) ? "warning" : "destructive"}
           />
@@ -126,7 +126,7 @@ export const ModelSelect = ({
     }
 
     return (
-      <Badge variant="outline" className="text-xs">
+      <Badge variant="outline">
         <MiniDot />
         {t("creditCost", { cost: creditSettings[option.creditKey] })}
       </Badge>
@@ -149,7 +149,7 @@ export const ModelSelect = ({
         !hasAvailableModel
       }
     >
-      <SelectTrigger className="h-10 w-full bg-background transition-colors disabled:cursor-not-allowed disabled:opacity-50">
+      <SelectTrigger className="w-full transition-colors">
         <SelectValue placeholder={t("placeholder")}>
           <div className="flex items-center gap-2">
             {isHealthLoading || isCreditSettingsLoading ? (

@@ -5,3 +5,6 @@ public
 *.md
 # prisma generate 가 만드는 클라이언트. git 이 추적해서 .gitignore 로는 빠지지 않는다.
 lib/generated
+
+# Agent Kit이 해시로 관리하는 공통 파일은 원본에서 포맷한다.
+.agent-kit/common

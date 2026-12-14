@@ -41,18 +41,20 @@ export function UserGeneratedImages({
       userImagesData &&
       userImagesData.pages[0]?.images.length === 0 ? (
         <div className="w-full flex-shrink-0">
-          <Card className="p-12 text-center bg-card/80 backdrop-blur-sm border-0 shadow-xl">
-            <UserIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground mb-4">
-              {isOwnProfile
-                ? t("emptyOwn")
-                : t("emptyOther", { nickname: userInfo.nickname })}
-            </p>
-            {isOwnProfile && (
-              <Button asChild>
-                <Link href="/generate">{t("generate")}</Link>
-              </Button>
-            )}
+          <Card variant="raised" className="text-center backdrop-blur-sm">
+            <div className="p-12">
+              <UserIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+              <p className="text-muted-foreground mb-4">
+                {isOwnProfile
+                  ? t("emptyOwn")
+                  : t("emptyOther", { nickname: userInfo.nickname })}
+              </p>
+              {isOwnProfile && (
+                <Button asChild>
+                  <Link href="/generate">{t("generate")}</Link>
+                </Button>
+              )}
+            </div>
           </Card>
         </div>
       ) : (

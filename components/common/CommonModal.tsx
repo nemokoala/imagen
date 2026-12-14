@@ -46,13 +46,13 @@ export const CommonModal = () => {
     >
       <DialogContent
         className={cn(
-          "w-fit max-w-screen-sm bg-popover rounded-modal p-6 px-8 gap-1.5 z-[999]",
+          "w-fit max-w-screen-sm gap-1.5 z-[999]",
           modalContent.className,
         )}
         aria-describedby={undefined}
       >
         <DialogHeader>
-          <DialogTitle className="text-center text-foreground font-bold text-lg whitespace-pre-line pt-4">
+          <DialogTitle className="text-center whitespace-pre-line mt-4">
             {modalContent.title}
           </DialogTitle>
         </DialogHeader>
@@ -64,7 +64,8 @@ export const CommonModal = () => {
           {modalContent.cancelable && (
             <Button
               variant="outline"
-              className="min-w-[100px] w-fit h-9 px-5 text-sm font-semibold"
+              size="sm"
+              className="min-w-[100px] w-fit"
               onClick={() => {
                 closeActionRef.current?.();
                 setIsOpen(false);
@@ -75,7 +76,8 @@ export const CommonModal = () => {
           )}
 
           <Button
-            className="min-w-[100px] w-fit h-9 px-5 text-sm font-semibold"
+            size="sm"
+            className="min-w-[100px] w-fit"
             onClick={() => {
               confirmActionRef.current?.();
               setIsOpen(false);

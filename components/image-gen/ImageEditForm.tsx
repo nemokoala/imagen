@@ -342,7 +342,7 @@ export function ImageEditForm({
               size="sm"
               disabled={isPending}
               onClick={() => referenceInputRef.current?.click()}
-              className="w-full border-dashed text-muted-foreground"
+              className="w-full"
             >
               <Plus className="h-4 w-4" />
               {t("addReference")}
@@ -377,7 +377,8 @@ export function ImageEditForm({
                   ? t("placeholderReference")
                   : t("placeholderDefault")
             }
-            className="min-h-24 resize-none bg-background"
+            size="lg"
+            className="resize-none"
             disabled={isPending}
           />
           <PromptEnhanceCheckbox
@@ -403,7 +404,8 @@ export function ImageEditForm({
             !prompt.trim() ||
             (maskEnabled && !hasMask)
           }
-          className="h-11 w-full text-base font-semibold"
+          size="lg"
+          className="w-full"
         >
           {isPending ? (
             <>

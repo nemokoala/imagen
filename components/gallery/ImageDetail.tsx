@@ -217,10 +217,10 @@ export function ImageDetail({
     <Layout.Content className="px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto w-full max-w-6xl">
         <Button
-          variant="ghost"
+          variant="muted"
           size="sm"
           onClick={goBackToList}
-          className="-ml-2 mb-4 text-muted-foreground"
+          className="-ml-2 mb-4"
         >
           <ArrowLeft className="h-4 w-4" />
           {t("backToList")}
@@ -298,33 +298,30 @@ export function ImageDetail({
                 {prompt && (
                   <Button
                     variant="outline"
-                    size="icon"
+                    size="icon-control"
                     onClick={copyPrompt}
                     aria-label={t("copyPrompt")}
                     title={t("copyPrompt")}
-                    className="size-10"
                   >
                     <Copy className="h-4 w-4" />
                   </Button>
                 )}
                 <Button
                   variant="outline"
-                  size="icon"
+                  size="icon-control"
                   onClick={() => downloadImage(imageData.imageUrl, prompt)}
                   aria-label={t("download")}
                   title={t("download")}
-                  className="size-10"
                 >
                   <Download className="h-4 w-4" />
                 </Button>
                 {canDelete && (
                   <Button
-                    variant="ghost"
-                    size="icon"
+                    variant="danger-ghost"
+                    size="icon-control"
                     onClick={showDeleteModal}
                     aria-label={t("deleteImage")}
                     title={t("delete")}
-                    className="size-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

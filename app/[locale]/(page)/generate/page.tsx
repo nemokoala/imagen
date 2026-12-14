@@ -545,7 +545,8 @@ export default function ImageGenPage() {
                     placeholder={t("page.promptPlaceholder")}
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
-                    className="min-h-[120px] resize-none bg-background"
+                    size="xl"
+                    className="resize-none"
                     disabled={isPending}
                   />
                   <PromptEnhanceCheckbox
@@ -618,7 +619,8 @@ export default function ImageGenPage() {
                 <Button
                   onClick={handleGenerate}
                   disabled={isGenerateDisabled}
-                  className="h-11 w-full text-base font-semibold"
+                  size="lg"
+                  className="w-full"
                 >
                   {isPending ? (
                     <>
@@ -696,10 +698,9 @@ export default function ImageGenPage() {
               <div className="flex items-center gap-1.5">
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="muted"
                   onClick={() => setIsFullscreenOpen(true)}
                   aria-label={t("canvas.zoom")}
-                  className="text-muted-foreground hover:text-foreground"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </Button>

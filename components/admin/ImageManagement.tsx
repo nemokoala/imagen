@@ -165,9 +165,9 @@ export function ImageManagement() {
         cell: ({ row }) => (
           <Button
             size="icon-sm"
-            variant="ghost"
+            variant="danger-ghost"
             aria-label={`${row.original.id}번 이미지 삭제`}
-            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+
             disabled={isDeleting}
             onClick={() => showDeleteModal(row.original.id)}
           >

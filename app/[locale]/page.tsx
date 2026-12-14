@@ -291,7 +291,7 @@ export default async function LandingPage() {
                   asChild
                   size="lg"
                   variant="outline"
-                  className="bg-background/70 backdrop-blur"
+                  className="backdrop-blur"
                 >
                   <Link href="/explore">
                     <span className="sm:hidden">{t("hero.galleryShort")}</span>

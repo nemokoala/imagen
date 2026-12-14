@@ -48,9 +48,9 @@ export function CreditCell({
       {!user.deletedAt && (
         <Button
           size="icon-sm"
-          variant="ghost"
+          variant="muted"
           aria-label={`${user.nickname} 크레딧 수정`}
-          className="text-muted-foreground"
+
           onClick={onEdit}
         >
           <Pencil />
@@ -110,9 +110,9 @@ function CreditEditor({
       <Button
         type="button"
         size="icon-sm"
-        variant="ghost"
+        variant="muted"
         aria-label="취소"
-        className="text-muted-foreground"
+
         onClick={onCancel}
       >
         <X />

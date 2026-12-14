@@ -159,7 +159,11 @@ export default function LoginForm() {
                         type="email"
                         placeholder="example@email.com"
                         disabled={isPending || isResending}
-                        {...field}
+                        name={field.name}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
                       />
                     </FormControl>
                     <FormMessage />

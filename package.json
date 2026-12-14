@@ -24,7 +24,8 @@
     "kit:sync": "node .agent-kit/common/kit.mjs sync",
     "kit:check": "node .agent-kit/common/kit.mjs check",
     "ui:update": "node scripts/nemo-ui.mjs --theme imagen",
-    "ui:check": "node scripts/nemo-ui.mjs --theme imagen --check",
+    "ui:check": "node scripts/nemo-ui.mjs --theme imagen --check && node scripts/check-ui-overrides.mjs",
+    "test:ui": "node --test scripts/check-ui-overrides.test.mjs",
     "prelint": "npm run ui:check"
   },
   "dependencies": {
@@ -121,6 +122,8 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
+    "postcss": "^8.5.34",
+    "postcss-selector-parser": "^7.1.1",
     "prettier": "^3.10.1",
     "prisma": "^6.19.3",
     "tailwindcss": "^4",

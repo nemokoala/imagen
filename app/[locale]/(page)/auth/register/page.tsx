@@ -117,7 +117,11 @@ export default function RegisterPage() {
                       <Input
                         placeholder={t("register.nicknamePlaceholder")}
                         disabled={loading}
-                        {...field}
+                        name={field.name}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
                       />
                     </FormControl>
                     <FormMessage />
@@ -136,7 +140,11 @@ export default function RegisterPage() {
                         type="email"
                         placeholder="example@email.com"
                         disabled={loading}
-                        {...field}
+                        name={field.name}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
                       />
                     </FormControl>
                     <FormMessage />

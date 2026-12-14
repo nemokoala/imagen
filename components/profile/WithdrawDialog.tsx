@@ -42,7 +42,7 @@ export function WithdrawDialog({
   const t = useTranslations("profile.withdraw");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-background">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
@@ -140,7 +140,7 @@ function WithdrawForm({
           checked={confirmed}
           onCheckedChange={(checked) => setConfirmed(checked === true)}
         />
-        <Label htmlFor="withdraw-confirm" className="font-normal">
+        <Label htmlFor="withdraw-confirm" variant="regular">
           {t("confirm")}
         </Label>
       </div>

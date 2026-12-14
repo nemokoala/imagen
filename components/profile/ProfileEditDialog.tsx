@@ -117,7 +117,7 @@ export function ProfileEditDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="bg-background">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
@@ -148,7 +148,8 @@ export function ProfileEditDialog({
               {/* label을 input에 연결해 두면 눌렀을 때 브라우저가 파일 선택 창을 연다 */}
               <Label
                 htmlFor="profile-image"
-                className="cursor-pointer text-center text-sm text-muted-foreground"
+                variant="caption"
+                className="cursor-pointer text-center"
               >
                 {t("changeImageHint")}
               </Label>
@@ -165,10 +166,9 @@ export function ProfileEditDialog({
             <div className="flex items-center justify-between gap-2 mt-2">
               <Button
                 type="button"
-                variant="ghost"
+                variant="danger-ghost"
                 size="sm"
                 onClick={openWithdraw}
-                className="text-muted-foreground hover:text-destructive"
               >
                 {t("withdraw")}
               </Button>

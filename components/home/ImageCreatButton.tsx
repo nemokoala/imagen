@@ -34,11 +34,7 @@ export function ImageCreatButton({ isVisible = true }: ImageCreatButtonProps) {
         damping: 30,
       }}
     >
-      <Button
-        asChild
-        className="rounded-full shadow-lg shadow-primary/25"
-        size="lg"
-      >
+      <Button asChild shape="round" variant="floating" size="lg">
         <Link href="/generate">
           <Sparkles className="h-4 w-4" />
           {t("createImage")}

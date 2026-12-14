@@ -255,6 +255,8 @@ function Sidebar({
 
 function SidebarTrigger({
   className,
+  id,
+  style: _style,
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -262,11 +264,12 @@ function SidebarTrigger({
 
   return (
     <Button
+      id={id}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon"
-      className={cn("size-7", className)}
+      size="icon-xs"
+      className={className}
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
@@ -320,13 +323,17 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
 
 function SidebarInput({
   className,
+  id,
+  style: _style,
   ...props
 }: React.ComponentProps<typeof Input>) {
   return (
     <Input
+      id={id}
       data-slot="sidebar-input"
       data-sidebar="input"
-      className={cn("bg-background h-8 w-full shadow-none", className)}
+      compact
+      className={cn("w-full", className)}
       {...props}
     />
   );

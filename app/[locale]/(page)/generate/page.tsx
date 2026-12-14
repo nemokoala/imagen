@@ -515,9 +515,14 @@ export default function ImageGenPage() {
                 {t("page.subtitle")}
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-1.5">
-              <CreditDisplay credit={credit ?? 0} isLoading={isCreditLoading} />
-              <AttendanceChip />
+            {/* 두 칩은 너비·높이를 맞춰 한 덩어리로 보이게 한다(긴 쪽 너비에 맞춰 늘린다). */}
+            <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+              <CreditDisplay
+                credit={credit ?? 0}
+                isLoading={isCreditLoading}
+                className="h-8 justify-center"
+              />
+              <AttendanceChip className="h-8 justify-center" />
             </div>
           </div>
 

@@ -542,7 +542,7 @@ export default function ImageGenPage() {
                     placeholder="원하는 이미지를 자세히 설명해주세요... 예: 귀여운 고양이가 라면을 먹는 모습, 카툰 스타일, 밝은 색상"
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
-                    className="min-h-[120px] resize-none"
+                    size="xl" className="resize-none"
                     disabled={isPending}
                   />
                   <PromptEnhanceCheckbox

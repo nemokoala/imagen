@@ -23,7 +23,7 @@ export function KakaoLoginButton({
       type="button"
       onClick={handleKakaoLogin}
       className={cn(
-        "inline-flex items-center justify-center h-(--comp-control-h-md) w-full rounded-lg font-medium disabled:opacity-50 bg-kakao text-kakao-foreground hover:bg-kakao/90",
+        "inline-flex items-center justify-center h-(--comp-control-h-md) w-full rounded-lg text-(length:--comp-button-font-size-md) leading-(--comp-button-leading-md) font-medium disabled:opacity-50 bg-kakao text-kakao-foreground hover:bg-kakao/90",
         className,
       )}
       disabled={disabled}

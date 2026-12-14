@@ -379,7 +379,7 @@ export function ImageEditForm({
                   ? "예: 인물에게 2번 이미지의 옷을 입혀줘"
                   : "예: 배경을 온실로 바꿔줘"
             }
-            className="min-h-24 resize-none"
+            size="lg" className="resize-none"
             disabled={isPending}
           />
           <PromptEnhanceCheckbox

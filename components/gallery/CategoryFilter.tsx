@@ -93,14 +93,13 @@ export function CategoryFilter({
                 autoFocus
               />
             </div>
-            <Button type="submit" size="sm">
+            <Button type="submit" variant="solid" size="field">
               검색
             </Button>
             <Button
               type="button"
-              size="sm"
+              size="field"
               variant="muted"
-
               onClick={() => setIsSearchOpen(false)}
             >
               취소

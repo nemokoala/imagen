@@ -32,7 +32,7 @@ export function CommentForm({
           }
         }}
         variant="embedded"
-        className="min-h-[64px] resize-none"
+        className="resize-none"
       />
       <div className="flex items-center justify-between gap-2 pl-2">
         <span className="hidden text-xs text-muted-foreground sm:inline">

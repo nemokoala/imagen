@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input";
 type PasswordInputProps = Omit<ComponentProps<typeof Input>, "type">;
 
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, disabled, ...props }, ref) => {
+  ({ className, id, style: _style, disabled, ...props }, ref) => {
     const [isVisible, setIsVisible] = useState(false);
 
     return (
       <div className="relative">
         <Input
           ref={ref}
+          id={id}
           type={isVisible ? "text" : "password"}
           adornment="end"
           className={className}

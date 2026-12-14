@@ -362,7 +362,7 @@ export function AttendanceSettingsComponent() {
                     최근 8주 주별 집계
                   </p>
                 </div>
-                <Table>
+                <Table spacing="relaxed">
                   <TableHeader>
                     <TableRow>
                       <TableHead>주차 (KST)</TableHead>
@@ -392,7 +392,7 @@ export function AttendanceSettingsComponent() {
                         <TableCell className="text-right tabular-nums">
                           {week.checkInCount.toLocaleString()}회
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
+                        <TableCell emphasis className="text-right tabular-nums">
                           {week.totalReward.toLocaleString()} 크레딧
                         </TableCell>
                       </TableRow>

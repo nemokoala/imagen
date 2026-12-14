@@ -145,7 +145,7 @@ export function CommentItem({
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
                 variant="muted"
-                className="min-h-[80px] resize-none"
+                size="md" className="resize-none"
               />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={handleEditCancel}>
@@ -185,7 +185,7 @@ export function CommentItem({
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 variant="muted"
-                className="min-h-[72px] resize-none"
+                size="sm" className="resize-none"
               />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={handleReplyCancel}>

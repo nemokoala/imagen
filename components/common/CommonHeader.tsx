@@ -126,7 +126,7 @@ export const Header = () => {
               asChild
               variant="ghost"
               shape="round"
-              size="icon-sm"
+              size="icon"
               className="relative transition-all"
             >
               <Link

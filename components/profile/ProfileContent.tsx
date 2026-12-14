@@ -70,7 +70,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           )}
         >
           <Card
-            variant="flush"
+            variant="subtle"
             className="relative w-full overflow-hidden mb-12"
           >
             <div className="h-32 bg-muted/10" />

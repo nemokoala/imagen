@@ -297,7 +297,7 @@ export function ImageDetail({
                 {prompt && (
                   <Button
                     variant="outline"
-                    size="icon"
+                    size="icon-control"
                     onClick={copyPrompt}
                     aria-label="프롬프트 복사"
                     title="프롬프트 복사"
@@ -307,7 +307,7 @@ export function ImageDetail({
                 )}
                 <Button
                   variant="outline"
-                  size="icon"
+                  size="icon-control"
                   onClick={() => downloadImage(imageData.imageUrl, prompt)}
                   aria-label="다운로드"
                   title="다운로드"
@@ -317,7 +317,7 @@ export function ImageDetail({
                 {canDelete && (
                   <Button
                     variant="danger-ghost"
-                    size="icon"
+                    size="icon-control"
                     onClick={showDeleteModal}
                     aria-label="이미지 삭제"
                     title="삭제"

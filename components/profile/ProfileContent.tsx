@@ -69,7 +69,10 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
             "flex flex-col items-center pt-6 md:pt-8",
           )}
         >
-          <Card className="relative w-full overflow-hidden mb-12 border-none shadow-xl bg-muted/20">
+          <Card
+            variant="subtle"
+            className="relative w-full overflow-hidden mb-12"
+          >
             <div className="h-32 bg-muted/10" />
             <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6 px-8 pb-8 pt-16">
               <div className="p-1 rounded-full bg-background shadow-xl scale-110">
@@ -139,13 +142,13 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           onValueChange={handleTabChange}
           className="w-full flex flex-col items-center"
         >
-          <TabsList className="mb-8 h-11 w-full max-w-md">
+          <TabsList className="mb-8 w-full max-w-md">
             <TabsTrigger value="images">생성한 이미지</TabsTrigger>
             <TabsTrigger value="comments">작성한 댓글</TabsTrigger>
             {isOwnProfile && <TabsTrigger value="jobs">생성 요청</TabsTrigger>}
           </TabsList>
 
-          <TabsContent value="images" className="w-full pb-8">
+          <TabsContent value="images" className="w-full mb-8">
             <UserGeneratedImages
               userInfo={userInfo}
               isOwnProfile={isOwnProfile}
@@ -155,7 +158,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
             />
           </TabsContent>
 
-          <TabsContent value="comments" className="w-full pb-8">
+          <TabsContent value="comments" className="w-full mb-8">
             {/* 생성한 이미지 탭과 같은 머리말 모양 */}
             <div className="mb-4 w-full">
               <h2 className="mb-2 text-2xl font-bold text-foreground">
@@ -177,7 +180,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           </TabsContent>
 
           {isOwnProfile && (
-            <TabsContent value="jobs" className="w-full pb-8">
+            <TabsContent value="jobs" className="w-full mb-8">
               <UserImageJobHistory />
             </TabsContent>
           )}

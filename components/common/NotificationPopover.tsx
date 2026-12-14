@@ -93,11 +93,7 @@ export function NotificationPopover() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative rounded-full text-muted-foreground hover:text-foreground"
-        >
+        <Button variant="muted" size="icon" shape="round" className="relative">
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-micro font-semibold leading-none text-primary-foreground">
@@ -112,9 +108,9 @@ export function NotificationPopover() {
           <div className="flex items-center gap-1">
             {/* 페이지가 뜰 때 권한을 묻지 않으므로, 알림이 없는 새 사용자도 직접 켤 수 있게 늘 보인다. */}
             <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              variant="muted"
+              size="icon-xs"
+
               title="웹 푸시"
               aria-label="웹 푸시 알림 켜기"
               onClick={handleRequestPermission}
@@ -124,8 +120,8 @@ export function NotificationPopover() {
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
-                size="sm"
-                className="text-xs h-auto py-1 px-2"
+                size="xs"
+
                 onClick={() => markAllAsRead()}
               >
                 모두 읽음

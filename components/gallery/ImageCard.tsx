@@ -139,7 +139,8 @@ export function ImageCard({
         className="block h-full"
       >
         <Card
-          className="overflow-hidden cursor-pointer group bg-background-plus border-0 gap-1 p-0 rounded-xl shadow-none transform-gpu h-full"
+          variant="media"
+          className="overflow-hidden cursor-pointer group transform-gpu"
           style={{
             WebkitBackfaceVisibility: "hidden",
             backfaceVisibility: "hidden",
@@ -207,7 +208,7 @@ export function ImageCard({
                     variant="overlay"
                     size="icon-xs"
                     aria-label="링크 복사"
-                    className="text-white/70"
+
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();

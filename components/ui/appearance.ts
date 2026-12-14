@@ -23,10 +23,10 @@ import {
 export const buttonVariants = buttonStyles({
   base: "transition-all disabled:opacity-50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   variant: {
+    reaction: "dark:bg-(--comp-button-reaction-fg)/15",
     destructive:
       "shadow-xs focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
     // 다크 값을 dark: 유틸리티로 다시 지정해 호출부의 bg-*·hover:bg-*보다 우선하게 한다.
-    // hover에서 링 색은 다시 정하지 않는다. 호출부가 바꾼 링 색(좋아요 버튼)이 유지된다.
     outline:
       "dark:bg-(--comp-button-outline-bg) dark:ring-(--comp-button-outline-border) dark:hover:bg-(--comp-button-outline-bg-hover)",
     secondary: "shadow-xs hover:bg-secondary/80",
@@ -49,6 +49,7 @@ export const badgeVariants = badgeStyles({
       "border-transparent focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
     outline:
       "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+    soft: "border-transparent",
     neutral: "border-transparent",
   },
 });
@@ -70,7 +71,6 @@ export const fieldClassName = cn(
   "file:text-sm disabled:pointer-events-none",
 );
 
-// 목록 높이는 호출부가 h-*로 바꾼다(프로필의 h-11).
 export const tabsListVariants = tabsListStyles({
   base: tabsInline,
   variant: { default: "h-10" },

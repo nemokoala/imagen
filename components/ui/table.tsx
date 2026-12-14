@@ -4,7 +4,11 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  spacing,
+  ...props
+}: React.ComponentProps<"table"> & { spacing?: "default" | "relaxed" }) {
   return (
     <div
       data-slot="table-container"
@@ -12,7 +16,11 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn(
+          "w-full caption-bottom text-sm",
+          spacing === "relaxed" && "[&_th]:px-4 [&_td]:px-4",
+          className,
+        )}
         {...props}
       />
     </div>
@@ -78,12 +86,17 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  emphasis,
+  ...props
+}: React.ComponentProps<"td"> & { emphasis?: boolean }) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        emphasis && "font-medium",
         className,
       )}
       {...props}

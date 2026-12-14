@@ -87,7 +87,7 @@ export const ModelSelect = ({
 
     if (isCreditSettingsLoading) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot tone="muted" />
           설정 확인 중
         </Badge>
@@ -96,7 +96,7 @@ export const ModelSelect = ({
 
     if (creditSettingsError || !creditSettings) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot tone="destructive" />
           설정 오류
         </Badge>
@@ -105,7 +105,7 @@ export const ModelSelect = ({
 
     if (!option.isEnabled) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot tone="destructive" />
           중지됨
         </Badge>
@@ -114,7 +114,7 @@ export const ModelSelect = ({
 
     if (!option.isHealthy) {
       return (
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline">
           <MiniDot
             tone={isLocalModel(option.model) ? "warning" : "destructive"}
           />
@@ -124,7 +124,7 @@ export const ModelSelect = ({
     }
 
     return (
-      <Badge variant="outline" className="text-xs">
+      <Badge variant="outline">
         <MiniDot />
         {creditSettings[option.creditKey]} 크레딧
       </Badge>
@@ -147,7 +147,7 @@ export const ModelSelect = ({
         !hasAvailableModel
       }
     >
-      <SelectTrigger className="h-10 w-full bg-background transition-colors disabled:cursor-not-allowed disabled:opacity-50">
+      <SelectTrigger className="w-full transition-colors">
         <SelectValue placeholder="모델 선택">
           <div className="flex items-center gap-2">
             {isHealthLoading || isCreditSettingsLoading ? (

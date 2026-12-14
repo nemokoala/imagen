@@ -36,7 +36,7 @@ export function WithdrawDialog({
 }: WithdrawDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-background">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>회원 탈퇴</DialogTitle>
           <DialogDescription>
@@ -141,7 +141,7 @@ function WithdrawForm({
           checked={confirmed}
           onCheckedChange={(checked) => setConfirmed(checked === true)}
         />
-        <Label htmlFor="withdraw-confirm" className="font-normal">
+        <Label htmlFor="withdraw-confirm" variant="regular">
           위 내용을 확인했으며 탈퇴합니다.
         </Label>
       </div>

@@ -542,7 +542,7 @@ export default function ImageGenPage() {
                     placeholder="원하는 이미지를 자세히 설명해주세요... 예: 귀여운 고양이가 라면을 먹는 모습, 카툰 스타일, 밝은 색상"
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
-                    className="min-h-[120px] resize-none bg-background"
+                    size="xl" className="resize-none"
                     disabled={isPending}
                   />
                   <PromptEnhanceCheckbox
@@ -611,7 +611,8 @@ export default function ImageGenPage() {
                 <Button
                   onClick={handleGenerate}
                   disabled={isGenerateDisabled}
-                  className="h-11 w-full text-base font-semibold"
+                  size="lg"
+                  className="w-full"
                 >
                   {isPending ? (
                     <>
@@ -687,10 +688,9 @@ export default function ImageGenPage() {
               <div className="flex items-center gap-1.5">
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="muted"
                   onClick={() => setIsFullscreenOpen(true)}
                   aria-label="크게 보기"
-                  className="text-muted-foreground hover:text-foreground"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </Button>

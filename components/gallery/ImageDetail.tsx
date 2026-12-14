@@ -28,7 +28,12 @@ import { useUserStore } from "@/stores/userStore";
 import { toast } from "sonner";
 import { useModal } from "@/providers/ModalProvider";
 import { Link, useRouter } from "@/i18n/navigation";
-import { cn, downloadImage, parseAspectRatio } from "@/lib/utils";
+import {
+  cn,
+  downloadImage,
+  getThumbnailUrl,
+  parseAspectRatio,
+} from "@/lib/utils";
 import { ImageRatio, Image as ImageType } from "@/types/image.interfaces";
 import { Layout } from "../layout/Layout";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
@@ -91,6 +96,11 @@ export function ImageDetail({
   const router = useRouter();
   const [imageData, setImageData] = useState<ImageType>(initialImage);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  // 다 받은 원본 주소와 받지 못한 썸네일 주소. 불리언 대신 주소를 두어 이미지가 바뀌면 따로 되돌리지 않아도 된다.
+  const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null);
+  const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(
+    null,
+  );
   const { changeModalContent } = useModal();
   const { user } = useUserStore();
 
@@ -185,6 +195,15 @@ export function ImageDetail({
     imageData.size,
     RATIO_VALUE[imageData.ratio] ?? 1,
   );
+  // 원본은 변환 없이 받는 수 MB짜리 PNG라 받는 만큼 위에서부터 그려진다. 그동안 썸네일을 밑그림으로 깔고
+  // 원본은 다 받은 뒤에 드러낸다. 밑그림이 없으면(외부 이미지, 썸네일 실패) 숨기지 않는다. 숨기면 빈 틀만 남는다.
+  const thumbnailUrl = getThumbnailUrl(imageData.imageUrl);
+  const placeholderSrc =
+    thumbnailUrl !== null && thumbnailUrl !== failedThumbnailUrl
+      ? thumbnailUrl
+      : null;
+  const isOriginalHidden =
+    placeholderSrc !== null && loadedImageUrl !== imageData.imageUrl;
 
   const copyPrompt = async () => {
     try {
@@ -246,15 +265,33 @@ export function ImageDetail({
                   } as CSSProperties
                 }
               >
+                {placeholderSrc && (
+                  // 목록·이웃 카드가 받은 썸네일과 같은 주소다. 변환을 거치지 않아야(unoptimized) 캐시에서 바로 나온다
+                  <Image
+                    src={placeholderSrc}
+                    alt=""
+                    aria-hidden
+                    fill
+                    className="object-contain"
+                    unoptimized
+                    loading="eager"
+                    fetchPriority="high"
+                    onError={() => setFailedThumbnailUrl(placeholderSrc)}
+                  />
+                )}
                 <Image
                   src={imageData.imageUrl}
                   alt={prompt || t("fallbackTitle")}
                   title={prompt || t("fallbackTitle")}
                   fill
-                  className="object-contain"
+                  className={cn(
+                    "object-contain transition-opacity duration-300 motion-reduce:transition-none",
+                    isOriginalHidden && "opacity-0",
+                  )}
                   unoptimized
                   priority
                   itemProp="image"
+                  onLoad={() => setLoadedImageUrl(imageData.imageUrl)}
                 />
                 <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
                   <Maximize2 className="size-4" />

@@ -41,9 +41,12 @@ import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob } from "@/types/imageJob.interfaces";
 import {
   CLOUD_MODELS,
+  DEFAULT_EDIT_MODEL,
   LOCAL_MODELS,
   MODEL_RATIO_CONFIG,
+  isEditModel,
   isLocalModel,
+  type EditModel,
 } from "@/constants/model.constants";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { cn, downloadImage, parseAspectRatio } from "@/lib/utils";
@@ -172,6 +175,11 @@ export default function ImageGenPage() {
   const isSelectedModelAvailable =
     isSelectedModelEnabled && (isSelectedModelHealthy || isLocalModel(model));
 
+  // 편집 탭의 모델. 생성 탭과 고를 수 있는 모델이 달라 따로 둔다. 쓸 수 없게 되면 ModelSelect가 다른 편집 모델로 바꾼다.
+  const [editModel, setEditModel] = useState<EditModel>(DEFAULT_EDIT_MODEL);
+  const editCreditCost =
+    creditSettings?.[MODEL_CREDIT_SETTINGS[editModel].creditKey];
+
   const handleModelChange = (value: Model) => {
     setManualModel(value);
     // 변경된 모델이 현재 비율을 지원하지 않으면 1:1로 리셋
@@ -282,6 +290,9 @@ export default function ImageGenPage() {
       if (MODEL_CREDIT_SETTINGS[job.model as Model]) {
         setManualModel(job.model as Model);
       }
+    } else if (isEditModel(job.model)) {
+      // 편집은 입력 이미지를 되살릴 수 없어 모델만 맞춘다. 버튼의 크레딧·오프라인 안내가 따라가는 작업과 맞게 한다.
+      setEditModel(job.model);
     }
     trackJob(job.id);
   }, [storedJobId, imageJobs, trackJob]);
@@ -656,11 +667,18 @@ export default function ImageGenPage() {
             <TabsContent value="edit" className="mt-0 flex min-h-0 flex-col">
               <ImageEditForm
                 isPending={isPending}
-                isAvailable={isCreditModelEnabled(Model.QWEN_IMAGE_21)}
+                model={editModel}
+                onModelChange={setEditModel}
+                isModelHealthy={isModelHealthy}
+                isHealthLoading={isLocalHealthLoading}
+                isAvailable={isCreditModelEnabled(editModel)}
+                // 클라우드 모델은 AI 서버와 상관없이 바로 편집하므로 대기열 안내를 띄우지 않는다.
                 isOffline={
-                  !isLocalHealthLoading && !isModelHealthy(Model.QWEN_IMAGE_21)
+                  isLocalModel(editModel) &&
+                  !isLocalHealthLoading &&
+                  !isModelHealthy(editModel)
                 }
-                creditCost={creditSettings?.qwenImage21}
+                creditCost={editCreditCost}
                 onSubmit={handleImageEdit}
                 enhancePrompt={enhancePrompt}
                 onEnhancePromptChange={handleEnhancePromptChange}

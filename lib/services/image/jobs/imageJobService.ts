@@ -342,6 +342,35 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
   });
 }
 
+/**
+ * 편집 접수. 입력 이미지를 먼저 디스크에 저장하고, 크레딧이 부족하거나 한도에 걸려
+ * 작업을 만들지 못하면 저장한 파일을 지운다. 만든 뒤에는 작업이 끝날 때(완료·실패·취소·만료) 지운다.
+ */
+async function createEditJob(input: {
+  userId: number;
+  model: LocalModel | CloudModel;
+  prompt: string;
+  uploads: EditUploads;
+  enhancePrompt?: boolean;
+}): Promise<ImageJob> {
+  const inputs = await saveEditInputs(input.uploads);
+  try {
+    return await createJob({
+      userId: input.userId,
+      kind: ImageJobKind.EDIT,
+      model: input.model,
+      prompt: input.prompt,
+      // 편집 결과 비율은 원본을 따른다. 실제 비율은 완료할 때 결과 이미지로 정한다.
+      ratio: ImageRatio.RATIO_1_1,
+      inputs,
+      enhancePrompt: input.enhancePrompt,
+    });
+  } catch (error) {
+    await deleteEditInputs(inputs);
+    throw error;
+  }
+}
+
 async function toNewJobDto(job: ImageJob): Promise<ImageJobDto> {
   const ahead =
     job.status === ImageJobStatus.PENDING
@@ -444,10 +473,7 @@ export const imageJobService = {
     return { job, dto: await toNewJobDto(job) };
   },
 
-  /**
-   * 편집 접수. 입력 이미지를 먼저 디스크에 저장하고, 크레딧이 부족하거나 한도에 걸려
-   * 작업을 만들지 못하면 저장한 파일을 지운다.
-   */
+  /** 로컬 모델 편집 접수. 대기열에 넣고 워커가 AI 서버가 켜지면 처리한다. */
   async enqueueEdit(input: {
     userId: number;
     model: LocalModel;
@@ -455,23 +481,22 @@ export const imageJobService = {
     uploads: EditUploads;
     enhancePrompt?: boolean;
   }): Promise<ImageJobDto> {
-    const inputs = await saveEditInputs(input.uploads);
-    try {
-      const job = await createJob({
-        userId: input.userId,
-        kind: ImageJobKind.EDIT,
-        model: input.model,
-        prompt: input.prompt,
-        // 편집 결과 비율은 원본을 따른다. 실제 비율은 완료할 때 결과 이미지로 정한다.
-        ratio: ImageRatio.RATIO_1_1,
-        inputs,
-        enhancePrompt: input.enhancePrompt,
-      });
-      return await toNewJobDto(job);
-    } catch (error) {
-      await deleteEditInputs(inputs);
-      throw error;
-    }
+    return toNewJobDto(await createEditJob(input));
+  },
+
+  /**
+   * 클라우드 모델 편집 접수. 생성(startCloudJob)처럼 실행 중인 작업을 만들고,
+   * 실행은 호출한 쪽(cloudJobRunner)이 곧바로 시작한다.
+   */
+  async startCloudEditJob(input: {
+    userId: number;
+    model: CloudModel;
+    prompt: string;
+    uploads: EditUploads;
+    enhancePrompt?: boolean;
+  }): Promise<{ job: ImageJob; dto: ImageJobDto }> {
+    const job = await createEditJob(input);
+    return { job, dto: await toNewJobDto(job) };
   },
 
   async listForUser(userId: number): Promise<ImageJobDto[]> {

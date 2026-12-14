@@ -119,6 +119,9 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "편집 지시문이 필요합니다.": "Edit instructions are required.",
   "원본 이미지가 필요합니다.": "An original image is required.",
   "편집 영역 마스크는 PNG여야 합니다.": "The edit mask must be a PNG.",
+  "편집을 지원하지 않는 모델입니다.": "This model doesn't support editing.",
+  "이 모델은 칠한 곳만 편집하기를 지원하지 않습니다.":
+    "This model doesn't support editing only the painted area.",
   "잘못된 작업 ID입니다.": "Invalid job ID.",
   "작업을 찾을 수 없습니다.": "Job not found.",
   "이미 시작했거나 끝난 작업은 취소할 수 없습니다.":

@@ -30,6 +30,24 @@ export type CloudModel = (typeof CLOUD_MODELS)[number];
 export const isCloudModel = (model: string): model is CloudModel =>
   (CLOUD_MODELS as readonly string[]).includes(model);
 
+// 이미지 편집 탭에서 고를 수 있는 모델. 앞의 것이 기본값이다(model 필드 없는 예전 요청은 Qwen으로 받는다).
+// Qwen은 로컬 대기열로, Nano Banana는 클라우드 생성처럼 접수 즉시 실행한다.
+export const EDIT_MODELS = [Model.QWEN_IMAGE_21, Model.NANO_BANANA] as const;
+export type EditModel = (typeof EDIT_MODELS)[number];
+export const DEFAULT_EDIT_MODEL: EditModel = EDIT_MODELS[0];
+
+export const isEditModel = (model: string): model is EditModel =>
+  (EDIT_MODELS as readonly string[]).includes(model);
+
+// 마스크(칠한 곳만 편집)를 받는 편집 모델. Qwen은 전용 마스크 워크플로가 있고,
+// Nano Banana는 마스크 입력이 없어 화면에서 숨기고 서버도 거절한다.
+export const MASK_EDIT_MODELS: ReadonlySet<EditModel> = new Set([
+  Model.QWEN_IMAGE_21,
+]);
+
+export const isMaskEditModel = (model: string): boolean =>
+  isEditModel(model) && MASK_EDIT_MODELS.has(model);
+
 interface RatioResolution {
   width: number;
   height: number;
@@ -165,8 +183,8 @@ export function isSupportedRatio(model: Model, ratio: ImageRatio): boolean {
 }
 
 /**
- * Qwen 편집에 넣을 수 있는 참고 이미지 최대 장수(<image2>부터).
- * TextEncodeQwenImage21 노드는 image_16까지 받지만 한 장마다 시퀀스가 길어져
+ * 편집에 넣을 수 있는 참고 이미지 최대 장수(<image2>부터). 편집 모델이 모두 같은 값을 쓴다.
+ * Qwen의 TextEncodeQwenImage21 노드는 image_16까지 받지만 한 장마다 시퀀스가 길어져
  * VRAM과 생성 시간이 늘어난다. 늘리려면 이 값만 올리면 된다.
  */
 export const MAX_REFERENCE_IMAGES = 3;

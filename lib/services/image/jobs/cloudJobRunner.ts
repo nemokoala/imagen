@@ -1,13 +1,14 @@
 import * as Sentry from "@sentry/nextjs";
-import type { ImageJob } from "@/lib/generated/prisma";
+import { ImageJobKind, type ImageJob } from "@/lib/generated/prisma";
 import { captureUnexpectedError } from "@/lib/errors/errorHandler";
 import { withSentryLink } from "@/lib/sentry/eventLink";
 import type { CloudModel } from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import type { ImageJob as ImageJobDto } from "@/types/imageJob.interfaces";
 import { discordService } from "../../logs/logService";
-import { runCloudModel } from "./cloudRunners";
+import { runCloudEdit, runCloudModel } from "./cloudRunners";
 import { StaleImageJobError, imageJobService } from "./imageJobService";
+import type { EditUploads } from "./jobInputs";
 import { enhanceJobPrompt } from "./jobPromptEnhancer";
 import { GenerationFailedError } from "./localServer";
 
@@ -26,17 +27,22 @@ async function run(job: ImageJob, model: CloudModel) {
       reportError: (error) =>
         captureUnexpectedError(error, sentryContextOf(job, model)),
     });
-    const result = await runCloudModel({
-      model,
-      prompt: enhancedPrompt ?? job.prompt,
-      ratio: job.ratio as ImageRatio,
-    });
+    const prompt = enhancedPrompt ?? job.prompt;
+    // 편집은 저장해 둔 입력 이미지로 실행하고, 결과 비율은 원본을 따른다(작업의 ratio는 접수 때 둔 1:1이다).
+    const result =
+      job.kind === ImageJobKind.EDIT
+        ? await runCloudEdit({ model, prompt, inputs: job.inputs })
+        : await runCloudModel({
+            model,
+            prompt,
+            ratio: job.ratio as ImageRatio,
+          });
     const image = await imageJobService.complete(job, {
       ...result,
       enhancedPrompt: enhancedPrompt ?? undefined,
     });
     discordService.sendLog(
-      `클라우드 이미지 생성 성공 #${job.id} (${model}): ${process.env.NEXT_PUBLIC_BASE_URL}${image.imageUrl}`,
+      `클라우드 이미지 ${job.kind === ImageJobKind.EDIT ? "편집" : "생성"} 성공 #${job.id} (${model}): ${process.env.NEXT_PUBLIC_BASE_URL}${image.imageUrl}`,
     );
   } catch (error) {
     if (error instanceof StaleImageJobError) {
@@ -50,7 +56,7 @@ async function run(job: ImageJob, model: CloudModel) {
     if (error instanceof GenerationFailedError) {
       console.warn(`[image-job] #${job.id} 클라우드 생성 실패:`, error.message);
       discordService.sendError(
-        `클라우드 이미지 생성 실패 #${job.id} (${model}): ${error.message}`,
+        `클라우드 이미지 ${job.kind === ImageJobKind.EDIT ? "편집" : "생성"} 실패 #${job.id} (${model}): ${error.message}`,
       );
       await imageJobService.failRunning(job, error.message);
       return;
@@ -75,6 +81,15 @@ async function run(job: ImageJob, model: CloudModel) {
   }
 }
 
+// 응답을 기다리지 않는다. 결과와 실패는 작업 기록에 남고, 화면은 작업 상태를 조회하므로
+// 생성 중에 새로고침해도 이어서 볼 수 있다. 실패 기록마저 못 남기면 recoverStale이 환불한다.
+function runInBackground(job: ImageJob, model: CloudModel) {
+  void run(job, model).catch((error) => {
+    console.error(`[image-job] #${job.id} 클라우드 작업 기록 실패:`, error);
+    Sentry.captureException(error, sentryContextOf(job, model));
+  });
+}
+
 /**
  * 클라우드 모델 생성. 로컬 모델처럼 생성 요청(ImageJob)으로 기록하지만 대기열에 세우지 않고,
  * 접수한 프로세스에서 곧바로 실행한다. GPU를 쓰지 않으니 직렬로 돌 이유가 없고,
@@ -91,12 +106,23 @@ export const cloudJobRunner = {
     enhancePrompt?: boolean;
   }): Promise<ImageJobDto> {
     const { job, dto } = await imageJobService.startCloudJob(input);
-    // 응답을 기다리지 않는다. 결과와 실패는 작업 기록에 남고, 화면은 작업 상태를 조회하므로
-    // 생성 중에 새로고침해도 이어서 볼 수 있다. 실패 기록마저 못 남기면 recoverStale이 환불한다.
-    void run(job, input.model).catch((error) => {
-      console.error(`[image-job] #${job.id} 클라우드 작업 기록 실패:`, error);
-      Sentry.captureException(error, sentryContextOf(job, input.model));
-    });
+    runInBackground(job, input.model);
+    return dto;
+  },
+
+  /**
+   * 클라우드 모델 편집. 생성과 같이 접수 즉시 실행한다. 입력 이미지는 접수할 때 디스크에 저장하고,
+   * 작업이 끝나면(성공·실패 모두) imageJobService가 지운다.
+   */
+  async submitEdit(input: {
+    userId: number;
+    model: CloudModel;
+    prompt: string;
+    uploads: EditUploads;
+    enhancePrompt?: boolean;
+  }): Promise<ImageJobDto> {
+    const { job, dto } = await imageJobService.startCloudEditJob(input);
+    runInBackground(job, input.model);
     return dto;
   },
 };

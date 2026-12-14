@@ -105,6 +105,7 @@
     "clipboardReadFailed": "Couldn't read the clipboard image. Please check your browser permissions.",
     "missingReference": "To use {tag}, add at least {count, plural, one {# reference image} other {# reference images}}.",
     "maskRequired": "Paint the area you want to edit with the brush.",
+    "modelLabel": "AI model",
     "sourceImage": "Original image",
     "paste": "Paste",
     "change": "Change",

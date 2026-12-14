@@ -5,7 +5,7 @@ import {
   SOCIAL_SIGNUP_COOKIE_PATH,
   SOCIAL_SIGNUP_TOKEN_TYPE,
 } from "@/constants/auth.constants";
-import { LEGAL_VERSION } from "@/constants/legal.constants";
+import { LEGAL_OPERATOR, LEGAL_VERSION } from "@/constants/legal.constants";
 import { E2E_BASE_URL, e2eServerEnv } from "./env";
 import { e2ePrisma } from "./support/db";
 import { expect, test } from "./support/test";
@@ -225,4 +225,12 @@ test("이용약관과 개인정보 처리방침은 로그인 없이 언어별로
   await expect(
     page.getByRole("heading", { level: 1, name: "Privacy Policy" }),
   ).toBeVisible();
+
+  // 열람·삭제 요구를 받는 보호책임자 연락처가 두 언어 처리방침에 보인다.
+  for (const path of ["/ko/privacy", "/en/privacy"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("link", { name: LEGAL_OPERATOR.contactEmail }),
+    ).toHaveAttribute("href", `mailto:${LEGAL_OPERATOR.contactEmail}`);
+  }
 });

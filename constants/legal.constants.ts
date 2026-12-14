@@ -5,5 +5,5 @@ export const LEGAL_VERSION = "2026-12-14";
 // 개인정보 처리방침에 적는 운영자와 개인정보 보호책임자(개인정보 보호법 제30조·제31조).
 export const LEGAL_OPERATOR = {
   name: "nemokoala",
-  contactEmail: "",
+  contactEmail: "fdxguy2@gmail.com",
 } as const;

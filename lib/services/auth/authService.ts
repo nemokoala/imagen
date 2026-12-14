@@ -35,6 +35,8 @@ import {
   NICKNAME_LENGTH_MESSAGE,
   isNicknameLengthValid,
   nicknameChangeError,
+  numberedNickname,
+  socialNicknameCandidate,
 } from "@/lib/user/nickname";
 
 interface CreateUserData {
@@ -244,13 +246,19 @@ export const authService = {
       throw invalidCredentialsError();
     }
 
-    // 카카오 로그인 사용자는 비밀번호가 없음
+    // 소셜 로그인으로 가입한 계정은 비밀번호가 없다. 어느 버튼을 눌러야 하는지 알려 준다.
     if (!user.password) {
-      throw new ApiError(
-        "카카오 로그인으로 가입된 계정입니다. 카카오 로그인을 사용해주세요.",
-        400,
-        "KAKAO_ACCOUNT",
-      );
+      throw user.provider === "google"
+        ? new ApiError(
+            "Google 로그인으로 가입된 계정입니다. Google 로그인을 사용해주세요.",
+            400,
+            "GOOGLE_ACCOUNT",
+          )
+        : new ApiError(
+            "카카오 로그인으로 가입된 계정입니다. 카카오 로그인을 사용해주세요.",
+            400,
+            "KAKAO_ACCOUNT",
+          );
     }
 
     const isPasswordValid = await passwordAttemptService.verify(
@@ -638,6 +646,81 @@ export const authService = {
 
     const refreshExpiresAt = await this.issueSession(user.id);
     // 비밀번호를 제외한 사용자 정보 반환
+    return { ...toPublicUser(user), refreshExpiresAt };
+  },
+
+  /**
+   * 구글 계정으로 로그인한다. 처음이면 가입시킨다. 계정은 이메일이 아니라 googleId(ID 토큰의 sub)로 찾는다.
+   * 이메일은 구글 계정에서 바뀔 수 있고, 탈퇴하면 googleId를 비우므로 같은 계정으로 다시 오면 새 계정이 된다.
+   */
+  async loginWithGoogle(data: {
+    googleId: string;
+    email: string;
+    emailVerified: boolean;
+    name: string | null;
+    profileImageUrl: string | null;
+  }): Promise<PublicUser & { refreshExpiresAt: Date }> {
+    const { googleId, email, emailVerified, name, profileImageUrl } = data;
+
+    if (!googleId || !email) {
+      throw new ApiError(
+        "Google 로그인 정보가 올바르지 않습니다.",
+        400,
+        "INVALID_GOOGLE_DATA",
+      );
+    }
+
+    let user = await prisma.user.findUnique({ where: { googleId } });
+
+    if (!user) {
+      // 이메일은 계정마다 하나라 가입 여부를 가르는 데 쓴다. Google이 주인을 확인한 주소만 받는다.
+      if (!emailVerified) {
+        throw new ApiError(
+          "이메일 인증을 마친 Google 계정만 사용할 수 있습니다.",
+          400,
+          "GOOGLE_EMAIL_NOT_VERIFIED",
+        );
+      }
+
+      // 같은 이메일의 로컬·카카오 계정에 자동으로 잇지 않는다(카카오 로그인과 같은 정책).
+      // 인증하지 않은 로컬 계정이면 남이 미리 가입해 둔 계정일 수 있어서다.
+      const existingUser = await prisma.user.findUnique({ where: { email } });
+      if (existingUser) {
+        throw new ApiError(
+          "다른 방법으로 가입된 이메일입니다.",
+          409,
+          "EMAIL_ALREADY_EXISTS",
+        );
+      }
+
+      const base = socialNicknameCandidate(name, `구글_${googleId}`);
+      let nickname = base;
+      for (
+        let n = 1;
+        await prisma.user.findFirst({
+          where: { nickname },
+          select: { id: true },
+        });
+        n++
+      ) {
+        nickname = numberedNickname(base, n);
+      }
+
+      user = await prisma.user.create({
+        data: {
+          email,
+          nickname,
+          googleId,
+          provider: "google",
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
+          password: null, // 구글 로그인은 비밀번호 없음
+          profileImageUrl,
+        },
+      });
+    }
+
+    const refreshExpiresAt = await this.issueSession(user.id);
     return { ...toPublicUser(user), refreshExpiresAt };
   },
   async deleteProfileImage(imageUrl: string): Promise<void> {

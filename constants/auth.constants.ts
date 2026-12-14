@@ -16,6 +16,15 @@ export const AUTH_COOKIE_OPTIONS = {
 };
 
 /**
+ * 구글 로그인을 시작한 브라우저를 콜백에서 알아보는 state 쿠키. 시작 라우트가 굽고 콜백이 비교한 뒤 지운다.
+ * 콜백(/api/auth/google/callback)에만 실리게 경로를 좁힌다. Google에서 돌아오는 이동은 최상위 GET이라
+ * SameSite=Lax 쿠키가 실린다. 동의 화면에서 오래 머물러도 될 만큼만 산다.
+ */
+export const GOOGLE_OAUTH_STATE_COOKIE = "googleOAuthState";
+export const GOOGLE_OAUTH_STATE_COOKIE_PATH = "/api/auth/google";
+export const GOOGLE_OAUTH_STATE_TTL_SECONDS = 10 * 60;
+
+/**
  * 이 브라우저에서 로그인했던 계정 목록을 담은 쿠키. 로그인 쿠키가 아니다. 비밀번호를 틀렸을 때
  * 어느 칸에 셀지만 정하므로 로그아웃해도 지우지 않는다. API 요청(/api)에만 실리고 페이지 요청에는 실리지 않는다.
  */

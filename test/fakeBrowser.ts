@@ -23,8 +23,11 @@ export function cookieStoreOf(browser: FakeBrowser) {
     set(name: string, value: string, options: Record<string, unknown> = {}) {
       browser.jar.set(name, { value, options });
     },
-    delete(name: string) {
-      browser.jar.delete(name);
+    // Next의 cookies().delete처럼 이름이나 { name, path } 객체를 받는다. 경로는 따지지 않는다.
+    delete(nameOrOptions: string | { name: string }) {
+      browser.jar.delete(
+        typeof nameOrOptions === "string" ? nameOrOptions : nameOrOptions.name,
+      );
     },
   };
 }

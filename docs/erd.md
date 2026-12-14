@@ -6,7 +6,7 @@
 
 | Table | Purpose | Primary Key | Main Foreign Keys | Unique Constraints | Indexes |
 | --- | --- | --- | --- | --- | --- |
-| `User` | 사용자, 인증 제공자, 크레딧, 프로필 정보 | `id` | - | `email`, `nickname`, `kakaoId` | - |
+| `User` | 사용자, 인증 제공자, 크레딧, 프로필 정보 | `id` | - | `email`, `nickname`, `kakaoId`, `googleId` | - |
 | `EmailVerificationToken` | 이메일 인증 토큰 | `id` | `userId -> User.id` | `tokenHash` | `userId`, `expiresAt` |
 | `LoginAttempt` | 비밀번호 실패 이력(로그인·탈퇴 확인). 계정 잠금을 칸(`trusted`)별로 센다 | `id` | `userId -> User.id` | - | `userId` |
 | `GeneratedImage` | 생성된 이미지와 프롬프트/모델 정보 | `id` | `userId -> User.id` | - | `userId`, `createdAt`, `model` |
@@ -30,10 +30,11 @@
 | `nickname` | `String` | Yes | - | Unique |
 | `credits` | `Int` | Yes | `100` | 사용자 보유 크레딧 |
 | `role` | `UserRole` | Yes | `user` | `user`, `admin` |
-| `provider` | `AuthProvider` | Yes | `local` | `local`, `kakao` |
+| `provider` | `AuthProvider` | Yes | `local` | `local`, `kakao`, `google` |
 | `emailVerified` | `Boolean` | Yes | `true` | 이메일 인증 여부 |
 | `emailVerifiedAt` | `DateTime` | No | - | 이메일 인증 시각 |
 | `kakaoId` | `String` | No | - | Unique, Kakao 고유 ID |
+| `googleId` | `String` | No | - | Unique, Google 계정 고유 ID(ID 토큰의 `sub`) |
 | `fcmToken` | `String` | No | - | FCM 토큰 |
 | `profileImageUrl` | `String` | No | - | 프로필 이미지 URL |
 | `createdAt` | `DateTime` | Yes | `now()` | 생성 시각 |
@@ -198,6 +199,7 @@ erDiagram
     Boolean emailVerified
     DateTime emailVerifiedAt
     String kakaoId UK
+    String googleId UK
     String fcmToken
     String profileImageUrl
     DateTime createdAt
@@ -302,5 +304,5 @@ erDiagram
 | Enum | Values |
 | --- | --- |
 | `UserRole` | `user`, `admin` |
-| `AuthProvider` | `local`, `kakao` |
+| `AuthProvider` | `local`, `kakao`, `google` |
 | `NotificationType` | `LIKE`, `COMMENT` |

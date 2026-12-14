@@ -8,7 +8,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 
 | 오류가 난 곳 | 잡는 곳 |
 |---|---|
-| API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. 콜백의 OAuth 환경 변수 누락과 카카오 토큰·사용자 정보 요청 실패는 `kakaoAuthService.reportProblem`이 보낸다(`area: kakao-login`, HTTP 상태와 `error`·`error_code`만 담는다). |
+| API 라우트(`app/api/**/route.ts`) | `errorHandler`(`lib/errors/errorHandler.ts`)가 `captureUnexpectedError`로 보낸다. 라우트가 오류를 모두 잡아 JSON으로 돌려주므로 Next의 오류 훅에는 닿지 않는다. 오류를 잡아 리다이렉트로 끝내는 카카오·Google 로그인 콜백도 `captureUnexpectedError`를 직접 부른다. 콜백의 OAuth 환경 변수 누락과 카카오 토큰·사용자 정보 요청 실패는 `kakaoAuthService.reportProblem`이 보낸다(`area: kakao-login`, HTTP 상태와 `error`·`error_code`만 담는다). Google은 환경 변수 누락, 토큰 요청 실패, 쓸 수 없는 ID 토큰을 `googleAuthService.reportProblem`이 보낸다(`area: google-login`, HTTP 상태와 `error`만 담는다). |
 | 서버 컴포넌트 렌더링·서버 액션·proxy | `instrumentation.ts`의 `onRequestError = Sentry.captureRequestError`. Next가 잡히지 않은 오류를 넘겨준다. |
 | 브라우저(클라이언트 컴포넌트) | `instrumentation-client.ts`의 SDK가 잡히지 않은 오류와 Promise 거부를 자동으로 보낸다. 오류 경계(`app/[locale]/error.tsx`, `app/global-error.tsx`)에 걸린 오류는 직접 보낸다. |
 | 생성 워커·클라우드 실행기 | `imageJobWorker`·`cloudJobRunner`의 "예상하지 못한 오류" 분기에서 보낸다. `area: image-job`, `model` 태그와 작업의 사용자 ID가 붙는다. 로컬 실행기가 원문으로 이어 가는 번역·편집 지시문 변환 실패도 `reportError`로 워커에 알려 같은 맥락으로 보낸다(4xx인 시간 초과는 거른다). 워커는 API 요청 안에서 `wake()`로 깨워지므로, 그 요청의 Sentry 맥락(사용자·breadcrumb·트레이스)을 끊고 돈다(`runOutsideRequestScope`, `lib/sentry/scope.ts`). |
@@ -24,6 +24,7 @@ SDK는 `@sentry/nextjs` 11이다. 10 이하와 옵션 이름이 많이 다르므
 - **10분 안에 다시 난 같은 서버 오류**: 외부 서비스가 안 될 때(프롬프트 필터 503, 집 AI 서버가 꺼져 Ollama 연결 실패 500)나 모든 요청에서 터지는 버그는 요청마다 같은 오류를 낸다. 다 보내면 월 한도(오류 5천 건)를 금방 써서 다른 오류가 들어가지 못한다. 서버의 `beforeSend`(`createRepeatedEventThrottle`, `lib/sentry/throttle.ts`)가 종류와 메시지가 같은 오류를 10분(`SENTRY_REPEAT_WINDOW_MS`)에 한 번만 보낸다. 그래서 Sentry의 발생 횟수는 실제보다 적고, 횟수는 Discord에서 본다. SDK의 `dedupeIntegration`은 바로 앞 이벤트와 같을 때만 거르므로 다른 요청이 섞이면 막지 못한다.
 - **트랜잭션 충돌(P2034)**: 다시 하면 되는 오류라 409로 바꿔 돌려주기만 한다.
 - **카카오 인가 코드 재사용·만료(KOE320)**: 콜백 주소를 새로 고치면 나는 평범한 실패다. 같은 `invalid_grant`라도 redirect_uri 불일치(KOE303)는 설정 문제라 보내므로 `error_code`로 가른다(`kakaoAuthService.tokenFailureProblem`).
+- **Google 인가 코드 재사용·만료(`invalid_grant`)**: 위와 같은 이유로 보내지 않는다. Google은 redirect_uri 불일치·시크릿 오류에 다른 `error` 값(`redirect_uri_mismatch`, `invalid_client`)을 쓰므로 `error`로 가른다(`googleAuthService.tokenFailureProblem`). state가 맞지 않는 콜백(다른 브라우저가 시작했거나 같은 콜백을 다시 연 경우)도 토큰을 요청하지 않고 돌려보내기만 한다.
 - **AI 서버 꺼짐(`LocalServerUnavailableError`)·생성 거절(`GenerationFailedError`)**: 집 AI 서버는 늘 켜져 있지 않아서 평상시 상태다.
 - **오류 경계의 서버 오류 사본**: 서버에서 난 오류가 `error.tsx`까지 내려오면 메시지를 지운 사본(`digest`만 있음)이 된다. 원본은 서버의 `onRequestError`가 이미 보냈으므로 `digest`가 있으면 보내지 않는다. 서버 컴포넌트에서 일부러 오류를 던져 보니 서버 이벤트 1건(원본 메시지와 라우트 포함)만 들어왔다.
 
@@ -45,7 +46,7 @@ v11은 옵션을 비워 두면 쿠키·헤더·요청 본문·스택의 지역 �
 
 - **사용자 번호**: `identifySentryUser`(`lib/sentry/user.ts`)가 숫자 ID만 붙인다. 이메일·닉네임은 보내지 않는다. 서버는 인증을 통과할 때(`getUserIdFromCookie`, 토큰 갱신), 브라우저는 `AuthProvider`가 사용자를 알게 될 때 붙인다. 요청 밖에서 도는 워커·클라우드 실행기는 작업의 `userId`를 직접 넣는다. 이슈마다 영향받은 사용자 수가 나오고, 문의한 사용자의 오류를 찾을 수 있다. `userInfo: false`는 SDK의 자동 수집과 IP만 막고 직접 붙인 ID는 막지 않는다.
 - 헤더는 User-Agent만 남긴다. Sentry가 이 값으로 브라우저·OS를 알아낸다.
-- 주소의 쿼리는 지운다. 카카오 로그인 콜백의 `?code=`나 Gemini 호출의 `?key=`처럼 값 자체가 비밀인 쿼리가 있다. SDK가 만드는 span·breadcrumb에는 `urlQueryParams: false`가 적용되지만, Next가 직접 만드는 요청 span의 `http.target`에는 적용되지 않아서 `beforeSendSpan`(`lib/sentry/stripUrlQuery.ts`)으로 따로 지운다.
+- 주소의 쿼리는 지운다. 카카오·Google 로그인 콜백의 `?code=`나 Gemini 호출의 `?key=`처럼 값 자체가 비밀인 쿼리가 있다. SDK가 만드는 span·breadcrumb에는 `urlQueryParams: false`가 적용되지만, Next가 직접 만드는 요청 span의 `http.target`에는 적용되지 않아서 `beforeSendSpan`(`lib/sentry/stripUrlQuery.ts`)으로 따로 지운다.
 - Discord 웹훅 호출은 계측하지 않는다(`lib/sentry/outgoingRequests.ts`). 웹훅 토큰이 쿼리가 아니라 경로(`/api/webhooks/<id>/<token>`)에 있어서, 그대로 두면 fetch span의 `url.full`·`url.path`에 실린다. 경로에 비밀이 있는 외부 주소를 새로 부르면 여기에 추가한다.
 - 사용자 정보(`userInfo`)를 끄면 SDK가 Sentry에 접속 IP를 추론하지 말라고(`infer_ip: never`) 보낸다.
 

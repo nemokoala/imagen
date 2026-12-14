@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { KakaoLoginButton } from "@/components/auth/KakaoLoginButton";
+import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -204,7 +205,10 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <KakaoLoginButton disabled={loading} isRegister />
+              <div className="flex w-full flex-col gap-2">
+                <KakaoLoginButton disabled={loading} isRegister />
+                <GoogleLoginButton disabled={loading} isRegister />
+              </div>
 
               <div className="text-center text-sm text-muted-foreground">
                 {t("register.hasAccount")}{" "}

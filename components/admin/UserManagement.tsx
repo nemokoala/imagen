@@ -17,6 +17,13 @@ import {
   AdminTableFooter,
 } from "@/components/admin/AdminSection";
 
+// 관리자 화면은 번역하지 않는다(AGENTS.md 다국어).
+const PROVIDER_LABELS: Record<User["provider"], string> = {
+  local: "로컬",
+  kakao: "카카오",
+  google: "구글",
+};
+
 export function UserManagement() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -131,7 +138,7 @@ export function UserManagement() {
         header: "로그인 방식",
         cell: ({ row }) => (
           <span className="text-muted-foreground">
-            {row.original.provider === "kakao" ? "카카오" : "로컬"}
+            {PROVIDER_LABELS[row.original.provider]}
           </span>
         ),
       },

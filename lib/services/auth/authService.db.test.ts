@@ -597,3 +597,131 @@ describe("authService.updateUserProfile — 닉네임 길이", () => {
     expect(updated.nickname).toBe(nickname);
   });
 });
+
+describe("authService.loginWithGoogle", () => {
+  /** ID 토큰에서 꺼낸 값 모양. sub은 Google 계정마다 다른 숫자 문자열이다. */
+  function googleAccount(overrides: Partial<GoogleLogin> = {}): GoogleLogin {
+    const suffix = randomUUID().slice(0, 8);
+    return {
+      googleId: `1101694844743862${suffix}`,
+      email: `google-${suffix}@example.test`,
+      emailVerified: true,
+      name: `구글사용자-${suffix}`,
+      profileImageUrl: "https://lh3.googleusercontent.com/a/photo",
+      ...overrides,
+    };
+  }
+
+  type GoogleLogin = Parameters<typeof authService.loginWithGoogle>[0];
+
+  test("처음 오면 비밀번호 없는 Google 계정으로 가입시키고 로그인 쿠키를 굽는다", async () => {
+    const account = googleAccount();
+    const browser = browsers.open();
+
+    const result = await authService.loginWithGoogle(account);
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: result.id },
+    });
+    expect(user).toMatchObject({
+      email: account.email,
+      nickname: account.name,
+      googleId: account.googleId,
+      kakaoId: null,
+      provider: "google",
+      password: null,
+      emailVerified: true,
+      role: "user",
+      credits: 100,
+      profileImageUrl: account.profileImageUrl,
+      deletedAt: null,
+    });
+    expect(user.emailVerifiedAt).not.toBeNull();
+    expect(
+      await prisma.refreshToken.count({ where: { userId: user.id } }),
+    ).toBe(1);
+    expect(browser.jar.has(REFRESH_TOKEN_COOKIE)).toBe(true);
+  });
+
+  test("이미 가입한 Google 계정은 이메일이 바뀌어도 googleId로 같은 계정에 로그인한다", async () => {
+    const account = googleAccount();
+    const first = await authService.loginWithGoogle(account);
+
+    const second = await authService.loginWithGoogle({
+      ...account,
+      email: `changed-${randomUUID().slice(0, 8)}@example.test`,
+      name: "바뀐 이름",
+    });
+
+    expect(second.id).toBe(first.id);
+    expect(
+      await prisma.user.count({ where: { googleId: account.googleId } }),
+    ).toBe(1);
+    // 가입한 뒤 바뀐 이름·이메일로 닉네임을 덮지 않는다.
+    expect(second.nickname).toBe(account.name);
+  });
+
+  test("이메일 인증을 마치지 않은 Google 계정은 가입시키지 않는다", async () => {
+    const account = googleAccount({ emailVerified: false });
+
+    await expect(authService.loginWithGoogle(account)).rejects.toMatchObject({
+      statusCode: 400,
+      code: "GOOGLE_EMAIL_NOT_VERIFIED",
+    });
+    expect(await prisma.user.count({ where: { email: account.email } })).toBe(
+      0,
+    );
+  });
+
+  test("같은 이메일로 가입한 로컬 계정이 있으면 409이고 그 계정에 잇지 않는다", async () => {
+    const local = await createLocalUser();
+
+    await expect(
+      authService.loginWithGoogle(googleAccount({ email: local.email })),
+    ).rejects.toMatchObject({ statusCode: 409, code: "EMAIL_ALREADY_EXISTS" });
+
+    const after = await prisma.user.findUniqueOrThrow({
+      where: { id: local.id },
+    });
+    expect(after.googleId).toBeNull();
+    expect(after.provider).toBe("local");
+  });
+
+  test("닉네임이 겹치면 뒤에 번호를 붙인다", async () => {
+    const name = `겹치는이름-${randomUUID().slice(0, 8)}`;
+    const first = await authService.loginWithGoogle(googleAccount({ name }));
+    const second = await authService.loginWithGoogle(googleAccount({ name }));
+    const third = await authService.loginWithGoogle(googleAccount({ name }));
+
+    expect([first.nickname, second.nickname, third.nickname]).toEqual([
+      name,
+      `${name}_1`,
+      `${name}_2`,
+    ]);
+  });
+
+  test.each([
+    ["이름이 없으면", null],
+    ["탈퇴 표시 이름이면", "탈퇴한 사용자"],
+  ])("%s 구글_<sub> 닉네임으로 가입한다", async (_, name) => {
+    const account = googleAccount({ name });
+
+    const result = await authService.loginWithGoogle(account);
+
+    expect(result.nickname).toBe(`구글_${account.googleId}`);
+  });
+
+  test("Google 계정으로 비밀번호 로그인을 하면 Google 로그인을 쓰라고 안내한다", async () => {
+    const account = googleAccount();
+    await authService.loginWithGoogle(account);
+
+    await expect(
+      login(account.email, "any-password", freshIp()),
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      code: "GOOGLE_ACCOUNT",
+      message:
+        "Google 로그인으로 가입된 계정입니다. Google 로그인을 사용해주세요.",
+    });
+  });
+});

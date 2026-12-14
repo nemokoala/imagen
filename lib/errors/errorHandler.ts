@@ -18,7 +18,7 @@ const isTransactionConflict = (error: unknown): boolean =>
  * 버그로 볼 오류면 Sentry로 보내고 이벤트 ID를 돌려준다. 보내지 않았으면 undefined.
  *
  * API 라우트는 오류를 모두 잡아 JSON으로 돌려주므로 Next의 onRequestError(instrumentation.ts)에
- * 닿지 않는다. 그래서 errorHandler와, 오류를 잡아 리다이렉트로 끝내는 라우트(카카오 콜백)가 직접 부른다.
+ * 닿지 않는다. 그래서 errorHandler와, 오류를 잡아 리다이렉트로 끝내는 라우트(카카오 콜백, googleAuthService)가 직접 부른다.
  * 사용자가 고칠 수 있는 4xx와 다시 하면 되는 P2034는 버그가 아니라서 보내지 않는다.
  * 요청 밖에서 도는 코드(생성 워커)는 로그인 정보가 없으므로 context로 작업의 사용자·태그를 넘긴다.
  */

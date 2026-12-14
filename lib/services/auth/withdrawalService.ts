@@ -76,7 +76,7 @@ async function assertNoActiveJobs(
 
 /**
  * 개인정보를 지우고 탈퇴 시각을 남긴다. email·nickname은 NOT NULL UNIQUE라 자리 표시 값을 넣는다.
- * 원래 이메일과 카카오 ID를 비워야 같은 이메일·카카오 계정으로 다시 가입할 수 있다.
+ * 원래 이메일과 카카오·구글 ID를 비워야 같은 이메일·소셜 계정으로 다시 가입할 수 있다.
  * deletedAt 조건이 있어 동시에 두 번 눌러도 한 번만 바뀐다.
  */
 async function anonymizeUser(tx: Prisma.TransactionClient, userId: number) {
@@ -86,6 +86,7 @@ async function anonymizeUser(tx: Prisma.TransactionClient, userId: number) {
       ...withdrawnPlaceholders(userId, randomUUID()),
       password: null,
       kakaoId: null,
+      googleId: null,
       fcmToken: null,
       profileImageUrl: null,
       credits: 0,
@@ -182,7 +183,7 @@ export const withdrawalService = {
         "ADMIN_CANNOT_WITHDRAW",
       );
     }
-    // 열어 둔 화면을 다른 사람이 누르는 경우를 막는다. 카카오 계정은 비밀번호가 없어 확인하지 않는다.
+    // 열어 둔 화면을 다른 사람이 누르는 경우를 막는다. 소셜(카카오·구글) 계정은 비밀번호가 없어 확인하지 않는다.
     // 라우트가 로그인 쿠키로 확인한 사용자라 늘 신뢰 칸에 센다. 로그인했던 브라우저의 로그인 실패와 합쳐 세고,
     // 그 칸이 잠기면 여기서도 429다. 이메일만 아는 사람의 로그인 실패(익명 칸)는 탈퇴를 막지 않는다.
     if (user.password) {

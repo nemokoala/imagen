@@ -17,7 +17,7 @@ export interface User {
   profileImageUrl: string | null;
   credits: number;
   role: "user" | "admin";
-  provider: "local" | "kakao";
+  provider: "local" | "kakao" | "google";
   emailVerified: boolean;
   emailVerifiedAt?: string | null;
   createdAt: string;

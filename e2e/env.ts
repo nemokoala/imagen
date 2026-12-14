@@ -42,7 +42,7 @@ export function e2eServerEnv(): Record<string, string> {
     GOOGLE_GEMINI_BASE_URL: CLOSED_URL,
     TYPESAFE_API_KEY: "",
 
-    // 로그·메일·푸시·카카오
+    // 로그·메일·푸시·소셜 로그인
     DISCORD_NORMAL_URL: "",
     DISCORD_ERROR_URL: "",
     NEXT_PUBLIC_SENTRY_DSN: "",
@@ -60,5 +60,8 @@ export function e2eServerEnv(): Record<string, string> {
     KAKAO_CLIENT_ID: "",
     KAKAO_CLIENT_SECRET: "",
     KAKAO_REDIRECT_URI: "",
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
+    GOOGLE_REDIRECT_URI: "",
   };
 }

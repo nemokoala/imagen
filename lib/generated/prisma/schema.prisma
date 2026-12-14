@@ -22,6 +22,7 @@ enum UserRole {
 enum AuthProvider {
   local
   kakao
+  google
 }
 
 model User {
@@ -35,6 +36,7 @@ model User {
   emailVerified           Boolean                  @default(true)
   emailVerifiedAt         DateTime?
   kakaoId                 String?                  @unique // 카카오 고유 ID
+  googleId                String?                  @unique // 구글 계정 고유 ID(ID 토큰의 sub). 이메일은 바뀔 수 있어 이 값으로 찾는다.
   fcmToken                String? // FCM 토큰
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt

@@ -9,18 +9,20 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * 이용약관·개인정보 처리방침 본문의 틀. 본문은 언어별 서버 컴포넌트(components/legal/*Ko·*En)에 둔다.
- * 긴 법률 문서를 messages JSON에 넣으면 레이아웃이 모든 페이지 HTML에 함께 실어 보내고(app/[locale]/layout.tsx),
- * 조항·표 구조를 JSON 문자열로 고치기도 어렵기 때문이다.
+ * 이용약관·개인정보 처리방침 본문의 틀. 문구는 messages의 legal 네임스페이스에 있고
+ * TermsDocument·PrivacyDocument가 서버에서 읽어 채운다.
  */
 export function LegalDocument({
   title,
   effectiveDate,
+  notice,
   children,
 }: {
   title: string;
   /** 시행일 문구. 예: "시행일: 2026년 12월 14일" */
   effectiveDate: string;
+  /** 번역본 안내. 두 언어의 내용이 다르면 한국어판을 따른다는 문구 */
+  notice: string;
   children: React.ReactNode;
 }) {
   return (
@@ -30,6 +32,7 @@ export function LegalDocument({
           {title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{effectiveDate}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{notice}</p>
       </header>
       <div className="space-y-8 break-keep text-sm leading-relaxed text-muted-foreground">
         {children}

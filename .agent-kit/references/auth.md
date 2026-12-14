@@ -9,7 +9,7 @@
   - 소셜 로그인을 더 붙일 때도 콜백에서 계정을 만들지 않는다. `SocialProvider`에 공급자를 넣고 `signUpWithSocial`이 ID 칸을 고르게 한 뒤, 같은 쿠키와 동의 화면을 쓴다.
 - **안내 메일 수신**은 선택이고 광고를 보내지 않는다. 인증 메일과 약관 변경 같은 법정 고지는 이 값과 상관없이 보낸다. 프로필 수정의 스위치가 `PATCH /api/users/me`의 `emailNotice`(`"true"`·`"false"`)로 바꾸며, 켠 채로 다시 저장하면 처음 동의한 시각을 둔다(`nextEmailNoticeAgreedAt`).
   - 카카오가 이메일을 주지 않은 계정의 자리 표시 주소(`kakao_<회원번호>@kakao.com`, `kakaoPlaceholderEmail`)와 탈퇴 주소는 가입한 사람의 주소가 아니다. `canReceiveNoticeEmail`이 false이면 항목을 보이지 않고 동의를 보내도 남기지 않는다. 안내 메일을 보내는 기능을 만들 때도 `emailNoticeAgreedAt`과 이 함수를 함께 본다.
-- 이용약관(`/terms`)·개인정보 처리방침(`/privacy`) 본문은 `components/legal/{Terms,Privacy}{Ko,En}.tsx` 서버 컴포넌트다. 긴 문서를 messages에 넣으면 레이아웃이 모든 페이지 HTML에 싣기 때문이다. 수집 항목·외부 서비스(AI 공급자, Firebase, Sentry, Discord, 메일)·탈퇴 처리가 바뀌면 두 언어 문서와 가입 화면의 요약(`auth.consent.privacy*`)을 함께 고치고 `LEGAL_VERSION`을 새 시행일로 올린다. 운영자·보호책임자는 `LEGAL_OPERATOR`(`constants/legal.constants.ts`)에 있다.
+- 이용약관(`/terms`)·개인정보 처리방침(`/privacy`) 문구는 `messages/<언어>/legal.json`(`legal` 네임스페이스)에 있고, `components/legal/TermsDocument`·`PrivacyDocument` 서버 컴포넌트가 `getTranslations`로 읽어 그린다. 다른 화면 문구처럼 두 언어의 키·값 자리가 `messages.test.ts`로 맞춰지는지 검사된다. 레이아웃은 `legal`을 클라이언트로 보내지 않는다(긴 문서가 모든 페이지 HTML에 실리지 않게, `metadata`와 같은 처리). 수집 항목·외부 서비스(AI 공급자, Firebase, Sentry, Discord, 메일)·탈퇴 처리가 바뀌면 두 언어의 `legal.json`과 가입 화면의 요약(`auth.consent.privacy*`)을 함께 고치고 `LEGAL_VERSION`을 새 시행일로 올린다. 운영자·보호책임자는 `LEGAL_OPERATOR`(`constants/legal.constants.ts`)에 있다.
 
 ## 회원 탈퇴
 

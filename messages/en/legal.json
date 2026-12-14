@@ -1,0 +1,273 @@
+{
+  "effectiveDate": "Effective date: {date}",
+  "translationNotice": "This English version is a translation; if it differs from the Korean version, the Korean version prevails.",
+  "terms": {
+    "title": "Terms of Service",
+    "purpose": {
+      "title": "Article 1 (Purpose)",
+      "body": "These Terms set out the rights and obligations of {operator} (the \"Operator\") and members, and the conditions for using ImageGen (the \"Service\"), an AI image generation service provided by the Operator."
+    },
+    "definitions": {
+      "title": "Article 2 (Definitions)",
+      "member": "A \"member\" is a person who agrees to these Terms, signs up and uses the Service.",
+      "credit": "\"Credits\" are in-service units used to generate and edit images.",
+      "content": "\"Content\" is everything a member leaves in the Service, including prompts, uploaded images, generated images and comments."
+    },
+    "changes": {
+      "title": "Article 3 (Posting and changes)",
+      "posting": "The Operator posts these Terms in the Service.",
+      "notice": "The Operator may change these Terms within the limits of applicable law. Changes and their effective date are announced in the Service 7 days in advance (30 days for changes unfavorable to members), and unfavorable changes are also sent by email.",
+      "disagree": "Members who don't agree with the changes may delete their account. Continuing to use the Service after the effective date means you agree to the changed Terms."
+    },
+    "signup": {
+      "title": "Article 4 (Signing up)",
+      "eligibility": "Anyone aged 14 or older can sign up with email, a Kakao account or a Google account by agreeing to these Terms and to the collection and use of personal information. If you sign up with email, you must verify it before you can log in.",
+      "falseInfo": "If you sign up with someone else's information or false information, the Operator may cancel the account or restrict its use."
+    },
+    "account": {
+      "title": "Article 5 (Managing your account)",
+      "body": "You are responsible for your account and password and must not let others use them. If you find that your account has been compromised, change your password right away and tell the Operator."
+    },
+    "service": {
+      "title": "Article 6 (What the Service offers and changes)",
+      "features": "The Service offers AI image generation and editing, a gallery for sharing generated images, likes and comments, notifications and check-ins.",
+      "personalServer": "The Service is run by an individual, and some models run on the Operator's personal server. When that server is off, requests are queued and processed in order once it is back on, so results may be delayed.",
+      "changes": "The Operator may change the models, features, credit costs and limits offered, or suspend all or part of the Service. Ending the Service will be announced 30 days in advance."
+    },
+    "credits": {
+      "title": "Article 7 (Credits)",
+      "free": "Credits are granted for free, for example on sign-up and check-in. They can't be bought, exchanged for money or transferred to another account.",
+      "refund": "Credits are spent when you request a generation or edit and are returned if the request fails, is canceled or expires.",
+      "withdrawal": "When you delete your account, remaining credits are lost, and unprocessed requests are canceled without returning their credits."
+    },
+    "content": {
+      "title": "Article 8 (Publishing and using content)",
+      "public": "Images generated with the Service are published in the gallery together with their prompts and can be seen by other users and search engines. Comments are public as well. You can delete your images and comments at any time.",
+      "license": "You allow the Operator to use your content to the extent needed to run and promote the Service (storing, displaying, creating thumbnails and appearing in search). This permission ends when you delete the content.",
+      "aiRights": "Rights in AI-generated images follow applicable law and each AI model provider's policies. The Operator doesn't guarantee the accuracy or quality of results or that they don't infringe others' rights, and you must follow applicable law when using generated images."
+    },
+    "prohibited": {
+      "title": "Article 9 (Prohibited conduct)",
+      "intro": "Members must not:",
+      "illegal": "Create or post content that breaks the law or infringes others' rights (copyright, portrait rights, reputation, etc.)",
+      "realPeople": "Create images that sexualize real people, impersonate them or spread false information",
+      "minors": "Create content that sexualizes children or minors",
+      "hate": "Create or post content that promotes hatred, discrimination or violence",
+      "personalInfo": "Put other people's personal information in prompts or comments",
+      "disruption": "Disrupt the Service, for example by sending mass requests with automated tools",
+      "accounts": "Use someone else's account, or buy, sell or lend accounts"
+    },
+    "restriction": {
+      "title": "Article 10 (Removing posts and restricting use)",
+      "body": "If a member breaks these Terms, the Operator may delete or hide the content and, depending on the severity, restrict the use of the Service or suspend the account. Members may raise objections with the Operator."
+    },
+    "withdrawal": {
+      "title": "Article 11 (Deleting your account)",
+      "anytime": "You can delete your account at any time from Edit profile.",
+      "data": "When you do, your account information is deleted or made unidentifiable as described in the <privacy>Privacy Policy</privacy>. Generated images and comments remain in the gallery with \"탈퇴한 사용자\" (deleted user) as the author, so delete anything you don't want to leave before deleting your account.",
+      "generating": "You can't delete your account while an image is being generated."
+    },
+    "liability": {
+      "title": "Article 12 (Limitation of liability)",
+      "free": "The Service is provided for free. Unless there is intent or gross negligence, the Operator is not liable for damages arising from the use of the Service.",
+      "forceMajeure": "The Operator is not liable when the Service can't be provided for reasons beyond its control, such as natural disasters, outages of external AI services or networks, or power failures and breakdowns of the Operator's server.",
+      "userContent": "Members are responsible for the content they create and for disputes arising from its use."
+    },
+    "notices": {
+      "title": "Article 13 (Notices)",
+      "body": "The Operator notifies members in the Service or by the email used to sign up. Notices for all members may be given by posting them in the Service for at least 7 days instead of notifying each member."
+    },
+    "law": {
+      "title": "Article 14 (Governing law and jurisdiction)",
+      "body": "These Terms and the use of the Service are governed by the laws of the Republic of Korea, and disputes are handled by the competent court under the Civil Procedure Act."
+    },
+    "addendum": {
+      "title": "Addendum",
+      "body": "These Terms apply from the effective date above."
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "{operator} (the \"Operator\") runs ImageGen (the \"Service\"), an AI image generation service. This Privacy Policy explains how we protect your personal information under the Personal Information Protection Act of Korea and how we handle related requests.",
+    "collect": {
+      "title": "1. What we process and why",
+      "intro": "We process only the personal information needed for the purposes below. Information needed to sign up is processed based on the consent you give when signing up and to perform our service agreement with you.",
+      "head": {
+        "when": "When",
+        "what": "What",
+        "why": "Why"
+      },
+      "rows": {
+        "emailSignup": {
+          "when": "Signing up with email",
+          "what": "Email, nickname, password (stored with one-way encryption)",
+          "why": "Identifying you, login, email verification"
+        },
+        "kakaoSignup": {
+          "when": "Signing up with Kakao",
+          "what": "Kakao member ID, nickname, email and profile photo (if Kakao provides them)",
+          "why": "Identifying you, Kakao login"
+        },
+        "googleSignup": {
+          "when": "Signing up with Google",
+          "what": "Google account ID, email, name (used as your nickname), profile photo",
+          "why": "Identifying you, Google login"
+        },
+        "profile": {
+          "when": "Editing your profile",
+          "what": "Profile photo (if you upload one)",
+          "why": "Showing your profile"
+        },
+        "usage": {
+          "when": "Using the Service",
+          "what": "Generation and edit requests (prompts, images you upload for editing), generated images, comments, likes, credit and check-in records, notifications you receive",
+          "why": "Generating images, providing the gallery, comments and notifications, granting and refunding credits"
+        },
+        "automatic": {
+          "when": "Created automatically",
+          "what": "IP address, browser details, failed login records",
+          "why": "Limiting login attempts, protecting accounts, preventing abuse"
+        },
+        "notifications": {
+          "when": "If you turn on notifications",
+          "what": "Browser notification token",
+          "why": "Sending like, comment and generation-complete notifications"
+        },
+        "optional": {
+          "when": "Optional consent",
+          "what": "Whether and when you agreed to receive service emails",
+          "why": "Sending service emails such as maintenance or major feature changes"
+        },
+        "errors": {
+          "when": "When an error occurs",
+          "what": "Error details, member number, browser and device details, a recording of the screen just before the error (text, inputs and images are masked)",
+          "why": "Finding and fixing the cause of errors"
+        },
+        "statistics": {
+          "when": "Visit statistics",
+          "what": "Pages visited, device and browser details, cookie identifiers",
+          "why": "Service usage statistics"
+        }
+      },
+      "emailNotice": "We send service emails only if you agree, and we never send ads. Verification emails and notices required by law, such as changes to the Terms of Service or this Privacy Policy, are sent regardless of that choice."
+    },
+    "retention": {
+      "title": "2. How long we keep it",
+      "member": "We keep member information until you delete your account. When you do, we replace your email and nickname with unidentifiable values and delete your password, Kakao member ID, Google account ID, notification token, profile photo and service email consent. Login sessions, verification email records, failed login records (IP and browser details) and your notifications are deleted as well.",
+      "posts": "Generated images and their prompts, comments and likes are public posts in the gallery, so they remain after you delete your account and show \"탈퇴한 사용자\" (deleted user) as the author. You can delete any post you don't want to leave before deleting your account.",
+      "records": "Generation request, credit and check-in records remain as the basis for grants and refunds, but they are no longer linked to anything that identifies you.",
+      "processors": "Error records and operational notices are kept for the period set by the companies listed below."
+    },
+    "thirdParty": {
+      "title": "3. Sharing with third parties",
+      "body": "We do not share your personal information with third parties, except where the law specifically requires it or an investigative agency requests it through a legal procedure."
+    },
+    "processors": {
+      "title": "4. Processors and transfers abroad",
+      "intro": "To provide the Service, we entrust the processing of personal information to the companies below. Information is sent to companies outside Korea over the internet (API) at the time you use the Service. This is necessary to perform our service agreement and is disclosed in this policy. Each company deletes the information once the purpose is fulfilled or its own retention period ends.",
+      "head": {
+        "recipient": "Recipient (country)",
+        "what": "What",
+        "why": "Why",
+        "when": "When"
+      },
+      "rows": {
+        "openai": {
+          "recipient": "OpenAI, L.L.C. (USA)",
+          "what": "Generation prompts",
+          "why": "DALL-E 3 image generation",
+          "when": "When you generate with that model"
+        },
+        "google": {
+          "recipient": "Google LLC (USA)",
+          "what": "Generation prompts, edit instructions, images uploaded for editing (original and reference images, edit area)",
+          "why": "Google Imagen and Nano Banana image generation, Nano Banana image editing, prompt enhancement and translation, gallery category suggestions",
+          "when": "When you request a generation or edit"
+        },
+        "typesafe": {
+          "recipient": "TypeSafe AI (USA)",
+          "what": "Generation prompts, edit instructions",
+          "why": "Gallery category suggestions, sexual content prompt checks",
+          "when": "When you request a generation or edit"
+        },
+        "firebase": {
+          "recipient": "Google LLC – Firebase (USA)",
+          "what": "Browser notification token, notification content, visit statistics",
+          "why": "Sending browser notifications, usage statistics",
+          "when": "When a notification is sent or you visit a page"
+        },
+        "sentry": {
+          "recipient": "Functional Software, Inc. (Sentry, USA)",
+          "what": "Error details, member number, browser and device details",
+          "why": "Error monitoring",
+          "when": "When an error occurs"
+        },
+        "discord": {
+          "recipient": "Discord Inc. (USA)",
+          "what": "Member number, error messages",
+          "why": "Operational notices",
+          "when": "When a sign-up, error or similar event occurs"
+        },
+        "naver": {
+          "recipient": "NAVER Corp. (Korea)",
+          "what": "Email address, nickname",
+          "why": "Sending verification and service emails",
+          "when": "When an email is sent"
+        }
+      },
+      "prompts": "Prompts may be sent to these companies for enhancement, translation and category suggestions even when you generate with a local model. Please don't include information that identifies other people in your prompts. If you don't want your information transferred abroad, you can stop it by deleting your account, after which you can no longer use the Service.",
+      "socialLogin": "When you sign up or log in with Kakao, we receive your Kakao member ID, nickname and similar details from Kakao Corp. When you sign up or log in with Google, we receive your Google account ID, email, name and profile photo from Google LLC."
+    },
+    "destruction": {
+      "title": "5. How we destroy it",
+      "body": "When the retention period ends or you delete your account, we destroy your personal information without delay. Electronic files are erased so they can't be recovered or replaced with unidentifiable values. We don't process personal information on paper."
+    },
+    "rights": {
+      "title": "6. Your rights",
+      "intro": "You can ask at any time to access, correct or delete your personal information, or to stop processing it.",
+      "profile": "Change your nickname, profile photo and service email preference in Edit profile.",
+      "withdraw": "Delete your account from Edit profile.",
+      "other": "For anything else, email the privacy officer below. You can also make a request through a representative, and we will act on it without delay."
+    },
+    "children": {
+      "title": "7. Children under 14",
+      "body": "Only people aged 14 or older can sign up. If we learn that someone under 14 has signed up, we destroy that account's personal information without delay."
+    },
+    "cookies": {
+      "title": "8. Cookies and visit statistics",
+      "intro": "We use cookies to:",
+      "login": "Keep you logged in and remember browsers you logged in from (account protection)",
+      "preferences": "Remember your language and whether you have visited before",
+      "googleState": "Verify Google login requests (login security, removed after 10 minutes)",
+      "socialSignup": "Continue a Kakao or Google sign-up (removed when you finish or after 30 minutes)",
+      "analytics": "Collect visit statistics (Google Analytics for Firebase). It gathers pages visited and device details for usage statistics and is not used for personalized ads.",
+      "refuse": "You can block cookies in your browser settings, but features that need login won't work. To block only visit statistics, use the <optout>Google Analytics opt-out browser add-on</optout>."
+    },
+    "security": {
+      "title": "9. Security measures",
+      "password": "Passwords are stored with one-way encryption; we never store the original.",
+      "cookies": "Login information is kept in cookies that scripts can't read, and traffic is encrypted (HTTPS).",
+      "rateLimit": "Login and verification email requests are rate-limited, and accounts are temporarily locked after repeated wrong passwords.",
+      "admin": "Admin features are available only to accounts with admin rights.",
+      "masking": "Screen text, inputs and images are masked in error records."
+    },
+    "officer": {
+      "title": "10. Privacy officer",
+      "intro": "For questions, complaints or remedies regarding personal information, contact the privacy officer below.",
+      "name": "Privacy officer: {name}",
+      "email": "Email: <link>{email}</link>"
+    },
+    "remedies": {
+      "title": "11. Remedies",
+      "intro": "If you need advice or remedies for a privacy violation, you can contact the following Korean agencies.",
+      "kopico": "Personal Information Dispute Mediation Committee: 1833-6972 (www.kopico.go.kr)",
+      "kisa": "Privacy Infringement Report Center: 118 (privacy.kisa.or.kr)",
+      "spo": "Supreme Prosecutors' Office: 1301 (www.spo.go.kr)",
+      "police": "Korean National Police Agency: 182 (ecrm.police.go.kr)"
+    },
+    "changes": {
+      "title": "12. Changes to this policy",
+      "body": "This policy applies from the effective date above. If we change it, we will announce it in the Service 7 days before it takes effect (30 days for changes that are unfavorable to you or significant), and also by email for significant changes. See the <terms>Terms of Service</terms> for the conditions of using the Service."
+    }
+  }
+}

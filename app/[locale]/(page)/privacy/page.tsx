@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { createPageMetadata } from "@/lib/metadata";
 import { Layout } from "@/components/layout/Layout";
-import { PrivacyKo } from "@/components/legal/PrivacyKo";
-import { PrivacyEn } from "@/components/legal/PrivacyEn";
+import { PrivacyDocument } from "@/components/legal/PrivacyDocument";
 import { formatLegalDate } from "@/lib/legal/legalDate";
 
 export async function generateMetadata({
@@ -33,15 +32,10 @@ export default async function PrivacyPage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const effectiveDate = formatLegalDate(locale);
 
   return (
     <Layout.Content>
-      {locale === "en" ? (
-        <PrivacyEn effectiveDate={effectiveDate} />
-      ) : (
-        <PrivacyKo effectiveDate={effectiveDate} />
-      )}
+      <PrivacyDocument effectiveDate={formatLegalDate(locale)} />
     </Layout.Content>
   );
 }

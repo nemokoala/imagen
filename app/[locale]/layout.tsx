@@ -56,8 +56,12 @@ export default async function LocaleLayout({
   // 하위 서버 컴포넌트가 헤더를 읽지 않고도 언어를 알게 한다(정적 렌더링 유지).
   setRequestLocale(locale);
   // 메시지는 Provider를 거쳐 모든 페이지의 HTML에 실린다. metadata 네임스페이스는 서버의
-  // generateMetadata에서만 읽으므로 클라이언트로 보내지 않는다.
-  const { metadata: _metadata, ...clientMessages } = await getMessages();
+  // generateMetadata에서만, legal(이용약관·처리방침 본문)은 서버 컴포넌트에서만 읽으므로 클라이언트로 보내지 않는다.
+  const {
+    metadata: _metadata,
+    legal: _legal,
+    ...clientMessages
+  } = await getMessages();
 
   return (
     <html lang={locale} suppressHydrationWarning>

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import localFont from "next/font/local";
 import "../globals.css";
 import QueryProviders from "@/providers/QueryProviders";
@@ -55,6 +55,9 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   // 하위 서버 컴포넌트가 헤더를 읽지 않고도 언어를 알게 한다(정적 렌더링 유지).
   setRequestLocale(locale);
+  // 메시지는 Provider를 거쳐 모든 페이지의 HTML에 실린다. metadata 네임스페이스는 서버의
+  // generateMetadata에서만 읽으므로 클라이언트로 보내지 않는다.
+  const { metadata: _metadata, ...clientMessages } = await getMessages();
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -68,7 +71,7 @@ export default async function LocaleLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <NextIntlClientProvider>
+          <NextIntlClientProvider messages={clientMessages}>
             <QueryProviders>
               <AuthProvider>
                 <ModalProvider>

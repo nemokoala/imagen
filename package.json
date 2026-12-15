@@ -17,6 +17,7 @@
     "test:watch": "vitest --project unit",
     "test:db": "vitest run --project db",
     "test:e2e": "playwright test",
+    "icons": "node scripts/generate-icons.mjs",
     "thumbnails": "tsx scripts/generate-thumbnails.ts",
     "thumbnails:local": "env-cmd -f .env.local tsx scripts/generate-thumbnails.ts",
     "prepare": "husky",

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { User } from "@/types/user.interfaces";
+import { saveLayoutHint } from "@/lib/layoutHints";
 
 interface UserState {
   user: User | null;
@@ -35,12 +36,16 @@ export const useUserStore = create<UserState>()(
           isLoading: false,
         }),
 
-      logout: () =>
+      logout: () => {
+        // 요청 패널이 보였는지는 사용자마다 다르다. 남겨 두면 요청이 없는 계정으로 로그인했을 때 자리 표시가 나타났다 사라진다.
+        // 출석 칩은 사이트 전체 설정을 따르므로 그대로 둔다.
+        saveLayoutHint("imageJobQueue", null);
         set({
           user: null,
           isAuthenticated: false,
           isLoading: false,
-        }),
+        });
+      },
     }),
     {
       name: "user-storage", // sessionStorage 키 이름

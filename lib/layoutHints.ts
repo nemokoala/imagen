@@ -23,6 +23,19 @@ const STORAGE_KEYS: Record<keyof LayoutHints, string> = {
 /** 루트 레이아웃의 <body> 맨 앞에 넣는 인라인 스크립트. 첫 화면을 그리기 전에 저장된 힌트를 <html>에 옮긴다. */
 export const LAYOUT_HINT_SCRIPT = `try{var k=${JSON.stringify(STORAGE_KEYS)};for(var n in k){var v=localStorage.getItem(k[n]);if(v)document.documentElement.dataset[n]=v}}catch(e){}`;
 
+/**
+ * 저장된 힌트를 <html>에 다시 옮긴다. 새로고침 없이 언어를 바꾸면 루트 레이아웃이 다시 마운트되며 <html>의 속성이
+ * 지워지는데, 클라이언트에서 새로 만든 인라인 스크립트는 실행되지 않는다.
+ */
+export function restoreLayoutHints() {
+  try {
+    for (const [name, key] of Object.entries(STORAGE_KEYS)) {
+      const value = localStorage.getItem(key);
+      if (value) document.documentElement.dataset[name] = value;
+    }
+  } catch {}
+}
+
 /** 데이터를 받아 실제 배치가 정해지면 부른다. 다음 방문과, 새로고침 없이 이 화면에 다시 올 때 쓴다. */
 export function saveLayoutHint<Name extends keyof LayoutHints>(
   name: Name,

@@ -16,12 +16,17 @@ interface CreditDisplayProps {
 /** 크레딧 숫자. 값이 바뀔 때만 살짝 튀어 알린다. 처음 받은 값까지 튀면 로딩이 끝날 때 깜빡여 보인다. */
 function CreditValue({ credit }: { credit: number }) {
   const format = useFormatter();
-  const [firstCredit] = useState(credit);
+  const [lastCredit, setLastCredit] = useState(credit);
+  const [hasChanged, setHasChanged] = useState(false);
+  if (credit !== lastCredit) {
+    setLastCredit(credit);
+    setHasChanged(true);
+  }
 
   return (
     <motion.span
       key={credit}
-      initial={credit === firstCredit ? false : { scale: 0.9, opacity: 0 }}
+      initial={hasChanged ? { scale: 0.9, opacity: 0 } : false}
       animate={{ scale: 1, opacity: 1 }}
       className="font-semibold tabular-nums"
     >

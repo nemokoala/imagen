@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Coins } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 interface CreditDisplayProps {
@@ -39,18 +40,18 @@ export function CreditDisplay({
         )}
       />
       <span className="sr-only">{t("label")}</span>
-      <motion.span
-        key={credit}
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="font-semibold tabular-nums"
-      >
-        {isLoading ? (
-          <span className="animate-pulse opacity-50">...</span>
-        ) : (
-          format.number(credit)
-        )}
-      </motion.span>
+      {isLoading ? (
+        <Skeleton className="h-3.5 w-9" />
+      ) : (
+        <motion.span
+          key={credit}
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="font-semibold tabular-nums"
+        >
+          {format.number(credit)}
+        </motion.span>
+      )}
       <span className="text-xs text-muted-foreground">
         {t("unit", { count: credit ?? 0 })}
       </span>

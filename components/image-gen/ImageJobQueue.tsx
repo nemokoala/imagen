@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -72,14 +72,16 @@ export function ImageJobQueue() {
     isPending: isCanceling,
     variables: cancelingId,
   } = useCancelImageJobMutation();
-  const [collapsed, setCollapsed] = useState(false);
-
-  // 서버 렌더와 첫 렌더를 맞추려고 저장된 값은 마운트 뒤에 읽는다. 저장소가 막혀 있으면 펼친 채로 둔다.
-  useEffect(() => {
+  // 서버에는 localStorage가 없어 catch로 간다. 목록을 받기 전에는 아무것도 그리지 않으므로 하이드레이션과 어긋나지 않는다.
+  const [collapsed, setCollapsed] = useState(() => {
     try {
-      setCollapsed(localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1");
-    } catch {}
-  }, []);
+      return localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  // 화면이 뜬 뒤에 패널이 생기면 밀어 넣는다. 받아 둔 목록이 있으면 처음부터 제자리에 그린다.
+  const [slidesIn] = useState(jobs.length === 0);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -107,8 +109,10 @@ export function ImageJobQueue() {
     <aside
       aria-label={t("title")}
       className={cn(
-        "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:transition-[width] lg:duration-200",
+        "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[width,margin,opacity] duration-300 ease-out motion-reduce:transition-none lg:min-h-0 lg:shrink-0",
         collapsed ? "lg:w-16" : "lg:w-64 xl:w-80",
+        // 너비 0에서 시작하고, 음수 여백으로 옆 간격(gap-6)까지 0에서 시작한다.
+        slidesIn && "starting:opacity-0 lg:starting:-ml-6 lg:starting:w-0",
       )}
     >
       {collapsed && (
@@ -156,7 +160,7 @@ export function ImageJobQueue() {
         )}
       >
         <div className="flex min-w-0 items-baseline gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="whitespace-nowrap text-sm font-semibold text-foreground">
             {t("title")}
           </h3>
           <span className="truncate text-xs text-muted-foreground">

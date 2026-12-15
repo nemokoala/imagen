@@ -1,9 +1,8 @@
 /**
  * public/images/icon.svg · icon-maskable.svg 에서 파비콘·앱 아이콘 PNG/ICO를 다시 만든다.
- * 사용: node scripts/generate-icons.mjs
+ * 사용: npm run icons
  */
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -14,15 +13,20 @@ const maskableSvg = fs.readFileSync(
   path.join(root, "public/images/icon-maskable.svg"),
 );
 
-async function png(svg, size, out, { absolute = false } = {}) {
-  const dest = absolute ? out : path.join(root, out);
-  await fs.promises.mkdir(path.dirname(dest), { recursive: true });
-  await sharp(svg, { density: Math.max(72, size * 3) })
+function render(svg, size) {
+  return sharp(svg, { density: Math.max(72, size * 3) })
     .resize(size, size)
     .png()
-    .toFile(dest);
-  console.log("wrote", absolute ? dest : out, `${size}x${size}`);
-  return fs.readFileSync(dest);
+    .toBuffer();
+}
+
+async function png(svg, size, out) {
+  const dest = path.join(root, out);
+  await fs.promises.mkdir(path.dirname(dest), { recursive: true });
+  const buf = await render(svg, size);
+  await fs.promises.writeFile(dest, buf);
+  console.log("wrote", out, `${size}x${size}`);
+  return buf;
 }
 
 /** PNG들을 담은 멀티사이즈 ICO (PNG-in-ICO) */
@@ -51,11 +55,9 @@ function buildIco(entries) {
   return Buffer.concat([dir, ...bodies]);
 }
 
-const tmp16 = path.join(os.tmpdir(), "imagegen-icon-16.png");
-const tmp48 = path.join(os.tmpdir(), "imagegen-icon-48.png");
-const buf16 = await png(anySvg, 16, tmp16, { absolute: true });
+const buf16 = await render(anySvg, 16);
 const buf32 = await png(anySvg, 32, "public/images/favicon.png");
-const buf48 = await png(anySvg, 48, tmp48, { absolute: true });
+const buf48 = await render(anySvg, 48);
 await png(anySvg, 180, "public/apple-icon.png");
 await png(anySvg, 192, "public/icons/icon-192.png");
 await png(anySvg, 512, "public/icons/icon-512.png");
@@ -70,6 +72,3 @@ const ico = buildIco([
 ]);
 fs.writeFileSync(path.join(root, "public/favicon.ico"), ico);
 console.log("wrote public/favicon.ico");
-
-fs.rmSync(tmp16, { force: true });
-fs.rmSync(tmp48, { force: true });

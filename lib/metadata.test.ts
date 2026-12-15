@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createMetadata } from "@/lib/metadata";
 
 describe("createMetadata", () => {
-  it("Google Search Console 인증 코드를 둘 다 실는다", () => {
+  it("Google Search Console 인증 코드를 둘 다 싣는다", () => {
     const metadata = createMetadata({
       locale: "ko",
       description: "테스트",

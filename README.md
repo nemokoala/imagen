@@ -50,7 +50,8 @@ Next.js와 여러 이미지 모델을 사용한 AI 이미지 생성 웹 애플�
 ### CI/CD Pipeline
 - **GitHub Actions Self-hosted Runner:** - 외부에서 로컬 서버로의 직접 접속(SSH) 없이, Runner가 GitHub의 Job을 가져오는(Polling) 방식으로 보안을 강화했습니다.
   - `Push` -> `Build` -> `PM2 Reload` 과정을 완전 자동화하여 무중단 배포 환경을 구현했습니다.
-<img width="1560" height="1893" alt="image" src="https://github.com/user-attachments/assets/790be2ad-c3e6-4926-89c7-1cc09f19be31" />
+
+![인프라 아키텍처 구성도](docs/images/architecture.png)
 
 
 

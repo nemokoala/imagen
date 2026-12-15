@@ -133,7 +133,7 @@ export function createMetadata({
       },
     },
     verification: {
-      google: "U3jI9Lgs_ByKDr7UWJIUXbz0mufu5hgEOZdmC6Oz2LA",
+      google: "_KZv4u6U8TUignzgqAH9gG-mlCA9gTPv0L8doPOQ59I",
       // Naver Search Advisor verification code를 여기에 추가하세요
       // other: {
       //   "naver-site-verification": "your-naver-verification-code",

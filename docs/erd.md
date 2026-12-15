@@ -40,6 +40,9 @@
 | `createdAt` | `DateTime` | Yes | `now()` | 생성 시각 |
 | `updatedAt` | `DateTime` | Yes | `@updatedAt` | 수정 시각 |
 | `deletedAt` | `DateTime` | No | - | 회원 탈퇴 시각. 행은 지우지 않고 개인정보만 지운다(익명화). 값이 있으면 작성자를 "탈퇴한 사용자"로 보인다 |
+| `termsAgreedAt` | `DateTime` | No | - | 가입 필수 항목(만 14세 이상, 이용약관, 개인정보 수집·이용) 동의 시각. 이 기능 전에 가입한 계정은 비어 있다. 탈퇴해도 남긴다 |
+| `termsVersion` | `VarChar(20)` | No | - | 동의한 약관 문서 버전(`LEGAL_VERSION`, 시행일) |
+| `emailNoticeAgreedAt` | `DateTime` | No | - | 서비스 안내 메일 수신 동의 시각(선택). 비어 있으면 동의하지 않은 것. 탈퇴하면 비운다 |
 
 ### EmailVerificationToken
 

@@ -38,5 +38,10 @@
     "defaultAlt": "이미지 전체보기",
     "title": "전체화면 이미지 보기",
     "description": "ESC 또는 닫기 버튼으로 종료할 수 있습니다."
+  },
+  "legal": {
+    "label": "약관 및 정책",
+    "terms": "이용약관",
+    "privacy": "개인정보 처리방침"
   }
 }

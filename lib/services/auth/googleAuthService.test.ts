@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { browsers, type FakeBrowser } from "@/test/fakeBrowser";
-import { GOOGLE_OAUTH_STATE_COOKIE } from "@/constants/auth.constants";
+import {
+  GOOGLE_OAUTH_STATE_COOKIE,
+  SOCIAL_SIGNUP_COOKIE,
+} from "@/constants/auth.constants";
 import { authService } from "@/lib/services/auth/authService";
 import { GoogleLoginProblem, googleAuthService } from "./googleAuthService";
+import { verifyPendingSocialProfile } from "./socialSignupService";
 
 // 시작 라우트가 구운 state 쿠키가 같은 브라우저의 콜백 요청에 실려 가게 한다.
 vi.mock("next/headers", async () => {
@@ -371,6 +375,36 @@ describe("로그인 시작과 콜백", () => {
     });
     // state는 한 번만 쓴다.
     expect(browser.jar.has(GOOGLE_OAUTH_STATE_COOKIE)).toBe(false);
+    // 이미 가입한 계정이라 가입 대기 쿠키를 굽지 않는다.
+    expect(browser.jar.has(SOCIAL_SIGNUP_COOKIE)).toBe(false);
+  });
+
+  test("처음 온 계정이면 만들지 않고 프로필을 가입 대기 쿠키에 둔 뒤 약관 동의 화면으로 보낸다", async () => {
+    const state = await startAndGetState();
+    fetchMock.mockResolvedValueOnce(tokenResponse());
+    loginWithGoogle.mockResolvedValueOnce(null);
+
+    const path = await googleAuthService.finishLogin({
+      code: "auth-code",
+      error: null,
+      state,
+    });
+
+    expect(path).toBe("/auth/social/consent");
+    const cookie = browser.jar.get(SOCIAL_SIGNUP_COOKIE);
+    expect(cookie?.options).toMatchObject({
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/api/auth/social",
+      maxAge: 1800,
+    });
+    expect(verifyPendingSocialProfile(cookie?.value ?? "")).toEqual({
+      provider: "google",
+      providerId: "110169484474386276334",
+      email: "person@example.test",
+      name: "홍길동",
+      profileImageUrl: "https://lh3.googleusercontent.com/a/photo",
+    });
   });
 
   test("같은 콜백 주소를 다시 열면(state 재사용) 토큰을 요청하지 않는다", async () => {

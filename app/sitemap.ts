@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
 import { localizedUrl } from "@/lib/metadata";
+import { LEGAL_VERSION } from "@/constants/legal.constants";
 
 type Page = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & {
   /** 언어 접두사를 뺀 경로 */
@@ -38,6 +39,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     },
+    // 약관은 시행일에만 바뀐다.
+    ...["/terms", "/privacy"].map((path) => ({
+      path,
+      lastModified: new Date(`${LEGAL_VERSION}T00:00:00Z`),
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
   ].flatMap(forEachLocale);
 
   // 동적 이미지 페이지들

@@ -2284,6 +2284,9 @@ export namespace Prisma {
     updatedAt: Date | null
     profileImageUrl: string | null
     deletedAt: Date | null
+    termsAgreedAt: Date | null
+    termsVersion: string | null
+    emailNoticeAgreedAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -2303,6 +2306,9 @@ export namespace Prisma {
     updatedAt: Date | null
     profileImageUrl: string | null
     deletedAt: Date | null
+    termsAgreedAt: Date | null
+    termsVersion: string | null
+    emailNoticeAgreedAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -2322,6 +2328,9 @@ export namespace Prisma {
     updatedAt: number
     profileImageUrl: number
     deletedAt: number
+    termsAgreedAt: number
+    termsVersion: number
+    emailNoticeAgreedAt: number
     _all: number
   }
 
@@ -2353,6 +2362,9 @@ export namespace Prisma {
     updatedAt?: true
     profileImageUrl?: true
     deletedAt?: true
+    termsAgreedAt?: true
+    termsVersion?: true
+    emailNoticeAgreedAt?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -2372,6 +2384,9 @@ export namespace Prisma {
     updatedAt?: true
     profileImageUrl?: true
     deletedAt?: true
+    termsAgreedAt?: true
+    termsVersion?: true
+    emailNoticeAgreedAt?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -2391,6 +2406,9 @@ export namespace Prisma {
     updatedAt?: true
     profileImageUrl?: true
     deletedAt?: true
+    termsAgreedAt?: true
+    termsVersion?: true
+    emailNoticeAgreedAt?: true
     _all?: true
   }
 
@@ -2497,6 +2515,9 @@ export namespace Prisma {
     updatedAt: Date
     profileImageUrl: string | null
     deletedAt: Date | null
+    termsAgreedAt: Date | null
+    termsVersion: string | null
+    emailNoticeAgreedAt: Date | null
     _count: UserCountAggregateOutputType | null
     _avg: UserAvgAggregateOutputType | null
     _sum: UserSumAggregateOutputType | null
@@ -2535,6 +2556,9 @@ export namespace Prisma {
     updatedAt?: boolean
     profileImageUrl?: boolean
     deletedAt?: boolean
+    termsAgreedAt?: boolean
+    termsVersion?: boolean
+    emailNoticeAgreedAt?: boolean
     loginAttempts?: boolean | User$loginAttemptsArgs<ExtArgs>
     emailVerificationTokens?: boolean | User$emailVerificationTokensArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
@@ -2567,9 +2591,12 @@ export namespace Prisma {
     updatedAt?: boolean
     profileImageUrl?: boolean
     deletedAt?: boolean
+    termsAgreedAt?: boolean
+    termsVersion?: boolean
+    emailNoticeAgreedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "password" | "nickname" | "credits" | "role" | "provider" | "emailVerified" | "emailVerifiedAt" | "kakaoId" | "googleId" | "fcmToken" | "createdAt" | "updatedAt" | "profileImageUrl" | "deletedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "password" | "nickname" | "credits" | "role" | "provider" | "emailVerified" | "emailVerifiedAt" | "kakaoId" | "googleId" | "fcmToken" | "createdAt" | "updatedAt" | "profileImageUrl" | "deletedAt" | "termsAgreedAt" | "termsVersion" | "emailNoticeAgreedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     loginAttempts?: boolean | User$loginAttemptsArgs<ExtArgs>
     emailVerificationTokens?: boolean | User$emailVerificationTokensArgs<ExtArgs>
@@ -2615,6 +2642,9 @@ export namespace Prisma {
       updatedAt: Date
       profileImageUrl: string | null
       deletedAt: Date | null
+      termsAgreedAt: Date | null
+      termsVersion: string | null
+      emailNoticeAgreedAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -3010,6 +3040,9 @@ export namespace Prisma {
     readonly updatedAt: FieldRef<"User", 'DateTime'>
     readonly profileImageUrl: FieldRef<"User", 'String'>
     readonly deletedAt: FieldRef<"User", 'DateTime'>
+    readonly termsAgreedAt: FieldRef<"User", 'DateTime'>
+    readonly termsVersion: FieldRef<"User", 'String'>
+    readonly emailNoticeAgreedAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -16995,7 +17028,10 @@ export namespace Prisma {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     profileImageUrl: 'profileImageUrl',
-    deletedAt: 'deletedAt'
+    deletedAt: 'deletedAt',
+    termsAgreedAt: 'termsAgreedAt',
+    termsVersion: 'termsVersion',
+    emailNoticeAgreedAt: 'emailNoticeAgreedAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -17223,7 +17259,8 @@ export namespace Prisma {
     kakaoId: 'kakaoId',
     googleId: 'googleId',
     fcmToken: 'fcmToken',
-    profileImageUrl: 'profileImageUrl'
+    profileImageUrl: 'profileImageUrl',
+    termsVersion: 'termsVersion'
   };
 
   export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
@@ -17446,6 +17483,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"User"> | Date | string
     profileImageUrl?: StringNullableFilter<"User"> | string | null
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    termsAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    termsVersion?: StringNullableFilter<"User"> | string | null
+    emailNoticeAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     loginAttempts?: LoginAttemptListRelationFilter
     emailVerificationTokens?: EmailVerificationTokenListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
@@ -17475,6 +17515,9 @@ export namespace Prisma {
     updatedAt?: SortOrder
     profileImageUrl?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
+    termsAgreedAt?: SortOrderInput | SortOrder
+    termsVersion?: SortOrderInput | SortOrder
+    emailNoticeAgreedAt?: SortOrderInput | SortOrder
     loginAttempts?: LoginAttemptOrderByRelationAggregateInput
     emailVerificationTokens?: EmailVerificationTokenOrderByRelationAggregateInput
     refreshTokens?: RefreshTokenOrderByRelationAggregateInput
@@ -17508,6 +17551,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"User"> | Date | string
     profileImageUrl?: StringNullableFilter<"User"> | string | null
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    termsAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    termsVersion?: StringNullableFilter<"User"> | string | null
+    emailNoticeAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     loginAttempts?: LoginAttemptListRelationFilter
     emailVerificationTokens?: EmailVerificationTokenListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
@@ -17537,6 +17583,9 @@ export namespace Prisma {
     updatedAt?: SortOrder
     profileImageUrl?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
+    termsAgreedAt?: SortOrderInput | SortOrder
+    termsVersion?: SortOrderInput | SortOrder
+    emailNoticeAgreedAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
@@ -17564,6 +17613,9 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     profileImageUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
     deletedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+    termsAgreedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+    termsVersion?: StringNullableWithAggregatesFilter<"User"> | string | null
+    emailNoticeAgreedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type EmailVerificationTokenWhereInput = {
@@ -18608,6 +18660,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -18637,6 +18692,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -18665,6 +18723,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -18694,6 +18755,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -18723,6 +18787,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
@@ -18741,6 +18808,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -18760,6 +18830,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type EmailVerificationTokenCreateInput = {
@@ -20012,6 +20085,9 @@ export namespace Prisma {
     updatedAt?: SortOrder
     profileImageUrl?: SortOrder
     deletedAt?: SortOrder
+    termsAgreedAt?: SortOrder
+    termsVersion?: SortOrder
+    emailNoticeAgreedAt?: SortOrder
   }
 
   export type UserAvgOrderByAggregateInput = {
@@ -20036,6 +20112,9 @@ export namespace Prisma {
     updatedAt?: SortOrder
     profileImageUrl?: SortOrder
     deletedAt?: SortOrder
+    termsAgreedAt?: SortOrder
+    termsVersion?: SortOrder
+    emailNoticeAgreedAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -20055,6 +20134,9 @@ export namespace Prisma {
     updatedAt?: SortOrder
     profileImageUrl?: SortOrder
     deletedAt?: SortOrder
+    termsAgreedAt?: SortOrder
+    termsVersion?: SortOrder
+    emailNoticeAgreedAt?: SortOrder
   }
 
   export type UserSumOrderByAggregateInput = {
@@ -22989,6 +23071,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
@@ -23017,6 +23102,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
@@ -23060,6 +23148,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
@@ -23088,6 +23179,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
@@ -23115,6 +23209,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
@@ -23143,6 +23240,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
@@ -23186,6 +23286,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
@@ -23214,6 +23317,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
@@ -23241,6 +23347,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
@@ -23269,6 +23378,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
@@ -23312,6 +23424,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
@@ -23340,6 +23455,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
@@ -23367,6 +23485,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -23395,6 +23516,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -23595,6 +23719,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -23623,6 +23750,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -23785,6 +23915,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -23813,6 +23946,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -23900,6 +24036,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -23928,6 +24067,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24005,6 +24147,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24033,6 +24178,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24120,6 +24268,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24148,6 +24299,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24225,6 +24379,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24253,6 +24410,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24428,6 +24588,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24456,6 +24619,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24657,6 +24823,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24685,6 +24854,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24717,6 +24889,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24745,6 +24920,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24858,6 +25036,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24886,6 +25067,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24924,6 +25108,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24952,6 +25139,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -25061,6 +25251,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -25089,6 +25282,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     profileImageUrl?: string | null
     deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -25132,6 +25328,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -25160,6 +25359,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput

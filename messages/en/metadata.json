@@ -17,5 +17,13 @@
   },
   "profile": {
     "title": "Profile"
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "description": "Terms of Service for ImageGen."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "description": "How ImageGen handles your personal information and your rights."
   }
 }

@@ -38,12 +38,39 @@ import {
   numberedNickname,
   socialNicknameCandidate,
 } from "@/lib/user/nickname";
+import { nextEmailNoticeAgreedAt, readSignupConsent } from "@/lib/user/consent";
+import { canReceiveNoticeEmail } from "@/lib/user/email";
+import { LEGAL_VERSION } from "@/constants/legal.constants";
 
 interface CreateUserData {
   email: string;
   password: string;
   nickname: string;
+  // 가입 화면의 약관 동의 값(SignupConsent). 본문 JSON 그대로라 모양을 readSignupConsent로 확인한다.
+  consent?: unknown;
 }
+
+export type SocialProvider = "kakao" | "google";
+
+/**
+ * 소셜 계정에서 받아 가입에 쓰는 값. 약관 동의를 받을 때까지 서명한 쿠키에 둔다(socialSignupService).
+ * 이 값만으로 계정을 만들므로 콜백이 확인을 마친 것(Google은 이메일 인증)만 담는다.
+ */
+export interface SocialProfile {
+  provider: SocialProvider;
+  /** 카카오 회원번호 또는 Google 계정 ID(ID 토큰의 sub) */
+  providerId: string;
+  email: string;
+  /** 계정 이름. 닉네임 규칙에 맞지 않으면 가입할 때 기본 이름으로 바꾼다. */
+  name: string | null;
+  profileImageUrl: string | null;
+}
+
+// 계정 이름을 닉네임으로 쓸 수 없을 때 붙이는 이름. 가입 전 사용자에게 보이는 기본 닉네임이다.
+const SOCIAL_NICKNAME_PREFIX: Record<SocialProvider, string> = {
+  kakao: "카카오",
+  google: "구글",
+};
 
 interface LoginDTO {
   email: string;
@@ -51,6 +78,7 @@ interface LoginDTO {
 }
 
 type PublicUser = Omit<User, "password" | "fcmToken">;
+type SessionUser = PublicUser & { refreshExpiresAt: Date };
 
 /** 비밀번호·FCM 토큰 등 민감 정보를 제외한 공개용 사용자 정보를 반환한다. */
 function toPublicUser(user: User): PublicUser {
@@ -103,6 +131,69 @@ function consumeOrThrow(
       "TOO_MANY_ATTEMPTS",
     );
   }
+}
+
+/**
+ * 가입 동의를 확인하고 User에 남길 값을 만든다. 필수 항목(만 14세 이상, 이용약관, 개인정보 수집·이용)이
+ * 하나라도 빠지면 계정을 만들지 않는다. 시각은 화면이 보낸 값이 아니라 서버가 받은 때로 남긴다.
+ * 안내 메일은 받을 수 있는 주소일 때만 동의로 남긴다(카카오 자리 표시 주소는 가입한 사람의 주소가 아니다).
+ */
+function signupConsentData(value: unknown, email: string, now = new Date()) {
+  const consent = readSignupConsent(value);
+  if (!consent) {
+    throw new ApiError(
+      "필수 약관에 모두 동의해주세요.",
+      400,
+      "CONSENT_REQUIRED",
+    );
+  }
+  return {
+    termsAgreedAt: now,
+    termsVersion: LEGAL_VERSION,
+    emailNoticeAgreedAt:
+      consent.emailNotice && canReceiveNoticeEmail(email) ? now : null,
+  };
+}
+
+/**
+ * 같은 이메일로 이미 가입한 계정이 있으면 소셜로 새 계정을 만들지 않고, 그 계정에 자동으로 잇지도 않는다.
+ * 인증하지 않은 로컬 계정이면 남이 미리 가입해 둔 계정일 수 있어서다.
+ */
+async function assertSocialEmailAvailable(email: string) {
+  const existingUser = await prisma.user.findUnique({ where: { email } });
+  if (existingUser) throw emailTakenError();
+}
+
+const emailTakenError = (options?: ErrorOptions) =>
+  new ApiError(
+    "다른 방법으로 가입된 이메일입니다.",
+    409,
+    "EMAIL_ALREADY_EXISTS",
+    options,
+  );
+
+// 소셜 가입에서 고른 닉네임을 그 사이 다른 가입이 가져가면 다음 번호로 다시 만든다. 그만큼 동시에 겹치는 일은 없다.
+const SOCIAL_NICKNAME_RETRIES = 3;
+
+const isUniqueConflict = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  (error as { code?: unknown }).code === "P2002";
+
+/** 아직 아무도 쓰지 않는 첫 닉네임 후보(`이름`, `이름_1`, `이름_2` …) */
+async function firstFreeNickname(base: string): Promise<string> {
+  let nickname = base;
+  for (
+    let n = 1;
+    await prisma.user.findFirst({
+      where: { nickname },
+      select: { id: true },
+    });
+    n++
+  ) {
+    nickname = numberedNickname(base, n);
+  }
+  return nickname;
 }
 
 /** 가입 폼(schemas/auth.ts)과 같은 길이 규칙. 폼을 거치지 않은 요청도 같은 규칙으로 막는다. */
@@ -175,8 +266,9 @@ export const authService = {
     baseUrl: string,
     ip: string | null,
   ): Promise<RegisterResult> {
-    // 데이터 검증
+    // 데이터 검증. 동의 확인도 형식 검사라 아래 IP 제한보다 먼저 한다(400은 세지 않는다).
     await this.validateRegisterData(data);
+    const consentData = signupConsentData(data.consent, data.email);
 
     // 중복 확인(409로 가입 여부가 드러난다)·bcrypt·메일 발송보다 먼저 센다. 성공이 곧 메일 발송이라 되돌리지 않는다.
     if (ip) {
@@ -200,6 +292,7 @@ export const authService = {
         nickname: data.nickname,
         password: hashedPassword,
         emailVerified: false,
+        ...consentData,
       },
     });
 
@@ -572,16 +665,16 @@ export const authService = {
     return toPublicUser(user);
   },
 
-  async loginWithKakao(data: {
-    kakaoId: string;
-    email: string;
-    nickname: string;
-    profileImageUrl: string | null;
-  }): Promise<PublicUser & { refreshExpiresAt: Date }> {
-    const { kakaoId, email, nickname, profileImageUrl } = data;
+  /**
+   * 카카오 계정으로 로그인한다. 이미 가입한 카카오 계정이면 세션을 열어 사용자를 돌려주고,
+   * 처음 들어온 계정이면 만들지 않고 null을 돌려준다. 약관 동의를 받은 뒤 signUpWithSocial로 만든다.
+   * 같은 이메일로 다른 방법으로 가입한 계정이 있으면 동의 화면으로 보내기 전에 409로 알린다.
+   */
+  async loginWithKakao(profile: SocialProfile): Promise<SessionUser | null> {
+    const { providerId: kakaoId, email } = profile;
 
     // 입력 데이터 검증
-    if (!kakaoId || !email || !nickname) {
+    if (profile.provider !== "kakao" || !kakaoId || !email) {
       throw new ApiError(
         "카카오 로그인 정보가 올바르지 않습니다.",
         400,
@@ -589,59 +682,12 @@ export const authService = {
       );
     }
 
-    // 기존 카카오 사용자 확인
-    let user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { kakaoId },
     });
-
     if (!user) {
-      // 새 사용자: 이메일 중복 확인
-      const existingUser = await prisma.user.findUnique({
-        where: { email },
-      });
-
-      if (existingUser) {
-        // 이미 같은 이메일로 가입된 사용자가 있으면 카카오 ID 연결
-        throw new ApiError(
-          "다른 방법으로 가입된 이메일입니다.",
-          409,
-          "EMAIL_ALREADY_EXISTS",
-        );
-      } else {
-        // 닉네임 중복 확인 및 처리. 카카오 닉네임이 탈퇴 표시용 이름이면 기본 이름으로 바꾼다.
-        let finalNickname = isReservedNickname(nickname)
-          ? `카카오_${kakaoId}`
-          : nickname;
-        let nicknameExists = await prisma.user.findFirst({
-          where: { nickname: finalNickname },
-        });
-
-        if (nicknameExists) {
-          // 닉네임이 중복되면 숫자 추가
-          let counter = 1;
-          while (nicknameExists) {
-            finalNickname = `${nickname}_${counter}`;
-            nicknameExists = await prisma.user.findFirst({
-              where: { nickname: finalNickname },
-            });
-            counter++;
-          }
-        }
-
-        // 새 사용자 생성
-        user = await prisma.user.create({
-          data: {
-            email,
-            nickname: finalNickname,
-            kakaoId,
-            provider: "kakao",
-            emailVerified: true,
-            emailVerifiedAt: new Date(),
-            password: null, // 카카오 로그인은 비밀번호 없음
-            profileImageUrl,
-          },
-        });
-      }
+      await assertSocialEmailAvailable(email);
+      return null;
     }
 
     const refreshExpiresAt = await this.issueSession(user.id);
@@ -650,8 +696,10 @@ export const authService = {
   },
 
   /**
-   * 구글 계정으로 로그인한다. 처음이면 가입시킨다. 계정은 이메일이 아니라 googleId(ID 토큰의 sub)로 찾는다.
-   * 이메일은 구글 계정에서 바뀔 수 있고, 탈퇴하면 googleId를 비우므로 같은 계정으로 다시 오면 새 계정이 된다.
+   * 구글 계정으로 로그인한다. 계정은 이메일이 아니라 googleId(ID 토큰의 sub)로 찾는다. 이메일은 구글 계정에서
+   * 바뀔 수 있고, 탈퇴하면 googleId를 비우므로 같은 계정으로 다시 오면 새 계정이 된다.
+   * 처음 온 계정이면 만들지 않고 null을 돌려준다. 약관 동의를 받은 뒤 signUpWithSocial로 만든다.
+   * 가입시킬 수 없는 계정(이메일 미인증, 같은 이메일의 다른 방식 계정)은 동의 화면으로 보내기 전에 알린다.
    */
   async loginWithGoogle(data: {
     googleId: string;
@@ -659,8 +707,8 @@ export const authService = {
     emailVerified: boolean;
     name: string | null;
     profileImageUrl: string | null;
-  }): Promise<PublicUser & { refreshExpiresAt: Date }> {
-    const { googleId, email, emailVerified, name, profileImageUrl } = data;
+  }): Promise<SessionUser | null> {
+    const { googleId, email, emailVerified } = data;
 
     if (!googleId || !email) {
       throw new ApiError(
@@ -670,54 +718,83 @@ export const authService = {
       );
     }
 
-    let user = await prisma.user.findUnique({ where: { googleId } });
+    const user = await prisma.user.findUnique({ where: { googleId } });
+    if (user) {
+      const refreshExpiresAt = await this.issueSession(user.id);
+      return { ...toPublicUser(user), refreshExpiresAt };
+    }
 
-    if (!user) {
-      // 이메일은 계정마다 하나라 가입 여부를 가르는 데 쓴다. Google이 주인을 확인한 주소만 받는다.
-      if (!emailVerified) {
-        throw new ApiError(
-          "이메일 인증을 마친 Google 계정만 사용할 수 있습니다.",
-          400,
-          "GOOGLE_EMAIL_NOT_VERIFIED",
-        );
-      }
+    // 이메일은 계정마다 하나라 가입 여부를 가르는 데 쓴다. Google이 주인을 확인한 주소만 받는다.
+    if (!emailVerified) {
+      throw new ApiError(
+        "이메일 인증을 마친 Google 계정만 사용할 수 있습니다.",
+        400,
+        "GOOGLE_EMAIL_NOT_VERIFIED",
+      );
+    }
+    await assertSocialEmailAvailable(email);
+    return null;
+  },
 
-      // 같은 이메일의 로컬·카카오 계정에 자동으로 잇지 않는다(카카오 로그인과 같은 정책).
-      // 인증하지 않은 로컬 계정이면 남이 미리 가입해 둔 계정일 수 있어서다.
-      const existingUser = await prisma.user.findUnique({ where: { email } });
-      if (existingUser) {
-        throw new ApiError(
-          "다른 방법으로 가입된 이메일입니다.",
-          409,
-          "EMAIL_ALREADY_EXISTS",
-        );
-      }
+  /**
+   * 약관 동의 화면에서 동의를 받아 소셜(카카오·Google) 계정을 만들고 로그인시킨다.
+   * 프로필은 콜백이 서명해 둔 쿠키에서 온다(socialSignupService).
+   */
+  async signUpWithSocial(
+    profile: SocialProfile,
+    consent: unknown,
+  ): Promise<SessionUser> {
+    const { provider, providerId, email, name, profileImageUrl } = profile;
+    const consentData = signupConsentData(consent, email);
 
-      const base = socialNicknameCandidate(name, `구글_${googleId}`);
-      let nickname = base;
-      for (
-        let n = 1;
-        await prisma.user.findFirst({
-          where: { nickname },
-          select: { id: true },
+    // 동의 화면에 머무는 동안 같은 이메일로 가입됐을 수 있어 다시 본다.
+    await assertSocialEmailAvailable(email);
+
+    // 계정 이름이 규칙(2~50자, 탈퇴 표시 이름 아님)에 맞지 않으면 "카카오_<회원번호>"·"구글_<sub>"을 쓰고,
+    // 겹치면 뒤에 번호를 붙인다.
+    const base = socialNicknameCandidate(
+      name,
+      `${SOCIAL_NICKNAME_PREFIX[provider]}_${providerId}`,
+    );
+    const providerIdWhere =
+      provider === "kakao" ? { kakaoId: providerId } : { googleId: providerId };
+
+    let user: User | null = null;
+    for (let attempt = 0; !user; attempt++) {
+      try {
+        user = await prisma.user.create({
+          data: {
+            email,
+            nickname: await firstFreeNickname(base),
+            ...providerIdWhere,
+            provider,
+            emailVerified: true,
+            emailVerifiedAt: new Date(),
+            password: null, // 소셜 로그인은 비밀번호 없음
+            profileImageUrl,
+            ...consentData,
+          },
         });
-        n++
-      ) {
-        nickname = numberedNickname(base, n);
+      } catch (error) {
+        if (!isUniqueConflict(error)) throw error;
+        // 확인한 뒤 만들기 전에 다른 가입이 끼어들었다. DB는 먼저 검사한 유니크 인덱스 하나만 알려 주고,
+        // 같은 계정으로 두 요청이 겹치면 ID·이메일·닉네임이 한꺼번에 겹치므로 무엇이 생겼는지 다시 조회해 가른다.
+        // 동의 버튼을 두 번 눌렀다: 먼저 만든 계정이 있으니 다시 로그인하면 된다.
+        if (await prisma.user.findUnique({ where: providerIdWhere })) {
+          throw new ApiError(
+            "이미 가입된 계정입니다. 다시 로그인해주세요.",
+            409,
+            "SOCIAL_ALREADY_REGISTERED",
+            { cause: error },
+          );
+        }
+        // 같은 이메일로 다른 방식 가입이 끝났다. 동의 화면으로 보내기 전에 막는 경우와 같게 알린다.
+        if (await prisma.user.findUnique({ where: { email } })) {
+          throw emailTakenError({ cause: error });
+        }
+        // 남은 유니크 칸은 닉네임이다. 고른 닉네임을 다른 가입이 가져갔으니 다음 후보로 다시 만든다.
+        if (attempt >= SOCIAL_NICKNAME_RETRIES) throw error;
       }
-
-      user = await prisma.user.create({
-        data: {
-          email,
-          nickname,
-          googleId,
-          provider: "google",
-          emailVerified: true,
-          emailVerifiedAt: new Date(),
-          password: null, // 구글 로그인은 비밀번호 없음
-          profileImageUrl,
-        },
-      });
     }
 
     const refreshExpiresAt = await this.issueSession(user.id);
@@ -752,7 +829,12 @@ export const authService = {
 
   async updateUserProfile(
     userId: number,
-    data: { nickname?: string; profileImageUrl?: string },
+    data: {
+      nickname?: string;
+      profileImageUrl?: string;
+      // 서비스 안내 메일 수신. 보내지 않으면 그대로 둔다.
+      emailNoticeAgreed?: boolean;
+    },
   ): Promise<PublicUser> {
     // 라우트는 폼 값을 그대로 넘기므로 파일 같은 문자열이 아닌 값이 올 수 있다.
     if (data.nickname !== undefined && typeof data.nickname !== "string") {
@@ -764,7 +846,12 @@ export const authService = {
     // 기존 이미지 삭제에도 이 조회를 쓴다.
     const currentUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { profileImageUrl: true, nickname: true },
+      select: {
+        profileImageUrl: true,
+        nickname: true,
+        email: true,
+        emailNoticeAgreedAt: true,
+      },
     });
     const lengthError = data.nickname
       ? nicknameChangeError(data.nickname, currentUser?.nickname)
@@ -817,6 +904,15 @@ export const authService = {
       data: {
         ...(data.nickname && { nickname: data.nickname }),
         ...(data.profileImageUrl && { profileImageUrl: data.profileImageUrl }),
+        ...(data.emailNoticeAgreed !== undefined &&
+          currentUser && {
+            emailNoticeAgreedAt: nextEmailNoticeAgreedAt({
+              current: currentUser.emailNoticeAgreedAt,
+              agreed: data.emailNoticeAgreed,
+              canReceive: canReceiveNoticeEmail(currentUser.email),
+              now: new Date(),
+            }),
+          }),
       },
     });
     if (count !== 1) {

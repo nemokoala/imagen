@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { KakaoLoginButton } from "@/components/auth/KakaoLoginButton";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { SignupConsentForm } from "@/components/auth/SignupConsentForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -28,6 +29,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Layout } from "@/components/layout/Layout";
 import {
   createRegisterSchema,
@@ -35,6 +43,7 @@ import {
   type RegisterPayload,
 } from "@/schemas/auth";
 import { FetchUtil } from "@/lib/Fetch.util";
+import { EMPTY_SIGNUP_CONSENT, type SignupConsent } from "@/lib/user/consent";
 import type { RegisterResponse } from "@/types/auth.interfaces";
 
 export default function RegisterPage() {
@@ -43,6 +52,10 @@ export default function RegisterPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [consent, setConsent] = useState(EMPTY_SIGNUP_CONSENT);
+  // 검사를 통과한 입력값. 값이 있으면 약관 동의 모달을 띄우고, 동의하면 이 값으로 가입한다.
+  // 약관을 폼 안에 펼치면 폼이 너무 길어져 모달로 뺐다.
+  const [pendingForm, setPendingForm] = useState<RegisterFormData | null>(null);
 
   const registerSchema = useMemo(
     () => createRegisterSchema(tValidation),
@@ -59,15 +72,21 @@ export default function RegisterPage() {
     },
   });
 
-  async function onSubmit(data: RegisterFormData) {
+  function onSubmit(data: RegisterFormData) {
     setError("");
+    setPendingForm(data);
+  }
+
+  async function register(agreed: SignupConsent) {
+    if (!pendingForm) return;
     setLoading(true);
 
     try {
       const registerPayload: RegisterPayload = {
-        nickname: data.nickname,
-        email: data.email,
-        password: data.password,
+        nickname: pendingForm.nickname,
+        email: pendingForm.email,
+        password: pendingForm.password,
+        consent: agreed,
       };
 
       const responseData = (await FetchUtil.post(
@@ -86,6 +105,9 @@ export default function RegisterPage() {
       const errorMessage =
         error instanceof Error ? error.message : t("register.errorFallback");
 
+      // 이미 쓰는 이메일처럼 폼에서 고칠 오류가 대부분이라 모달을 닫고 폼 위에 보인다.
+      // 고른 동의 항목은 남겨 두어 다시 열면 그대로다.
+      setPendingForm(null);
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -223,6 +245,32 @@ export default function RegisterPage() {
           </form>
         </Form>
       </Card>
+
+      <Dialog
+        open={pendingForm !== null}
+        onOpenChange={(open) => {
+          // 가입 요청 중에는 닫지 않는다.
+          if (!open && !loading) setPendingForm(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("register.consentTitle")}</DialogTitle>
+            <DialogDescription>
+              {t("register.consentDescription")}
+            </DialogDescription>
+          </DialogHeader>
+          <SignupConsentForm
+            value={consent}
+            onChange={setConsent}
+            onSubmit={register}
+            submitLabel={t("register.consentSubmit")}
+            loading={loading}
+            // 모달의 제목·버튼·여백을 뺀 높이. 320×568 화면에서도 버튼이 화면 안에 남는다.
+            fieldsClassName="max-h-[calc(100dvh-18rem)] overflow-y-auto"
+          />
+        </DialogContent>
+      </Dialog>
     </Layout.Content>
   );
 }

@@ -38,5 +38,10 @@
     "defaultAlt": "Full-size image",
     "title": "Full-screen image viewer",
     "description": "Press ESC or the close button to exit."
+  },
+  "legal": {
+    "label": "Terms and policies",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy"
   }
 }

@@ -4,12 +4,14 @@ import * as Sentry from "@sentry/nextjs";
 import { ApiError } from "@/lib/errors/AppError";
 import { captureUnexpectedError } from "@/lib/errors/errorHandler";
 import { authService } from "@/lib/services/auth/authService";
+import { socialSignupService } from "@/lib/services/auth/socialSignupService";
 import { discordService } from "@/lib/services/logs/logService";
 import {
   AUTH_COOKIE_OPTIONS,
   GOOGLE_OAUTH_STATE_COOKIE,
   GOOGLE_OAUTH_STATE_COOKIE_PATH,
   GOOGLE_OAUTH_STATE_TTL_SECONDS,
+  SOCIAL_CONSENT_PATH,
 } from "@/constants/auth.constants";
 
 const AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -353,6 +355,18 @@ export const googleAuthService = {
         name: profile.name,
         profileImageUrl: profile.picture,
       });
+
+      // 처음 온 계정은 여기서 만들지 않고 약관 동의 화면으로 보낸다. 이메일 인증은 loginWithGoogle이 확인했다.
+      if (!user) {
+        await socialSignupService.hold({
+          provider: "google",
+          providerId: profile.googleId,
+          email: profile.email,
+          name: profile.name,
+          profileImageUrl: profile.picture,
+        });
+        return SOCIAL_CONSENT_PATH;
+      }
 
       // 일반 채널이라 이메일·닉네임은 넣지 않고 ID만 보낸다.
       discordService.sendLog(`구글 로그인 성공: user #${user.id}`);

@@ -13,6 +13,7 @@ const loaders = {
     attendance: (await import("./ko/attendance.json")).default,
     notification: (await import("./ko/notification.json")).default,
     metadata: (await import("./ko/metadata.json")).default,
+    legal: (await import("./ko/legal.json")).default,
   }),
   en: async () => ({
     common: (await import("./en/common.json")).default,
@@ -25,6 +26,7 @@ const loaders = {
     attendance: (await import("./en/attendance.json")).default,
     notification: (await import("./en/notification.json")).default,
     metadata: (await import("./en/metadata.json")).default,
+    legal: (await import("./en/legal.json")).default,
   }),
 } satisfies Record<AppLocale, () => Promise<unknown>>;
 

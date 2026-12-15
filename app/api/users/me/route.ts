@@ -26,6 +26,8 @@ export async function PATCH(request: Request) {
     const formData = await readFormDataBody(request);
     const nickname = formData.get("nickname") as string | null;
     const imageFile = formData.get("image") as File | null;
+    // 서비스 안내 메일 수신. 보내지 않았거나 다른 값이면 바꾸지 않는다.
+    const emailNotice = formData.get("emailNotice");
 
     let profileImageUrl: string | undefined;
 
@@ -39,6 +41,9 @@ export async function PATCH(request: Request) {
     const updatedUser = await authService.updateUserProfile(userId, {
       ...(nickname && { nickname }),
       ...(profileImageUrl && { profileImageUrl }),
+      ...((emailNotice === "true" || emailNotice === "false") && {
+        emailNoticeAgreed: emailNotice === "true",
+      }),
     });
 
     return NextResponse.json(updatedUser);

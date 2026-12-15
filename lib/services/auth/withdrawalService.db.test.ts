@@ -17,9 +17,11 @@ import {
   createJobRow,
   createUser,
   creditsOf,
+  REQUIRED_CONSENT,
   resetImageJobState,
 } from "@/test/db/factories";
 import { DB_TEST_UPLOAD_PATH } from "@/test/db/uploadPath";
+import { LEGAL_VERSION } from "@/constants/legal.constants";
 import { browsers } from "@/test/fakeBrowser";
 import { attendanceService } from "@/lib/services/attendance/attendanceService";
 import { creditSettingsService } from "@/lib/services/admin/creditSettingsService";
@@ -62,6 +64,9 @@ async function createLocalUser(credits = 70) {
       credits,
       fcmToken: "fcm-token",
       profileImageUrl: `/api/uploads/profiles/0/${suffix}.png`,
+      termsAgreedAt: new Date(),
+      termsVersion: LEGAL_VERSION,
+      emailNoticeAgreedAt: new Date(),
     },
   });
 }
@@ -147,9 +152,13 @@ describe("회원 탈퇴 — 계정 정보", () => {
       kakaoId: null,
       fcmToken: null,
       profileImageUrl: null,
+      emailNoticeAgreedAt: null,
       credits: 0,
       role: "user",
     });
+    // 가입 약관 동의 기록은 생성 요청·출석 기록처럼 남긴다.
+    expect(after.termsAgreedAt).toEqual(user.termsAgreedAt);
+    expect(after.termsVersion).toBe(LEGAL_VERSION);
   });
 
   // 비밀번호를 맞히면 확인 단계가 실패 기록을 먼저 지운다. 탈퇴 쪽 삭제를 보려고 비밀번호 없는 계정으로 본다.
@@ -424,12 +433,19 @@ describe("회원 탈퇴 — 다시 가입", () => {
 
     await withdrawalService.withdraw(user.id, {});
 
-    const rejoined = await authService.loginWithKakao({
-      kakaoId: user.kakaoId as string,
+    const profile = {
+      provider: "kakao" as const,
+      providerId: user.kakaoId as string,
       email: user.email,
-      nickname: user.nickname,
+      name: user.nickname,
       profileImageUrl: null,
-    });
+    };
+    // 탈퇴하면 카카오 ID를 비우므로 처음 온 계정으로 보고 약관 동의부터 받는다.
+    expect(await authService.loginWithKakao(profile)).toBeNull();
+    const rejoined = await authService.signUpWithSocial(
+      profile,
+      REQUIRED_CONSENT,
+    );
     expect(rejoined.id).not.toBe(user.id);
     expect(rejoined.credits).toBe(100);
     expect((await userOf(user.id)).kakaoId).toBeNull();
@@ -440,13 +456,25 @@ describe("회원 탈퇴 — 다시 가입", () => {
 
     await withdrawalService.withdraw(user.id, {});
 
-    const rejoined = await authService.loginWithGoogle({
+    const login = {
       googleId: user.googleId as string,
       email: user.email,
       emailVerified: true,
       name: user.nickname,
       profileImageUrl: null,
-    });
+    };
+    // 탈퇴하면 Google ID를 비우므로 처음 온 계정으로 보고 약관 동의부터 받는다.
+    expect(await authService.loginWithGoogle(login)).toBeNull();
+    const rejoined = await authService.signUpWithSocial(
+      {
+        provider: "google",
+        providerId: login.googleId,
+        email: login.email,
+        name: login.name,
+        profileImageUrl: null,
+      },
+      REQUIRED_CONSENT,
+    );
     expect(rejoined.id).not.toBe(user.id);
     expect(rejoined.credits).toBe(100);
     expect((await userOf(user.id)).googleId).toBeNull();

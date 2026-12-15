@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { KakaoLoginButton } from "@/components/auth/KakaoLoginButton";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -238,6 +239,8 @@ export default function LoginForm() {
                   {t("common.register")}
                 </Link>
               </div>
+
+              <LegalLinks className="justify-center" />
             </CardFooter>
           </form>
         </Form>

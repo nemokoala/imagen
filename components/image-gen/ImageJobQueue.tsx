@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -14,8 +14,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { imageJobQueueHint, saveLayoutHint } from "@/lib/layoutHints";
 import { cn } from "@/lib/utils";
 import type { ImageJob } from "@/types/imageJob.interfaces";
 import {
@@ -29,19 +27,6 @@ import {
 } from "./imageJobStatus";
 
 const COLLAPSED_STORAGE_KEY = "imageJobQueue.collapsed";
-
-const PANEL_CLASS =
-  "min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0";
-
-// 저장소가 막혀 있으면 펼친 채로 둔다.
-const readCollapsed = () => {
-  if (typeof window === "undefined") return false;
-  try {
-    return localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
 
 function JobThumbnail({
   job,
@@ -73,46 +58,6 @@ function JobThumbnail({
 }
 
 /**
- * 목록을 받기 전의 자리 표시. 지난번에 패널이 보였을 때만 그때 너비로 나타난다(lib/layoutHints.ts).
- * 없으면 목록이 도착하는 순간 패널이 끼어들며 캔버스가 줄어든다.
- */
-function ImageJobQueueSkeleton() {
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        PANEL_CLASS,
-        "hidden in-data-image-job-queue:flex",
-        "lg:in-data-[image-job-queue=collapsed]:w-16 lg:in-data-[image-job-queue=open]:w-64 xl:in-data-[image-job-queue=open]:w-80",
-      )}
-    >
-      <div className="hidden flex-col items-center gap-2 py-3 lg:in-data-[image-job-queue=collapsed]:flex">
-        <Skeleton className="size-9" />
-        {Array.from({ length: 3 }, (_, index) => (
-          <Skeleton key={index} className="size-10" />
-        ))}
-      </div>
-      <div className="lg:in-data-[image-job-queue=collapsed]:hidden">
-        <div className="flex h-14 items-center px-4">
-          <Skeleton className="h-4 w-24" />
-        </div>
-        <div className="space-y-1 border-t border-border p-2 in-data-[image-job-queue=collapsed]:hidden">
-          {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="flex items-center gap-3 px-2 py-1.5">
-              <Skeleton className="size-11 shrink-0" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-3.5 w-full" />
-                <Skeleton className="h-3 w-2/3" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
  * 생성 요청 목록. 진행 중인 작업과 최근 24시간 안에 끝난 작업을 보여준다.
  * 로컬 모델의 대기열 작업과 바로 실행하는 클라우드 모델 작업이 함께 나온다.
  * 데스크톱에서는 결과 캔버스 오른쪽 컬럼에 놓여 목록이 길어져도 캔버스를 줄이지 않고,
@@ -121,20 +66,22 @@ function ImageJobQueueSkeleton() {
 export function ImageJobQueue() {
   const t = useTranslations("generate.queue");
   const jobText = useImageJobText();
-  const { data: jobs = [], isPending, isSuccess } = useImageJobsQuery();
+  const { data: jobs = [] } = useImageJobsQuery();
   const {
     mutate: cancelJob,
     isPending: isCanceling,
     variables: cancelingId,
   } = useCancelImageJobMutation();
-  // 첫 렌더에서 바로 읽는다. 서버 렌더와 하이드레이션은 목록이 없어 이 값과 상관없는 자리 표시를 그리므로 어긋나지 않는다.
-  // 마운트 뒤에 읽으면 목록이 캐시에 있을 때 펼친 패널이 보였다가 접힌다.
-  const [collapsed, setCollapsed] = useState(readCollapsed);
-
-  const layoutHint = imageJobQueueHint(jobs.length, collapsed);
-  useEffect(() => {
-    if (isSuccess) saveLayoutHint("imageJobQueue", layoutHint);
-  }, [isSuccess, layoutHint]);
+  // 서버에는 localStorage가 없어 catch로 간다. 목록을 받기 전에는 아무것도 그리지 않으므로 하이드레이션과 어긋나지 않는다.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  // 화면이 뜬 뒤에 패널이 생기면 밀어 넣는다. 받아 둔 목록이 있으면 처음부터 제자리에 그린다.
+  const [slidesIn] = useState(jobs.length === 0);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -144,7 +91,6 @@ export function ImageJobQueue() {
     } catch {}
   };
 
-  if (isPending) return <ImageJobQueueSkeleton />;
   if (jobs.length === 0) return null;
 
   const activeCount = jobs.filter(isActiveImageJob).length;
@@ -163,9 +109,10 @@ export function ImageJobQueue() {
     <aside
       aria-label={t("title")}
       className={cn(
-        PANEL_CLASS,
-        "flex lg:transition-[width] lg:duration-200",
+        "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[width,margin,opacity] duration-300 ease-out motion-reduce:transition-none lg:min-h-0 lg:shrink-0",
         collapsed ? "lg:w-16" : "lg:w-64 xl:w-80",
+        // 너비 0에서 시작하고, 음수 여백으로 옆 간격(gap-6)까지 0에서 시작한다.
+        slidesIn && "starting:opacity-0 lg:starting:-ml-6 lg:starting:w-0",
       )}
     >
       {collapsed && (
@@ -213,7 +160,7 @@ export function ImageJobQueue() {
         )}
       >
         <div className="flex min-w-0 items-baseline gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="whitespace-nowrap text-sm font-semibold text-foreground">
             {t("title")}
           </h3>
           <span className="truncate text-xs text-muted-foreground">

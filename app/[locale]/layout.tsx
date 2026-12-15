@@ -15,6 +15,7 @@ import { Suspense } from "react";
 import { createDefaultMetadata } from "@/lib/metadata";
 import { routing } from "@/i18n/routing";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { LAYOUT_HINT_SCRIPT } from "@/lib/layoutHints";
 
 const pretendard = localFont({
   src: "../../public/fonts/Pretendard.woff2",
@@ -68,6 +69,8 @@ export default async function LocaleLayout({
       <body
         className={`${pretendard.className} ${pretendard.variable} antialiased`}
       >
+        {/* 본문보다 먼저 실행돼야 지난 배치대로 자리를 비운 채 첫 화면을 그린다. */}
+        <script dangerouslySetInnerHTML={{ __html: LAYOUT_HINT_SCRIPT }} />
         <StructuredData type="WebSite" />
         <ThemeProvider
           attribute="class"

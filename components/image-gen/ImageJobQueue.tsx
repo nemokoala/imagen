@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { imageJobQueueHint, saveLayoutHint } from "@/lib/layoutHints";
 import { cn } from "@/lib/utils";
 import type { ImageJob } from "@/types/imageJob.interfaces";
 import {
@@ -27,6 +29,19 @@ import {
 } from "./imageJobStatus";
 
 const COLLAPSED_STORAGE_KEY = "imageJobQueue.collapsed";
+
+const PANEL_CLASS =
+  "min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0";
+
+// 저장소가 막혀 있으면 펼친 채로 둔다.
+const readCollapsed = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 function JobThumbnail({
   job,
@@ -58,6 +73,46 @@ function JobThumbnail({
 }
 
 /**
+ * 목록을 받기 전의 자리 표시. 지난번에 패널이 보였을 때만 그때 너비로 나타난다(lib/layoutHints.ts).
+ * 없으면 목록이 도착하는 순간 패널이 끼어들며 캔버스가 줄어든다.
+ */
+function ImageJobQueueSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        PANEL_CLASS,
+        "hidden in-data-image-job-queue:flex",
+        "lg:in-data-[image-job-queue=collapsed]:w-16 lg:in-data-[image-job-queue=open]:w-64 xl:in-data-[image-job-queue=open]:w-80",
+      )}
+    >
+      <div className="hidden flex-col items-center gap-2 py-3 lg:in-data-[image-job-queue=collapsed]:flex">
+        <Skeleton className="size-9" />
+        {Array.from({ length: 3 }, (_, index) => (
+          <Skeleton key={index} className="size-10" />
+        ))}
+      </div>
+      <div className="lg:in-data-[image-job-queue=collapsed]:hidden">
+        <div className="flex h-14 items-center px-4">
+          <Skeleton className="h-4 w-24" />
+        </div>
+        <div className="space-y-1 border-t border-border p-2 in-data-[image-job-queue=collapsed]:hidden">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div key={index} className="flex items-center gap-3 px-2 py-1.5">
+              <Skeleton className="size-11 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * 생성 요청 목록. 진행 중인 작업과 최근 24시간 안에 끝난 작업을 보여준다.
  * 로컬 모델의 대기열 작업과 바로 실행하는 클라우드 모델 작업이 함께 나온다.
  * 데스크톱에서는 결과 캔버스 오른쪽 컬럼에 놓여 목록이 길어져도 캔버스를 줄이지 않고,
@@ -66,20 +121,20 @@ function JobThumbnail({
 export function ImageJobQueue() {
   const t = useTranslations("generate.queue");
   const jobText = useImageJobText();
-  const { data: jobs = [] } = useImageJobsQuery();
+  const { data: jobs = [], isPending, isSuccess } = useImageJobsQuery();
   const {
     mutate: cancelJob,
     isPending: isCanceling,
     variables: cancelingId,
   } = useCancelImageJobMutation();
-  const [collapsed, setCollapsed] = useState(false);
+  // 첫 렌더에서 바로 읽는다. 서버 렌더와 하이드레이션은 목록이 없어 이 값과 상관없는 자리 표시를 그리므로 어긋나지 않는다.
+  // 마운트 뒤에 읽으면 목록이 캐시에 있을 때 펼친 패널이 보였다가 접힌다.
+  const [collapsed, setCollapsed] = useState(readCollapsed);
 
-  // 서버 렌더와 첫 렌더를 맞추려고 저장된 값은 마운트 뒤에 읽는다. 저장소가 막혀 있으면 펼친 채로 둔다.
+  const layoutHint = imageJobQueueHint(jobs.length, collapsed);
   useEffect(() => {
-    try {
-      setCollapsed(localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1");
-    } catch {}
-  }, []);
+    if (isSuccess) saveLayoutHint("imageJobQueue", layoutHint);
+  }, [isSuccess, layoutHint]);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -89,6 +144,7 @@ export function ImageJobQueue() {
     } catch {}
   };
 
+  if (isPending) return <ImageJobQueueSkeleton />;
   if (jobs.length === 0) return null;
 
   const activeCount = jobs.filter(isActiveImageJob).length;
@@ -107,7 +163,8 @@ export function ImageJobQueue() {
     <aside
       aria-label={t("title")}
       className={cn(
-        "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:transition-[width] lg:duration-200",
+        PANEL_CLASS,
+        "flex lg:transition-[width] lg:duration-200",
         collapsed ? "lg:w-16" : "lg:w-64 xl:w-80",
       )}
     >

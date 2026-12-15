@@ -2,7 +2,11 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGetCategories } from "@/queries/category/queries";
+
+// 카테고리를 받기 전에 비워 둘 칸 수. 실제 개수와 비슷하게 잡아 목록이 채워질 때 높이가 크게 바뀌지 않게 한다.
+const SKELETON_COUNT = 16;
 
 interface Category {
   id: number;
@@ -40,15 +44,6 @@ export function CategorySelect({
     }
   };
 
-  if (isCategoriesLoading) {
-    return (
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        <span className="text-sm">{t("loading")}</span>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -68,7 +63,15 @@ export function CategorySelect({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" aria-busy={isCategoriesLoading}>
+        {isCategoriesLoading && (
+          <>
+            <span className="sr-only">{t("loading")}</span>
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <Skeleton key={index} className="h-8 w-16 rounded-lg" />
+            ))}
+          </>
+        )}
         {categories.map((category: Category) => {
           const isSelected = selectedCategories.includes(category.slug);
           return (

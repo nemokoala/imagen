@@ -67,6 +67,20 @@ describe("레이아웃 힌트", () => {
     expect(dataset).toEqual({ imageJobQueue: "collapsed" });
   });
 
+  it("인라인 스크립트와 언어 전환 뒤 복원은 같은 결과를 낸다", () => {
+    // 같은 일을 하는 코드가 두 벌이라, 한쪽만 고치면 여기서 걸린다.
+    saveLayoutHint("imageJobQueue", "open");
+    saveLayoutHint("attendanceChip", "shown");
+
+    const loaded = openPage();
+    runScript();
+    const restored = openPage();
+    restoreLayoutHints();
+
+    expect(Object.keys(loaded)).toHaveLength(2);
+    expect(restored).toEqual(loaded);
+  });
+
   it("값을 지우면 지금 화면과 다음 로드에서 모두 사라진다", () => {
     const current = openPage();
     saveLayoutHint("imageJobQueue", "open");

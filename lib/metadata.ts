@@ -84,15 +84,15 @@ export function createMetadata({
     manifest: "/manifest.json",
     icons: {
       icon: [
-        { url: "/icon.png", sizes: "any" },
+        { url: "/icon.png", sizes: "512x512", type: "image/png" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
         { url: "/images/favicon.png", type: "image/png", sizes: "32x32" },
         { url: "/favicon.ico", sizes: "any" },
       ],
       apple: [
-        { url: "/icon.png", sizes: "180x180", type: "image/png" },
-        { url: "/images/favicon.png", sizes: "180x180", type: "image/png" },
+        { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
       ],
-      shortcut: "/icon.png",
+      shortcut: "/images/favicon.png",
     },
     alternates: localeAlternates(path, locale),
     openGraph: {
@@ -133,7 +133,11 @@ export function createMetadata({
       },
     },
     verification: {
-      google: "U3jI9Lgs_ByKDr7UWJIUXbz0mufu5hgEOZdmC6Oz2LA",
+      // 기존 Search Console 속성과 새 URL 접두사 속성 인증을 함께 유지한다.
+      google: [
+        "U3jI9Lgs_ByKDr7UWJIUXbz0mufu5hgEOZdmC6Oz2LA",
+        "_KZv4u6U8TUignzgqAH9gG-mlCA9gTPv0L8doPOQ59I",
+      ],
       // Naver Search Advisor verification code를 여기에 추가하세요
       // other: {
       //   "naver-site-verification": "your-naver-verification-code",

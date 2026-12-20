@@ -9,7 +9,7 @@ import {
 import { useModal } from "@/providers/ModalProvider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 
@@ -18,9 +18,16 @@ export const CommonModal = () => {
   const { isOpen, setIsOpen, modalContent, confirmActionRef, closeActionRef } =
     useModal();
   const pathname = usePathname();
+  // 이 창은 여는 버튼(DialogTrigger) 없이 열려서, Radix가 닫을 때 포커스를 돌려줄 곳을 몰라 페이지 처음(body)으로 빠진다.
+  // 열 때 포커스가 있던 요소를 기억해 두었다가 닫을 때 돌려준다. 그 요소가 사라졌으면(삭제 뒤 이동 등) 돌려주지 않는다.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (modalContent.content || modalContent.title) {
+      returnFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
       setIsOpen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,6 +57,12 @@ export const CommonModal = () => {
           modalContent.className,
         )}
         aria-describedby={undefined}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const target = returnFocusRef.current;
+          returnFocusRef.current = null;
+          if (target?.isConnected) target.focus();
+        }}
       >
         <DialogHeader>
           <DialogTitle className="text-center whitespace-pre-line mt-4">

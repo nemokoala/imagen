@@ -176,6 +176,16 @@ export function ImageDetail({
     user &&
     (imageData.user.id === user.id || user.role === "admin");
 
+  // 더보기 메뉴의 "이미지 삭제"는 메뉴가 닫힌 뒤에 확인 창을 연다. 메뉴 항목에서 바로 열면 창이 그 항목을
+  // 돌아갈 곳으로 기억하는데, 항목은 메뉴와 함께 사라져 창을 닫으면 포커스가 페이지 처음으로 빠진다.
+  // 메뉴가 닫히며 포커스가 더보기 버튼으로 돌아간 다음에 열면, 창을 닫을 때 더보기 버튼으로 돌아온다.
+  const deleteRequestedRef = useRef(false);
+  const openRequestedDeleteModal = () => {
+    if (!deleteRequestedRef.current) return;
+    deleteRequestedRef.current = false;
+    showDeleteModal();
+  };
+
   const showDeleteModal = () => {
     changeModalContent(
       {
@@ -428,7 +438,10 @@ export function ImageDetail({
                         <Ellipsis className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent
+                      align="end"
+                      onCloseAutoFocus={openRequestedDeleteModal}
+                    >
                       {prompt && (
                         <DropdownMenuItem onSelect={copyPrompt}>
                           <Copy />
@@ -439,7 +452,9 @@ export function ImageDetail({
                       {canDelete && (
                         <DropdownMenuItem
                           variant="destructive"
-                          onSelect={showDeleteModal}
+                          onSelect={() => {
+                            deleteRequestedRef.current = true;
+                          }}
                         >
                           <Trash2 />
                           {t("deleteImage")}

@@ -23,7 +23,8 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
       toast.error(t("loginRequired"));
       return;
     }
-    if (!imageId) return;
+    // 처리 중에는 다시 누른 것을 무시한다. 버튼을 disabled로 막으면 키보드 포커스가 페이지 처음으로 빠진다.
+    if (!imageId || likeMutation.isPending) return;
 
     try {
       const response = await likeMutation.mutateAsync();
@@ -39,9 +40,9 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
   return (
     // 댓글 머리 줄에 놓이는 반응 버튼이라 평소에는 테두리 없이 가볍게 두고, 누르면 반응색 알약으로 바뀐다.
     // 하트와 숫자만 있으면 스크린 리더가 숫자만 읽으므로 "좋아요"를 글자로 둔다. 눌림 상태는 aria-pressed로 알린다.
+    // 비로그인이어도 누를 수 있게 두고 로그인 안내를 띄운다(이 설정으로 만들기·편집하기와 같다).
     <Button
       onClick={handleLikeToggle}
-      disabled={likeMutation.isPending || !isAuthenticated}
       variant={liked ? "reaction" : "ghost"}
       size="sm"
       shape="round"

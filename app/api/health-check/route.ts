@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { LOCAL_MODELS, type LocalModel } from "@/constants/model.constants";
-import { checkLocalModelHealth } from "@/lib/services/image/jobs/localHealth";
+import { peekLocalModelHealth } from "@/lib/services/image/jobs/localHealth";
 import type { LocalModelHealthResponse } from "@/types/common.interfaces";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function GET() {
   const entries = await Promise.all(
     LOCAL_MODELS.map(
       async (model) =>
-        [model, await checkLocalModelHealth(model, HEALTH_CACHE_MS)] as const,
+        [model, await peekLocalModelHealth(model, HEALTH_CACHE_MS)] as const,
     ),
   );
 

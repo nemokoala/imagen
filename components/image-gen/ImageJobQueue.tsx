@@ -81,7 +81,10 @@ export function ImageJobQueue() {
     }
   });
   // 화면이 뜬 뒤에 패널이 생기면 밀어 넣는다. 받아 둔 목록이 있으면 처음부터 제자리에 그린다.
-  const [slidesIn] = useState(jobs.length === 0);
+  const [slidesIn, setSlidesIn] = useState(jobs.length === 0);
+  // 목록이 한 번 비면 패널이 사라지므로, 다음에 새로 그릴 때는 밀어 넣는다.
+  // @starting-style은 새로 그려지는 요소에만 적용되어 이미 보이는 패널에는 영향이 없다.
+  if (!slidesIn && jobs.length === 0) setSlidesIn(true);
 
   const toggleCollapsed = () => {
     const next = !collapsed;

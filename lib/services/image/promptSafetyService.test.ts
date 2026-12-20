@@ -8,12 +8,12 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 const findSettings = vi.mocked(prisma.llmSettings.findUnique);
-// 정해 두지 않은 호출은 실패시킨다. 실제 JEV로 나가지 않는다.
+// 정해 두지 않은 호출은 실패시킨다. 실제 Gemini로 나가지 않는다.
 const fetchMock = vi.fn<typeof fetch>(async () => {
   throw new Error("예상하지 못한 fetch 호출");
 });
 
-const jevAnswer = (sexualContent: unknown) =>
+const decisionAnswer = (sexualContent: unknown) =>
   new Response(JSON.stringify({ answers: { sexual_content: sexualContent } }));
 
 const check = (prompt = "해변의 사람들") =>
@@ -21,7 +21,7 @@ const check = (prompt = "해변의 사람들") =>
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubEnv("TYPESAFE_API_KEY", "test-key");
+  vi.stubEnv("GEMINI_API_KEY", "test-key");
   findSettings.mockResolvedValue({ sexualContentFilterEnabled: true } as never);
 });
 
@@ -40,7 +40,7 @@ describe("검사 대상", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  test("필터가 꺼져 있으면 JEV를 부르지 않는다", async () => {
+  test("필터가 꺼져 있으면 Gemini를 부르지 않는다", async () => {
     findSettings.mockResolvedValue({
       sexualContentFilterEnabled: false,
     } as never);
@@ -61,7 +61,7 @@ describe("검사 대상", () => {
 
 describe("판정", () => {
   test("0.7 이상이면 막는다", async () => {
-    fetchMock.mockResolvedValue(jevAnswer({ type: "noul", noul: 0.7 }));
+    fetchMock.mockResolvedValue(decisionAnswer({ type: "noul", noul: 0.7 }));
 
     await expect(check()).rejects.toMatchObject({
       code: "SEXUAL_CONTENT_BLOCKED",
@@ -70,21 +70,40 @@ describe("판정", () => {
   });
 
   test("0.7 미만이면 통과한다", async () => {
-    fetchMock.mockResolvedValue(jevAnswer({ type: "noul", noul: 0.69 }));
+    fetchMock.mockResolvedValue(decisionAnswer({ type: "noul", noul: 0.69 }));
 
     await expect(check()).resolves.toBeUndefined();
   });
 
   test("원문 프롬프트를 키와 함께 보낸다", async () => {
-    fetchMock.mockResolvedValue(jevAnswer({ type: "noul", noul: 0 }));
+    fetchMock.mockResolvedValue(decisionAnswer({ type: "noul", noul: 0 }));
 
     await check("수영복을 입은 사람");
 
-    const [, init] = fetchMock.mock.calls[0];
-    expect(JSON.parse(String(init?.body)).state).toBe("수영복을 입은 사람");
-    expect(new Headers(init?.headers).get("Authorization")).toBe(
-      "Bearer test-key",
+    const [url, init] = fetchMock.mock.calls[0];
+    const body = JSON.parse(String(init?.body));
+    expect(body.input).toBe("수영복을 입은 사람");
+    expect(body.model).toBe("gemini-decision-2");
+    expect(body.questions.sexual_content.type).toBe("noul");
+    expect(String(url)).not.toContain("test-key");
+    expect(new Headers(init?.headers).get("x-goog-api-key")).toBe("test-key");
+  });
+
+  // 입력이 차단되면 답이 비어 온다. 필터를 쓸 수 없는 것(503)이 아니라 걸린 것으로 본다.
+  test("Gemini가 입력을 막으면 차단한다", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          answers: {},
+          prompt_feedback: { block_reason: "SAFETY" },
+        }),
+      ),
     );
+
+    await expect(check()).rejects.toMatchObject({
+      code: "SEXUAL_CONTENT_BLOCKED",
+      statusCode: 400,
+    });
   });
 });
 
@@ -93,16 +112,16 @@ describe("검사할 수 없을 때", () => {
   const unavailable = { code: "PROMPT_FILTER_UNAVAILABLE", statusCode: 503 };
 
   test("키가 없으면 503이다", async () => {
-    vi.stubEnv("TYPESAFE_API_KEY", "");
+    vi.stubEnv("GEMINI_API_KEY", "");
 
     await expect(check()).rejects.toMatchObject(unavailable);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test.each([
-    ["JEV 오류 응답", () => new Response("error", { status: 500 })],
-    ["범위를 벗어난 점수", () => jevAnswer({ type: "noul", noul: 1.5 })],
-    ["다른 형식의 답", () => jevAnswer({ type: "bool", noul: 0.1 })],
+    ["Gemini 오류 응답", () => new Response("error", { status: 500 })],
+    ["범위를 벗어난 점수", () => decisionAnswer({ type: "noul", noul: 1.5 })],
+    ["다른 형식의 답", () => decisionAnswer({ type: "bool", noul: 0.1 })],
     ["답이 없음", () => new Response("{}")],
   ])("%s면 503이다", async (_name, response) => {
     fetchMock.mockResolvedValue(response());

@@ -35,12 +35,11 @@ export function e2eServerEnv(): Record<string, string> {
     STABLE_DIFFUSION_API_KEY: "",
     OLLAMA_API_URL: CLOSED_URL,
 
-    // 클라우드 AI·JEV. 두 SDK는 *_BASE_URL을 읽는다.
+    // 클라우드 AI. 두 SDK는 *_BASE_URL을 읽는다.
     OPENAI_API_KEY: "",
     OPENAI_BASE_URL: CLOSED_URL,
     GEMINI_API_KEY: "",
     GOOGLE_GEMINI_BASE_URL: CLOSED_URL,
-    TYPESAFE_API_KEY: "",
 
     // 로그·메일·푸시·소셜 로그인
     DISCORD_NORMAL_URL: "",

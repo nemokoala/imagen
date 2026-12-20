@@ -181,13 +181,7 @@
         "google": {
           "recipient": "Google LLC(미국)",
           "what": "생성 프롬프트, 편집 지시문, 편집에 올린 이미지(원본·참고 이미지, 편집 영역)",
-          "why": "Google Imagen·Nano Banana 이미지 생성, Nano Banana 이미지 편집, 프롬프트 보정·번역, 갤러리 카테고리 추천",
-          "when": "생성·편집을 요청할 때"
-        },
-        "typesafe": {
-          "recipient": "TypeSafe AI(미국)",
-          "what": "생성 프롬프트, 편집 지시문",
-          "why": "갤러리 카테고리 추천, 선정성 프롬프트 검사",
+          "why": "Google Imagen·Nano Banana 이미지 생성, Nano Banana 이미지 편집, 프롬프트 보정·번역, 갤러리 카테고리 추천, 선정성 프롬프트 검사",
           "when": "생성·편집을 요청할 때"
         },
         "firebase": {

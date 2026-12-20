@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { CreditLedgerState } from "@/types/credit.interfaces";
-import { ledgerIssues } from "./ledgerCheck";
+import { ledgerIssues, summarizeLedger } from "./ledgerCheck";
 
 /** 기초 잔액 100 → 차감 10 → 환불 10 을 거친 계정 */
 const consistent: CreditLedgerState = {
@@ -78,5 +78,58 @@ describe("ledgerIssues", () => {
         lastBalanceAfter: null,
       }),
     ).toEqual(["NEGATIVE_BALANCE"]);
+  });
+});
+
+describe("summarizeLedger", () => {
+  const user = { id: 7, credits: 100, started: true };
+
+  test("행 수·합계·마지막 잔액을 세고, 이어지는 원장은 끊긴 연결이 0이다", () => {
+    // 기존 잔액 100 → 차감 10 → 환불 10
+    expect(
+      summarizeLedger(user, [
+        { amount: 100, balanceAfter: 100 },
+        { amount: -10, balanceAfter: 90 },
+        { amount: 10, balanceAfter: 100 },
+      ]),
+    ).toEqual({
+      userId: 7,
+      credits: 100,
+      started: true,
+      rowCount: 3,
+      ledgerSum: 100,
+      lastBalanceAfter: 100,
+      brokenLinks: 0,
+    });
+  });
+
+  test("첫 행은 이전 잔액을 0으로 보고 잇는다", () => {
+    expect(
+      summarizeLedger(user, [{ amount: 100, balanceAfter: 120 }]).brokenLinks,
+    ).toBe(1);
+  });
+
+  test("가운데 행 잔액만 틀리면 그 행과 다음 행 두 연결이 끊긴다", () => {
+    expect(
+      summarizeLedger(user, [
+        { amount: 100, balanceAfter: 100 },
+        { amount: -10, balanceAfter: 91 },
+        { amount: 10, balanceAfter: 100 },
+      ]),
+    ).toMatchObject({ ledgerSum: 100, lastBalanceAfter: 100, brokenLinks: 2 });
+  });
+
+  test("행이 없으면 합계 0, 마지막 잔액 없음이다", () => {
+    expect(summarizeLedger({ id: 7, credits: 50, started: false }, [])).toEqual(
+      {
+        userId: 7,
+        credits: 50,
+        started: false,
+        rowCount: 0,
+        ledgerSum: 0,
+        lastBalanceAfter: null,
+        brokenLinks: 0,
+      },
+    );
   });
 });

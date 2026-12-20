@@ -34,3 +34,30 @@ export function ledgerIssues(state: CreditLedgerState): CreditLedgerIssue[] {
   if (state.brokenLinks > 0) issues.push("BROKEN_CHAIN");
   return issues;
 }
+
+/**
+ * 한 사용자의 원장 행(id 순서)을 대사에 쓸 값으로 줄인다: 행 수, 합계, 마지막 행 잔액,
+ * 이전 행 잔액 + 변동량이 변동 뒤 잔액과 다른 행 수(첫 행은 이전 잔액을 0으로 본다).
+ */
+export function summarizeLedger(
+  user: { id: number; credits: number; started: boolean },
+  rows: { amount: number; balanceAfter: number }[],
+): CreditLedgerState {
+  let ledgerSum = 0;
+  let previousBalance = 0;
+  let brokenLinks = 0;
+  for (const row of rows) {
+    ledgerSum += row.amount;
+    if (previousBalance + row.amount !== row.balanceAfter) brokenLinks += 1;
+    previousBalance = row.balanceAfter;
+  }
+  return {
+    userId: user.id,
+    credits: user.credits,
+    started: user.started,
+    rowCount: rows.length,
+    ledgerSum,
+    lastBalanceAfter: rows.at(-1)?.balanceAfter ?? null,
+    brokenLinks,
+  };
+}

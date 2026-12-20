@@ -6,7 +6,7 @@ import {
   type ImageJob,
 } from "@/lib/generated/prisma";
 import { ApiError } from "@/lib/errors/AppError";
-import { ledgerIssues } from "@/lib/credit/ledgerCheck";
+import { ledgerIssues, summarizeLedger } from "@/lib/credit/ledgerCheck";
 import type { AdminCreditAdjustment } from "@/lib/credit/adminAdjustment";
 import type {
   AdminCreditTransaction,
@@ -221,56 +221,43 @@ const adminUserSelect = {
   deletedAt: true,
 } satisfies Prisma.UserSelect;
 
-interface RawLedgerState {
-  userId: number;
-  credits: number;
-  started: bigint | number;
-  rowCount: bigint | number;
-  ledgerSum: Prisma.Decimal | bigint | number;
-  lastBalanceAfter: number | null;
-  brokenLinks: bigint | number;
-}
-
 /**
- * 사용자별 원장 상태를 한 문장으로 읽는다. 잔액과 원장을 따로 읽으면 그 사이 바뀐 변경 때문에 어긋나 보일 수 있다.
- * 이전 행은 창 함수(LAG) 대신 하위 쿼리로 찾는다. 운영 MySQL 버전을 확인하지 않아 8.0 전용 문법을 쓰지 않는다.
+ * 사용자별 원장 상태를 읽는다. 사용자와 원장 행을 한 트랜잭션에서 읽어 같은 시점을 본다
+ * (MySQL REPEATABLE READ에서는 트랜잭션의 읽기가 모두 처음 읽은 시점의 스냅숏을 쓴다).
+ * 따로 읽으면 그 사이 들어온 차감 때문에 맞는 계정도 어긋나 보일 수 있다.
+ * 행 사이 연결은 원장 행을 id 순서로 받아 summarizeLedger가 센다. 전체 대사(userIds 없음)는 원장 행을
+ * 모두 받으므로 행 수에 비례한다. 화면에서는 한 사용자씩만 부른다(관리자 크레딧 관리 창).
  */
 async function readLedgerStates(
   userIds?: number[],
 ): Promise<CreditLedgerCheck[]> {
   if (userIds && userIds.length === 0) return [];
-  const rows = await prisma.$queryRaw<RawLedgerState[]>`
-    SELECT
-      u.id AS userId,
-      u.credits AS credits,
-      (u.creditLedgerStartedAt IS NOT NULL) AS started,
-      COUNT(t.id) AS rowCount,
-      COALESCE(SUM(t.amount), 0) AS ledgerSum,
-      (SELECT l.balanceAfter FROM CreditTransaction l
-        WHERE l.userId = u.id ORDER BY l.id DESC LIMIT 1) AS lastBalanceAfter,
-      (SELECT COUNT(*) FROM CreditTransaction c
-        LEFT JOIN CreditTransaction p ON p.id = (
-          SELECT MAX(q.id) FROM CreditTransaction q
-          WHERE q.userId = c.userId AND q.id < c.id)
-        WHERE c.userId = u.id
-          AND COALESCE(p.balanceAfter, 0) + c.amount <> c.balanceAfter) AS brokenLinks
-    FROM \`User\` u
-    LEFT JOIN CreditTransaction t ON t.userId = u.id
-    ${userIds ? Prisma.sql`WHERE u.id IN (${Prisma.join(userIds)})` : Prisma.empty}
-    GROUP BY u.id
-    ORDER BY u.id`;
+  const [users, rows] = await prisma.$transaction([
+    prisma.user.findMany({
+      where: userIds ? { id: { in: userIds } } : undefined,
+      select: { id: true, credits: true, creditLedgerStartedAt: true },
+      orderBy: { id: "asc" },
+    }),
+    prisma.creditTransaction.findMany({
+      where: userIds ? { userId: { in: userIds } } : undefined,
+      select: { userId: true, amount: true, balanceAfter: true },
+      orderBy: [{ userId: "asc" }, { id: "asc" }],
+    }),
+  ]);
 
-  return rows.map((row) => {
-    const state = {
-      userId: Number(row.userId),
-      credits: Number(row.credits),
-      started: Number(row.started) === 1,
-      rowCount: Number(row.rowCount),
-      ledgerSum: Number(row.ledgerSum),
-      lastBalanceAfter:
-        row.lastBalanceAfter === null ? null : Number(row.lastBalanceAfter),
-      brokenLinks: Number(row.brokenLinks),
-    };
+  const rowsByUser = new Map<number, typeof rows>();
+  for (const row of rows) {
+    rowsByUser.set(row.userId, [...(rowsByUser.get(row.userId) ?? []), row]);
+  }
+  return users.map((user) => {
+    const state = summarizeLedger(
+      {
+        id: user.id,
+        credits: user.credits,
+        started: user.creditLedgerStartedAt !== null,
+      },
+      rowsByUser.get(user.id) ?? [],
+    );
     return { ...state, issues: ledgerIssues(state) };
   });
 }

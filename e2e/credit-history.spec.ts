@@ -147,6 +147,39 @@ test("프로필 크레딧 탭에서 내역을 최신순으로 보고, 관리자 
   await expect(items.nth(2).getByRole("link")).toHaveCount(0);
 });
 
+test("프로필 크레딧 내역은 아래로 내리면 다음 줄을 겹치지 않게 이어 받는다", async ({
+  page,
+}) => {
+  const user = await createVerifiedUser(PASSWORD);
+  // 한 번에 20줄을 받으므로 25줄이면 두 번에 나눠 받는다.
+  for (let i = 0; i < 25; i += 1) {
+    await e2ePrisma.creditTransaction.create({
+      data: {
+        userId: user.id,
+        type: i === 0 ? "OPENING_BALANCE" : "ATTENDANCE_REWARD",
+        amount: i === 0 ? 100 : 1,
+        balanceAfter: 100 + i,
+      },
+    });
+  }
+  await e2ePrisma.user.update({
+    where: { id: user.id },
+    data: { credits: 124, creditLedgerStartedAt: new Date() },
+  });
+
+  await login(page, user.email);
+  await page.goto("/profile?tab=credits");
+  const items = page
+    .getByRole("tabpanel", { name: "크레딧" })
+    .getByRole("listitem");
+  await expect(items).toHaveCount(20);
+  await items.last().scrollIntoViewIfNeeded();
+  await expect(items).toHaveCount(25);
+  // 최신순으로 한 번씩: 잔액 124부터 100까지
+  await expect(items.first()).toContainText("잔액 124");
+  await expect(items.last()).toContainText("기존 잔액");
+});
+
 test("크레딧 내역이 없으면 빈 상태를 보여 준다", async ({ page }) => {
   const user = await createVerifiedUser(PASSWORD);
 

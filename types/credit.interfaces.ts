@@ -35,9 +35,8 @@ export interface CreditTransaction {
 export interface CreditTransactionListResponse {
   success: boolean;
   transactions: CreditTransaction[];
-  totalCount: number;
-  currentPage: number;
-  hasNextPage: boolean;
+  /** 다음 페이지를 읽을 위치(이 페이지 마지막 행의 id). 더 없으면 null */
+  nextCursor: number | null;
 }
 
 /** 관리자 화면의 내역 한 줄. 조정한 관리자와 메모를 더한다. */

@@ -694,14 +694,10 @@ describe("내역 조회", () => {
     });
 
     const first = await creditService.listForUser(user.id, {
-      page: 1,
+      cursor: null,
       limit: 2,
     });
-    expect(first).toMatchObject({
-      totalCount: 3,
-      currentPage: 1,
-      hasNextPage: true,
-    });
+    expect(first.nextCursor).toBe(first.transactions[1].id);
     expect(first.transactions.map((t) => t.type)).toEqual([
       "ADMIN_ADJUSTMENT",
       "GENERATION_CHARGE",
@@ -717,10 +713,10 @@ describe("내역 조회", () => {
     expect(first.transactions[0]).not.toHaveProperty("admin");
 
     const second = await creditService.listForUser(user.id, {
-      page: 2,
+      cursor: first.nextCursor,
       limit: 2,
     });
-    expect(second.hasNextPage).toBe(false);
+    expect(second.nextCursor).toBeNull();
     expect(second.transactions.map((t) => t.type)).toEqual(["OPENING_BALANCE"]);
 
     const adminView = await creditService.listForAdmin(user.id, {
@@ -734,13 +730,38 @@ describe("내역 조회", () => {
     expect(adminView.ledger).toMatchObject({ credits: 200, issues: [] });
   });
 
+  test("다음 페이지를 받는 사이 새 거래가 들어와도 앞에서 본 거래가 다시 나오지 않는다", async () => {
+    const user = await createUser(100);
+    await enqueue(user.id);
+    await enqueue(user.id);
+    const before = (await ledgerOf(user.id)).map((row) => row.id).reverse();
+
+    const first = await creditService.listForUser(user.id, {
+      cursor: null,
+      limit: 2,
+    });
+    await enqueue(user.id);
+    const second = await creditService.listForUser(user.id, {
+      cursor: first.nextCursor,
+      limit: 2,
+    });
+
+    // 첫 페이지 뒤의 행만 이어서, 한 번씩, 최신순으로 받는다. 새로 들어온 행은 다시 열 때 보인다.
+    expect(
+      [...first.transactions, ...second.transactions].map((t) => t.id),
+    ).toEqual(before);
+  });
+
   test("다른 사람의 내역은 섞이지 않는다", async () => {
     const [a, b] = await Promise.all([createUser(100), createUser(100)]);
     await enqueue(a.id);
 
-    const list = await creditService.listForUser(b.id, { page: 1, limit: 20 });
+    const list = await creditService.listForUser(b.id, {
+      cursor: null,
+      limit: 20,
+    });
 
     expect(list.transactions).toEqual([]);
-    expect(list.totalCount).toBe(0);
+    expect(list.nextCursor).toBeNull();
   });
 });

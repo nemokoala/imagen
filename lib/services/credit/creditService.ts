@@ -467,21 +467,28 @@ export const creditService = {
     });
   },
 
-  /** 내 크레딧 내역(최신순). 관리자 메모와 관리자 정보는 싣지 않는다. */
+  /**
+   * 내 크레딧 내역(최신순). 관리자 메모와 관리자 정보는 싣지 않는다.
+   * 프로필은 아래로 내리며 이어 읽으므로 커서(앞 페이지 마지막 행의 id)로 그보다 앞선 행을 읽는다.
+   * 페이지 번호(건너뛸 행 수)로 읽으면 다음 페이지를 받기 전에 새 거래가 들어올 때 앞에서 본 행이 다시 나온다.
+   * 같은 계정의 변경은 사용자 행 잠금에서 한 줄로 서므로 id 순서가 잔액이 바뀐 순서다.
+   */
   async listForUser(
     userId: number,
-    pagination: { page: number; limit: number },
+    { cursor, limit }: { cursor: number | null; limit: number },
   ): Promise<Omit<CreditTransactionListResponse, "success">> {
-    return listPage(
-      userId,
-      pagination,
-      (args) =>
-        prisma.creditTransaction.findMany({
-          ...args,
-          include: transactionInclude,
-        }),
-      toDto,
-    );
+    // 한 줄 더 읽어 다음 페이지가 있는지 안다.
+    const rows = await prisma.creditTransaction.findMany({
+      where: { userId, ...(cursor !== null ? { id: { lt: cursor } } : {}) },
+      orderBy: { id: "desc" },
+      take: limit + 1,
+      include: transactionInclude,
+    });
+    const page = rows.slice(0, limit);
+    return {
+      transactions: page.map(toDto),
+      nextCursor: rows.length > limit ? page[page.length - 1].id : null,
+    };
   },
 
   /** 관리자 화면의 사용자별 내역과 그 사용자의 대사 결과 */

@@ -132,7 +132,7 @@
 
 | 경로 | 용도 |
 |---|---|
-| `GET /api/users/me/credit-transactions?page&limit` | 내 내역(최신순). 관리자 메모·관리자 정보 없음 |
+| `GET /api/users/me/credit-transactions?cursor&limit` | 내 내역(최신순). 관리자 메모·관리자 정보 없음. 다음 페이지는 응답의 `nextCursor`(앞 페이지 마지막 행 id)보다 작은 행을 읽어, 그사이 새 거래가 들어와도 줄이 겹치지 않는다 |
 | `GET /api/admin/users/:id/credit-transactions?page&limit` | 관리자: 사용자 내역(메모 포함)과 그 사용자의 대사 결과 |
 | `PATCH /api/admin/users/:id/credit` `{ credits, memo?, expectedCredits? }` | 관리자 조정. 응답은 예전 사용자 칸 + `transaction`. 화면이 본 잔액과 지금 잔액이 다르면 409 |
 | `GET /api/admin/credit-ledger` | 관리자: 전체 대사 |

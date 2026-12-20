@@ -103,12 +103,25 @@ export function parseStartFromImage(search: string): StartFromImage | null {
   return null;
 }
 
+/** 편집 원본을 받는 시간 제한. 같은 서버의 파일이라 보통 금방 끝나지만, 응답이 멈춰도 편집 폼이 계속 잠기지 않게 한다. */
+export const EDIT_SOURCE_TIMEOUT_MS = 30_000;
+
 /**
  * 갤러리 이미지 주소에서 편집 원본 파일을 받는다. 편집 폼은 파일을 받으므로(파일 선택·붙여넣기와 같은 길)
  * 서버 API를 바꾸지 않고 브라우저가 받아 다시 올린다. 쓸 수 없으면 오류를 던진다(문구는 화면이 정한다).
+ * signal로 멈추면 AbortError, 시간 제한을 넘기면 TimeoutError로 끝난다.
  */
-export async function fetchEditSource(imageUrl: string): Promise<File> {
-  const response = await fetch(imageUrl);
+export async function fetchEditSource(
+  imageUrl: string,
+  {
+    signal,
+    timeoutMs = EDIT_SOURCE_TIMEOUT_MS,
+  }: { signal?: AbortSignal; timeoutMs?: number } = {},
+): Promise<File> {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const response = await fetch(imageUrl, {
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
   if (!response.ok) {
     throw new Error(`편집 원본을 받지 못했습니다(${response.status}).`);
   }
@@ -116,6 +129,8 @@ export async function fetchEditSource(imageUrl: string): Promise<File> {
   if (!isUsableEditSource(blob)) {
     throw new Error("편집 원본으로 쓸 수 없는 형식이나 크기입니다.");
   }
-  const name = imageUrl.split("/").pop() || "image";
+  // 파일 이름은 경로의 마지막 조각이다. 쿼리가 붙어도 이름에 섞이지 않게 경로만 읽는다(기준 주소는 해석용).
+  const name =
+    new URL(imageUrl, "http://localhost").pathname.split("/").pop() || "image";
   return new File([blob], name, { type: blob.type });
 }

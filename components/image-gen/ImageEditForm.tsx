@@ -103,6 +103,8 @@ export function ImageEditForm({
   const [maskEnabled, setMaskEnabled] = useState(false);
   const [hasMask, setHasMask] = useState(false);
   const maskRef = useRef<MaskCanvasHandle>(null);
+  // 원본 비율 계산 차례. 마지막으로 고른 원본의 계산만 결과를 쓴다.
+  const aspectRequestRef = useRef(0);
   const sourceInputRef = useRef<HTMLInputElement>(null);
   const referenceInputRef = useRef<HTMLInputElement>(null);
   // 마스크를 받지 않는 모델(Nano Banana)에서는 칠하기를 숨기고 요청에도 싣지 않는다.
@@ -150,12 +152,18 @@ export function ImageEditForm({
       reader.readAsDataURL(file);
       if (!isReference && onSourceAspectChange) {
         // 크기만 필요하므로 화면에 그리지 않고 디코드한다. 브라우저 표시와 같게 EXIF 회전을 반영한다.
+        // 디코드가 늦게 끝나면 그사이 고른 다른 원본이나, 폼이 사라진 뒤(탭 전환)의 빈 틀을 옛 비율로 덮는다.
+        // 마지막으로 고른 원본의 결과만 쓴다.
+        const request = ++aspectRequestRef.current;
+        const isLatest = () => request === aspectRequestRef.current;
         createImageBitmap(file)
           .then((bitmap) => {
-            onSourceAspectChange(bitmap.width / bitmap.height);
+            if (isLatest()) onSourceAspectChange(bitmap.width / bitmap.height);
             bitmap.close();
           })
-          .catch(() => onSourceAspectChange(null));
+          .catch(() => {
+            if (isLatest()) onSourceAspectChange(null);
+          });
       }
     },
     [t, onSourceAspectChange],
@@ -169,8 +177,13 @@ export function ImageEditForm({
   }, [pendingSource, selectFile, onPendingSourceTaken]);
 
   // 탭을 바꾸면 이 폼이 사라지고 원본도 같이 사라지므로, 틀도 원본 모양을 놓게 한다.
+  // 아직 끝나지 않은 비율 계산은 무효로 해서 사라진 뒤에 옛 비율을 다시 넣지 않게 한다.
   useEffect(() => {
-    return () => onSourceAspectChange?.(null);
+    const requests = aspectRequestRef;
+    return () => {
+      requests.current += 1;
+      onSourceAspectChange?.(null);
+    };
   }, [onSourceAspectChange]);
 
   const pasteFromClipboard = async (isReference: boolean) => {

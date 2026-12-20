@@ -437,3 +437,39 @@ test("비로그인이면 편집하기도 상세에 머물고 로그인 안내를
   ).toBeVisible();
   await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/image/${image.id}`);
 });
+
+test("편집 원본을 받는 중에 생성 탭으로 옮기면 받던 이미지를 넣지 않는다", async ({
+  page,
+}) => {
+  const user = await login(page);
+  const fixture = await createFixtureImage();
+  const image = await createImage(user.id, {
+    prompt: REMIX_PROMPT,
+    model: Model.Z_IMAGE,
+    imageUrl: fixture.url,
+  });
+  // 편집 원본을 받는 요청(fetch)만 붙잡아 둔다. 상세 페이지의 <img>는 그대로 보낸다.
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**${fixture.url}`, async (route) => {
+    if (route.request().resourceType() !== "fetch") return route.continue();
+    await released;
+    // 화면이 받기를 멈췄으면 이 요청은 이미 끊겨 응답을 보낼 수 없다.
+    await route.continue().catch(() => {});
+  });
+
+  await page.goto(`/image/${image.id}`);
+  await page.getByRole("link", { name: EDIT_LINK }).click();
+  await expect(page.getByText("이미지를 불러오는 중")).toBeVisible();
+
+  await page.getByRole("tab", { name: "이미지 생성" }).click();
+  release();
+  await page.waitForTimeout(1_000);
+  await page.getByRole("tab", { name: "이미지 편집" }).click();
+
+  await expect(page.getByRole("button", { name: "이미지 선택" })).toBeEnabled();
+  await expect(page.getByRole("img", { name: "원본 이미지" })).toHaveCount(0);
+  await expect(page.getByText("편집할 이미지를 불러오지 못했어요")).toHaveCount(
+    0,
+  );
+});

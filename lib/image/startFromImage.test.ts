@@ -1,8 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
 import {
   canEditImage,
+  fetchEditSource,
   isRemixable,
   isUsableEditSource,
   parseStartFromImage,
@@ -196,5 +197,128 @@ describe("isUsableEditSource", () => {
 
   test("빈 파일은 뺀다", () => {
     expect(isUsableEditSource({ type: "image/png", size: 0 })).toBe(false);
+  });
+});
+
+describe("fetchEditSource", () => {
+  const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** 주어진 응답을 돌려주는 가짜 fetch. 받은 요청의 signal을 기록한다. */
+  function stubFetch(response: () => Response) {
+    const calls: { url: string; signal?: AbortSignal | null }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url, signal: init?.signal });
+        return response();
+      }),
+    );
+    return calls;
+  }
+
+  /** signal이 멈출 때까지 응답하지 않는 가짜 fetch. 응답이 멈춘 서버를 흉내 낸다. */
+  function stubHangingFetch() {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_, reject) => {
+            init?.signal?.addEventListener("abort", () =>
+              reject(init.signal!.reason),
+            );
+          }),
+      ),
+    );
+  }
+
+  test("받은 이미지를 같은 이름·형식·내용의 파일로 돌려준다", async () => {
+    stubFetch(
+      () =>
+        new Response(PNG_BYTES, { headers: { "Content-Type": "image/png" } }),
+    );
+
+    const file = await fetchEditSource("/api/uploads/images/1/a.png");
+
+    expect(file.name).toBe("a.png");
+    expect(file.type).toBe("image/png");
+    expect(new Uint8Array(await file.arrayBuffer())).toEqual(PNG_BYTES);
+  });
+
+  test("주소에 쿼리가 붙어도 파일 이름은 경로의 마지막 조각이다", async () => {
+    stubFetch(
+      () =>
+        new Response(PNG_BYTES, { headers: { "Content-Type": "image/png" } }),
+    );
+
+    const file = await fetchEditSource("/api/uploads/images/1/a.png?v=2");
+
+    expect(file.name).toBe("a.png");
+  });
+
+  test("응답이 실패(404)면 오류를 던진다", async () => {
+    stubFetch(() => new Response("File not found", { status: 404 }));
+
+    await expect(
+      fetchEditSource("/api/uploads/images/1/gone.png"),
+    ).rejects.toThrow("404");
+  });
+
+  test("편집이 받지 않는 형식이면 오류를 던진다", async () => {
+    stubFetch(
+      () =>
+        new Response(PNG_BYTES, { headers: { "Content-Type": "image/gif" } }),
+    );
+
+    await expect(
+      fetchEditSource("/api/uploads/images/1/a.gif"),
+    ).rejects.toThrow();
+  });
+
+  test("10MB를 넘으면 오류를 던진다", async () => {
+    stubFetch(
+      () =>
+        new Response(new Uint8Array(10 * 1024 * 1024 + 1), {
+          headers: { "Content-Type": "image/png" },
+        }),
+    );
+
+    await expect(
+      fetchEditSource("/api/uploads/images/1/big.png"),
+    ).rejects.toThrow();
+  });
+
+  test("넘긴 signal로 멈추면 AbortError로 끝난다", async () => {
+    stubHangingFetch();
+    const controller = new AbortController();
+
+    const loading = fetchEditSource("/api/uploads/images/1/a.png", {
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    await expect(loading).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  test("응답이 시간 제한을 넘기면 TimeoutError로 끝난다", async () => {
+    stubHangingFetch();
+
+    await expect(
+      fetchEditSource("/api/uploads/images/1/a.png", { timeoutMs: 20 }),
+    ).rejects.toMatchObject({ name: "TimeoutError" });
+  });
+
+  test("signal을 넘기지 않아도 시간 제한은 건다", async () => {
+    const calls = stubFetch(
+      () =>
+        new Response(PNG_BYTES, { headers: { "Content-Type": "image/png" } }),
+    );
+
+    await fetchEditSource("/api/uploads/images/1/a.png");
+
+    expect(calls[0].signal).toBeInstanceOf(AbortSignal);
   });
 });

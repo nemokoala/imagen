@@ -316,23 +316,53 @@ export default function ImageGenPage() {
     () => setPendingEditSource(null),
     [],
   );
+  // 진행 중인 원본 받기. 편집 탭을 떠나거나, 새로 받기 시작하거나, 페이지를 떠나면 멈춘다.
+  const editSourceLoadRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    // 페이지를 떠난 뒤에 실패 안내가 다른 화면에 뜨지 않게 멈춘다.
+    return () => editSourceLoadRef.current?.abort();
+  }, []);
   // 갤러리 이미지나 생성 결과를 받아 편집 탭의 원본으로 넣는다. 받는 동안 원본 칸은 불러오는 중으로 보인다.
   const startEditFrom = useCallback(
     async (imageUrl: string) => {
+      editSourceLoadRef.current?.abort();
+      const controller = new AbortController();
+      editSourceLoadRef.current = controller;
       setActiveTab("edit");
       setIsEditSourceLoading(true);
       try {
-        setPendingEditSource(await fetchEditSource(imageUrl));
-      } catch {
-        toast.error(t("toast.editSourceFailed"), {
-          description: t("toast.editSourceFailedDescription"),
+        const file = await fetchEditSource(imageUrl, {
+          signal: controller.signal,
         });
+        if (!controller.signal.aborted) setPendingEditSource(file);
+      } catch {
+        // 사용자가 멈춘 것(탭 이동·새로 받기·페이지 이동)은 실패가 아니다. 시간 제한을 넘긴 것은 실패로 알린다.
+        if (!controller.signal.aborted) {
+          toast.error(t("toast.editSourceFailed"), {
+            description: t("toast.editSourceFailedDescription"),
+          });
+        }
       } finally {
-        setIsEditSourceLoading(false);
+        // 뒤에 시작한 받기가 있으면 그쪽이 불러오는 중 표시를 맡는다.
+        if (editSourceLoadRef.current === controller) {
+          editSourceLoadRef.current = null;
+          setIsEditSourceLoading(false);
+        }
       }
     },
     [t],
   );
+  // 편집 탭을 떠나면 받던 원본과 아직 폼에 넣지 않은 원본을 버린다.
+  // 남겨 두면 나중에 편집 탭을 열 때 이미 떠난 이미지가 원본 칸에 들어간다.
+  const handleTabChange = (value: string) => {
+    const tab = value as "generate" | "edit";
+    setActiveTab(tab);
+    if (tab === "edit") return;
+    editSourceLoadRef.current?.abort();
+    editSourceLoadRef.current = null;
+    setIsEditSourceLoading(false);
+    setPendingEditSource(null);
+  };
 
   // 시작할 이미지를 받아 폼을 채운다. 채우면 비워서 한 번만 채운다.
   const { data: startImage, isError: isStartImageError } = useGetImageByIdQuery(
@@ -637,9 +667,7 @@ export default function ImageGenPage() {
 
           <Tabs
             value={activeTab}
-            onValueChange={(value) =>
-              setActiveTab(value as "generate" | "edit")
-            }
+            onValueChange={handleTabChange}
             className="flex min-h-0 flex-1 flex-col gap-0"
           >
             <div className="px-5 pt-4">

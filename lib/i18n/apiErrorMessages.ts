@@ -205,8 +205,12 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "모든 알림을 삭제했습니다.": "All notifications deleted.",
 
   // 관리자 설정
-  "크레딧은 숫자여야 합니다.": "Credits must be a number.",
-  "크레딧은 0 이상이어야 합니다.": "Credits must be 0 or more.",
+  "크레딧은 정수여야 합니다.": "Credits must be a whole number.",
+  "크레딧은 0 이상 1,000,000,000 이하여야 합니다.":
+    "Credits must be between 0 and 1,000,000,000.",
+  "메모는 문자열이어야 합니다.": "The memo must be text.",
+  "메모는 200자 이하로 입력해주세요.":
+    "The memo must be 200 characters or fewer.",
   "탈퇴한 계정의 크레딧은 바꿀 수 없습니다.":
     "Credits can't be changed for a deleted account.",
   "유효한 설정 값이 아닙니다.": "Invalid setting value.",

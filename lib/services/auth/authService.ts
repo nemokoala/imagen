@@ -13,6 +13,7 @@ import {
 } from "@/lib/services/auth/emailVerificationService";
 import { refreshTokenService } from "@/lib/services/auth/refreshTokenService";
 import { trustedBrowser } from "@/lib/services/auth/trustedBrowser";
+import { creditService } from "@/lib/services/credit/creditService";
 import {
   passwordAttemptService,
   type AttemptOrigin,
@@ -77,13 +78,14 @@ interface LoginDTO {
   password: string;
 }
 
-type PublicUser = Omit<User, "password" | "fcmToken">;
+type PublicUser = Omit<User, "password" | "fcmToken" | "creditLedgerStartedAt">;
 type SessionUser = PublicUser & { refreshExpiresAt: Date };
 
 /** 비밀번호·FCM 토큰 등 민감 정보를 제외한 공개용 사용자 정보를 반환한다. */
 function toPublicUser(user: User): PublicUser {
+  // creditLedgerStartedAt은 크레딧 원장의 내부 표시라 화면에 보낼 이유가 없다.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { password, fcmToken, ...publicUser } = user;
+  const { password, fcmToken, creditLedgerStartedAt, ...publicUser } = user;
   return publicUser;
 }
 
@@ -286,14 +288,19 @@ export const authService = {
 
     // 사용자 생성. 본문을 펼쳐 넣으면 role·provider·credits·kakaoId 같은 필드와
     // 관계 필드의 중첩 쓰기까지 그대로 저장되므로, 가입 폼에서 받는 값만 골라 넣는다.
-    const user = await prisma.user.create({
-      data: {
-        email: data.email,
-        nickname: data.nickname,
-        password: hashedPassword,
-        emailVerified: false,
-        ...consentData,
-      },
+    // 가입 지급(스키마 기본 크레딧)은 같은 트랜잭션에서 원장에 남긴다.
+    const user = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          email: data.email,
+          nickname: data.nickname,
+          password: hashedPassword,
+          emailVerified: false,
+          ...consentData,
+        },
+      });
+      await creditService.recordSignupBonus(tx, created);
+      return created;
     });
 
     const verification = await emailVerificationService.sendVerificationEmail(
@@ -648,13 +655,6 @@ export const authService = {
     return user;
   },
 
-  async updateUserCredit(userId: number, amount: number): Promise<void> {
-    await prisma.user.update({
-      where: { id: userId },
-      data: { credits: { increment: amount } },
-    });
-  },
-
   async getUserInfoById(userId: number): Promise<PublicUser> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -762,18 +762,25 @@ export const authService = {
     let user: User | null = null;
     for (let attempt = 0; !user; attempt++) {
       try {
-        user = await prisma.user.create({
-          data: {
-            email,
-            nickname: await firstFreeNickname(base),
-            ...providerIdWhere,
-            provider,
-            emailVerified: true,
-            emailVerifiedAt: new Date(),
-            password: null, // 소셜 로그인은 비밀번호 없음
-            profileImageUrl,
-            ...consentData,
-          },
+        const nickname = await firstFreeNickname(base);
+        // 시도마다 트랜잭션 하나다. 유니크 충돌(P2002)은 그대로 아래로 나와 무엇이 겹쳤는지 가른다.
+        // 가입 지급(스키마 기본 크레딧)은 같은 트랜잭션에서 원장에 남긴다.
+        user = await prisma.$transaction(async (tx) => {
+          const created = await tx.user.create({
+            data: {
+              email,
+              nickname,
+              ...providerIdWhere,
+              provider,
+              emailVerified: true,
+              emailVerifiedAt: new Date(),
+              password: null, // 소셜 로그인은 비밀번호 없음
+              profileImageUrl,
+              ...consentData,
+            },
+          });
+          await creditService.recordSignupBonus(tx, created);
+          return created;
         });
       } catch (error) {
         if (!isUniqueConflict(error)) throw error;

@@ -1,20 +1,23 @@
 import { NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/http/requestBody";
 import { checkAdminRole } from "@/lib/server-utils";
-import { prisma } from "@/lib/prisma";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { ApiError } from "@/lib/errors/AppError";
+import { parseAdminCreditAdjustment } from "@/lib/credit/adminAdjustment";
+import { creditService } from "@/lib/services/credit/creditService";
 
+export const runtime = "nodejs";
+
+// 관리자 크레딧 조정. 화면은 목표 잔액과 메모를 보내고, 서버가 잠근 현재 잔액과의 차액을 원장에 남긴다.
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    // 어드민 권한 확인
-    await checkAdminRole();
+    const admin = await checkAdminRole();
 
-    const resolvedParams = await params;
-    const userId = parseInt(resolvedParams.id);
+    const { id } = await params;
+    const userId = parseInt(id);
     if (isNaN(userId)) {
       throw new ApiError(
         "유효하지 않은 사용자 ID입니다.",
@@ -23,57 +26,15 @@ export async function PATCH(
       );
     }
 
-    const body = await readJsonBody(request);
-    const { credits } = body;
-
-    if (typeof credits !== "number") {
-      throw new ApiError("크레딧은 숫자여야 합니다.", 400, "INVALID_CREDITS");
-    }
-
-    if (credits < 0) {
-      throw new ApiError(
-        "크레딧은 0 이상이어야 합니다.",
-        400,
-        "INVALID_CREDITS",
-      );
-    }
-
-    // 유저 존재 확인 및 크레딧 업데이트
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
+    const adjustment = parseAdminCreditAdjustment(await readJsonBody(request));
+    const { user, transaction } = await creditService.adjustByAdmin({
+      userId,
+      adminId: admin.id,
+      ...adjustment,
     });
 
-    if (!user) {
-      throw new ApiError("사용자를 찾을 수 없습니다.", 404, "USER_NOT_FOUND");
-    }
-
-    // 탈퇴한 계정은 로그인할 수 없어 크레딧을 쓸 사람이 없다. 탈퇴 때 0으로 만든 기록도 그대로 둔다.
-    if (user.deletedAt) {
-      throw new ApiError(
-        "탈퇴한 계정의 크레딧은 바꿀 수 없습니다.",
-        409,
-        "USER_WITHDRAWN",
-      );
-    }
-
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: { credits },
-      select: {
-        id: true,
-        email: true,
-        nickname: true,
-        credits: true,
-        role: true,
-        provider: true,
-        createdAt: true,
-        updatedAt: true,
-        profileImageUrl: true,
-        deletedAt: true,
-      },
-    });
-
-    return NextResponse.json(updatedUser);
+    // 예전처럼 사용자 칸을 그대로 돌려주고, 남긴 원장 행(바꾸지 않았으면 null)을 붙인다.
+    return NextResponse.json({ ...user, transaction });
   } catch (error) {
     return errorHandler(error);
   }

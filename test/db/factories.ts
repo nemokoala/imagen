@@ -15,7 +15,10 @@ export const REQUIRED_CONSENT = {
   emailNotice: false,
 } as const;
 
-/** 테스트 사용자. 이메일 도메인(@example.test)으로 실제 DB에 새지 않았는지 확인할 수 있다. */
+/**
+ * 테스트 사용자. 이메일 도메인(@example.test)으로 실제 DB에 새지 않았는지 확인할 수 있다.
+ * 원장을 거치지 않고 잔액을 넣으므로 원장 도입 전부터 있던 계정과 같다(첫 변경 때 기초 잔액 행이 생긴다).
+ */
 export function createUser(credits = 100) {
   const suffix = randomUUID().slice(0, 8);
   return prisma.user.create({
@@ -57,6 +60,10 @@ export function createJobRow(
  * 설정 행은 운영처럼 미리 만들어 둔다(행이 없을 때의 동작은 creditSettingsService 테스트가 본다).
  */
 export async function resetImageJobState() {
+  // 원장 행이 작업을 Restrict로 가리키므로 원장부터 비운다. 원장 시작 표시도 지워 모든 계정을
+  // "원장 도입 전" 상태로 돌린다(잔액은 그대로라 대사가 어긋나지 않는다).
+  await prisma.creditTransaction.deleteMany();
+  await prisma.user.updateMany({ data: { creditLedgerStartedAt: null } });
   await prisma.imageJob.deleteMany();
   await prisma.creditSettings.deleteMany();
   await creditSettingsService.getCreditSettings();

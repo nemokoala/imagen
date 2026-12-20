@@ -52,6 +52,10 @@ model User {
   // 서비스 안내 메일(점검·주요 변경) 수신에 동의한 시각. 비어 있으면 동의하지 않은 것이다.
   // 광고는 보내지 않는다. 인증 메일과 약관 변경 같은 법정 고지는 이 값과 상관없이 보낸다.
   emailNoticeAgreedAt     DateTime?
+  // 크레딧 원장(CreditTransaction)을 시작한 시각. 비어 있으면 원장 도입 전 계정이라, 크레딧이 처음 바뀔 때
+  // 그 직전 잔액을 기초 잔액 행으로 먼저 남긴다(lib/services/credit/creditService.ts).
+  // 잠근 사용자 행에서 읽으므로 같은 계정의 두 요청이 기초 잔액을 두 번 남기지 않는다.
+  creditLedgerStartedAt   DateTime?
   loginAttempts           LoginAttempt[]
   emailVerificationTokens EmailVerificationToken[]
   refreshTokens           RefreshToken[]
@@ -62,6 +66,8 @@ model User {
   notifications           Notification[]           @relation("UserNotifications")
   triggeredNotifications  Notification[]           @relation("NotificationActor")
   attendanceCheckIns      AttendanceCheckIn[]
+  creditTransactions      CreditTransaction[]      @relation("CreditTransactionUser")
+  adminCreditTransactions CreditTransaction[]      @relation("CreditTransactionAdmin")
 }
 
 model EmailVerificationToken {
@@ -150,34 +156,35 @@ enum ImageJobKind {
 
 // 로컬 모델(ComfyUI·A1111) 생성 대기열. AI 서버가 꺼져 있어도 접수해 두고 켜지면 순서대로 처리한다.
 model ImageJob {
-  id             Int             @id @default(autoincrement()) // 처리 순서(FIFO) 기준
-  userId         Int
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind           ImageJobKind    @default(GENERATE)
+  id                 Int                 @id @default(autoincrement()) // 처리 순서(FIFO) 기준
+  userId             Int
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind               ImageJobKind        @default(GENERATE)
   // 편집 입력 파일(원본·참고·마스크)이 있는 UPLOAD_PATH/job-inputs/<폴더> 정보. 작업이 끝나면 파일은 지운다.
-  inputs         Json?
-  model          String
-  prompt         String          @db.Text
+  inputs             Json?
+  model              String
+  prompt             String              @db.Text
   // 사용자가 프롬프트 보정을 켰는지. 실행할 때 LLM으로 보강해 쓴다(생성은 묘사, 편집은 지시문).
-  enhancePrompt  Boolean         @default(false)
+  enhancePrompt      Boolean             @default(false)
   // 보정 결과. 재시도·재시작 때 다시 보정하지 않고 이 값을 쓴다. 보정하지 않았거나 실패하면 null.
-  enhancedPrompt String?         @db.Text
-  ratio          String
-  categorySlugs  Json?
-  creditCost     Int // 접수할 때 선차감한 금액. 실패·취소·만료 시 이 금액을 돌려준다.
-  status         ImageJobStatus  @default(PENDING)
-  attempts       Int             @default(0) // 가져갈 때마다 1 증가. 완료 처리 시 펜싱 토큰으로 쓴다.
-  externalId     String? // ComfyUI prompt_id. 재시작 뒤 다시 제출하지 않고 이어서 폴링한다.
-  progress       String?         @db.VarChar(255)
-  error          String?         @db.VarChar(255)
-  notifyOnFinish Boolean         @default(false) // 서버를 기다린 작업만 끝났을 때 알림을 보낸다.
-  imageId        Int?            @unique
-  image          GeneratedImage? @relation(fields: [imageId], references: [id], onDelete: SetNull)
-  startedAt      DateTime?
-  finishedAt     DateTime?
-  expiresAt      DateTime
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  enhancedPrompt     String?             @db.Text
+  ratio              String
+  categorySlugs      Json?
+  creditCost         Int // 접수할 때 선차감한 금액. 실패·취소·만료 시 이 금액을 돌려준다.
+  status             ImageJobStatus      @default(PENDING)
+  attempts           Int                 @default(0) // 가져갈 때마다 1 증가. 완료 처리 시 펜싱 토큰으로 쓴다.
+  externalId         String? // ComfyUI prompt_id. 재시작 뒤 다시 제출하지 않고 이어서 폴링한다.
+  progress           String?             @db.VarChar(255)
+  error              String?             @db.VarChar(255)
+  notifyOnFinish     Boolean             @default(false) // 서버를 기다린 작업만 끝났을 때 알림을 보낸다.
+  imageId            Int?                @unique
+  image              GeneratedImage?     @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  expiresAt          DateTime
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  creditTransactions CreditTransaction[]
 
   @@index([status, id])
   @@index([userId, status])
@@ -309,18 +316,56 @@ model AttendanceSettings {
   @@map("attendance_settings")
 }
 
-// 주간 출석 지급 기록. 별도 크레딧 거래 테이블이 없어 지급 근거로 남기므로 삭제하지 않는다.
+// 주간 출석 지급 기록. 크레딧 원장(CreditTransaction)의 출석 보상 행이 이 기록을 가리키므로 삭제하지 않는다.
 model AttendanceCheckIn {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                Int                @id @default(autoincrement())
+  userId            Int
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   // 서버·DB 시간대에 기대지 않기 위해 KST "YYYY-MM-DD" 문자열 날짜 키로 저장한다.
-  dateKey   String   @db.VarChar(10)
+  dateKey           String             @db.VarChar(10)
   // 보너스 포함 실제 지급 크레딧. 나중에 설정 금액이 바뀌어도 당시 지급액을 보존한다.
-  reward    Int
-  createdAt DateTime @default(now())
+  reward            Int
+  createdAt         DateTime           @default(now())
+  creditTransaction CreditTransaction?
 
   // 같은 사용자가 같은 KST 날짜에 두 번 지급받지 못하도록 DB 단에서 막는다.
   @@unique([userId, dateKey])
   @@index([dateKey])
+}
+
+enum CreditTransactionType {
+  OPENING_BALANCE // 원장 도입 전부터 있던 잔액. 계정마다 첫 변경 때 한 번 남긴다.
+  SIGNUP_BONUS // 가입 지급
+  GENERATION_CHARGE // 생성·편집 접수 차감
+  GENERATION_REFUND // 생성·편집 실패·취소·만료 환불
+  ATTENDANCE_REWARD // 주간 출석 보상
+  ADMIN_ADJUSTMENT // 관리자 조정
+  WITHDRAWAL_FORFEIT // 회원 탈퇴로 남은 잔액 소멸
+}
+
+// 크레딧 원장. User.credits가 바뀔 때마다 같은 트랜잭션에서 한 행을 남긴다. creditService만 쓴다.
+// 행은 고치거나 지우지 않는다. 가리키는 사용자·작업·출석 기록도 지우지 못하게 Restrict로 묶는다.
+model CreditTransaction {
+  id                  Int                   @id @default(autoincrement())
+  userId              Int
+  user                User                  @relation("CreditTransactionUser", fields: [userId], references: [id], onDelete: Restrict)
+  type                CreditTransactionType
+  amount              Int // 부호 있는 변동량(차감은 음수)
+  balanceAfter        Int // 이 행을 반영한 뒤 잔액. 사용자별로 id 순서대로 이전 행 잔액 + amount와 같아야 한다.
+  // 생성 요청의 차감·환불. (imageJobId, type) 유니크로 작업 하나에 차감 한 줄, 환불 한 줄만 남는다.
+  imageJobId          Int?
+  imageJob            ImageJob?             @relation(fields: [imageJobId], references: [id], onDelete: Restrict)
+  // 출석 보상. 출석 기록 하나에 한 줄만 남는다.
+  attendanceCheckInId Int?                  @unique
+  attendanceCheckIn   AttendanceCheckIn?    @relation(fields: [attendanceCheckInId], references: [id], onDelete: Restrict)
+  // 관리자 조정을 한 관리자와 메모. 메모는 관리자 화면에만 보인다.
+  adminId             Int?
+  admin               User?                 @relation("CreditTransactionAdmin", fields: [adminId], references: [id], onDelete: Restrict)
+  memo                String?               @db.VarChar(255)
+  createdAt           DateTime              @default(now())
+
+  @@unique([imageJobId, type])
+  // 사용자별 최신순 내역과 대사(이전 행 찾기)
+  @@index([userId, id])
+  @@index([adminId])
 }

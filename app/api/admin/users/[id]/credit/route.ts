@@ -3,6 +3,7 @@ import { readJsonBody } from "@/lib/http/requestBody";
 import { checkAdminRole } from "@/lib/server-utils";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { ApiError } from "@/lib/errors/AppError";
+import { parseIdParam } from "@/lib/http/idParam";
 import { parseAdminCreditAdjustment } from "@/lib/credit/adminAdjustment";
 import { creditService } from "@/lib/services/credit/creditService";
 
@@ -16,9 +17,8 @@ export async function PATCH(
   try {
     const admin = await checkAdminRole();
 
-    const { id } = await params;
-    const userId = parseInt(id);
-    if (isNaN(userId)) {
+    const userId = parseIdParam((await params).id);
+    if (userId === null) {
       throw new ApiError(
         "유효하지 않은 사용자 ID입니다.",
         400,

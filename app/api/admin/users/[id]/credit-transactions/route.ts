@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkAdminRole } from "@/lib/server-utils";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { ApiError } from "@/lib/errors/AppError";
+import { parseIdParam } from "@/lib/http/idParam";
 import { readPagination } from "@/lib/http/pagination";
 import { creditService } from "@/lib/services/credit/creditService";
 
@@ -16,9 +17,8 @@ export async function GET(
   try {
     await checkAdminRole();
 
-    const { id } = await params;
-    const userId = parseInt(id);
-    if (isNaN(userId)) {
+    const userId = parseIdParam((await params).id);
+    if (userId === null) {
       throw new ApiError(
         "유효하지 않은 사용자 ID입니다.",
         400,

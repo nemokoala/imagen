@@ -185,6 +185,9 @@ function AdjustForm({
           max={ADMIN_CREDIT_MAX}
           value={targetValue}
           onChange={(e) => setTarget(e.target.value)}
+          // 저장 중에는 고치지 못하게 한다. 그사이 고친 값을 앞 저장의 성공 처리(입력 비우기)가 지운다.
+          // disabled는 포커스를 잃게 하므로 readOnly로 둔다.
+          readOnly={mutation.isPending}
           aria-describedby="admin-credit-delta"
           className="tabular-nums"
         />
@@ -195,6 +198,7 @@ function AdjustForm({
           id="admin-credit-memo"
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
+          readOnly={mutation.isPending}
           maxLength={ADMIN_CREDIT_MEMO_MAX}
           placeholder="조정 사유. 관리자만 보고, 개인정보는 적지 않습니다."
         />

@@ -368,3 +368,44 @@ test("관리자가 본 뒤 잔액이 바뀌면 저장을 409로 막고, 새 잔�
     page.getByText("크레딧을 조정했습니다 (+130, 잔액 250)."),
   ).toBeVisible();
 });
+
+test("조정을 저장하는 동안에는 입력을 잠가, 그사이 고친 값이 앞 저장의 성공 처리로 지워지지 않게 한다", async ({
+  page,
+}) => {
+  const admin = await createAdmin();
+  const user = await createVerifiedUser(PASSWORD);
+  await login(page, admin.email);
+  await page.goto("/admin?tab=users");
+  await page.getByLabel("유저 검색").fill(user.nickname);
+  await page
+    .getByRole("button", { name: `${user.nickname} 크레딧 관리` })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: `크레딧 관리 · ${user.nickname}`,
+  });
+  const target = dialog.getByLabel("목표 잔액");
+  const memo = dialog.getByLabel("메모 (선택)");
+  await expect(dialog.getByText(/원장 시작 전/)).toBeVisible();
+
+  // 저장 응답을 붙잡아 두어 저장 중인 상태를 만든다.
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/admin/users/*/credit", async (route) => {
+    if (route.request().method() === "PATCH") await released;
+    await route.continue();
+  });
+
+  await target.fill("250");
+  await memo.fill("이벤트 보상");
+  await dialog.getByRole("button", { name: "저장" }).click();
+  await expect(target).not.toBeEditable();
+  await expect(memo).not.toBeEditable();
+
+  release();
+  await expect(
+    page.getByText("크레딧을 조정했습니다 (+150, 잔액 250)."),
+  ).toBeVisible();
+  await expect(target).toBeEditable();
+  await expect(memo).toBeEditable();
+  await expect(memo).toHaveValue("");
+});

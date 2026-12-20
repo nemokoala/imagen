@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { CreditTransaction } from "@/types/credit.interfaces";
 import {
+  creditAmountStyle,
   creditRefundReasonKey,
   creditTransactionImageHref,
   creditTransactionTitleKey,
@@ -85,5 +86,36 @@ describe("creditTransactionImageHref", () => {
     expect(
       creditTransactionImageHref({ type: "ADMIN_ADJUSTMENT", job: null }),
     ).toBeNull();
+  });
+});
+
+describe("creditAmountStyle", () => {
+  test("기존 잔액은 그때 잔액이라 부호도 지급 색도 붙이지 않는다", () => {
+    expect(creditAmountStyle({ type: "OPENING_BALANCE", amount: 100 })).toEqual(
+      { signed: false, positive: false },
+    );
+    expect(creditAmountStyle({ type: "OPENING_BALANCE", amount: 0 })).toEqual({
+      signed: false,
+      positive: false,
+    });
+  });
+
+  test("들어온 크레딧은 부호와 지급 색을 붙인다", () => {
+    expect(
+      creditAmountStyle({ type: "ATTENDANCE_REWARD", amount: 50 }),
+    ).toEqual({ signed: true, positive: true });
+    expect(creditAmountStyle({ type: "SIGNUP_BONUS", amount: 100 })).toEqual({
+      signed: true,
+      positive: true,
+    });
+  });
+
+  test("나간 크레딧과 0은 부호만 붙이고 지급 색은 붙이지 않는다", () => {
+    expect(
+      creditAmountStyle({ type: "GENERATION_CHARGE", amount: -10 }),
+    ).toEqual({ signed: true, positive: false });
+    expect(creditAmountStyle({ type: "GENERATION_CHARGE", amount: 0 })).toEqual(
+      { signed: true, positive: false },
+    );
   });
 });

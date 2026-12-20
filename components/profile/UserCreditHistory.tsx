@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { useCreditTransactionsInfiniteQuery } from "@/queries/credit/queries";
 import { useImageJobText } from "@/components/image-gen/imageJobStatus";
 import {
+  creditAmountStyle,
   creditRefundReasonKey,
   creditTransactionImageHref,
   creditTransactionTitleKey,
@@ -79,11 +80,12 @@ function CreditRow({ item }: { item: CreditTransaction }) {
     }),
   ].filter((detail): detail is string => detail !== null);
 
-  // 기존 잔액은 변동이 아니라 그때 잔액이라 부호를 붙이지 않는다.
-  const amount =
-    titleKey === "opening"
-      ? format.number(item.amount)
-      : format.number(item.amount, { signDisplay: "exceptZero" });
+  // 기존 잔액은 변동이 아니라 그때 잔액이라 부호와 지급 색을 붙이지 않는다(관리자 내역과 같은 규칙).
+  const amountStyle = creditAmountStyle(item);
+  const amount = format.number(
+    item.amount,
+    amountStyle.signed ? { signDisplay: "exceptZero" } : undefined,
+  );
 
   const body = (
     <>
@@ -102,9 +104,7 @@ function CreditRow({ item }: { item: CreditTransaction }) {
         <p
           className={cn(
             "text-sm font-semibold tabular-nums",
-            item.amount > 0 && titleKey !== "opening"
-              ? "text-success"
-              : "text-foreground",
+            amountStyle.positive ? "text-success" : "text-foreground",
           )}
         >
           {amount}

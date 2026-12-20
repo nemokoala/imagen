@@ -24,6 +24,7 @@ import {
   ADMIN_CREDIT_MEMO_MAX,
 } from "@/lib/credit/adminAdjustment";
 import {
+  creditAmountStyle,
   creditRefundReasonKey,
   creditTransactionTitleKey,
   type CreditRefundReasonKey,
@@ -255,16 +256,19 @@ function UserCreditPanel({ user }: { user: User }) {
         accessorKey: "amount",
         header: "변동",
         enableSorting: false,
-        cell: ({ row }) => (
-          <span
-            className={cn(
-              "tabular-nums",
-              row.original.amount > 0 && "text-success",
-            )}
-          >
-            {signed(row.original.amount)}
-          </span>
-        ),
+        cell: ({ row }) => {
+          // 기존 잔액은 지급이 아니라 그때 잔액이라 부호와 지급 색을 붙이지 않는다(프로필과 같은 규칙).
+          const style = creditAmountStyle(row.original);
+          return (
+            <span
+              className={cn("tabular-nums", style.positive && "text-success")}
+            >
+              {style.signed
+                ? signed(row.original.amount)
+                : row.original.amount.toLocaleString()}
+            </span>
+          );
+        },
       },
       {
         accessorKey: "balanceAfter",

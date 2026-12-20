@@ -191,6 +191,14 @@ test("관리자가 메모와 함께 조정하면 원장에 차액이 남고 창�
   await expect(adjustRow).toContainText("+150");
   await expect(adjustRow).toContainText("이벤트 보상");
   await expect(adjustRow).toContainText(admin.nickname);
+  // 기존 잔액은 지급이 아니라 그때 잔액이라 부호와 지급 색을 붙이지 않는다(프로필과 같다).
+  const openingAmount = dialog
+    .getByRole("row")
+    .filter({ hasText: "기존 잔액" })
+    .getByRole("cell")
+    .nth(2);
+  await expect(openingAmount).toHaveText("100");
+  await expect(openingAmount.locator("span")).not.toHaveClass(/text-success/);
   // 입력칸은 새 잔액에서 다시 시작한다.
   await expect(dialog.getByLabel("목표 잔액")).toHaveValue("250");
 

@@ -67,3 +67,16 @@ export function creditTransactionImageHref(item: Item): string | null {
   }
   return `/image/${item.job.imageId}`;
 }
+
+/**
+ * 변동량 표시 규칙. 프로필 내역과 관리자 내역이 같이 쓴다.
+ * - signed: 부호를 붙이는지(+50, -10). 기존 잔액은 변동이 아니라 그때 잔액이라 붙이지 않는다.
+ * - positive: 들어온 크레딧(지급 색). 기존 잔액은 새로 지급한 것이 아니므로 아니다.
+ */
+export function creditAmountStyle(
+  item: Pick<CreditTransaction, "type" | "amount">,
+): { signed: boolean; positive: boolean } {
+  if (item.type === "OPENING_BALANCE")
+    return { signed: false, positive: false };
+  return { signed: true, positive: item.amount > 0 };
+}

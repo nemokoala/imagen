@@ -438,6 +438,45 @@ test("비로그인이면 편집하기도 상세에 머물고 로그인 안내를
   await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/image/${image.id}`);
 });
 
+test("원래 모델이 지금 목록에 없는 이미지는 프롬프트만 채우고 모델은 바꾸지 않았다고 알린다", async ({
+  page,
+}) => {
+  const user = await login(page);
+  // 모델 enum 도입 전 이름처럼 지금 목록에 없는 모델
+  const image = await createImage(user.id, {
+    prompt: REMIX_PROMPT,
+    model: "zimage",
+  });
+
+  await page.goto(`/image/${image.id}`);
+  await page.getByRole("link", { name: REMIX_LINK }).click();
+
+  await expect(page.getByText("이미지 설정을 불러왔어요")).toBeVisible();
+  await expect(
+    page.getByText(
+      "원래 모델(zimage)은 지금 쓸 수 없어 다른 모델로 골라 두었어요.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByLabel("프롬프트", { exact: true })).toHaveValue(
+    REMIX_PROMPT,
+  );
+  await expect(page.getByRole("combobox")).not.toContainText("zimage");
+});
+
+test("없는 이미지 번호로 편집하기에 들어오면 알리고 원본 칸을 비워 둔다", async ({
+  page,
+}) => {
+  await login(page);
+
+  await page.goto("/generate?edit=999999999");
+
+  await expect(
+    page.getByText("편집할 이미지를 불러오지 못했어요"),
+  ).toBeVisible();
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/generate`);
+  await expect(page.getByRole("img", { name: "원본 이미지" })).toHaveCount(0);
+});
+
 test("편집 원본을 받는 중에 생성 탭으로 옮기면 받던 이미지를 넣지 않는다", async ({
   page,
 }) => {

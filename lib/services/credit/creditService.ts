@@ -416,6 +416,8 @@ export const creditService = {
   /**
    * 관리자 조정. 화면은 목표 잔액을 보내고, 서버는 잠근 현재 잔액과의 차액을 남긴다.
    * 그 사이 차감·환불이 끼어도 잠금 뒤의 잔액으로 계산하므로 원장의 차액과 실제 변동이 같다.
+   * 화면이 본 잔액(expectedCredits)을 보내면 잠근 잔액과 다를 때 409로 거절한다. 관리자가 의도한 변동(+100)과
+   * 실제 변동(+90)이 달라지거나 사용자의 차감·환불을 모르고 덮어쓰지 않게 다시 확인받는다.
    * 목표가 지금 잔액과 같으면 아무것도 남기지 않는다(transaction: null).
    */
   async adjustByAdmin({
@@ -423,6 +425,7 @@ export const creditService = {
     adminId,
     targetCredits,
     memo,
+    expectedCredits = null,
   }: AdminCreditAdjustment & { userId: number; adminId: number }) {
     return prisma.$transaction(async (tx) => {
       const user = await lockUser(tx, userId);
@@ -435,6 +438,13 @@ export const creditService = {
           "탈퇴한 계정의 크레딧은 바꿀 수 없습니다.",
           409,
           "USER_WITHDRAWN",
+        );
+      }
+      if (expectedCredits !== null && user.credits !== expectedCredits) {
+        throw new ApiError(
+          "잔액이 그사이 바뀌었습니다. 새 잔액을 확인하고 다시 저장해주세요.",
+          409,
+          "CREDIT_BALANCE_CHANGED",
         );
       }
 

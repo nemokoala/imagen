@@ -290,3 +290,48 @@ test("조정 창은 잔액이 바뀌어도 관리자가 입력한 값을 지우�
   await expect(dialog.getByText(/현재 잔액 600/)).toBeVisible();
   await expect(target).toHaveValue("600");
 });
+
+test("관리자가 본 뒤 잔액이 바뀌면 저장을 409로 막고, 새 잔액으로 다시 확인한 뒤 저장한다", async ({
+  page,
+}) => {
+  const admin = await createAdmin();
+  const user = await createVerifiedUser(PASSWORD);
+
+  await login(page, admin.email);
+  await page.goto("/admin?tab=users");
+  await page.getByLabel("유저 검색").fill(user.nickname);
+  await page
+    .getByRole("button", { name: `${user.nickname} 크레딧 관리` })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: `크레딧 관리 · ${user.nickname}`,
+  });
+  await expect(dialog.getByText(/원장 시작 전/)).toBeVisible();
+
+  await dialog.getByLabel("목표 잔액").fill("250");
+  await dialog.getByLabel("메모 (선택)").fill("이벤트 보상");
+  await expect(dialog.getByText(/현재 100 → 250 \(\+150\)/)).toBeVisible();
+  // 창을 연 뒤 사용자의 생성 차감처럼 잔액이 바뀐다(화면은 아직 모른다).
+  await e2ePrisma.user.update({
+    where: { id: user.id },
+    data: { credits: 120 },
+  });
+  await dialog.getByRole("button", { name: "저장" }).click();
+
+  await expect(
+    page.getByText(
+      "잔액이 그사이 바뀌었습니다. 새 잔액을 확인하고 다시 저장해주세요.",
+    ),
+  ).toBeVisible();
+  // 바꾸지 않았고, 새 잔액을 다시 받아 차액 안내가 바뀐다. 입력은 남는다.
+  expect(
+    await e2ePrisma.creditTransaction.count({ where: { userId: user.id } }),
+  ).toBe(0);
+  await expect(dialog.getByText(/현재 120 → 250 \(\+130\)/)).toBeVisible();
+  await expect(dialog.getByLabel("메모 (선택)")).toHaveValue("이벤트 보상");
+
+  await dialog.getByRole("button", { name: "저장" }).click();
+  await expect(
+    page.getByText("크레딧을 조정했습니다 (+130, 잔액 250)."),
+  ).toBeVisible();
+});

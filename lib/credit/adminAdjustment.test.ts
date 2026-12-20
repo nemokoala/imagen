@@ -9,7 +9,36 @@ describe("parseAdminCreditAdjustment", () => {
   test("목표 잔액과 다듬은 메모를 돌려준다", () => {
     expect(
       parseAdminCreditAdjustment({ credits: 250, memo: "  이벤트 보상  " }),
-    ).toEqual({ targetCredits: 250, memo: "이벤트 보상" });
+    ).toEqual({
+      targetCredits: 250,
+      memo: "이벤트 보상",
+      expectedCredits: null,
+    });
+  });
+
+  test("화면이 본 잔액(expectedCredits)은 선택이고, 보내면 0 이상의 정수여야 한다", () => {
+    expect(
+      parseAdminCreditAdjustment({ credits: 1, expectedCredits: 0 })
+        .expectedCredits,
+    ).toBe(0);
+    expect(
+      parseAdminCreditAdjustment({ credits: 1, expectedCredits: 120 })
+        .expectedCredits,
+    ).toBe(120);
+    expect(
+      parseAdminCreditAdjustment({ credits: 1, expectedCredits: null })
+        .expectedCredits,
+    ).toBeNull();
+    for (const expectedCredits of ["120", -1, 1.5, Number.NaN]) {
+      expect(() =>
+        parseAdminCreditAdjustment({ credits: 1, expectedCredits }),
+      ).toThrow(
+        expect.objectContaining({
+          statusCode: 400,
+          code: "INVALID_EXPECTED_CREDITS",
+        }),
+      );
+    }
   });
 
   test("메모가 없거나 비었으면 null이다", () => {

@@ -386,6 +386,87 @@ describe("관리자 조정", () => {
     await expectReconciled(user.id);
   });
 
+  test("화면이 본 잔액을 보내면, 지금 잔액과 다를 때 409로 거절하고 아무것도 바꾸지 않는다", async () => {
+    const admin = await createAdmin();
+    const user = await createUser(100);
+
+    await expect(
+      creditService.adjustByAdmin({
+        userId: user.id,
+        adminId: admin.id,
+        targetCredits: 200,
+        memo: "이벤트 보상",
+        expectedCredits: 90,
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      code: "CREDIT_BALANCE_CHANGED",
+    });
+    expect(await creditsOf(user.id)).toBe(100);
+    expect(await ledgerOf(user.id)).toEqual([]);
+
+    const { transaction } = await creditService.adjustByAdmin({
+      userId: user.id,
+      adminId: admin.id,
+      targetCredits: 200,
+      memo: "이벤트 보상",
+      expectedCredits: 100,
+    });
+    expect(transaction).toMatchObject({ amount: 100, balanceAfter: 200 });
+  });
+
+  test("화면이 본 뒤 다른 요청의 차감이 커밋되면 조정은 그 차감을 덮어쓰지 않고 409다", async () => {
+    const admin = await createAdmin();
+    const user = await createUser(100);
+
+    // 관리자는 잔액 100을 보고 목표 500을 입력했다. 그사이 다른 요청이 30을 차감한다.
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let charged!: () => void;
+    const chargedNow = new Promise<void>((resolve) => (charged = resolve));
+    const charge = prisma.$transaction(
+      async (tx) => {
+        await creditService.lockUser(tx, user.id);
+        const job = await tx.imageJob.create({
+          data: {
+            userId: user.id,
+            model: Model.Z_IMAGE,
+            prompt: "바다 위 등대",
+            ratio: ImageRatio.RATIO_1_1,
+            creditCost: 30,
+            expiresAt: new Date(Date.now() + 60 * 60_000),
+          },
+        });
+        expect(await creditService.chargeJob(tx, job)).toBe(true);
+        charged();
+        await gate;
+      },
+      { timeout: 15_000 },
+    );
+    await chargedNow;
+
+    const adjust = creditService.adjustByAdmin({
+      userId: user.id,
+      adminId: admin.id,
+      targetCredits: 500,
+      memo: null,
+      expectedCredits: 100,
+    });
+    await sleep(300);
+    release();
+    await charge;
+
+    await expect(adjust).rejects.toMatchObject({
+      statusCode: 409,
+      code: "CREDIT_BALANCE_CHANGED",
+    });
+    expect(await creditsOf(user.id)).toBe(70);
+    expect(await ledgerRows(user.id)).toEqual([
+      [OPENING_BALANCE, 100, 100],
+      [GENERATION_CHARGE, -30, 70],
+    ]);
+  });
+
   test("조정과 차감이 동시에 여러 번 섞여도 원장이 이어지고 합계가 잔액과 같다", async () => {
     const admin = await createAdmin();
     const user = await createUser(100);

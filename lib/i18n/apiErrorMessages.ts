@@ -211,6 +211,10 @@ export const API_ERROR_MESSAGES_EN: Record<string, string> = {
   "메모는 문자열이어야 합니다.": "The memo must be text.",
   "메모는 200자 이하로 입력해주세요.":
     "The memo must be 200 characters or fewer.",
+  "확인한 잔액은 0 이상의 정수여야 합니다.":
+    "The balance you saw must be a whole number of 0 or more.",
+  "잔액이 그사이 바뀌었습니다. 새 잔액을 확인하고 다시 저장해주세요.":
+    "The balance changed in the meantime. Check the new balance and save again.",
   "탈퇴한 계정의 크레딧은 바꿀 수 없습니다.":
     "Credits can't be changed for a deleted account.",
   "유효한 설정 값이 아닙니다.": "Invalid setting value.",

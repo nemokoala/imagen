@@ -9,17 +9,22 @@ export interface AdminCreditAdjustment {
   /** 화면이 보낸 목표 잔액. 서버가 잠근 현재 잔액과의 차액을 원장에 남긴다. */
   targetCredits: number;
   memo: string | null;
+  /**
+   * 화면이 목표를 정할 때 본 잔액. 잠근 잔액과 다르면 409로 거절해 다시 확인받는다.
+   * 그사이 들어온 생성 차감·환불을 관리자가 모르고 덮어쓰지 않게 한다. 보내지 않으면(null) 확인하지 않는다.
+   */
+  expectedCredits?: number | null;
 }
 
 /**
- * 관리자 크레딧 변경 요청 본문({ credits, memo })을 읽는다.
+ * 관리자 크레딧 변경 요청 본문({ credits, memo, expectedCredits })을 읽는다.
  * 소수(1.5)는 Prisma가 INT 칸에 넣지 못해 500이 나므로 여기서 400으로 막는다.
  * 메모는 앞뒤 공백을 지우고, 비면 null이다.
  */
 export function parseAdminCreditAdjustment(
   body: unknown,
 ): AdminCreditAdjustment {
-  const { credits, memo } =
+  const { credits, memo, expectedCredits } =
     typeof body === "object" && body !== null
       ? (body as Record<string, unknown>)
       : {};
@@ -48,5 +53,23 @@ export function parseAdminCreditAdjustment(
     );
   }
 
-  return { targetCredits: credits, memo: trimmed || null };
+  if (
+    expectedCredits !== undefined &&
+    expectedCredits !== null &&
+    (typeof expectedCredits !== "number" ||
+      !Number.isInteger(expectedCredits) ||
+      expectedCredits < 0)
+  ) {
+    throw new ApiError(
+      "확인한 잔액은 0 이상의 정수여야 합니다.",
+      400,
+      "INVALID_EXPECTED_CREDITS",
+    );
+  }
+
+  return {
+    targetCredits: credits,
+    memo: trimmed || null,
+    expectedCredits: expectedCredits ?? null,
+  };
 }

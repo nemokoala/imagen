@@ -144,7 +144,14 @@ function AdjustForm({
       return;
     }
     mutation.mutate(
-      { userId, credits: preview.target, memo: memo.trim() || undefined },
+      {
+        userId,
+        credits: preview.target,
+        memo: memo.trim() || undefined,
+        // 관리자가 이 잔액을 보고 목표를 정했다. 그사이 바뀌었으면 서버가 409로 거절하고,
+        // 내역을 다시 받아 새 잔액으로 차액 안내가 바뀐다(입력은 남는다).
+        expectedCredits: currentCredits,
+      },
       {
         onSuccess: ({ transaction, credits }) => {
           toast.success(

@@ -23,6 +23,7 @@ import {
   ADMIN_CREDIT_MAX,
   ADMIN_CREDIT_MEMO_MAX,
 } from "@/lib/credit/adminAdjustment";
+import { adjustFormPreview, adjustTargetValue } from "@/lib/credit/adjustForm";
 import {
   creditAmountStyle,
   creditRefundReasonKey,
@@ -116,6 +117,8 @@ function LedgerStatus({ ledger }: { ledger: CreditLedgerCheck }) {
 /**
  * 목표 잔액과 메모를 받아 저장한다. 서버가 저장할 때의 잔액과의 차액을 원장에 남기므로,
  * 여기 보이는 차액은 예상치다(그사이 생성·환불이 끼면 실제 차액이 다르다).
+ * 잔액이 바뀌어도 다시 그리지 않는다. 내역을 다시 받을 때(첫 응답, 페이지 넘김) 입력이 지워지지 않게,
+ * 손대지 않은 목표 잔액만 최신 잔액을 따르고 손댄 입력은 둔다(adjustTargetValue). 저장에 성공하면 비운다.
  */
 function AdjustForm({
   userId,
@@ -124,28 +127,24 @@ function AdjustForm({
   userId: number;
   currentCredits: number;
 }) {
-  const [target, setTarget] = useState(currentCredits.toString());
+  // null: 관리자가 아직 손대지 않았다(최신 잔액을 보인다).
+  const [target, setTarget] = useState<string | null>(null);
   const [memo, setMemo] = useState("");
   const mutation = useUpdateUserCreditMutation();
 
-  const parsed = Number(target);
-  const valid =
-    target.trim() !== "" &&
-    Number.isInteger(parsed) &&
-    parsed >= 0 &&
-    parsed <= ADMIN_CREDIT_MAX;
-  const delta = valid ? parsed - currentCredits : 0;
+  const targetValue = adjustTargetValue(target, currentCredits);
+  const preview = adjustFormPreview(targetValue, currentCredits);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!valid) {
+    if (preview.target === null) {
       toast.error(
         `크레딧은 0 이상 ${ADMIN_CREDIT_MAX.toLocaleString()} 이하의 정수로 입력해주세요.`,
       );
       return;
     }
     mutation.mutate(
-      { userId, credits: parsed, memo: memo.trim() || undefined },
+      { userId, credits: preview.target, memo: memo.trim() || undefined },
       {
         onSuccess: ({ transaction, credits }) => {
           toast.success(
@@ -153,6 +152,8 @@ function AdjustForm({
               ? `크레딧을 조정했습니다 (${signed(transaction.amount)}, 잔액 ${credits.toLocaleString()}).`
               : "지금 잔액과 같아 바꾸지 않았습니다.",
           );
+          // 입력을 비운다. 목표 잔액은 다시 받은 새 잔액을 따른다.
+          setTarget(null);
           setMemo("");
         },
         onError: (error) => toast.error(error.message),
@@ -175,7 +176,7 @@ function AdjustForm({
           inputMode="numeric"
           min={0}
           max={ADMIN_CREDIT_MAX}
-          value={target}
+          value={targetValue}
           onChange={(e) => setTarget(e.target.value)}
           aria-describedby="admin-credit-delta"
           className="tabular-nums"
@@ -199,14 +200,14 @@ function AdjustForm({
         className="text-xs text-muted-foreground tabular-nums sm:col-span-3"
       >
         현재 {currentCredits.toLocaleString()} →{" "}
-        {valid ? parsed.toLocaleString() : "?"} (
+        {preview.target?.toLocaleString() ?? "?"} (
         <span
           className={cn(
-            delta > 0 && "text-success",
-            delta < 0 && "text-destructive",
+            preview.delta !== null && preview.delta > 0 && "text-success",
+            preview.delta !== null && preview.delta < 0 && "text-destructive",
           )}
         >
-          {valid ? signed(delta) : "—"}
+          {preview.delta === null ? "—" : signed(preview.delta)}
         </span>
         ). 저장할 때의 잔액에서 차액을 계산해 원장에 남깁니다.
       </p>
@@ -335,12 +336,8 @@ function UserCreditPanel({ user }: { user: User }) {
             탈퇴한 계정이라 크레딧을 바꿀 수 없습니다. 내역만 볼 수 있습니다.
           </p>
         ) : (
-          // 잔액이 바뀌면 새로 그려 입력값이 늘 현재 잔액에서 시작한다.
-          <AdjustForm
-            key={currentCredits}
-            userId={user.id}
-            currentCredits={currentCredits}
-          />
+          // 잔액이 바뀌어도 다시 그리지 않는다(입력 유지). 사용자가 바뀌면 패널째 새로 그린다.
+          <AdjustForm userId={user.id} currentCredits={currentCredits} />
         )}
         {isError && !data ? (
           <ErrorState

@@ -199,8 +199,9 @@ test("관리자가 메모와 함께 조정하면 원장에 차액이 남고 창�
     .nth(2);
   await expect(openingAmount).toHaveText("100");
   await expect(openingAmount.locator("span")).not.toHaveClass(/text-success/);
-  // 입력칸은 새 잔액에서 다시 시작한다.
+  // 저장하면 입력칸을 비운다. 목표 잔액은 새 잔액에서 다시 시작한다.
   await expect(dialog.getByLabel("목표 잔액")).toHaveValue("250");
+  await expect(dialog.getByLabel("메모 (선택)")).toHaveValue("");
 
   const rows = await e2ePrisma.creditTransaction.findMany({
     where: { userId: user.id },
@@ -213,4 +214,79 @@ test("관리자가 메모와 함께 조정하면 원장에 차액이 남고 창�
     ["ADMIN_ADJUSTMENT", 150, 250, "이벤트 보상"],
   ]);
   expect(rows[1].adminId).toBe(admin.id);
+});
+
+test("조정 창은 잔액이 바뀌어도 관리자가 입력한 값을 지우지 않고, 손대지 않은 목표 잔액만 새 잔액을 따른다", async ({
+  page,
+}) => {
+  const admin = await createAdmin();
+  const user = await createVerifiedUser(PASSWORD);
+  // 내역이 두 페이지(한 페이지 10줄)가 되도록 원장을 12줄 넣는다.
+  for (let i = 0; i < 12; i += 1) {
+    await e2ePrisma.creditTransaction.create({
+      data: {
+        userId: user.id,
+        type: i === 0 ? "OPENING_BALANCE" : "ADMIN_ADJUSTMENT",
+        amount: i === 0 ? 100 : 1,
+        balanceAfter: 100 + i,
+        adminId: i === 0 ? null : admin.id,
+      },
+    });
+  }
+  await e2ePrisma.user.update({
+    where: { id: user.id },
+    data: { credits: 111, creditLedgerStartedAt: new Date() },
+  });
+
+  await login(page, admin.email);
+  await page.goto("/admin?tab=users");
+  await page.getByLabel("유저 검색").fill(user.nickname);
+  await page
+    .getByRole("button", { name: `${user.nickname} 크레딧 관리` })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: `크레딧 관리 · ${user.nickname}`,
+  });
+  const target = dialog.getByLabel("목표 잔액");
+  const memo = dialog.getByLabel("메모 (선택)");
+  await expect(dialog.getByText(/원장 대사 일치/)).toBeVisible();
+  await expect(target).toHaveValue("111");
+
+  // 손대지 않은 목표 잔액은 다시 받은 내역의 잔액을 따른다.
+  await e2ePrisma.user.update({
+    where: { id: user.id },
+    data: { credits: 300 },
+  });
+  await dialog.getByRole("button", { name: "다음 페이지" }).click();
+  await expect(dialog.getByText("2 / 2")).toBeVisible();
+  await expect(dialog.getByText(/현재 잔액 300/)).toBeVisible();
+  await expect(target).toHaveValue("300");
+
+  // 입력한 값은 잔액이 다시 바뀌어도 남고, 차액 안내는 새 잔액으로 계산한다.
+  await target.fill("500");
+  await memo.fill("메모 유지");
+  await e2ePrisma.user.update({
+    where: { id: user.id },
+    data: { credits: 777 },
+  });
+  await dialog.getByRole("button", { name: "이전 페이지" }).click();
+  await expect(dialog.getByText("1 / 2")).toBeVisible();
+  await expect(dialog.getByText(/현재 잔액 777/)).toBeVisible();
+  await expect(target).toHaveValue("500");
+  await expect(memo).toHaveValue("메모 유지");
+  await expect(dialog.getByText(/현재 777 → 500 \(-277\)/)).toBeVisible();
+
+  // 저장하면 입력을 비운다. 그 뒤로는 목표 잔액이 다시 새 잔액을 따른다.
+  await dialog.getByRole("button", { name: "저장" }).click();
+  await expect(
+    page.getByText("크레딧을 조정했습니다 (-277, 잔액 500)."),
+  ).toBeVisible();
+  await expect(memo).toHaveValue("");
+  await e2ePrisma.user.update({
+    where: { id: user.id },
+    data: { credits: 600 },
+  });
+  await dialog.getByRole("button", { name: "다음 페이지" }).click();
+  await expect(dialog.getByText(/현재 잔액 600/)).toBeVisible();
+  await expect(target).toHaveValue("600");
 });

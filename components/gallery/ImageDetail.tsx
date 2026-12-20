@@ -382,8 +382,8 @@ export function ImageDetail({
               {title}
             </h1>
 
-            {/* 작성자 줄: 좋아요·다운로드만 밖에 두고 가끔 쓰는 동작(프롬프트 복사, 삭제)은 더보기에 넣는다.
-                닉네임이 길면 줄이 넘치지 않게 닉네임을 자른다. */}
+            {/* 작성자 줄: 다운로드만 밖에 두고 가끔 쓰는 동작(프롬프트 복사, 삭제)은 더보기에 넣는다.
+                좋아요는 아래 댓글 머리로 옮겨 반응을 한곳에 모은다. 닉네임이 길면 줄이 넘치지 않게 자른다. */}
             <div className="mt-5 flex items-center justify-between gap-3">
               <Link
                 href={`/profile/${imageData.user.id}`}
@@ -407,7 +407,6 @@ export function ImageDetail({
               </Link>
 
               <div className="flex shrink-0 items-center gap-1.5">
-                <LikeButton imageId={imageData.id} />
                 <Button
                   variant="outline"
                   size="icon-control"
@@ -551,14 +550,17 @@ export function ImageDetail({
               ))}
             </div>
 
-            {/* 댓글 */}
+            {/* 댓글: 머리 줄 오른쪽에 좋아요를 두어 반응(좋아요·댓글)을 한곳에서 본다 */}
             <section className="mt-10 space-y-4">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-                {t("comments.title")}
-                <span className="font-medium text-muted-foreground">
-                  {comments.length}
-                </span>
-              </h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+                  {t("comments.title")}
+                  <span className="font-medium text-muted-foreground">
+                    {comments.length}
+                  </span>
+                </h2>
+                <LikeButton imageId={imageData.id} />
+              </div>
               <CommentSection imageId={imageData.id} />
             </section>
           </div>

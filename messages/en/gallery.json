@@ -21,6 +21,7 @@
     "linkCopied": "Link copied."
   },
   "like": {
+    "label": "Like",
     "loginRequired": "Please log in first.",
     "failed": "Couldn't update the like.",
     "error": "Something went wrong while updating the like."

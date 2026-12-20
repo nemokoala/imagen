@@ -37,14 +37,19 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
   };
 
   return (
+    // 댓글 머리 줄에 놓이는 반응 버튼이라 평소에는 테두리 없이 가볍게 두고, 누르면 반응색 알약으로 바뀐다.
+    // 하트와 숫자만 있으면 스크린 리더가 숫자만 읽으므로 "좋아요"를 글자로 둔다. 눌림 상태는 aria-pressed로 알린다.
     <Button
       onClick={handleLikeToggle}
       disabled={likeMutation.isPending || !isAuthenticated}
-      variant={liked ? "reaction" : "outline"}
+      variant={liked ? "reaction" : "ghost"}
+      size="sm"
+      shape="round"
       aria-pressed={liked}
     >
-      <Heart className={`h-5 w-5 ${liked ? "fill-current" : ""}`} />
-      <span>{likeCount}</span>
+      <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
+      {t("label")}
+      <span className="tabular-nums">{likeCount}</span>
     </Button>
   );
 };

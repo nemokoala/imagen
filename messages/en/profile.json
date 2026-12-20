@@ -3,11 +3,17 @@
     "message": "User not found.",
     "home": "Back to home"
   },
-  "tabs": {
+  "nav": {
+    "label": "Profile menu",
     "images": "Images",
     "comments": "Comments",
     "jobs": "Requests",
-    "credits": "Credits"
+    "credits": "Credits",
+    "settings": "Settings",
+    "logout": "Log out",
+    "loggingOut": "Logging out...",
+    "logoutSuccess": "You've been logged out.",
+    "logoutError": "Couldn't log out. Please try again."
   },
   "header": {
     "admin": "Admin",
@@ -16,11 +22,20 @@
     "statComments": "Comments",
     "statCredits": "Credits",
     "viewCredits": "View credit history",
-    "editProfile": "Edit profile",
-    "logout": "Log out",
-    "loggingOut": "Logging out...",
-    "logoutSuccess": "You've been logged out.",
-    "logoutError": "Couldn't log out. Please try again."
+    "editProfile": "Edit profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Change how ImageGen looks in this browser.",
+    "language": "Language",
+    "languageDescription": "Choose the language for the interface.",
+    "theme": "Theme",
+    "themeDescription": "System follows your device setting and switches between light and dark.",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
   },
   "images": {
     "title": "Created images",
@@ -77,7 +92,7 @@
   },
   "jobs": {
     "title": "Requests",
-    "description": "Your create and edit requests. See the Credits tab for your credit history.",
+    "description": "Your create and edit requests. See Credits in the menu for your credit history.",
     "summary": "Spent <num>{spent}</num> · In progress <num>{reserved}</num> · Refunded <num>{refunded}</num>",
     "filterLabel": "Request status",
     "filters": {

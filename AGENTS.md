@@ -58,7 +58,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ## 다국어 (ko/en)
 
 - `next-intl`로 한국어(기본)와 영어를 지원한다. 설정은 `i18n/routing.ts`이고, 모든 언어가 접두사를 단다(`/ko/explore`, `/en/explore`, `localePrefix: "always"`). 언어를 늘려도 주소 규칙이 같게 하려는 것이다.
-- 접두사 없는 주소(`/explore`, 메일 인증·푸시·카카오 콜백 뒤 이동처럼 서버가 만드는 링크)는 프록시가 `NEXT_LOCALE` 쿠키, 없으면 Accept-Language를 보고 `/ko`나 `/en`으로 보낸다. 헤더의 언어 선택(`LocaleSwitcher`)이 쿠키를 남긴다. 카카오 Redirect URI(`/api/auth/kakao/callback`)처럼 `/api` 경로는 언어 처리를 거치지 않는다.
+- 접두사 없는 주소(`/explore`, 메일 인증·푸시·카카오 콜백 뒤 이동처럼 서버가 만드는 링크)는 프록시가 `NEXT_LOCALE` 쿠키, 없으면 Accept-Language를 보고 `/ko`나 `/en`으로 보낸다. 언어 선택이 쿠키를 남긴다. 로그인하면 프로필 설정(`/profile?tab=settings`, `ProfileSettings`)에서, 비로그인이면 헤더(`LocaleSwitcher`)에서 고르고, 둘 다 `useChangeLocale`을 쓴다. 테마도 같은 자리에서 바꾼다. 카카오 Redirect URI(`/api/auth/kakao/callback`)처럼 `/api` 경로는 언어 처리를 거치지 않는다.
 - 페이지는 모두 `app/[locale]/` 아래에 둔다. 루트 레이아웃(`<html lang>`)은 `app/[locale]/layout.tsx` 하나다. 맞는 경로가 없는 주소의 404는 `app/global-not-found.tsx`(`experimental.globalNotFound`)가 라우팅 단계에서 그린다. 언어 레이아웃 안의 404는 레이아웃의 `Suspense`가 먼저 응답을 흘려보내 200이 되기 때문이다. API 라우트·`robots`·`sitemap`·`global-error`는 `app/` 바로 아래에 그대로 둔다.
 - 화면 문구는 `messages/<언어>/<네임스페이스>.json`에 두고 `useTranslations("ns")`(서버는 `getTranslations`)로 쓴다. 문구를 고치거나 추가하면 ko와 en을 함께 고친다. 키는 ko 파일 기준으로 타입 검사되고(`global.d.ts`), `messages/messages.test.ts`가 두 언어의 키·값 자리(`{count}`, `<br>`)가 같은지 본다. 새 네임스페이스는 `messages/index.ts`에 두 언어 모두 등록한다.
 - 이동은 `@/i18n/navigation`의 `Link`·`useRouter`·`usePathname`·`redirect`·`getPathname`로 한다. `next/link`나 `next/navigation`의 것을 쓰면 영어 화면에서 한국어 주소로 떨어진다(ESLint `no-restricted-imports`가 막는다). `usePathname()`은 언어 접두사를 뗀 경로를 준다. 프록시(`proxy.ts`)는 접두사 없는 주소를 먼저 언어 주소로 보내고, 로그인 검사는 접두사를 뗀 경로로 해서 같은 접두사로 보낸다(`splitLocalePath`).

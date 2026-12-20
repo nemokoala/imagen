@@ -1,8 +1,7 @@
 "use client";
 
 import { Languages } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "../ui/button";
 import {
   DropdownMenu,
@@ -12,25 +11,16 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { useChangeLocale } from "@/hooks/use-change-locale";
 
-/** 헤더의 언어 선택. 같은 페이지를 다른 언어 주소로 바꾸고, 고른 언어를 NEXT_LOCALE 쿠키에 남긴다. */
+/**
+ * 비로그인 헤더의 언어 선택. 비로그인 사용자는 프로필 설정에 들어갈 수 없어서 헤더에 둔다.
+ * 로그인하면 프로필 설정에서 바꾼다.
+ */
 export function LocaleSwitcher() {
   const t = useTranslations("common.language");
-  const locale = useLocale();
-  const pathname = usePathname();
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  const changeLocale = (next: string) => {
-    if (next === locale) return;
-    // 필터·탭 같은 검색 조건은 그대로 둔다.
-    const href = `${pathname}${window.location.search}`;
-    startTransition(() => {
-      router.replace(href, { locale: next as AppLocale, scroll: false });
-    });
-  };
+  const { locale, changeLocale, isPending } = useChangeLocale();
 
   return (
     <DropdownMenu>
@@ -47,7 +37,10 @@ export function LocaleSwitcher() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={locale} onValueChange={changeLocale}>
+        <DropdownMenuRadioGroup
+          value={locale}
+          onValueChange={(next) => changeLocale(next as AppLocale)}
+        >
           {routing.locales.map((l) => (
             <DropdownMenuRadioItem key={l} value={l} lang={l}>
               {t(l)}

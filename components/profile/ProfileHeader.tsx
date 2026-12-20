@@ -1,17 +1,15 @@
 "use client";
 
 import { LogOut, Pencil } from "lucide-react";
-import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { User, PublicUser } from "@/types/user.interfaces";
-import { useLogoutMutation } from "@/queries/auth/mutations";
-import { useUserStore } from "@/stores/userStore";
 import { AttendanceChip } from "@/components/attendance/AttendanceChip";
-import { getPathname, Link } from "@/i18n/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useProfileLogout } from "./useProfileLogout";
+import { Link } from "@/i18n/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 
 interface ProfileHeaderProps {
   userInfo: User | PublicUser;
@@ -33,20 +31,11 @@ export function ProfileHeader({
 }: ProfileHeaderProps) {
   const t = useTranslations("profile.header");
   const format = useFormatter();
-  const locale = useLocale();
-  const logout = useUserStore((state) => state.logout);
-  const logoutMutation = useLogoutMutation(
-    () => {
-      logout();
-      toast.success(t("logoutSuccess"));
-      // 사용자별로 캐시한 쿼리가 남지 않게 새로 불러온다
-      window.location.href = getPathname({ href: "/", locale });
-    },
-    (error) => {
-      toast.error(t("logoutError"));
-      console.error("로그아웃 에러:", error);
-    },
-  );
+  const {
+    logout,
+    isPending: isLoggingOut,
+    label: logoutLabel,
+  } = useProfileLogout();
 
   return (
     <Card variant="flush" className="relative w-full overflow-hidden mb-10">
@@ -123,7 +112,6 @@ export function ProfileHeader({
           </div>
         </div>
 
-        {/* Action Buttons */}
         {isOwnProfile && (
           <div className="flex items-center gap-2 pt-4 md:pt-0">
             <Button
@@ -134,14 +122,16 @@ export function ProfileHeader({
               <Pencil className="w-4 h-4" />
               {t("editProfile")}
             </Button>
+            {/* 넓은 화면(lg 이상)은 왼쪽 메뉴 아래에 로그아웃이 있다(ProfileNav).
+                그보다 좁으면 메뉴가 넘치면 가로로 스크롤하는 줄이라 끝에 두면 숨으므로 여기 둔다. */}
             <Button
               variant="danger-ghost"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-              className="flex items-center gap-2"
+              onClick={logout}
+              disabled={isLoggingOut}
+              className="flex items-center gap-2 lg:hidden"
             >
               <LogOut className="w-4 h-4" />
-              {logoutMutation.isPending ? t("loggingOut") : t("logout")}
+              {logoutLabel}
             </Button>
           </div>
         )}

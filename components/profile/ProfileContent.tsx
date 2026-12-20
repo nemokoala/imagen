@@ -9,20 +9,23 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGetUserImagesInfiniteQuery } from "@/queries/image/queries";
 import { ProfileEditDialog } from "./ProfileEditDialog";
 import { UserCommentList } from "./UserCommentList";
 import { useGetUserCommentsInfiniteQuery } from "@/queries/user/queries";
 import { ProfileHeader } from "./ProfileHeader";
+import { ProfileNav } from "./ProfileNav";
+import { ProfileSettings } from "./ProfileSettings";
 import { UserGeneratedImages } from "./UserGeneratedImages";
 import { UserImageJobHistory } from "./UserImageJobHistory";
 import { UserCreditHistory } from "./UserCreditHistory";
+import {
+  resolveProfileSection,
+  visibleProfileSections,
+} from "./profileSections";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { cn } from "@/lib/utils";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
-
-const OWN_ONLY_TABS = ["jobs", "credits"];
 
 interface ProfileContentProps {
   targetUserId?: number | null;
@@ -34,18 +37,12 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const { user: storeUser, isLoading: storeLoading } = useUserStore();
   const { getParam, setParam } = useUrlParams();
-  const handleTabChange = (value: string) => {
-    setParam("tab", value);
-  };
 
   // 본인 프로필인지 확인
   const isOwnProfile = !targetUserId || targetUserId === storeUser?.id;
-  // 생성 요청·크레딧 탭은 본인에게만 있으므로, 남의 프로필에서는 이미지 탭으로 돌린다.
-  const requestedTab = getParam("tab") || "images";
-  const activeTab =
-    OWN_ONLY_TABS.includes(requestedTab) && !isOwnProfile
-      ? "images"
-      : requestedTab;
+  // 생성 요청·크레딧·설정은 본인에게만 있으므로, 남의 프로필에서는 이미지로 돌린다.
+  const sections = visibleProfileSections(isOwnProfile);
+  const activeSection = resolveProfileSection(getParam("tab"), isOwnProfile);
 
   // 본인 프로필이면 useGetUserInfo 사용, 다른 사용자면 useGetPublicUserById 사용
   const { data: ownUserInfo, isLoading: ownUserInfoLoading } = useGetUserInfo({
@@ -140,74 +137,67 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           userImagesCount={userImagesData?.pages[0]?.totalCount || 0}
           userCommentsCount={userCommentsData?.pages[0]?.totalCount || 0}
           setIsEditOpen={setIsEditOpen}
-          onShowCredits={() => handleTabChange("credits")}
+          onShowCredits={() => setParam("tab", "credits")}
         />
 
-        {/* 상단 카드와 모든 탭을 같은 폭으로 둔다. 탭마다 폭이 다르면 탭을 바꿀 때
-            가장자리가 들쭉날쭉해 보인다. 댓글·생성 요청은 한 줄 목록이라 넓어도 읽기 괜찮다. */}
-        <Tabs
-          value={activeTab}
-          onValueChange={handleTabChange}
-          className="w-full flex flex-col items-center"
-        >
-          <TabsList className="mb-8 w-full max-w-md">
-            <TabsTrigger value="images">{t("tabs.images")}</TabsTrigger>
-            <TabsTrigger value="comments">{t("tabs.comments")}</TabsTrigger>
-            {isOwnProfile && (
-              <TabsTrigger value="jobs">{t("tabs.jobs")}</TabsTrigger>
+        {/* 왼쪽 메뉴로 오른쪽 내용을 바꾼다. 스크롤은 바깥 Layout.Content 하나로 두고 메뉴만 따라 내려오게 한다.
+            이미지 목록의 무한 스크롤이 그 스크롤 영역(scrollContainerRef)을 지켜보기 때문이다.
+            내용 폭은 항목마다 같게 둔다. 다르면 항목을 바꿀 때 가장자리가 들쭉날쭉해 보인다. */}
+        <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+          <ProfileNav
+            sections={sections}
+            activeSection={activeSection}
+            showLogout={isOwnProfile}
+          />
+
+          <section
+            aria-label={t(`nav.${activeSection}`)}
+            className="mb-8 min-w-0 flex-1"
+          >
+            {activeSection === "images" && (
+              <UserGeneratedImages
+                userInfo={userInfo}
+                isOwnProfile={isOwnProfile}
+                userImagesData={userImagesData}
+                imagesLoading={imagesLoading}
+                scrollContainerRef={scrollContainerRef}
+              />
             )}
-            {isOwnProfile && (
-              <TabsTrigger value="credits">{t("tabs.credits")}</TabsTrigger>
+
+            {activeSection === "comments" && (
+              <>
+                {/* 생성한 이미지와 같은 머리말 모양 */}
+                <div className="mb-4 w-full">
+                  <h2 className="mb-2 text-2xl font-bold text-foreground">
+                    {isOwnProfile
+                      ? t("comments.titleOwn")
+                      : t("comments.titleOther", {
+                          nickname: userInfo.nickname,
+                        })}
+                  </h2>
+                  <p className="text-muted-foreground">
+                    {userCommentsData?.pages[0]?.totalCount != null
+                      ? t("comments.total", {
+                          count: userCommentsData.pages[0].totalCount,
+                        })
+                      : commentsError
+                        ? null
+                        : t("comments.loading")}
+                  </p>
+                </div>
+                <UserCommentList
+                  userId={userInfo.id}
+                  nickname={userInfo.nickname}
+                  isOwnProfile={isOwnProfile}
+                />
+              </>
             )}
-          </TabsList>
 
-          <TabsContent value="images" className="w-full mb-8">
-            <UserGeneratedImages
-              userInfo={userInfo}
-              isOwnProfile={isOwnProfile}
-              userImagesData={userImagesData}
-              imagesLoading={imagesLoading}
-              scrollContainerRef={scrollContainerRef}
-            />
-          </TabsContent>
-
-          <TabsContent value="comments" className="w-full mb-8">
-            {/* 생성한 이미지 탭과 같은 머리말 모양 */}
-            <div className="mb-4 w-full">
-              <h2 className="mb-2 text-2xl font-bold text-foreground">
-                {isOwnProfile
-                  ? t("comments.titleOwn")
-                  : t("comments.titleOther", { nickname: userInfo.nickname })}
-              </h2>
-              <p className="text-muted-foreground">
-                {userCommentsData?.pages[0]?.totalCount != null
-                  ? t("comments.total", {
-                      count: userCommentsData.pages[0].totalCount,
-                    })
-                  : commentsError
-                    ? null
-                    : t("comments.loading")}
-              </p>
-            </div>
-            <UserCommentList
-              userId={userInfo.id}
-              nickname={userInfo.nickname}
-              isOwnProfile={isOwnProfile}
-            />
-          </TabsContent>
-
-          {isOwnProfile && (
-            <TabsContent value="jobs" className="w-full mb-8">
-              <UserImageJobHistory />
-            </TabsContent>
-          )}
-
-          {isOwnProfile && (
-            <TabsContent value="credits" className="w-full mb-8">
-              <UserCreditHistory />
-            </TabsContent>
-          )}
-        </Tabs>
+            {activeSection === "jobs" && <UserImageJobHistory />}
+            {activeSection === "credits" && <UserCreditHistory />}
+            {activeSection === "settings" && <ProfileSettings />}
+          </section>
+        </div>
       </div>
       {ownUserInfo && isOwnProfile && (
         <ProfileEditDialog

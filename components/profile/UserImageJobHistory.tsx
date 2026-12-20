@@ -191,7 +191,7 @@ export function UserImageJobHistory() {
 
   return (
     <div className="w-full">
-      {/* 상태 필터는 위의 프로필 탭(화면 전환)과 구분되게 작은 크기로 제목 줄 오른쪽에 둔다.
+      {/* 상태 필터는 왼쪽 프로필 메뉴(화면 전환)와 구분되게 작은 크기로 제목 줄 오른쪽에 둔다.
           좁은 화면에서는 제목 아래로 내려 왼쪽에 붙인다. */}
       <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">

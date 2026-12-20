@@ -250,7 +250,6 @@ export default function ImageGenPage() {
   const { offerForJob: offerPushPrompt } = usePushPermissionPrompt();
   const [trackedJobId, setTrackedJobId] = useState<number | null>(null);
   const trackedJob = imageJobs?.find((job) => job.id === trackedJobId);
-  const hasImageJobs = (imageJobs?.length ?? 0) > 0;
 
   const trackJob = useCallback((jobId: number | null) => {
     setTrackedJobId(jobId);
@@ -496,16 +495,11 @@ export default function ImageGenPage() {
       <div
         className={cn(
           WIDE_CONTAINER,
-          "grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:gap-6",
-          // 대기열 컬럼은 작업이 있을 때만 만든다. 빈 트랙이어도 간격은 생기기 때문이다.
-          // 대기열 너비(펼침·접힘)는 컬럼 안에서 정하므로 트랙은 auto다.
-          hasImageJobs
-            ? "lg:grid-cols-[400px_minmax(0,1fr)_auto]"
-            : "lg:grid-cols-[400px_minmax(0,1fr)]",
+          "flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-6",
         )}
       >
         {/* 설정 패널: 데스크톱에서는 안쪽만 스크롤되고 생성 버튼은 아래에 고정된다 */}
-        <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0">
+        <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:w-100 lg:shrink-0">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div className="min-w-0">
               <h1 className="text-lg font-semibold tracking-tight text-foreground">
@@ -515,14 +509,15 @@ export default function ImageGenPage() {
                 {t("page.subtitle")}
               </p>
             </div>
-            {/* 두 칩은 너비·높이를 맞춰 한 덩어리로 보이게 한다(긴 쪽 너비에 맞춰 늘린다). */}
-            <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+            {/* 두 칩은 너비·높이를 맞춰 한 덩어리로 보이게 한다(긴 쪽 너비에 맞춰 늘린다).
+                최소 너비와 높이는 칩 두 개가 들어갈 크기다. 크레딧과 출석을 늦게 받아도 아래 폼이 밀리지 않는다. */}
+            <div className="flex min-h-17.5 min-w-32 shrink-0 flex-col items-stretch justify-center gap-1.5">
               <CreditDisplay
                 credit={credit ?? 0}
                 isLoading={isCreditLoading}
                 className="h-8 justify-center"
               />
-              <AttendanceChip className="h-8 justify-center" />
+              <AttendanceChip className="h-8 justify-center overflow-hidden transition-[height,margin,opacity] duration-300 ease-out starting:-mt-1.5 starting:h-0 starting:opacity-0 motion-reduce:transition-none" />
             </div>
           </div>
 
@@ -698,7 +693,7 @@ export default function ImageGenPage() {
         <section
           ref={resultImageRef}
           aria-label={t("canvas.resultLabel")}
-          className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0"
+          className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:flex-1"
         >
           <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-5 py-2.5">
             <div className="flex items-center gap-2">

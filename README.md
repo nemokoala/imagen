@@ -84,9 +84,9 @@ UI 색은 `styles/nemo.css`(공통)와 `styles/tokens.css`(제품)에서 나옵�
 - **크레딧**: 접수할 때 잔액 확인과 차감을 한 쿼리로 해 동시 요청에도 음수가 되지 않고, 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 한 번만 돌려줍니다.
 - **새로고침**: 생성 중에 새로고침하거나 다른 페이지에 다녀와도 진행 상황과 결과를 이어서 보여줍니다.
 
-### JEV 카테고리 추천
+### 카테고리 추천과 선정성 필터
 
-서버 환경에 `TYPESAFE_API_KEY`를 설정하면 카테고리 추천 API가 JEV를 사용합니다. 로컬 개발은 `.env.local`, 배포 서버는 배포 워크플로가 읽는 `~/.env.next`에 설정합니다. 키가 없거나 JEV 요청이 실패하면 기존 Gemini/Ollama 추천으로 전환됩니다. 이미지 생성용 프롬프트 변환은 기존 LLM 설정을 계속 사용합니다.
+카테고리 추천 API는 Gemini 결정 모델(`gemini-decision-2`, Decisions API)을 사용합니다. 키는 번역·보정과 같은 `GEMINI_API_KEY`이고, 로컬 개발은 `.env.local`, 배포 서버는 배포 워크플로가 읽는 `~/.env.next`에 설정합니다. 키가 없거나 결정 모델 요청이 실패하면 기존 Gemini/Ollama 추천으로 전환됩니다. 이미지 생성용 프롬프트 변환은 기존 LLM 설정을 계속 사용합니다.
 
 관리자 페이지의 **LLM 모델 설정 → 선정성 프롬프트 필터**를 켜면 NSFW 허용 모델의 이미지 생성과 편집 요청 전에 JEV가 입력 프롬프트를 검사합니다. 현재 대상은 Qwen Image 2.1만이며, 대상 목록은 `constants/model.constants.ts`의 `NSFW_CAPABLE_MODELS`에서 관리합니다. 다른 모델에서는 필터 설정용 DB 조회와 JEV 호출을 건너뜁니다. 기본값은 꺼짐이며, 켠 상태에서 JEV를 사용할 수 없으면 대상 모델의 생성 요청을 중단합니다. 필터 기준은 `lib/services/image/promptSafetyService.ts`의 `SEXUAL_CONTENT_THRESHOLD`에서 조정할 수 있습니다.
 

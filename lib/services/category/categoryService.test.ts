@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ApiError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
 import { llmService } from "@/lib/services/llmService";
-import { jevCategoryService } from "@/lib/services/category/jevCategoryService";
+import { decisionCategoryService } from "@/lib/services/category/decisionCategoryService";
 import { categoryService } from "./categoryService";
 
 vi.mock("@/lib/prisma", () => ({
@@ -11,8 +11,8 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/services/llmService", () => ({
   llmService: { translateAndClassify: vi.fn() },
 }));
-vi.mock("@/lib/services/category/jevCategoryService", () => ({
-  jevCategoryService: { suggestCategories: vi.fn() },
+vi.mock("@/lib/services/category/decisionCategoryService", () => ({
+  decisionCategoryService: { suggestCategories: vi.fn() },
 }));
 
 // 앱 전체가 쓰는 제한기를 시계를 움직일 수 있는 것으로 바꾼다. 1시간 창을 시험하려면 시간을 넘겨야 한다.
@@ -28,7 +28,7 @@ vi.mock("@/lib/rateLimit/rateLimiter", async (importOriginal) => {
 
 const findSettings = vi.mocked(prisma.llmSettings.findUnique);
 const classify = vi.mocked(llmService.translateAndClassify);
-const jevSuggest = vi.mocked(jevCategoryService.suggestCategories);
+const decisionSuggest = vi.mocked(decisionCategoryService.suggestCategories);
 
 // 제한기는 모듈 하나를 함께 쓰므로 테스트마다 다른 사용자로 부른다.
 let lastUserId = 0;
@@ -40,8 +40,8 @@ const suggest = (userId = freshUserId(), prompt: unknown = "고양이") =>
 const MINUTE = 60_000;
 
 beforeEach(() => {
-  // JEV 대신 기존 LLM 경로를 탄다.
-  vi.stubEnv("TYPESAFE_API_KEY", "");
+  // 결정 모델 대신 기존 LLM 경로를 탄다.
+  vi.stubEnv("GEMINI_API_KEY", "");
   findSettings.mockResolvedValue({ categoryEnabled: true } as never);
   classify.mockResolvedValue({ prompt: "cat", categories: ["animal"] });
 });
@@ -50,7 +50,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   findSettings.mockReset();
   classify.mockReset();
-  jevSuggest.mockReset();
+  decisionSuggest.mockReset();
 });
 
 // 5xx는 Sentry로 간다. 400으로 바꾸면 AI 서버 장애·버그가 Sentry에 남지 않는다.
@@ -192,14 +192,44 @@ describe("프롬프트 길이", () => {
     expect(classify).toHaveBeenCalledWith("a".repeat(999) + "😀");
   });
 
-  test("JEV로 추천할 때도 앞 1000자만 보낸다", async () => {
-    vi.stubEnv("TYPESAFE_API_KEY", "test-key");
-    jevSuggest.mockResolvedValue(["animal"]);
+  test("결정 모델로 추천할 때도 앞 1000자만 보낸다", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    decisionSuggest.mockResolvedValue(["animal"]);
     const prompt = "x".repeat(3000);
 
     await expect(suggest(freshUserId(), prompt)).resolves.toEqual(["animal"]);
 
-    expect(jevSuggest).toHaveBeenCalledWith("x".repeat(1000));
+    expect(decisionSuggest).toHaveBeenCalledWith("x".repeat(1000));
     expect(classify).not.toHaveBeenCalled();
+  });
+});
+
+describe("결정 모델", () => {
+  test("키가 있으면 결정 모델로 추천하고 기존 LLM을 부르지 않는다", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    decisionSuggest.mockResolvedValue(["landscape"]);
+
+    await expect(suggest()).resolves.toEqual(["landscape"]);
+
+    expect(classify).not.toHaveBeenCalled();
+  });
+
+  test("결정 모델이 실패하면 기존 LLM으로 추천한다", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    decisionSuggest.mockRejectedValue(new Error("Decisions API 요청 실패"));
+
+    await expect(suggest()).resolves.toEqual(["animal"]);
+
+    expect(classify).toHaveBeenCalledWith("고양이");
+  });
+
+  test("추천이 꺼져 있으면 결정 모델도 부르지 않는다", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    findSettings.mockResolvedValue({ categoryEnabled: false } as never);
+
+    await expect(suggest()).resolves.toEqual([]);
+
+    expect(decisionSuggest).not.toHaveBeenCalled();
   });
 });

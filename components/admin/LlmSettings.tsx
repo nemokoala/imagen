@@ -304,7 +304,7 @@ export function LlmSettingsComponent() {
             {currentProvider === "ollama" && (
               <SettingRow
                 title="Ollama 모델"
-                description="Ollama에 설치된 모델 태그입니다. 번역과 JEV 추천 실패 시 대체 추천에 사용됩니다."
+                description="Ollama에 설치된 모델 태그입니다. 번역과 결정 모델 추천 실패 시 대체 추천에 사용됩니다."
               >
                 <div className="space-y-2">
                   <Select

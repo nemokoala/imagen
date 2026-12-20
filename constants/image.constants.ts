@@ -7,6 +7,13 @@ export const MOBILE_SHOWCASE_COUNT = 8;
 /** 로컬에 저장한 생성 이미지 주소의 앞부분. 이 주소의 이미지만 썸네일이 있다. */
 export const LOCAL_IMAGE_URL_PREFIX = "/api/uploads/images/";
 
+/**
+ * 편집에 올릴 수 있는 이미지 형식과 최대 크기(원본·참고 이미지 모두). 편집 폼과 갤러리 이미지 불러오기가 같이 쓴다.
+ * 편집 접수 검사(editRequestService)는 같은 값을 따로 두고 거절한다. 바꾸면 함께 바꾼다.
+ */
+export const EDIT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+export const EDIT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
 /** 갤러리 카드용 썸네일은 원본 옆에 `<원본 파일 이름>.thumb.webp`로 둔다. */
 export const THUMBNAIL_SUFFIX = ".thumb.webp";
 

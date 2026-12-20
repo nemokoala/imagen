@@ -34,6 +34,7 @@
     "originalRatio": "Original ratio",
     "zoom": "View larger",
     "download": "Download",
+    "edit": "Edit",
     "viewPost": "View post",
     "emptyGenerate": "Your generated image will appear here",
     "emptyEdit": "Your edited image will appear here",
@@ -62,7 +63,13 @@
     "modelDisabled": "This model is currently unavailable",
     "modelDisabledDescription": "This model has been disabled by an admin.",
     "noCredit": "Not enough credits",
-    "noCreditDescription": "You need credits to create images."
+    "noCreditDescription": "You need credits to create images.",
+    "remixLoaded": "Loaded this image's settings",
+    "remixModelUnavailable": "The original model ({model}) isn't available right now, so another model is selected.",
+    "remixUnavailable": "Couldn't load this image's settings",
+    "remixUnavailableDescription": "It may have been deleted or made by editing.",
+    "editSourceFailed": "Couldn't load the image to edit",
+    "editSourceFailedDescription": "It may have been deleted or can't be edited. Please upload the file instead."
   },
   "category": {
     "loading": "Loading categories...",
@@ -111,6 +118,7 @@
     "paste": "Paste",
     "change": "Change",
     "selectImage": "Choose image",
+    "sourceLoading": "Loading image",
     "referenceImages": "Reference images",
     "referenceAlt": "Reference image {index}",
     "removeReference": "Remove reference image {index}",

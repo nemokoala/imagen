@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
@@ -30,6 +30,10 @@ import {
 } from "@/constants/model.constants";
 import { ModelSelect } from "@/components/image-gen/ModelSelect";
 import { PromptEnhanceSwitch } from "@/components/image-gen/PromptEnhanceSwitch";
+import {
+  EDIT_IMAGE_MAX_BYTES,
+  EDIT_IMAGE_TYPES,
+} from "@/constants/image.constants";
 import type { Model } from "@/types/model.interfaces";
 import { toast } from "sonner";
 
@@ -57,10 +61,16 @@ interface ImageEditFormProps {
    * 렌더마다 바뀌지 않는 함수(setState 등)를 넘긴다.
    */
   onSourceAspectChange?: (aspect: number | null) => void;
+  /**
+   * 원본 칸에 넣을 이미지(갤러리 이미지 "편집하기", 생성 결과 "편집하기").
+   * 이 폼은 편집 탭일 때만 있고 원본을 안에서 들고 있어서, 생성 페이지가 파일을 들고 있다가 내려준다.
+   * 받으면 onPendingSourceTaken으로 알린다. 페이지가 비우지 않으면 탭을 오갈 때 새로 고른 원본을 덮는다.
+   */
+  pendingSource?: File | null;
+  onPendingSourceTaken?: () => void;
+  /** 원본으로 넣을 이미지를 받는 중이다. 원본 칸에 불러오는 중으로 보인다. */
+  isSourceLoading?: boolean;
 }
-
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 interface ReferenceImage {
   file: File;
@@ -81,6 +91,9 @@ export function ImageEditForm({
   onEnhancePromptChange,
   enhanceAllowed,
   onSourceAspectChange,
+  pendingSource = null,
+  onPendingSourceTaken,
+  isSourceLoading = false,
 }: ImageEditFormProps) {
   const t = useTranslations("generate.edit");
   const [source, setSource] = useState<File | null>(null);
@@ -94,6 +107,8 @@ export function ImageEditForm({
   const referenceInputRef = useRef<HTMLInputElement>(null);
   // 마스크를 받지 않는 모델(Nano Banana)에서는 칠하기를 숨기고 요청에도 싣지 않는다.
   // 서버도 그 모델의 mask 필드를 거절하므로 켜진 상태가 남아도 보내지 않게 한 번 더 막는다.
+  // 넘겨받은 원본을 받는 동안에도 잠근다. 이전 원본이 남아 있으면 새 원본이 들어오기 전에 그걸로 접수될 수 있다.
+  const isLocked = isPending || isSourceLoading;
   const maskAvailable = isMaskEditModel(model);
   const isMasking = maskEnabled && maskAvailable;
 
@@ -108,37 +123,50 @@ export function ImageEditForm({
     onModelChange(next);
   };
 
-  const selectFile = (file: File | undefined, isReference: boolean) => {
-    if (!file) return;
-    if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-      toast.error(t("invalidFile"));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (isReference) {
-        setReferences((prev) =>
-          prev.length >= MAX_REFERENCE_IMAGES
-            ? prev
-            : [...prev, { file, preview: String(reader.result) }],
-        );
-      } else {
-        setSource(file);
-        setSourcePreview(String(reader.result));
-        setHasMask(false);
+  const selectFile = useCallback(
+    (file: File | undefined, isReference: boolean) => {
+      if (!file) return;
+      if (
+        !EDIT_IMAGE_TYPES.includes(file.type) ||
+        file.size > EDIT_IMAGE_MAX_BYTES
+      ) {
+        toast.error(t("invalidFile"));
+        return;
       }
-    };
-    reader.readAsDataURL(file);
-    if (!isReference && onSourceAspectChange) {
-      // 크기만 필요하므로 화면에 그리지 않고 디코드한다. 브라우저 표시와 같게 EXIF 회전을 반영한다.
-      createImageBitmap(file)
-        .then((bitmap) => {
-          onSourceAspectChange(bitmap.width / bitmap.height);
-          bitmap.close();
-        })
-        .catch(() => onSourceAspectChange(null));
-    }
-  };
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (isReference) {
+          setReferences((prev) =>
+            prev.length >= MAX_REFERENCE_IMAGES
+              ? prev
+              : [...prev, { file, preview: String(reader.result) }],
+          );
+        } else {
+          setSource(file);
+          setSourcePreview(String(reader.result));
+          setHasMask(false);
+        }
+      };
+      reader.readAsDataURL(file);
+      if (!isReference && onSourceAspectChange) {
+        // 크기만 필요하므로 화면에 그리지 않고 디코드한다. 브라우저 표시와 같게 EXIF 회전을 반영한다.
+        createImageBitmap(file)
+          .then((bitmap) => {
+            onSourceAspectChange(bitmap.width / bitmap.height);
+            bitmap.close();
+          })
+          .catch(() => onSourceAspectChange(null));
+      }
+    },
+    [t, onSourceAspectChange],
+  );
+
+  // 생성 페이지가 넘긴 이미지를 원본 칸에 넣는다. 파일 선택과 같은 길이라 미리보기·비율·칠하기 초기화가 같다.
+  useEffect(() => {
+    if (!pendingSource) return;
+    selectFile(pendingSource, false);
+    onPendingSourceTaken?.();
+  }, [pendingSource, selectFile, onPendingSourceTaken]);
 
   // 탭을 바꾸면 이 폼이 사라지고 원본도 같이 사라지므로, 틀도 원본 모양을 놓게 한다.
   useEffect(() => {
@@ -158,7 +186,9 @@ export function ImageEditForm({
     try {
       const items = await navigator.clipboard.read();
       for (const item of items) {
-        const type = item.types.find((value) => ALLOWED_TYPES.includes(value));
+        const type = item.types.find((value) =>
+          EDIT_IMAGE_TYPES.includes(value),
+        );
         if (!type) continue;
 
         const blob = await item.getType(type);
@@ -211,7 +241,10 @@ export function ImageEditForm({
   const selectReferenceFiles = async (files: File[]) => {
     for (const file of files) {
       if (references.length >= MAX_REFERENCE_IMAGES) break;
-      if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
+      if (
+        !EDIT_IMAGE_TYPES.includes(file.type) ||
+        file.size > EDIT_IMAGE_MAX_BYTES
+      ) {
         toast.error(t("invalidFile"));
         continue;
       }
@@ -253,7 +286,7 @@ export function ImageEditForm({
             isModelHealthy={isModelHealthy}
             isHealthLoading={isHealthLoading}
             models={EDIT_MODELS}
-            disabled={isPending}
+            disabled={isLocked}
           />
         </section>
 
@@ -270,7 +303,7 @@ export function ImageEditForm({
                 type="button"
                 size="sm"
                 variant="ghost"
-                disabled={isPending}
+                disabled={isLocked}
                 onClick={() => void pasteFromClipboard(false)}
               >
                 <ClipboardPaste className="h-4 w-4" /> {t("paste")}
@@ -280,7 +313,7 @@ export function ImageEditForm({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  disabled={isPending}
+                  disabled={isLocked}
                   onClick={() => sourceInputRef.current?.click()}
                 >
                   <ImagePlus className="h-4 w-4" /> {t("change")}
@@ -301,23 +334,32 @@ export function ImageEditForm({
                 if (!checked) setHasMask(false);
               }}
               onPick={() => sourceInputRef.current?.click()}
-              disabled={isPending}
+              disabled={isLocked}
               onPaintedChange={setHasMask}
             />
           ) : (
             <PlainButton
-              disabled={isPending}
+              disabled={isLocked}
               onClick={() => sourceInputRef.current?.click()}
               className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 py-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
             >
-              <Upload className="h-6 w-6" />
-              {t("selectImage")}
+              {isSourceLoading ? (
+                <>
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                  {t("sourceLoading")}
+                </>
+              ) : (
+                <>
+                  <Upload className="h-6 w-6" />
+                  {t("selectImage")}
+                </>
+              )}
             </PlainButton>
           )}
           <FileInput
             ref={sourceInputRef}
-            accept={ALLOWED_TYPES.join(",")}
-            disabled={isPending}
+            accept={EDIT_IMAGE_TYPES.join(",")}
+            disabled={isLocked}
             onFilesSelected={([file]) => selectFile(file, false)}
           />
         </section>
@@ -335,7 +377,7 @@ export function ImageEditForm({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  disabled={isPending}
+                  disabled={isLocked}
                   onClick={() => void pasteFromClipboard(true)}
                 >
                   <ClipboardPaste className="h-4 w-4" /> {t("paste")}
@@ -363,7 +405,7 @@ export function ImageEditForm({
                       type="button"
                       size="icon"
                       variant="ghost"
-                      disabled={isPending}
+                      disabled={isLocked}
                       aria-label={t("removeReference", { index: index + 2 })}
                       onClick={() =>
                         setReferences((prev) =>
@@ -386,7 +428,7 @@ export function ImageEditForm({
               type="button"
               variant="outline"
               size="sm"
-              disabled={isPending}
+              disabled={isLocked}
               onClick={() => referenceInputRef.current?.click()}
               className="w-full"
             >
@@ -396,9 +438,9 @@ export function ImageEditForm({
           )}
           <FileInput
             ref={referenceInputRef}
-            accept={ALLOWED_TYPES.join(",")}
+            accept={EDIT_IMAGE_TYPES.join(",")}
             multiple
-            disabled={isPending}
+            disabled={isLocked}
             onFilesSelected={(files) => void selectReferenceFiles(files)}
           />
         </section>
@@ -425,14 +467,14 @@ export function ImageEditForm({
             }
             size="lg"
             className="resize-none"
-            disabled={isPending}
+            disabled={isLocked}
           />
           <PromptEnhanceSwitch
             id="edit-enhance-prompt"
             checked={enhancePrompt}
             onCheckedChange={onEnhancePromptChange}
             allowed={enhanceAllowed}
-            disabled={isPending}
+            disabled={isLocked}
             description={t("enhanceDescription")}
           />
         </section>
@@ -444,7 +486,7 @@ export function ImageEditForm({
           type="button"
           onClick={handleSubmit}
           disabled={
-            isPending ||
+            isLocked ||
             !isAvailable ||
             !source ||
             !prompt.trim() ||

@@ -48,6 +48,18 @@ export const MASK_EDIT_MODELS: ReadonlySet<EditModel> = new Set([
 export const isMaskEditModel = (model: string): boolean =>
   isEditModel(model) && MASK_EDIT_MODELS.has(model);
 
+// 갤러리(GeneratedImage.model)에 저장하는 편집 결과의 모델 이름. 생성 모델 이름과 구분해
+// 프롬프트가 편집 지시문인 이미지를 알아본다. 작업(ImageJob.model)은 편집 모델 이름(nano-banana 등) 그대로다.
+export const QWEN_EDIT_IMAGE_MODEL = "Qwen-Image-2.1-Edit";
+export const NANO_BANANA_EDIT_IMAGE_MODEL = "nano-banana-edit";
+const EDIT_IMAGE_MODELS: readonly string[] = [
+  QWEN_EDIT_IMAGE_MODEL,
+  NANO_BANANA_EDIT_IMAGE_MODEL,
+];
+
+export const isEditedImageModel = (model: string): boolean =>
+  EDIT_IMAGE_MODELS.includes(model);
+
 interface RatioResolution {
   width: number;
   height: number;

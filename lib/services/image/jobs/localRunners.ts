@@ -1,5 +1,9 @@
 import type { ImageJobKind } from "@/lib/generated/prisma";
-import { getResolution, type LocalModel } from "@/constants/model.constants";
+import {
+  QWEN_EDIT_IMAGE_MODEL,
+  getResolution,
+  type LocalModel,
+} from "@/constants/model.constants";
 import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
 import { llmService } from "../../llmService";
@@ -269,7 +273,7 @@ async function runQwenImage21Edit(
     buffer,
     size: `${width}x${height}`,
     ratio: closestRatio(width, height),
-    model: "Qwen-Image-2.1-Edit",
+    model: QWEN_EDIT_IMAGE_MODEL,
   };
 }
 

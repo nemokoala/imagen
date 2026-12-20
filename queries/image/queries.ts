@@ -1,6 +1,5 @@
 import { FetchUtil } from "@/lib/Fetch.util";
 import {
-  GeneratedImage,
   GetUserImagesResponse,
   GetImageByIdResponse,
   Image,
@@ -37,7 +36,7 @@ export const useGetUserImagesQuery = (
 export const useGetImageByIdQuery = (id: number) => {
   return useQuery({
     queryKey: ["image", id],
-    queryFn: async (): Promise<GeneratedImage | null> => {
+    queryFn: async (): Promise<Image | null> => {
       try {
         const response = (await FetchUtil.get(
           `/api/images/${id}`,

@@ -13,7 +13,12 @@
   "copyPrompt": "Copy prompt",
   "promptCopied": "Prompt copied.",
   "promptCopyFailed": "Couldn't copy the prompt.",
+  "remix": "Remix",
+  "remixLoginRequired": "Log in to remix this image.",
+  "editImage": "Edit",
+  "editLoginRequired": "Log in to edit this image.",
   "download": "Download",
+  "moreActions": "More actions",
   "deleteImage": "Delete image",
   "delete": "Delete",
   "deleteModal": {

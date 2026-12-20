@@ -11,9 +11,18 @@ import {
   Copy,
   ChevronDown,
   Sparkles,
+  WandSparkles,
+  Pencil,
+  Ellipsis,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
@@ -41,6 +50,13 @@ import { ImageCard } from "./ImageCard";
 import { useMarkAsReadByImageIdMutation } from "@/queries/notification/mutations";
 import { ImageFullscreenViewer } from "@/components/common/ImageFullscreenViewer";
 import { PlainButton } from "@/components/ui/plain-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { MODEL_CREDIT_SETTINGS } from "@/constants/credit.constants";
 import { Model } from "@/types/model.interfaces";
 import {
@@ -51,6 +67,12 @@ import {
   readListOriginImageId,
   resolveBackTarget,
 } from "@/lib/image/backToList";
+import {
+  EDIT_QUERY_PARAM,
+  REMIX_QUERY_PARAM,
+  canEditImage,
+  isRemixable,
+} from "@/lib/image/startFromImage";
 
 /** 비율별 가로/세로 값. 실제 크기(size)를 읽지 못할 때만 틀 비율로 쓴다 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -102,7 +124,7 @@ export function ImageDetail({
     null,
   );
   const { changeModalContent } = useModal();
-  const { user } = useUserStore();
+  const { user, isAuthenticated } = useUserStore();
 
   // image prop이 변경될 때만 업데이트
   useEffect(() => {
@@ -153,6 +175,16 @@ export function ImageDetail({
     imageData &&
     user &&
     (imageData.user.id === user.id || user.role === "admin");
+
+  // 더보기 메뉴의 "이미지 삭제"는 메뉴가 닫힌 뒤에 확인 창을 연다. 메뉴 항목에서 바로 열면 창이 그 항목을
+  // 돌아갈 곳으로 기억하는데, 항목은 메뉴와 함께 사라져 창을 닫으면 포커스가 페이지 처음으로 빠진다.
+  // 메뉴가 닫히며 포커스가 더보기 버튼으로 돌아간 다음에 열면, 창을 닫을 때 더보기 버튼으로 돌아온다.
+  const deleteRequestedRef = useRef(false);
+  const openRequestedDeleteModal = () => {
+    if (!deleteRequestedRef.current) return;
+    deleteRequestedRef.current = false;
+    showDeleteModal();
+  };
 
   const showDeleteModal = () => {
     changeModalContent(
@@ -213,6 +245,14 @@ export function ImageDetail({
       toast.error(t("promptCopyFailed"));
     }
   };
+
+  // 생성 페이지는 비로그인이면 프록시가 홈으로 돌려보내 이 화면을 잃는다. 좋아요처럼 여기서 막고 알린다.
+  const requireLogin =
+    (message: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+      if (isAuthenticated) return;
+      event.preventDefault();
+      toast.error(message);
+    };
 
   // 목록(갤러리·프로필)에서 들어와 이웃 카드로만 넘겼으면 바로 전 기록이 그 목록이라 뒤로 간다.
   // 필터·스크롤이 그대로 나온다. 다른 길(생성 페이지·로그인·알림·공유 링크)로 들어왔으면 기본 목록으로 보낸다.
@@ -352,18 +392,20 @@ export function ImageDetail({
               {title}
             </h1>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            {/* 작성자 줄: 다운로드만 밖에 두고 가끔 쓰는 동작(프롬프트 복사, 삭제)은 더보기에 넣는다.
+                좋아요는 아래 댓글 머리로 옮겨 반응을 한곳에 모은다. 닉네임이 길면 줄이 넘치지 않게 자른다. */}
+            <div className="mt-5 flex items-center justify-between gap-3">
               <Link
                 href={`/profile/${imageData.user.id}`}
-                className="flex items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80"
+                className="flex min-w-0 items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80"
               >
                 <ProfileAvatar
                   profileImageUrl={imageData.user.profileImageUrl || ""}
                   nickname={imageData.user.nickname || ""}
                   size="small"
                 />
-                <span className="flex flex-col">
-                  <span className="text-sm font-semibold text-foreground">
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-semibold text-foreground">
                     {imageData.user.nickname}
                   </span>
                   <span className="text-xs text-muted-foreground">
@@ -374,19 +416,7 @@ export function ImageDetail({
                 </span>
               </Link>
 
-              <div className="flex items-center gap-1.5">
-                <LikeButton imageId={imageData.id} />
-                {prompt && (
-                  <Button
-                    variant="outline"
-                    size="icon-control"
-                    onClick={copyPrompt}
-                    aria-label={t("copyPrompt")}
-                    title={t("copyPrompt")}
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                )}
+              <div className="flex shrink-0 items-center gap-1.5">
                 <Button
                   variant="outline"
                   size="icon-control"
@@ -396,19 +426,79 @@ export function ImageDetail({
                 >
                   <Download className="h-4 w-4" />
                 </Button>
-                {canDelete && (
-                  <Button
-                    variant="danger-ghost"
-                    size="icon-control"
-                    onClick={showDeleteModal}
-                    aria-label={t("deleteImage")}
-                    title={t("delete")}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                {(prompt || canDelete) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon-control"
+                        aria-label={t("moreActions")}
+                        title={t("moreActions")}
+                      >
+                        <Ellipsis className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      onCloseAutoFocus={openRequestedDeleteModal}
+                    >
+                      {prompt && (
+                        <DropdownMenuItem onSelect={copyPrompt}>
+                          <Copy />
+                          {t("copyPrompt")}
+                        </DropdownMenuItem>
+                      )}
+                      {prompt && canDelete && <DropdownMenuSeparator />}
+                      {canDelete && (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onSelect={() => {
+                            deleteRequestedRef.current = true;
+                          }}
+                        >
+                          <Trash2 />
+                          {t("deleteImage")}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 )}
               </div>
             </div>
+
+            {/* 이 이미지에서 시작하기: 두 버튼을 한 줄에 반씩 둔다. 하나만 있으면 한 줄을 다 쓰고,
+                화면이 버튼 글자보다 좁아지면 한 줄에 하나씩 쌓는다. */}
+            {(isRemixable(imageData) || canEditImage(imageData)) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {/* 편집 결과는 프롬프트가 편집 지시문이라 다시 만들 수 없어 버튼을 두지 않는다(isRemixable) */}
+                {isRemixable(imageData) && (
+                  <Button asChild className="flex-1">
+                    {/* 생성 페이지는 로그인이 필요해 크롤러는 랜딩으로 돌려보내진다. 이미지마다 생기는 주소라 따라가지 않게 한다 */}
+                    <Link
+                      href={`/generate?${REMIX_QUERY_PARAM}=${imageData.id}`}
+                      rel="nofollow"
+                      onClick={requireLogin(t("remixLoginRequired"))}
+                    >
+                      <WandSparkles className="h-4 w-4" />
+                      {t("remix")}
+                    </Link>
+                  </Button>
+                )}
+                {/* 다른 회원의 이미지도 편집 원본으로 쓸 수 있다. 편집 결과도 이어서 편집한다. */}
+                {canEditImage(imageData) && (
+                  <Button asChild variant="outline" className="flex-1">
+                    <Link
+                      href={`/generate?${EDIT_QUERY_PARAM}=${imageData.id}`}
+                      rel="nofollow"
+                      onClick={requireLogin(t("editLoginRequired"))}
+                    >
+                      <Pencil className="h-4 w-4" />
+                      {t("editImage")}
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            )}
 
             {/* 프롬프트는 제목에서 잘린 경우에만 전체를 다시 보여준다.
                 보정 결과(생성은 묘사, 편집은 지시문)는 접지 않고 본문으로 둔다. 검색 엔진이 읽을 설명이 이것뿐이다. */}
@@ -475,14 +565,17 @@ export function ImageDetail({
               ))}
             </div>
 
-            {/* 댓글 */}
+            {/* 댓글: 머리 줄 오른쪽에 좋아요를 두어 반응(좋아요·댓글)을 한곳에서 본다 */}
             <section className="mt-10 space-y-4">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-                {t("comments.title")}
-                <span className="font-medium text-muted-foreground">
-                  {comments.length}
-                </span>
-              </h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+                  {t("comments.title")}
+                  <span className="font-medium text-muted-foreground">
+                    {comments.length}
+                  </span>
+                </h2>
+                <LikeButton imageId={imageData.id} />
+              </div>
               <CommentSection imageId={imageData.id} />
             </section>
           </div>

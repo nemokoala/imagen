@@ -2,8 +2,8 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
+import { NANO_BANANA_EDIT_IMAGE_MODEL } from "@/constants/model.constants";
 import {
-  NANO_BANANA_EDIT_IMAGE_MODEL,
   buildNanoBananaEditParts,
   imageLabel,
   runCloudEdit,

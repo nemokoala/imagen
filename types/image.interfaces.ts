@@ -1,19 +1,3 @@
-export interface GeneratedImage {
-  id: number;
-  userId: number;
-  prompt: string;
-  imageUrl: string;
-  model: string;
-  size: string;
-  editData?: string | null;
-  editedImageUrl?: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  user?: {
-    nickname: string;
-  };
-}
-
 export interface GetUserImagesResponse {
   success: boolean;
   images: Image[];
@@ -27,7 +11,7 @@ export interface GetUserImagesResponse {
 
 export interface GetImageByIdResponse {
   success: boolean;
-  image: GeneratedImage | null;
+  image: Image | null;
   prevImages?: Image[];
   nextImages?: Image[];
   error?: string;

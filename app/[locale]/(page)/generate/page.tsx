@@ -12,17 +12,13 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Loader2,
-  Sparkles,
-  Download,
-  Eye,
-  Maximize2,
-  Clock,
-} from "lucide-react";
+import { Loader2, Sparkles, Download, Eye, Clock, Pencil } from "lucide-react";
 import Image from "next/image";
 import { Layout } from "@/components/layout/Layout";
-import { useLocalModelHealthQuery } from "@/queries/image/queries";
+import {
+  useGetImageByIdQuery,
+  useLocalModelHealthQuery,
+} from "@/queries/image/queries";
 import { ModelSelect } from "@/components/image-gen/ModelSelect";
 import { CreditDisplay } from "@/components/image-gen/CreditDisplay";
 import { AttendanceChip } from "@/components/attendance/AttendanceChip";
@@ -73,6 +69,15 @@ import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
 import { TRACKED_JOB_STORAGE_KEY } from "@/constants/image.constants";
 import { PROMPT_ENHANCE_STORAGE_KEY } from "@/constants/prompt.constants";
 import { usePushPermissionPrompt } from "@/hooks/use-push-permission-prompt";
+import {
+  EDIT_QUERY_PARAM,
+  REMIX_QUERY_PARAM,
+  canEditImage,
+  fetchEditSource,
+  parseStartFromImage,
+  resolveRemixForm,
+  type StartFromImage,
+} from "@/lib/image/startFromImage";
 
 /** 캔버스 틀 크기를 계산할 때 쓰는 가로/세로 비 */
 const RATIO_VALUE: Record<ImageRatio, number> = {
@@ -259,13 +264,20 @@ export default function ImageGenPage() {
     } catch {}
   }, []);
 
-  // 서버 렌더와 첫 렌더를 맞추려고 저장된 번호는 마운트 뒤에 읽는다.
+  // 서버 렌더와 첫 렌더를 맞추려고 저장된 작업 번호와 시작할 이미지(리믹스·편집)는 마운트 뒤에 읽는다.
+  // 이미지 상세의 "이 설정으로 만들기"(?remix=<번호>)는 그 이미지의 설정을 생성 폼에,
+  // "편집하기"(?edit=<번호>)는 그 이미지를 편집 원본으로 채운다(아래 효과).
+  // 주소는 useSearchParams 대신 location에서 읽는다. 이 페이지는 정적 렌더링이라 useSearchParams를 쓰면
+  // 레이아웃의 Suspense까지(헤더 포함) 운영 첫 HTML에서 빠지고 클라이언트에서만 그려진다.
+  // 두 값을 같은 효과에서 정해, "따라갈 작업 없음"으로 잘못 보고 먼저 채우는 렌더가 없게 한다.
   const [storedJobId, setStoredJobId] = useState<number | null>(null);
+  const [startFrom, setStartFrom] = useState<StartFromImage | null>(null);
   useEffect(() => {
     try {
       const value = Number(sessionStorage.getItem(TRACKED_JOB_STORAGE_KEY));
       if (Number.isInteger(value) && value > 0) setStoredJobId(value);
     } catch {}
+    setStartFrom(parseStartFromImage(window.location.search));
   }, []);
 
   // 목록을 받은 뒤 그 작업이 아직 목록에 있으면 요청 내용을 폼에 되살리고 이어서 따라간다.
@@ -295,6 +307,133 @@ export default function ImageGenPage() {
     }
     trackJob(job.id);
   }, [storedJobId, imageJobs, trackJob]);
+
+  // 편집 탭 원본으로 넣을 이미지. 편집 폼은 편집 탭일 때만 있어서 페이지가 들고 있다가 내려주고, 폼이 받으면 비운다.
+  const [pendingEditSource, setPendingEditSource] = useState<File | null>(null);
+  const [isEditSourceLoading, setIsEditSourceLoading] = useState(false);
+  const clearPendingEditSource = useCallback(
+    () => setPendingEditSource(null),
+    [],
+  );
+  // 진행 중인 원본 받기. 편집 탭을 떠나거나, 새로 받기 시작하거나, 페이지를 떠나면 멈춘다.
+  const editSourceLoadRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    // 페이지를 떠난 뒤에 실패 안내가 다른 화면에 뜨지 않게 멈춘다.
+    return () => editSourceLoadRef.current?.abort();
+  }, []);
+  // 갤러리 이미지나 생성 결과를 받아 편집 탭의 원본으로 넣는다. 받는 동안 원본 칸은 불러오는 중으로 보인다.
+  const startEditFrom = useCallback(
+    async (imageUrl: string) => {
+      editSourceLoadRef.current?.abort();
+      const controller = new AbortController();
+      editSourceLoadRef.current = controller;
+      setActiveTab("edit");
+      setIsEditSourceLoading(true);
+      try {
+        const file = await fetchEditSource(imageUrl, {
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) setPendingEditSource(file);
+      } catch {
+        // 사용자가 멈춘 것(탭 이동·새로 받기·페이지 이동)은 실패가 아니다. 시간 제한을 넘긴 것은 실패로 알린다.
+        if (!controller.signal.aborted) {
+          toast.error(t("toast.editSourceFailed"), {
+            description: t("toast.editSourceFailedDescription"),
+          });
+        }
+      } finally {
+        // 뒤에 시작한 받기가 있으면 그쪽이 불러오는 중 표시를 맡는다.
+        if (editSourceLoadRef.current === controller) {
+          editSourceLoadRef.current = null;
+          setIsEditSourceLoading(false);
+        }
+      }
+    },
+    [t],
+  );
+  // 편집 탭을 떠나면 받던 원본과 아직 폼에 넣지 않은 원본을 버린다.
+  // 남겨 두면 나중에 편집 탭을 열 때 이미 떠난 이미지가 원본 칸에 들어간다.
+  const handleTabChange = (value: string) => {
+    const tab = value as "generate" | "edit";
+    setActiveTab(tab);
+    if (tab === "edit") return;
+    editSourceLoadRef.current?.abort();
+    editSourceLoadRef.current = null;
+    setIsEditSourceLoading(false);
+    setPendingEditSource(null);
+  };
+
+  // 시작할 이미지를 받아 폼을 채운다. 채우면 비워서 한 번만 채운다.
+  const { data: startImage, isError: isStartImageError } = useGetImageByIdQuery(
+    startFrom?.imageId ?? 0,
+  );
+  useEffect(() => {
+    if (startFrom === null) return;
+    // 따라가는 작업이 있으면 끝난 뒤에 채운다. 그동안 폼은 그 작업의 요청 내용을 보여 줘야 결과 칸과 맞는다.
+    if (storedJobId !== null || trackedJobId !== null) return;
+    // 리믹스는 원래 모델을 고를 수 있는지 알아야 해서 모델 설정을 기다린다. 받지 못했으면 모델만 빼고 채운다.
+    if (startFrom.kind === "remix" && !creditSettings && !creditSettingsError) {
+      return;
+    }
+    if (startImage === undefined && !isStartImageError) return;
+
+    setStartFrom(null);
+    // 새로고침하면 다시 채워 사용자가 고친 폼을 덮으므로 주소에서 뗀다.
+    // Next 라우터는 history.replaceState를 받아 주소 상태를 맞춘다(다시 이동하지 않는다).
+    const url = new URL(window.location.href);
+    url.searchParams.delete(REMIX_QUERY_PARAM);
+    url.searchParams.delete(EDIT_QUERY_PARAM);
+    window.history.replaceState(null, "", url);
+
+    if (startFrom.kind === "edit") {
+      if (!startImage || !canEditImage(startImage)) {
+        toast.error(t("toast.editSourceFailed"), {
+          description: t("toast.editSourceFailedDescription"),
+        });
+        return;
+      }
+      void startEditFrom(startImage.imageUrl);
+      return;
+    }
+
+    const form = startImage
+      ? resolveRemixForm(startImage, isCreditModelEnabled)
+      : null;
+    if (!startImage || !form) {
+      toast.error(t("toast.remixUnavailable"), {
+        description: t("toast.remixUnavailableDescription"),
+      });
+      return;
+    }
+    setActiveTab("generate");
+    setPrompt(form.prompt);
+    setRatio(form.ratio);
+    setSelectedCategories(form.categorySlugs);
+    if (form.model) setManualModel(form.model);
+    toast.success(
+      t("toast.remixLoaded"),
+      form.model
+        ? undefined
+        : {
+            description: t("toast.remixModelUnavailable", {
+              model:
+                MODEL_CREDIT_SETTINGS[startImage.model as Model]?.label ??
+                startImage.model,
+            }),
+          },
+    );
+  }, [
+    startFrom,
+    storedJobId,
+    trackedJobId,
+    creditSettings,
+    creditSettingsError,
+    startImage,
+    isStartImageError,
+    startEditFrom,
+    isCreditModelEnabled,
+    t,
+  ]);
 
   const enqueueAndTrack = async (
     mode: "generate" | "edit",
@@ -523,9 +662,7 @@ export default function ImageGenPage() {
 
           <Tabs
             value={activeTab}
-            onValueChange={(value) =>
-              setActiveTab(value as "generate" | "edit")
-            }
+            onValueChange={handleTabChange}
             className="flex min-h-0 flex-1 flex-col gap-0"
           >
             <div className="px-5 pt-4">
@@ -684,6 +821,9 @@ export default function ImageGenPage() {
                 onEnhancePromptChange={handleEnhancePromptChange}
                 enhanceAllowed={isEnhanceAllowed}
                 onSourceAspectChange={setEditSourceAspect}
+                pendingSource={pendingEditSource}
+                onPendingSourceTaken={clearPendingEditSource}
+                isSourceLoading={isEditSourceLoading}
               />
             </TabsContent>
           </Tabs>
@@ -713,23 +853,30 @@ export default function ImageGenPage() {
             </div>
 
             {imageUrl && !isPending && (
-              <div className="flex items-center gap-1.5">
+              // 크게 보기는 이미지를 누르면 되므로 버튼을 따로 두지 않고, 다운로드는 아이콘만 둔다.
+              // 좁은 화면에서는 이 묶음이 통째로 제목 아래 줄로 내려가고, 묶음 안에서는 줄을 나누지 않는다.
+              <div className="flex shrink-0 items-center gap-1.5">
                 <Button
-                  size="sm"
-                  variant="muted"
-                  onClick={() => setIsFullscreenOpen(true)}
-                  aria-label={t("canvas.zoom")}
-                >
-                  <Maximize2 className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
+                  size="icon-sm"
                   variant="outline"
                   onClick={() => downloadImage(imageUrl)}
+                  aria-label={t("canvas.download")}
+                  title={t("canvas.download")}
                 >
                   <Download className="h-4 w-4" />
-                  {t("canvas.download")}
                 </Button>
+                {/* 방금 만든 결과를 편집 원본으로 넣어 바로 고친다. 편집 결과도 이어서 편집할 수 있다. */}
+                {canEditImage({ imageUrl }) && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={isEditSourceLoading}
+                    onClick={() => void startEditFrom(imageUrl)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                    {t("canvas.edit")}
+                  </Button>
+                )}
                 {imageId && (
                   <Button size="sm" asChild>
                     <Link href={`/image/${imageId}`}>

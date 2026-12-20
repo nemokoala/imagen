@@ -13,7 +13,12 @@
   "copyPrompt": "프롬프트 복사",
   "promptCopied": "프롬프트를 복사했어요.",
   "promptCopyFailed": "프롬프트를 복사하지 못했어요.",
+  "remix": "이 설정으로 만들기",
+  "remixLoginRequired": "로그인하면 이 설정으로 만들 수 있어요.",
+  "editImage": "편집하기",
+  "editLoginRequired": "로그인하면 이 이미지를 편집할 수 있어요.",
   "download": "다운로드",
+  "moreActions": "더보기",
   "deleteImage": "이미지 삭제",
   "delete": "삭제",
   "deleteModal": {

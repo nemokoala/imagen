@@ -181,13 +181,7 @@
         "google": {
           "recipient": "Google LLC (USA)",
           "what": "Generation prompts, edit instructions, images uploaded for editing (original and reference images, edit area)",
-          "why": "Google Imagen and Nano Banana image generation, Nano Banana image editing, prompt enhancement and translation, gallery category suggestions",
-          "when": "When you request a generation or edit"
-        },
-        "typesafe": {
-          "recipient": "TypeSafe AI (USA)",
-          "what": "Generation prompts, edit instructions",
-          "why": "Gallery category suggestions, sexual content prompt checks",
+          "why": "Google Imagen and Nano Banana image generation, Nano Banana image editing, prompt enhancement and translation, gallery category suggestions, sexual content prompt checks",
           "when": "When you request a generation or edit"
         },
         "firebase": {

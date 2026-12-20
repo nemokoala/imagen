@@ -27,7 +27,6 @@ const COLLECT_ROWS = [
 const PROCESSOR_ROWS = [
   "openai",
   "google",
-  "typesafe",
   "firebase",
   "sentry",
   "discord",

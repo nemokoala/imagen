@@ -5,7 +5,7 @@ import {
   CATEGORY_SUGGEST_RATE_LIMITS,
 } from "@/constants/category.constants";
 import { prisma } from "../../prisma";
-import { jevCategoryService } from "./jevCategoryService";
+import { decisionCategoryService } from "./decisionCategoryService";
 
 /**
  * 앞에서부터 max 글자(코드 포인트)를 자른다. 이모지를 반쪽으로 보내지 않는다.
@@ -80,7 +80,7 @@ export const categoryService = {
   /**
    * 프롬프트 기반 카테고리 추천 (AI 분석)
    *
-   * 요청마다 유료 JEV나 Gemini·Ollama를 부르므로 사용자별 횟수를 세고, 프롬프트는 분류에 쓰는 앞부분만 보낸다.
+   * 요청마다 유료 Gemini(결정 모델·생성 모델)나 Ollama를 부르므로 사용자별 횟수를 세고, 프롬프트는 분류에 쓰는 앞부분만 보낸다.
    * prompt는 요청 본문 값이 그대로 들어오므로 unknown으로 받는다.
    */
   async suggestCategoriesFromPrompt(
@@ -119,11 +119,14 @@ export const categoryService = {
       });
       if (settings?.categoryEnabled === false) return [];
 
-      if (process.env.TYPESAFE_API_KEY) {
+      if (process.env.GEMINI_API_KEY) {
         try {
-          return await jevCategoryService.suggestCategories(classifyText);
+          return await decisionCategoryService.suggestCategories(classifyText);
         } catch (error) {
-          console.error("JEV 카테고리 추천 실패, 기존 LLM으로 재시도:", error);
+          console.error(
+            "Gemini 결정 모델 카테고리 추천 실패, 기존 LLM으로 재시도:",
+            error,
+          );
         }
       }
 

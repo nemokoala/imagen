@@ -221,7 +221,7 @@ export function LlmSettingsComponent() {
             />
             <SwitchRow
               title="선정성 프롬프트 필터"
-              description="Qwen 이미지 생성·편집 시 JEV로 선정적인 요청을 차단"
+              description="Qwen 이미지 생성·편집 시 Gemini 결정 모델로 선정적인 요청을 차단"
               checked={currentSexualContentFilterEnabled}
               disabled={locked}
               onCheckedChange={(checked) =>
@@ -304,7 +304,7 @@ export function LlmSettingsComponent() {
             {currentProvider === "ollama" && (
               <SettingRow
                 title="Ollama 모델"
-                description="Ollama에 설치된 모델 태그입니다. 번역과 JEV 추천 실패 시 대체 추천에 사용됩니다."
+                description="Ollama에 설치된 모델 태그입니다. 번역과 결정 모델 추천 실패 시 대체 추천에 사용됩니다."
               >
                 <div className="space-y-2">
                   <Select

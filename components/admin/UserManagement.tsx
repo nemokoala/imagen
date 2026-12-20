@@ -1,17 +1,16 @@
 "use client";
 
 import { ErrorState } from "@/components/common/ErrorState";
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 import { useGetUsersQuery } from "@/queries/admin/queries";
-import { useUpdateUserCreditMutation } from "@/queries/admin/mutations";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
 import { User } from "@/types/user.interfaces";
 import { DataTable } from "@/components/ui/data-table";
 import { CreditCell } from "@/components/admin/CreditCell";
+import { UserCreditDialog } from "@/components/admin/UserCreditDialog";
 import {
   AdminSectionHeader,
   AdminTableFooter,
@@ -28,7 +27,9 @@ export function UserManagement() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [editingUserId, setEditingUserId] = useState<number | null>(null);
+  // 크레딧 관리 창을 연 사용자. 창은 잔액을 내역 응답에서 다시 읽으므로 연 때의 행을 그대로 둔다
+  // (조정으로 정렬이 바뀌어 행이 다른 페이지로 가도 창이 닫히지 않는다).
+  const [creditUser, setCreditUser] = useState<User | null>(null);
   const limit = 20;
 
   const sortBy = sorting.length > 0 ? sorting[0].id : "";
@@ -41,31 +42,12 @@ export function UserManagement() {
     sortBy,
     order,
   );
-  const updateCreditMutation = useUpdateUserCreditMutation();
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
     // 검색 결과가 지금 페이지 수보다 적을 수 있으므로 첫 페이지부터 보여준다.
     setPage(1);
   };
-
-  const handleCancelEdit = useCallback(() => {
-    setEditingUserId(null);
-  }, []);
-
-  const handleSaveCredit = useCallback(
-    async (userId: number, credits: number) => {
-      try {
-        await updateCreditMutation.mutateAsync({ userId, credits });
-        toast.success("크레딧이 수정되었습니다.");
-        setEditingUserId(null);
-      } catch (error) {
-        console.error(error);
-        toast.error("크레딧 수정에 실패했습니다.");
-      }
-    },
-    [updateCreditMutation],
-  );
 
   const columns = useMemo<ColumnDef<User>[]>(
     () => [
@@ -112,14 +94,7 @@ export function UserManagement() {
         cell: ({ row }) => {
           const user = row.original;
           return (
-            <CreditCell
-              user={user}
-              isEditing={editingUserId === user.id}
-              onEdit={() => setEditingUserId(user.id)}
-              onSave={(credits) => handleSaveCredit(user.id, credits)}
-              onCancel={handleCancelEdit}
-              isPending={updateCreditMutation.isPending}
-            />
+            <CreditCell user={user} onManage={() => setCreditUser(user)} />
           );
         },
       },
@@ -152,12 +127,7 @@ export function UserManagement() {
         ),
       },
     ],
-    [
-      editingUserId,
-      handleSaveCredit,
-      handleCancelEdit,
-      updateCreditMutation.isPending,
-    ],
+    [],
   );
 
   if (error) {
@@ -174,7 +144,7 @@ export function UserManagement() {
     <div className="space-y-4">
       <AdminSectionHeader
         title="유저 관리"
-        description="크레딧은 연필 버튼으로 바로 고칠 수 있습니다. Enter로 저장, Esc로 취소합니다."
+        description="크레딧 옆 지갑 버튼으로 잔액을 조정하고 크레딧 내역과 원장 대사 결과를 봅니다."
       />
 
       {/* 입력할 때마다 목록을 다시 받는다. 이전 결과를 보여 주는 동안 표가 접히지 않는다. */}
@@ -204,6 +174,13 @@ export function UserManagement() {
         page={page}
         totalPages={data?.pagination.totalPages ?? 1}
         onPageChange={setPage}
+      />
+
+      <UserCreditDialog
+        user={creditUser}
+        onOpenChange={(open) => {
+          if (!open) setCreditUser(null);
+        }}
       />
     </div>
   );

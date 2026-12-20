@@ -93,7 +93,7 @@ export function useImageJobText() {
     statusLabel: (status: ImageJobStatus) =>
       t(`status.${STATUS_LABEL_KEY[status]}`),
     /** 목록에 보일 모델 이름. 편집 요청은 뒤에 "편집"을 붙인다. 모델 이름은 번역하지 않는다. */
-    modelLabel: (job: ImageJob) => {
+    modelLabel: (job: Pick<ImageJob, "model" | "kind">) => {
       const label =
         MODEL_CREDIT_SETTINGS[job.model as Model]?.label ?? job.model;
       return job.kind === "EDIT" ? t("editModel", { model: label }) : label;

@@ -17,9 +17,12 @@ import { useGetUserCommentsInfiniteQuery } from "@/queries/user/queries";
 import { ProfileHeader } from "./ProfileHeader";
 import { UserGeneratedImages } from "./UserGeneratedImages";
 import { UserImageJobHistory } from "./UserImageJobHistory";
+import { UserCreditHistory } from "./UserCreditHistory";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { cn } from "@/lib/utils";
 import { WIDE_CONTAINER, WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
+
+const OWN_ONLY_TABS = ["jobs", "credits"];
 
 interface ProfileContentProps {
   targetUserId?: number | null;
@@ -37,10 +40,12 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
 
   // 본인 프로필인지 확인
   const isOwnProfile = !targetUserId || targetUserId === storeUser?.id;
-  // 생성 요청 탭은 본인에게만 있으므로, 남의 프로필에서는 이미지 탭으로 돌린다.
+  // 생성 요청·크레딧 탭은 본인에게만 있으므로, 남의 프로필에서는 이미지 탭으로 돌린다.
   const requestedTab = getParam("tab") || "images";
   const activeTab =
-    requestedTab === "jobs" && !isOwnProfile ? "images" : requestedTab;
+    OWN_ONLY_TABS.includes(requestedTab) && !isOwnProfile
+      ? "images"
+      : requestedTab;
 
   // 본인 프로필이면 useGetUserInfo 사용, 다른 사용자면 useGetPublicUserById 사용
   const { data: ownUserInfo, isLoading: ownUserInfoLoading } = useGetUserInfo({
@@ -135,6 +140,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           userImagesCount={userImagesData?.pages[0]?.totalCount || 0}
           userCommentsCount={userCommentsData?.pages[0]?.totalCount || 0}
           setIsEditOpen={setIsEditOpen}
+          onShowCredits={() => handleTabChange("credits")}
         />
 
         {/* 상단 카드와 모든 탭을 같은 폭으로 둔다. 탭마다 폭이 다르면 탭을 바꿀 때
@@ -149,6 +155,9 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
             <TabsTrigger value="comments">{t("tabs.comments")}</TabsTrigger>
             {isOwnProfile && (
               <TabsTrigger value="jobs">{t("tabs.jobs")}</TabsTrigger>
+            )}
+            {isOwnProfile && (
+              <TabsTrigger value="credits">{t("tabs.credits")}</TabsTrigger>
             )}
           </TabsList>
 
@@ -190,6 +199,12 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
           {isOwnProfile && (
             <TabsContent value="jobs" className="w-full mb-8">
               <UserImageJobHistory />
+            </TabsContent>
+          )}
+
+          {isOwnProfile && (
+            <TabsContent value="credits" className="w-full mb-8">
+              <UserCreditHistory />
             </TabsContent>
           )}
         </Tabs>

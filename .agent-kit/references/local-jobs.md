@@ -3,7 +3,7 @@
   - 서버가 거절하거나 생성에 실패하면 `GenerationFailedError`다. 실패로 끝내고 환불하며, 메시지는 사용자에게 그대로 보인다.
 - ComfyUI `prompt_id`는 `externalId`에 저장해 두고, 재시작 뒤에는 다시 제출하지 않고 이어서 기다린다. 작업 완료는 가져갈 때 늘린 `attempts`(펜싱 토큰)가 그대로일 때만 기록된다.
 - 워커는 프로세스 하나에서만 돈다는 전제다(PM2 fork 1개). 같은 DB를 보는 프로세스가 더 있으면 하나만 남기고 나머지는 `IMAGE_JOB_WORKER_ENABLED=false`로 끈다.
-- 실패·취소·만료 기록은 지우지 않는다. 별도 크레딧 거래 테이블이 없어서 환불했다는 근거가 이 기록뿐이다.
+- 실패·취소·만료 기록은 지우지 않는다. 크레딧 원장(`CreditTransaction`)의 차감·환불 행이 작업을 가리키고(`Restrict`), 무엇이 왜 실패했는지는 이 기록에만 있다.
 - 편집 입력(원본·참고·마스크)은 접수할 때 `UPLOAD_PATH/job-inputs/<uuid>/`에 저장하고 `ImageJob.inputs`에 파일 이름만 둔다. 배포 때 앱 폴더가 바뀌므로 생성 이미지와 같은 `UPLOAD_PATH` 아래에 둔다.
   - 작업이 끝나면(완성·실패·취소·만료) 입력 파일을 지운다. 대기열로 되돌릴 때는 남긴다. 지우지 못하고 남은 폴더는 워커가 한 시간마다 정리한다.
   - `ImageJob.model`은 `Qwen-Image-2.1`(Nano Banana 편집은 `nano-banana`) 그대로 둔다. 갤러리에 저장하는 이미지 모델명만 `Qwen-Image-2.1-Edit`·`nano-banana-edit`다. 작업 모델을 바꾸면 헬스체크·크레딧·모델 켜짐 확인이 모두 빗나간다.

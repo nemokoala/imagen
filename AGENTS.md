@@ -50,7 +50,10 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 색 때문에 `dark:`를 쓰지 않는다. 늘 어두운 영역은 컨테이너에 `dark` 클래스를 붙인다. shadcn 변형의 `dark:` 값을 덮을 때만 같은 접두사로 토큰을 쓴다.
   - 예외는 사진 위 `text-white`·`bg-black/*`, 사용자가 고르는 콘텐츠 색, 외부 브랜드 색(토큰으로 둔다)이다.
 - `next.config.ts`에서 `reactCompiler: true`다. `react-hooks` 규칙을 `eslint-disable`로 끄지 않는다. 끄면 컴파일러가 그 컴포넌트를 최적화하지 않는다. 의존성 경고는 `useCallback` 등으로 맞춘다.
-- 크레딧을 차감할 때는 잔액 확인과 차감을 한 문장으로 한다(`user.updateMany({ where: { id, credits: { gte: cost } }, data: { credits: { decrement: cost } } })`, `count === 0`이면 부족). 먼저 조회하고 나중에 깎으면 동시 요청에서 잔액이 음수가 될 수 있다.
+- **크레딧은 `creditService`(`lib/services/credit/creditService.ts`)로만 바꾼다.** 바꿀 때마다 같은 트랜잭션에서 크레딧 원장(`CreditTransaction`)에 한 줄을 남긴다. 다른 파일에서 `data: { credits }`·원시 SQL로 바꾸면 `creditService.source.test.ts`가 실패한다. 설계·대사·배포 틈은 [크레딧 원장](docs/credits.md)에 있다.
+  - 서비스는 사용자 행을 잠그고(`SELECT … FOR UPDATE`) 그 잔액으로 확인한 뒤, 잠근 잔액이 그대로일 때만 새 잔액으로 바꾼다. 먼저 조회하고 나중에 깎으면 동시 요청에서 잔액이 음수가 될 수 있다.
+  - 원장 행이 가리킬 자식 행(작업·출석 기록)을 같은 트랜잭션에서 만들 때는 `creditService.lockUser`로 사용자 행을 먼저 잠근다. 자식 행을 먼저 넣으면 FK 공유 잠금 때문에 같은 계정의 동시 요청이 데드락이 난다.
+  - 원장 행과 원장이 가리키는 작업·출석 기록은 지우지 않는다(`Restrict`). 사용자 내역에는 관리자 메모를 싣지 않는다.
 
 ## 다국어 (ko/en)
 
@@ -84,7 +87,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - `cloudJobRunner`·`cloudRunners`: 클라우드 모델 접수 즉시 실행과 공급자 호출(아래 "클라우드 모델 생성 요청")
   - `jobPromptEnhancer`: 실행할 때 프롬프트·편집 지시문 보정과 결과 저장·재사용(아래 "프롬프트 보정")
 - 설계 배경, 상태 흐름, 실패 시나리오 표는 `docs/generation-requests.md`에 있다. 생성 요청의 동작(상태, 크레딧, 복구, 화면 추적)을 바꾸면 그 문서도 같이 고친다.
-- 크레딧은 접수할 때 먼저 차감하고, 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 돌려준다. 생성 경로(로컬·클라우드 모두)에서 `updateUserCredit`을 다시 부르지 않는다.
+- 크레딧은 접수할 때 먼저 차감하고(`creditService.chargeJob`), 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 돌려준다(`creditService.refundJob`). 원장에는 작업당 차감 한 줄, 환불 한 줄만 남는다.
 - 로컬 서버 호출, 워커 복구, 편집 입력과 이미지 비율을 바꾸기 전에 [로컬 작업 지침](.agent-kit/references/local-jobs.md)을 읽는다.
 - **클라우드 모델 생성 요청**: 클라우드 모델(외부 API로 생성하는 DALL-E 3·Google Imagen·Nano Banana, `CLOUD_MODELS`)도 `ImageJob`에 생성 요청으로 기록하고 202로 응답한다. 화면이 작업 상태를 조회하므로 생성 중에 새로고침해도 진행 상황과 결과가 이어지고, 실패 기록이 환불 근거로 남는다.
   - 대기열에 세우지 않는다. 접수할 때 RUNNING(시도 1회)으로 만들고, 요청을 받은 프로세스가 `cloudJobRunner`로 바로 실행한다. GPU를 쓰지 않으니 직렬로 돌 이유가 없고, 로컬 작업 뒤에 세우면 몇 초면 끝날 생성이 수십 분 밀린다. 워커는 클라우드 작업을 가져가지 않고, 대기 순번도 로컬 모델 작업끼리만 센다.

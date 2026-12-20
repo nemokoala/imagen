@@ -20,6 +20,10 @@ function makeQueryClient() {
   });
 }
 
+// 하단 고정 버튼(lg 미만 생성·편집 제출 바 81px, 탐색의 bottom-9 이미지 생성 버튼 윗선 84px) 위에 토스트를 띄운다.
+// 제출 직후 오류 토스트가 다시 누를 버튼을 가리지 않게 하려는 것이다. 버튼 높이를 바꾸면 이 값도 맞춘다.
+const TOAST_OFFSET = { bottom: 96 };
+
 let browserQueryClient: QueryClient | undefined;
 
 /**
@@ -40,7 +44,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster position="top-right" closeButton duration={4000} />
+      <Toaster
+        position="bottom-center"
+        offset={TOAST_OFFSET}
+        mobileOffset={TOAST_OFFSET}
+        closeButton
+        duration={4000}
+      />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

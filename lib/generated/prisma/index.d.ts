@@ -83,6 +83,11 @@ export type AttendanceSettings = $Result.DefaultSelection<Prisma.$AttendanceSett
  * 
  */
 export type AttendanceCheckIn = $Result.DefaultSelection<Prisma.$AttendanceCheckInPayload>
+/**
+ * Model CreditTransaction
+ * 
+ */
+export type CreditTransaction = $Result.DefaultSelection<Prisma.$CreditTransactionPayload>
 
 /**
  * Enums
@@ -135,6 +140,19 @@ export const NotificationType: {
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
 
+
+export const CreditTransactionType: {
+  OPENING_BALANCE: 'OPENING_BALANCE',
+  SIGNUP_BONUS: 'SIGNUP_BONUS',
+  GENERATION_CHARGE: 'GENERATION_CHARGE',
+  GENERATION_REFUND: 'GENERATION_REFUND',
+  ATTENDANCE_REWARD: 'ATTENDANCE_REWARD',
+  ADMIN_ADJUSTMENT: 'ADMIN_ADJUSTMENT',
+  WITHDRAWAL_FORFEIT: 'WITHDRAWAL_FORFEIT'
+};
+
+export type CreditTransactionType = (typeof CreditTransactionType)[keyof typeof CreditTransactionType]
+
 }
 
 export type UserRole = $Enums.UserRole
@@ -156,6 +174,10 @@ export const ImageJobKind: typeof $Enums.ImageJobKind
 export type NotificationType = $Enums.NotificationType
 
 export const NotificationType: typeof $Enums.NotificationType
+
+export type CreditTransactionType = $Enums.CreditTransactionType
+
+export const CreditTransactionType: typeof $Enums.CreditTransactionType
 
 /**
  * ##  Prisma Client ʲˢ
@@ -414,6 +436,16 @@ export class PrismaClient<
     * ```
     */
   get attendanceCheckIn(): Prisma.AttendanceCheckInDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.creditTransaction`: Exposes CRUD operations for the **CreditTransaction** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CreditTransactions
+    * const creditTransactions = await prisma.creditTransaction.findMany()
+    * ```
+    */
+  get creditTransaction(): Prisma.CreditTransactionDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -868,7 +900,8 @@ export namespace Prisma {
     Category: 'Category',
     Notification: 'Notification',
     AttendanceSettings: 'AttendanceSettings',
-    AttendanceCheckIn: 'AttendanceCheckIn'
+    AttendanceCheckIn: 'AttendanceCheckIn',
+    CreditTransaction: 'CreditTransaction'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -887,7 +920,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "emailVerificationToken" | "refreshToken" | "loginAttempt" | "generatedImage" | "imageJob" | "imageLike" | "imageComment" | "creditSettings" | "llmSettings" | "category" | "notification" | "attendanceSettings" | "attendanceCheckIn"
+      modelProps: "user" | "emailVerificationToken" | "refreshToken" | "loginAttempt" | "generatedImage" | "imageJob" | "imageLike" | "imageComment" | "creditSettings" | "llmSettings" | "category" | "notification" | "attendanceSettings" | "attendanceCheckIn" | "creditTransaction"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1815,6 +1848,72 @@ export namespace Prisma {
           }
         }
       }
+      CreditTransaction: {
+        payload: Prisma.$CreditTransactionPayload<ExtArgs>
+        fields: Prisma.CreditTransactionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CreditTransactionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CreditTransactionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+          }
+          findFirst: {
+            args: Prisma.CreditTransactionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CreditTransactionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+          }
+          findMany: {
+            args: Prisma.CreditTransactionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>[]
+          }
+          create: {
+            args: Prisma.CreditTransactionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+          }
+          createMany: {
+            args: Prisma.CreditTransactionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.CreditTransactionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+          }
+          update: {
+            args: Prisma.CreditTransactionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+          }
+          deleteMany: {
+            args: Prisma.CreditTransactionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CreditTransactionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.CreditTransactionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CreditTransactionPayload>
+          }
+          aggregate: {
+            args: Prisma.CreditTransactionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCreditTransaction>
+          }
+          groupBy: {
+            args: Prisma.CreditTransactionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CreditTransactionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CreditTransactionCountArgs<ExtArgs>
+            result: $Utils.Optional<CreditTransactionCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1925,6 +2024,7 @@ export namespace Prisma {
     notification?: NotificationOmit
     attendanceSettings?: AttendanceSettingsOmit
     attendanceCheckIn?: AttendanceCheckInOmit
+    creditTransaction?: CreditTransactionOmit
   }
 
   /* Types for Logging */
@@ -2015,6 +2115,8 @@ export namespace Prisma {
     notifications: number
     triggeredNotifications: number
     attendanceCheckIns: number
+    creditTransactions: number
+    adminCreditTransactions: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2028,6 +2130,8 @@ export namespace Prisma {
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
     triggeredNotifications?: boolean | UserCountOutputTypeCountTriggeredNotificationsArgs
     attendanceCheckIns?: boolean | UserCountOutputTypeCountAttendanceCheckInsArgs
+    creditTransactions?: boolean | UserCountOutputTypeCountCreditTransactionsArgs
+    adminCreditTransactions?: boolean | UserCountOutputTypeCountAdminCreditTransactionsArgs
   }
 
   // Custom InputTypes
@@ -2111,6 +2215,20 @@ export namespace Prisma {
     where?: AttendanceCheckInWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCreditTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CreditTransactionWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountAdminCreditTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CreditTransactionWhereInput
+  }
+
 
   /**
    * Count Type GeneratedImageCountOutputType
@@ -2167,6 +2285,37 @@ export namespace Prisma {
    */
   export type GeneratedImageCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: NotificationWhereInput
+  }
+
+
+  /**
+   * Count Type ImageJobCountOutputType
+   */
+
+  export type ImageJobCountOutputType = {
+    creditTransactions: number
+  }
+
+  export type ImageJobCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    creditTransactions?: boolean | ImageJobCountOutputTypeCountCreditTransactionsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ImageJobCountOutputType without action
+   */
+  export type ImageJobCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageJobCountOutputType
+     */
+    select?: ImageJobCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ImageJobCountOutputType without action
+   */
+  export type ImageJobCountOutputTypeCountCreditTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CreditTransactionWhereInput
   }
 
 
@@ -2287,6 +2436,7 @@ export namespace Prisma {
     termsAgreedAt: Date | null
     termsVersion: string | null
     emailNoticeAgreedAt: Date | null
+    creditLedgerStartedAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -2309,6 +2459,7 @@ export namespace Prisma {
     termsAgreedAt: Date | null
     termsVersion: string | null
     emailNoticeAgreedAt: Date | null
+    creditLedgerStartedAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -2331,6 +2482,7 @@ export namespace Prisma {
     termsAgreedAt: number
     termsVersion: number
     emailNoticeAgreedAt: number
+    creditLedgerStartedAt: number
     _all: number
   }
 
@@ -2365,6 +2517,7 @@ export namespace Prisma {
     termsAgreedAt?: true
     termsVersion?: true
     emailNoticeAgreedAt?: true
+    creditLedgerStartedAt?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -2387,6 +2540,7 @@ export namespace Prisma {
     termsAgreedAt?: true
     termsVersion?: true
     emailNoticeAgreedAt?: true
+    creditLedgerStartedAt?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -2409,6 +2563,7 @@ export namespace Prisma {
     termsAgreedAt?: true
     termsVersion?: true
     emailNoticeAgreedAt?: true
+    creditLedgerStartedAt?: true
     _all?: true
   }
 
@@ -2518,6 +2673,7 @@ export namespace Prisma {
     termsAgreedAt: Date | null
     termsVersion: string | null
     emailNoticeAgreedAt: Date | null
+    creditLedgerStartedAt: Date | null
     _count: UserCountAggregateOutputType | null
     _avg: UserAvgAggregateOutputType | null
     _sum: UserSumAggregateOutputType | null
@@ -2559,6 +2715,7 @@ export namespace Prisma {
     termsAgreedAt?: boolean
     termsVersion?: boolean
     emailNoticeAgreedAt?: boolean
+    creditLedgerStartedAt?: boolean
     loginAttempts?: boolean | User$loginAttemptsArgs<ExtArgs>
     emailVerificationTokens?: boolean | User$emailVerificationTokensArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
@@ -2569,6 +2726,8 @@ export namespace Prisma {
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     triggeredNotifications?: boolean | User$triggeredNotificationsArgs<ExtArgs>
     attendanceCheckIns?: boolean | User$attendanceCheckInsArgs<ExtArgs>
+    creditTransactions?: boolean | User$creditTransactionsArgs<ExtArgs>
+    adminCreditTransactions?: boolean | User$adminCreditTransactionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -2594,9 +2753,10 @@ export namespace Prisma {
     termsAgreedAt?: boolean
     termsVersion?: boolean
     emailNoticeAgreedAt?: boolean
+    creditLedgerStartedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "password" | "nickname" | "credits" | "role" | "provider" | "emailVerified" | "emailVerifiedAt" | "kakaoId" | "googleId" | "fcmToken" | "createdAt" | "updatedAt" | "profileImageUrl" | "deletedAt" | "termsAgreedAt" | "termsVersion" | "emailNoticeAgreedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "password" | "nickname" | "credits" | "role" | "provider" | "emailVerified" | "emailVerifiedAt" | "kakaoId" | "googleId" | "fcmToken" | "createdAt" | "updatedAt" | "profileImageUrl" | "deletedAt" | "termsAgreedAt" | "termsVersion" | "emailNoticeAgreedAt" | "creditLedgerStartedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     loginAttempts?: boolean | User$loginAttemptsArgs<ExtArgs>
     emailVerificationTokens?: boolean | User$emailVerificationTokensArgs<ExtArgs>
@@ -2608,6 +2768,8 @@ export namespace Prisma {
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     triggeredNotifications?: boolean | User$triggeredNotificationsArgs<ExtArgs>
     attendanceCheckIns?: boolean | User$attendanceCheckInsArgs<ExtArgs>
+    creditTransactions?: boolean | User$creditTransactionsArgs<ExtArgs>
+    adminCreditTransactions?: boolean | User$adminCreditTransactionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -2624,6 +2786,8 @@ export namespace Prisma {
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       triggeredNotifications: Prisma.$NotificationPayload<ExtArgs>[]
       attendanceCheckIns: Prisma.$AttendanceCheckInPayload<ExtArgs>[]
+      creditTransactions: Prisma.$CreditTransactionPayload<ExtArgs>[]
+      adminCreditTransactions: Prisma.$CreditTransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -2645,6 +2809,7 @@ export namespace Prisma {
       termsAgreedAt: Date | null
       termsVersion: string | null
       emailNoticeAgreedAt: Date | null
+      creditLedgerStartedAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -2995,6 +3160,8 @@ export namespace Prisma {
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     triggeredNotifications<T extends User$triggeredNotificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$triggeredNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     attendanceCheckIns<T extends User$attendanceCheckInsArgs<ExtArgs> = {}>(args?: Subset<T, User$attendanceCheckInsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    creditTransactions<T extends User$creditTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, User$creditTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    adminCreditTransactions<T extends User$adminCreditTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, User$adminCreditTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3043,6 +3210,7 @@ export namespace Prisma {
     readonly termsAgreedAt: FieldRef<"User", 'DateTime'>
     readonly termsVersion: FieldRef<"User", 'String'>
     readonly emailNoticeAgreedAt: FieldRef<"User", 'DateTime'>
+    readonly creditLedgerStartedAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -3623,6 +3791,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AttendanceCheckInScalarFieldEnum | AttendanceCheckInScalarFieldEnum[]
+  }
+
+  /**
+   * User.creditTransactions
+   */
+  export type User$creditTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    where?: CreditTransactionWhereInput
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    cursor?: CreditTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CreditTransactionScalarFieldEnum | CreditTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * User.adminCreditTransactions
+   */
+  export type User$adminCreditTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    where?: CreditTransactionWhereInput
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    cursor?: CreditTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CreditTransactionScalarFieldEnum | CreditTransactionScalarFieldEnum[]
   }
 
   /**
@@ -8122,6 +8338,8 @@ export namespace Prisma {
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     image?: boolean | ImageJob$imageArgs<ExtArgs>
+    creditTransactions?: boolean | ImageJob$creditTransactionsArgs<ExtArgs>
+    _count?: boolean | ImageJobCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["imageJob"]>
 
 
@@ -8156,6 +8374,8 @@ export namespace Prisma {
   export type ImageJobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     image?: boolean | ImageJob$imageArgs<ExtArgs>
+    creditTransactions?: boolean | ImageJob$creditTransactionsArgs<ExtArgs>
+    _count?: boolean | ImageJobCountOutputTypeDefaultArgs<ExtArgs>
   }
 
   export type $ImageJobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8163,6 +8383,7 @@ export namespace Prisma {
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
       image: Prisma.$GeneratedImagePayload<ExtArgs> | null
+      creditTransactions: Prisma.$CreditTransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -8530,6 +8751,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     image<T extends ImageJob$imageArgs<ExtArgs> = {}>(args?: Subset<T, ImageJob$imageArgs<ExtArgs>>): Prisma__GeneratedImageClient<$Result.GetResult<Prisma.$GeneratedImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    creditTransactions<T extends ImageJob$creditTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, ImageJob$creditTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8941,6 +9163,30 @@ export namespace Prisma {
      */
     include?: GeneratedImageInclude<ExtArgs> | null
     where?: GeneratedImageWhereInput
+  }
+
+  /**
+   * ImageJob.creditTransactions
+   */
+  export type ImageJob$creditTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    where?: CreditTransactionWhereInput
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    cursor?: CreditTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CreditTransactionScalarFieldEnum | CreditTransactionScalarFieldEnum[]
   }
 
   /**
@@ -16234,6 +16480,7 @@ export namespace Prisma {
     reward?: boolean
     createdAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
+    creditTransaction?: boolean | AttendanceCheckIn$creditTransactionArgs<ExtArgs>
   }, ExtArgs["result"]["attendanceCheckIn"]>
 
 
@@ -16249,12 +16496,14 @@ export namespace Prisma {
   export type AttendanceCheckInOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "dateKey" | "reward" | "createdAt", ExtArgs["result"]["attendanceCheckIn"]>
   export type AttendanceCheckInInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
+    creditTransaction?: boolean | AttendanceCheckIn$creditTransactionArgs<ExtArgs>
   }
 
   export type $AttendanceCheckInPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AttendanceCheckIn"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
+      creditTransaction: Prisma.$CreditTransactionPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -16603,6 +16852,7 @@ export namespace Prisma {
   export interface Prisma__AttendanceCheckInClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    creditTransaction<T extends AttendanceCheckIn$creditTransactionArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceCheckIn$creditTransactionArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16980,6 +17230,25 @@ export namespace Prisma {
   }
 
   /**
+   * AttendanceCheckIn.creditTransaction
+   */
+  export type AttendanceCheckIn$creditTransactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    where?: CreditTransactionWhereInput
+  }
+
+  /**
    * AttendanceCheckIn without action
    */
   export type AttendanceCheckInDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -16995,6 +17264,1117 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AttendanceCheckInInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CreditTransaction
+   */
+
+  export type AggregateCreditTransaction = {
+    _count: CreditTransactionCountAggregateOutputType | null
+    _avg: CreditTransactionAvgAggregateOutputType | null
+    _sum: CreditTransactionSumAggregateOutputType | null
+    _min: CreditTransactionMinAggregateOutputType | null
+    _max: CreditTransactionMaxAggregateOutputType | null
+  }
+
+  export type CreditTransactionAvgAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    amount: number | null
+    balanceAfter: number | null
+    imageJobId: number | null
+    attendanceCheckInId: number | null
+    adminId: number | null
+  }
+
+  export type CreditTransactionSumAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    amount: number | null
+    balanceAfter: number | null
+    imageJobId: number | null
+    attendanceCheckInId: number | null
+    adminId: number | null
+  }
+
+  export type CreditTransactionMinAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    type: $Enums.CreditTransactionType | null
+    amount: number | null
+    balanceAfter: number | null
+    imageJobId: number | null
+    attendanceCheckInId: number | null
+    adminId: number | null
+    memo: string | null
+    createdAt: Date | null
+  }
+
+  export type CreditTransactionMaxAggregateOutputType = {
+    id: number | null
+    userId: number | null
+    type: $Enums.CreditTransactionType | null
+    amount: number | null
+    balanceAfter: number | null
+    imageJobId: number | null
+    attendanceCheckInId: number | null
+    adminId: number | null
+    memo: string | null
+    createdAt: Date | null
+  }
+
+  export type CreditTransactionCountAggregateOutputType = {
+    id: number
+    userId: number
+    type: number
+    amount: number
+    balanceAfter: number
+    imageJobId: number
+    attendanceCheckInId: number
+    adminId: number
+    memo: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CreditTransactionAvgAggregateInputType = {
+    id?: true
+    userId?: true
+    amount?: true
+    balanceAfter?: true
+    imageJobId?: true
+    attendanceCheckInId?: true
+    adminId?: true
+  }
+
+  export type CreditTransactionSumAggregateInputType = {
+    id?: true
+    userId?: true
+    amount?: true
+    balanceAfter?: true
+    imageJobId?: true
+    attendanceCheckInId?: true
+    adminId?: true
+  }
+
+  export type CreditTransactionMinAggregateInputType = {
+    id?: true
+    userId?: true
+    type?: true
+    amount?: true
+    balanceAfter?: true
+    imageJobId?: true
+    attendanceCheckInId?: true
+    adminId?: true
+    memo?: true
+    createdAt?: true
+  }
+
+  export type CreditTransactionMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    type?: true
+    amount?: true
+    balanceAfter?: true
+    imageJobId?: true
+    attendanceCheckInId?: true
+    adminId?: true
+    memo?: true
+    createdAt?: true
+  }
+
+  export type CreditTransactionCountAggregateInputType = {
+    id?: true
+    userId?: true
+    type?: true
+    amount?: true
+    balanceAfter?: true
+    imageJobId?: true
+    attendanceCheckInId?: true
+    adminId?: true
+    memo?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CreditTransactionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CreditTransaction to aggregate.
+     */
+    where?: CreditTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CreditTransactions to fetch.
+     */
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CreditTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CreditTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CreditTransactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CreditTransactions
+    **/
+    _count?: true | CreditTransactionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CreditTransactionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CreditTransactionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CreditTransactionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CreditTransactionMaxAggregateInputType
+  }
+
+  export type GetCreditTransactionAggregateType<T extends CreditTransactionAggregateArgs> = {
+        [P in keyof T & keyof AggregateCreditTransaction]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCreditTransaction[P]>
+      : GetScalarType<T[P], AggregateCreditTransaction[P]>
+  }
+
+
+
+
+  export type CreditTransactionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CreditTransactionWhereInput
+    orderBy?: CreditTransactionOrderByWithAggregationInput | CreditTransactionOrderByWithAggregationInput[]
+    by: CreditTransactionScalarFieldEnum[] | CreditTransactionScalarFieldEnum
+    having?: CreditTransactionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CreditTransactionCountAggregateInputType | true
+    _avg?: CreditTransactionAvgAggregateInputType
+    _sum?: CreditTransactionSumAggregateInputType
+    _min?: CreditTransactionMinAggregateInputType
+    _max?: CreditTransactionMaxAggregateInputType
+  }
+
+  export type CreditTransactionGroupByOutputType = {
+    id: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId: number | null
+    attendanceCheckInId: number | null
+    adminId: number | null
+    memo: string | null
+    createdAt: Date
+    _count: CreditTransactionCountAggregateOutputType | null
+    _avg: CreditTransactionAvgAggregateOutputType | null
+    _sum: CreditTransactionSumAggregateOutputType | null
+    _min: CreditTransactionMinAggregateOutputType | null
+    _max: CreditTransactionMaxAggregateOutputType | null
+  }
+
+  type GetCreditTransactionGroupByPayload<T extends CreditTransactionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CreditTransactionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CreditTransactionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CreditTransactionGroupByOutputType[P]>
+            : GetScalarType<T[P], CreditTransactionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CreditTransactionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    type?: boolean
+    amount?: boolean
+    balanceAfter?: boolean
+    imageJobId?: boolean
+    attendanceCheckInId?: boolean
+    adminId?: boolean
+    memo?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    imageJob?: boolean | CreditTransaction$imageJobArgs<ExtArgs>
+    attendanceCheckIn?: boolean | CreditTransaction$attendanceCheckInArgs<ExtArgs>
+    admin?: boolean | CreditTransaction$adminArgs<ExtArgs>
+  }, ExtArgs["result"]["creditTransaction"]>
+
+
+
+  export type CreditTransactionSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    type?: boolean
+    amount?: boolean
+    balanceAfter?: boolean
+    imageJobId?: boolean
+    attendanceCheckInId?: boolean
+    adminId?: boolean
+    memo?: boolean
+    createdAt?: boolean
+  }
+
+  export type CreditTransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "type" | "amount" | "balanceAfter" | "imageJobId" | "attendanceCheckInId" | "adminId" | "memo" | "createdAt", ExtArgs["result"]["creditTransaction"]>
+  export type CreditTransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    imageJob?: boolean | CreditTransaction$imageJobArgs<ExtArgs>
+    attendanceCheckIn?: boolean | CreditTransaction$attendanceCheckInArgs<ExtArgs>
+    admin?: boolean | CreditTransaction$adminArgs<ExtArgs>
+  }
+
+  export type $CreditTransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CreditTransaction"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      imageJob: Prisma.$ImageJobPayload<ExtArgs> | null
+      attendanceCheckIn: Prisma.$AttendanceCheckInPayload<ExtArgs> | null
+      admin: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      userId: number
+      type: $Enums.CreditTransactionType
+      amount: number
+      balanceAfter: number
+      imageJobId: number | null
+      attendanceCheckInId: number | null
+      adminId: number | null
+      memo: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["creditTransaction"]>
+    composites: {}
+  }
+
+  type CreditTransactionGetPayload<S extends boolean | null | undefined | CreditTransactionDefaultArgs> = $Result.GetResult<Prisma.$CreditTransactionPayload, S>
+
+  type CreditTransactionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CreditTransactionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CreditTransactionCountAggregateInputType | true
+    }
+
+  export interface CreditTransactionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CreditTransaction'], meta: { name: 'CreditTransaction' } }
+    /**
+     * Find zero or one CreditTransaction that matches the filter.
+     * @param {CreditTransactionFindUniqueArgs} args - Arguments to find a CreditTransaction
+     * @example
+     * // Get one CreditTransaction
+     * const creditTransaction = await prisma.creditTransaction.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CreditTransactionFindUniqueArgs>(args: SelectSubset<T, CreditTransactionFindUniqueArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CreditTransaction that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CreditTransactionFindUniqueOrThrowArgs} args - Arguments to find a CreditTransaction
+     * @example
+     * // Get one CreditTransaction
+     * const creditTransaction = await prisma.creditTransaction.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CreditTransactionFindUniqueOrThrowArgs>(args: SelectSubset<T, CreditTransactionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CreditTransaction that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionFindFirstArgs} args - Arguments to find a CreditTransaction
+     * @example
+     * // Get one CreditTransaction
+     * const creditTransaction = await prisma.creditTransaction.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CreditTransactionFindFirstArgs>(args?: SelectSubset<T, CreditTransactionFindFirstArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CreditTransaction that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionFindFirstOrThrowArgs} args - Arguments to find a CreditTransaction
+     * @example
+     * // Get one CreditTransaction
+     * const creditTransaction = await prisma.creditTransaction.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CreditTransactionFindFirstOrThrowArgs>(args?: SelectSubset<T, CreditTransactionFindFirstOrThrowArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CreditTransactions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CreditTransactions
+     * const creditTransactions = await prisma.creditTransaction.findMany()
+     * 
+     * // Get first 10 CreditTransactions
+     * const creditTransactions = await prisma.creditTransaction.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const creditTransactionWithIdOnly = await prisma.creditTransaction.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CreditTransactionFindManyArgs>(args?: SelectSubset<T, CreditTransactionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CreditTransaction.
+     * @param {CreditTransactionCreateArgs} args - Arguments to create a CreditTransaction.
+     * @example
+     * // Create one CreditTransaction
+     * const CreditTransaction = await prisma.creditTransaction.create({
+     *   data: {
+     *     // ... data to create a CreditTransaction
+     *   }
+     * })
+     * 
+     */
+    create<T extends CreditTransactionCreateArgs>(args: SelectSubset<T, CreditTransactionCreateArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CreditTransactions.
+     * @param {CreditTransactionCreateManyArgs} args - Arguments to create many CreditTransactions.
+     * @example
+     * // Create many CreditTransactions
+     * const creditTransaction = await prisma.creditTransaction.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CreditTransactionCreateManyArgs>(args?: SelectSubset<T, CreditTransactionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a CreditTransaction.
+     * @param {CreditTransactionDeleteArgs} args - Arguments to delete one CreditTransaction.
+     * @example
+     * // Delete one CreditTransaction
+     * const CreditTransaction = await prisma.creditTransaction.delete({
+     *   where: {
+     *     // ... filter to delete one CreditTransaction
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CreditTransactionDeleteArgs>(args: SelectSubset<T, CreditTransactionDeleteArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CreditTransaction.
+     * @param {CreditTransactionUpdateArgs} args - Arguments to update one CreditTransaction.
+     * @example
+     * // Update one CreditTransaction
+     * const creditTransaction = await prisma.creditTransaction.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CreditTransactionUpdateArgs>(args: SelectSubset<T, CreditTransactionUpdateArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CreditTransactions.
+     * @param {CreditTransactionDeleteManyArgs} args - Arguments to filter CreditTransactions to delete.
+     * @example
+     * // Delete a few CreditTransactions
+     * const { count } = await prisma.creditTransaction.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CreditTransactionDeleteManyArgs>(args?: SelectSubset<T, CreditTransactionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CreditTransactions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CreditTransactions
+     * const creditTransaction = await prisma.creditTransaction.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CreditTransactionUpdateManyArgs>(args: SelectSubset<T, CreditTransactionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CreditTransaction.
+     * @param {CreditTransactionUpsertArgs} args - Arguments to update or create a CreditTransaction.
+     * @example
+     * // Update or create a CreditTransaction
+     * const creditTransaction = await prisma.creditTransaction.upsert({
+     *   create: {
+     *     // ... data to create a CreditTransaction
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CreditTransaction we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CreditTransactionUpsertArgs>(args: SelectSubset<T, CreditTransactionUpsertArgs<ExtArgs>>): Prisma__CreditTransactionClient<$Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CreditTransactions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionCountArgs} args - Arguments to filter CreditTransactions to count.
+     * @example
+     * // Count the number of CreditTransactions
+     * const count = await prisma.creditTransaction.count({
+     *   where: {
+     *     // ... the filter for the CreditTransactions we want to count
+     *   }
+     * })
+    **/
+    count<T extends CreditTransactionCountArgs>(
+      args?: Subset<T, CreditTransactionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CreditTransactionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CreditTransaction.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CreditTransactionAggregateArgs>(args: Subset<T, CreditTransactionAggregateArgs>): Prisma.PrismaPromise<GetCreditTransactionAggregateType<T>>
+
+    /**
+     * Group by CreditTransaction.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CreditTransactionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CreditTransactionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CreditTransactionGroupByArgs['orderBy'] }
+        : { orderBy?: CreditTransactionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CreditTransactionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCreditTransactionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CreditTransaction model
+   */
+  readonly fields: CreditTransactionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CreditTransaction.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CreditTransactionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    imageJob<T extends CreditTransaction$imageJobArgs<ExtArgs> = {}>(args?: Subset<T, CreditTransaction$imageJobArgs<ExtArgs>>): Prisma__ImageJobClient<$Result.GetResult<Prisma.$ImageJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    attendanceCheckIn<T extends CreditTransaction$attendanceCheckInArgs<ExtArgs> = {}>(args?: Subset<T, CreditTransaction$attendanceCheckInArgs<ExtArgs>>): Prisma__AttendanceCheckInClient<$Result.GetResult<Prisma.$AttendanceCheckInPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    admin<T extends CreditTransaction$adminArgs<ExtArgs> = {}>(args?: Subset<T, CreditTransaction$adminArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CreditTransaction model
+   */
+  interface CreditTransactionFieldRefs {
+    readonly id: FieldRef<"CreditTransaction", 'Int'>
+    readonly userId: FieldRef<"CreditTransaction", 'Int'>
+    readonly type: FieldRef<"CreditTransaction", 'CreditTransactionType'>
+    readonly amount: FieldRef<"CreditTransaction", 'Int'>
+    readonly balanceAfter: FieldRef<"CreditTransaction", 'Int'>
+    readonly imageJobId: FieldRef<"CreditTransaction", 'Int'>
+    readonly attendanceCheckInId: FieldRef<"CreditTransaction", 'Int'>
+    readonly adminId: FieldRef<"CreditTransaction", 'Int'>
+    readonly memo: FieldRef<"CreditTransaction", 'String'>
+    readonly createdAt: FieldRef<"CreditTransaction", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CreditTransaction findUnique
+   */
+  export type CreditTransactionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which CreditTransaction to fetch.
+     */
+    where: CreditTransactionWhereUniqueInput
+  }
+
+  /**
+   * CreditTransaction findUniqueOrThrow
+   */
+  export type CreditTransactionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which CreditTransaction to fetch.
+     */
+    where: CreditTransactionWhereUniqueInput
+  }
+
+  /**
+   * CreditTransaction findFirst
+   */
+  export type CreditTransactionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which CreditTransaction to fetch.
+     */
+    where?: CreditTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CreditTransactions to fetch.
+     */
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CreditTransactions.
+     */
+    cursor?: CreditTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CreditTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CreditTransactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CreditTransactions.
+     */
+    distinct?: CreditTransactionScalarFieldEnum | CreditTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * CreditTransaction findFirstOrThrow
+   */
+  export type CreditTransactionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which CreditTransaction to fetch.
+     */
+    where?: CreditTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CreditTransactions to fetch.
+     */
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CreditTransactions.
+     */
+    cursor?: CreditTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CreditTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CreditTransactions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CreditTransactions.
+     */
+    distinct?: CreditTransactionScalarFieldEnum | CreditTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * CreditTransaction findMany
+   */
+  export type CreditTransactionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * Filter, which CreditTransactions to fetch.
+     */
+    where?: CreditTransactionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CreditTransactions to fetch.
+     */
+    orderBy?: CreditTransactionOrderByWithRelationInput | CreditTransactionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CreditTransactions.
+     */
+    cursor?: CreditTransactionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CreditTransactions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CreditTransactions.
+     */
+    skip?: number
+    distinct?: CreditTransactionScalarFieldEnum | CreditTransactionScalarFieldEnum[]
+  }
+
+  /**
+   * CreditTransaction create
+   */
+  export type CreditTransactionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CreditTransaction.
+     */
+    data: XOR<CreditTransactionCreateInput, CreditTransactionUncheckedCreateInput>
+  }
+
+  /**
+   * CreditTransaction createMany
+   */
+  export type CreditTransactionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CreditTransactions.
+     */
+    data: CreditTransactionCreateManyInput | CreditTransactionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CreditTransaction update
+   */
+  export type CreditTransactionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CreditTransaction.
+     */
+    data: XOR<CreditTransactionUpdateInput, CreditTransactionUncheckedUpdateInput>
+    /**
+     * Choose, which CreditTransaction to update.
+     */
+    where: CreditTransactionWhereUniqueInput
+  }
+
+  /**
+   * CreditTransaction updateMany
+   */
+  export type CreditTransactionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CreditTransactions.
+     */
+    data: XOR<CreditTransactionUpdateManyMutationInput, CreditTransactionUncheckedUpdateManyInput>
+    /**
+     * Filter which CreditTransactions to update
+     */
+    where?: CreditTransactionWhereInput
+    /**
+     * Limit how many CreditTransactions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CreditTransaction upsert
+   */
+  export type CreditTransactionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CreditTransaction to update in case it exists.
+     */
+    where: CreditTransactionWhereUniqueInput
+    /**
+     * In case the CreditTransaction found by the `where` argument doesn't exist, create a new CreditTransaction with this data.
+     */
+    create: XOR<CreditTransactionCreateInput, CreditTransactionUncheckedCreateInput>
+    /**
+     * In case the CreditTransaction was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CreditTransactionUpdateInput, CreditTransactionUncheckedUpdateInput>
+  }
+
+  /**
+   * CreditTransaction delete
+   */
+  export type CreditTransactionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
+    /**
+     * Filter which CreditTransaction to delete.
+     */
+    where: CreditTransactionWhereUniqueInput
+  }
+
+  /**
+   * CreditTransaction deleteMany
+   */
+  export type CreditTransactionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CreditTransactions to delete
+     */
+    where?: CreditTransactionWhereInput
+    /**
+     * Limit how many CreditTransactions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CreditTransaction.imageJob
+   */
+  export type CreditTransaction$imageJobArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageJob
+     */
+    select?: ImageJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageJob
+     */
+    omit?: ImageJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImageJobInclude<ExtArgs> | null
+    where?: ImageJobWhereInput
+  }
+
+  /**
+   * CreditTransaction.attendanceCheckIn
+   */
+  export type CreditTransaction$attendanceCheckInArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceCheckIn
+     */
+    select?: AttendanceCheckInSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AttendanceCheckIn
+     */
+    omit?: AttendanceCheckInOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceCheckInInclude<ExtArgs> | null
+    where?: AttendanceCheckInWhereInput
+  }
+
+  /**
+   * CreditTransaction.admin
+   */
+  export type CreditTransaction$adminArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * CreditTransaction without action
+   */
+  export type CreditTransactionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CreditTransaction
+     */
+    select?: CreditTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CreditTransaction
+     */
+    omit?: CreditTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CreditTransactionInclude<ExtArgs> | null
   }
 
 
@@ -17031,7 +18411,8 @@ export namespace Prisma {
     deletedAt: 'deletedAt',
     termsAgreedAt: 'termsAgreedAt',
     termsVersion: 'termsVersion',
-    emailNoticeAgreedAt: 'emailNoticeAgreedAt'
+    emailNoticeAgreedAt: 'emailNoticeAgreedAt',
+    creditLedgerStartedAt: 'creditLedgerStartedAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -17228,6 +18609,22 @@ export namespace Prisma {
   export type AttendanceCheckInScalarFieldEnum = (typeof AttendanceCheckInScalarFieldEnum)[keyof typeof AttendanceCheckInScalarFieldEnum]
 
 
+  export const CreditTransactionScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    type: 'type',
+    amount: 'amount',
+    balanceAfter: 'balanceAfter',
+    imageJobId: 'imageJobId',
+    attendanceCheckInId: 'attendanceCheckInId',
+    adminId: 'adminId',
+    memo: 'memo',
+    createdAt: 'createdAt'
+  };
+
+  export type CreditTransactionScalarFieldEnum = (typeof CreditTransactionScalarFieldEnum)[keyof typeof CreditTransactionScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -17371,6 +18768,13 @@ export namespace Prisma {
   export type AttendanceCheckInOrderByRelevanceFieldEnum = (typeof AttendanceCheckInOrderByRelevanceFieldEnum)[keyof typeof AttendanceCheckInOrderByRelevanceFieldEnum]
 
 
+  export const CreditTransactionOrderByRelevanceFieldEnum: {
+    memo: 'memo'
+  };
+
+  export type CreditTransactionOrderByRelevanceFieldEnum = (typeof CreditTransactionOrderByRelevanceFieldEnum)[keyof typeof CreditTransactionOrderByRelevanceFieldEnum]
+
+
   /**
    * Field references
    */
@@ -17454,6 +18858,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'CreditTransactionType'
+   */
+  export type EnumCreditTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CreditTransactionType'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -17486,6 +18897,7 @@ export namespace Prisma {
     termsAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     termsVersion?: StringNullableFilter<"User"> | string | null
     emailNoticeAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    creditLedgerStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     loginAttempts?: LoginAttemptListRelationFilter
     emailVerificationTokens?: EmailVerificationTokenListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
@@ -17496,6 +18908,8 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     triggeredNotifications?: NotificationListRelationFilter
     attendanceCheckIns?: AttendanceCheckInListRelationFilter
+    creditTransactions?: CreditTransactionListRelationFilter
+    adminCreditTransactions?: CreditTransactionListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -17518,6 +18932,7 @@ export namespace Prisma {
     termsAgreedAt?: SortOrderInput | SortOrder
     termsVersion?: SortOrderInput | SortOrder
     emailNoticeAgreedAt?: SortOrderInput | SortOrder
+    creditLedgerStartedAt?: SortOrderInput | SortOrder
     loginAttempts?: LoginAttemptOrderByRelationAggregateInput
     emailVerificationTokens?: EmailVerificationTokenOrderByRelationAggregateInput
     refreshTokens?: RefreshTokenOrderByRelationAggregateInput
@@ -17528,6 +18943,8 @@ export namespace Prisma {
     notifications?: NotificationOrderByRelationAggregateInput
     triggeredNotifications?: NotificationOrderByRelationAggregateInput
     attendanceCheckIns?: AttendanceCheckInOrderByRelationAggregateInput
+    creditTransactions?: CreditTransactionOrderByRelationAggregateInput
+    adminCreditTransactions?: CreditTransactionOrderByRelationAggregateInput
     _relevance?: UserOrderByRelevanceInput
   }
 
@@ -17554,6 +18971,7 @@ export namespace Prisma {
     termsAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     termsVersion?: StringNullableFilter<"User"> | string | null
     emailNoticeAgreedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    creditLedgerStartedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     loginAttempts?: LoginAttemptListRelationFilter
     emailVerificationTokens?: EmailVerificationTokenListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
@@ -17564,6 +18982,8 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     triggeredNotifications?: NotificationListRelationFilter
     attendanceCheckIns?: AttendanceCheckInListRelationFilter
+    creditTransactions?: CreditTransactionListRelationFilter
+    adminCreditTransactions?: CreditTransactionListRelationFilter
   }, "id" | "email" | "nickname" | "kakaoId" | "googleId">
 
   export type UserOrderByWithAggregationInput = {
@@ -17586,6 +19006,7 @@ export namespace Prisma {
     termsAgreedAt?: SortOrderInput | SortOrder
     termsVersion?: SortOrderInput | SortOrder
     emailNoticeAgreedAt?: SortOrderInput | SortOrder
+    creditLedgerStartedAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
@@ -17616,6 +19037,7 @@ export namespace Prisma {
     termsAgreedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     termsVersion?: StringNullableWithAggregatesFilter<"User"> | string | null
     emailNoticeAgreedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+    creditLedgerStartedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type EmailVerificationTokenWhereInput = {
@@ -17949,6 +19371,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ImageJob"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     image?: XOR<GeneratedImageNullableScalarRelationFilter, GeneratedImageWhereInput> | null
+    creditTransactions?: CreditTransactionListRelationFilter
   }
 
   export type ImageJobOrderByWithRelationInput = {
@@ -17977,6 +19400,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
     image?: GeneratedImageOrderByWithRelationInput
+    creditTransactions?: CreditTransactionOrderByRelationAggregateInput
     _relevance?: ImageJobOrderByRelevanceInput
   }
 
@@ -18009,6 +19433,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ImageJob"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     image?: XOR<GeneratedImageNullableScalarRelationFilter, GeneratedImageWhereInput> | null
+    creditTransactions?: CreditTransactionListRelationFilter
   }, "id" | "imageId">
 
   export type ImageJobOrderByWithAggregationInput = {
@@ -18595,6 +20020,7 @@ export namespace Prisma {
     reward?: IntFilter<"AttendanceCheckIn"> | number
     createdAt?: DateTimeFilter<"AttendanceCheckIn"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    creditTransaction?: XOR<CreditTransactionNullableScalarRelationFilter, CreditTransactionWhereInput> | null
   }
 
   export type AttendanceCheckInOrderByWithRelationInput = {
@@ -18604,6 +20030,7 @@ export namespace Prisma {
     reward?: SortOrder
     createdAt?: SortOrder
     user?: UserOrderByWithRelationInput
+    creditTransaction?: CreditTransactionOrderByWithRelationInput
     _relevance?: AttendanceCheckInOrderByRelevanceInput
   }
 
@@ -18618,6 +20045,7 @@ export namespace Prisma {
     reward?: IntFilter<"AttendanceCheckIn"> | number
     createdAt?: DateTimeFilter<"AttendanceCheckIn"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    creditTransaction?: XOR<CreditTransactionNullableScalarRelationFilter, CreditTransactionWhereInput> | null
   }, "id" | "userId_dateKey">
 
   export type AttendanceCheckInOrderByWithAggregationInput = {
@@ -18644,6 +20072,99 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"AttendanceCheckIn"> | Date | string
   }
 
+  export type CreditTransactionWhereInput = {
+    AND?: CreditTransactionWhereInput | CreditTransactionWhereInput[]
+    OR?: CreditTransactionWhereInput[]
+    NOT?: CreditTransactionWhereInput | CreditTransactionWhereInput[]
+    id?: IntFilter<"CreditTransaction"> | number
+    userId?: IntFilter<"CreditTransaction"> | number
+    type?: EnumCreditTransactionTypeFilter<"CreditTransaction"> | $Enums.CreditTransactionType
+    amount?: IntFilter<"CreditTransaction"> | number
+    balanceAfter?: IntFilter<"CreditTransaction"> | number
+    imageJobId?: IntNullableFilter<"CreditTransaction"> | number | null
+    attendanceCheckInId?: IntNullableFilter<"CreditTransaction"> | number | null
+    adminId?: IntNullableFilter<"CreditTransaction"> | number | null
+    memo?: StringNullableFilter<"CreditTransaction"> | string | null
+    createdAt?: DateTimeFilter<"CreditTransaction"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    imageJob?: XOR<ImageJobNullableScalarRelationFilter, ImageJobWhereInput> | null
+    attendanceCheckIn?: XOR<AttendanceCheckInNullableScalarRelationFilter, AttendanceCheckInWhereInput> | null
+    admin?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }
+
+  export type CreditTransactionOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrderInput | SortOrder
+    attendanceCheckInId?: SortOrderInput | SortOrder
+    adminId?: SortOrderInput | SortOrder
+    memo?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    imageJob?: ImageJobOrderByWithRelationInput
+    attendanceCheckIn?: AttendanceCheckInOrderByWithRelationInput
+    admin?: UserOrderByWithRelationInput
+    _relevance?: CreditTransactionOrderByRelevanceInput
+  }
+
+  export type CreditTransactionWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    attendanceCheckInId?: number
+    imageJobId_type?: CreditTransactionImageJobIdTypeCompoundUniqueInput
+    AND?: CreditTransactionWhereInput | CreditTransactionWhereInput[]
+    OR?: CreditTransactionWhereInput[]
+    NOT?: CreditTransactionWhereInput | CreditTransactionWhereInput[]
+    userId?: IntFilter<"CreditTransaction"> | number
+    type?: EnumCreditTransactionTypeFilter<"CreditTransaction"> | $Enums.CreditTransactionType
+    amount?: IntFilter<"CreditTransaction"> | number
+    balanceAfter?: IntFilter<"CreditTransaction"> | number
+    imageJobId?: IntNullableFilter<"CreditTransaction"> | number | null
+    adminId?: IntNullableFilter<"CreditTransaction"> | number | null
+    memo?: StringNullableFilter<"CreditTransaction"> | string | null
+    createdAt?: DateTimeFilter<"CreditTransaction"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    imageJob?: XOR<ImageJobNullableScalarRelationFilter, ImageJobWhereInput> | null
+    attendanceCheckIn?: XOR<AttendanceCheckInNullableScalarRelationFilter, AttendanceCheckInWhereInput> | null
+    admin?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }, "id" | "attendanceCheckInId" | "imageJobId_type">
+
+  export type CreditTransactionOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrderInput | SortOrder
+    attendanceCheckInId?: SortOrderInput | SortOrder
+    adminId?: SortOrderInput | SortOrder
+    memo?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: CreditTransactionCountOrderByAggregateInput
+    _avg?: CreditTransactionAvgOrderByAggregateInput
+    _max?: CreditTransactionMaxOrderByAggregateInput
+    _min?: CreditTransactionMinOrderByAggregateInput
+    _sum?: CreditTransactionSumOrderByAggregateInput
+  }
+
+  export type CreditTransactionScalarWhereWithAggregatesInput = {
+    AND?: CreditTransactionScalarWhereWithAggregatesInput | CreditTransactionScalarWhereWithAggregatesInput[]
+    OR?: CreditTransactionScalarWhereWithAggregatesInput[]
+    NOT?: CreditTransactionScalarWhereWithAggregatesInput | CreditTransactionScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"CreditTransaction"> | number
+    userId?: IntWithAggregatesFilter<"CreditTransaction"> | number
+    type?: EnumCreditTransactionTypeWithAggregatesFilter<"CreditTransaction"> | $Enums.CreditTransactionType
+    amount?: IntWithAggregatesFilter<"CreditTransaction"> | number
+    balanceAfter?: IntWithAggregatesFilter<"CreditTransaction"> | number
+    imageJobId?: IntNullableWithAggregatesFilter<"CreditTransaction"> | number | null
+    attendanceCheckInId?: IntNullableWithAggregatesFilter<"CreditTransaction"> | number | null
+    adminId?: IntNullableWithAggregatesFilter<"CreditTransaction"> | number | null
+    memo?: StringNullableWithAggregatesFilter<"CreditTransaction"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CreditTransaction"> | Date | string
+  }
+
   export type UserCreateInput = {
     email: string
     password?: string | null
@@ -18663,6 +20184,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -18673,6 +20195,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -18695,6 +20219,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -18705,6 +20230,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserUpdateInput = {
@@ -18726,6 +20253,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -18736,6 +20264,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -18758,6 +20288,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -18768,6 +20299,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -18790,6 +20323,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
@@ -18811,6 +20345,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -18833,6 +20368,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type EmailVerificationTokenCreateInput = {
@@ -19163,6 +20699,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutImageJobsInput
     image?: GeneratedImageCreateNestedOneWithoutImageJobInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutImageJobInput
   }
 
   export type ImageJobUncheckedCreateInput = {
@@ -19189,6 +20726,7 @@ export namespace Prisma {
     expiresAt: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutImageJobInput
   }
 
   export type ImageJobUpdateInput = {
@@ -19214,6 +20752,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutImageJobsNestedInput
     image?: GeneratedImageUpdateOneWithoutImageJobNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutImageJobNestedInput
   }
 
   export type ImageJobUncheckedUpdateInput = {
@@ -19240,6 +20779,7 @@ export namespace Prisma {
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutImageJobNestedInput
   }
 
   export type ImageJobCreateManyInput = {
@@ -19838,6 +21378,7 @@ export namespace Prisma {
     reward: number
     createdAt?: Date | string
     user: UserCreateNestedOneWithoutAttendanceCheckInsInput
+    creditTransaction?: CreditTransactionCreateNestedOneWithoutAttendanceCheckInInput
   }
 
   export type AttendanceCheckInUncheckedCreateInput = {
@@ -19846,6 +21387,7 @@ export namespace Prisma {
     dateKey: string
     reward: number
     createdAt?: Date | string
+    creditTransaction?: CreditTransactionUncheckedCreateNestedOneWithoutAttendanceCheckInInput
   }
 
   export type AttendanceCheckInUpdateInput = {
@@ -19853,6 +21395,7 @@ export namespace Prisma {
     reward?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutAttendanceCheckInsNestedInput
+    creditTransaction?: CreditTransactionUpdateOneWithoutAttendanceCheckInNestedInput
   }
 
   export type AttendanceCheckInUncheckedUpdateInput = {
@@ -19861,6 +21404,7 @@ export namespace Prisma {
     dateKey?: StringFieldUpdateOperationsInput | string
     reward?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    creditTransaction?: CreditTransactionUncheckedUpdateOneWithoutAttendanceCheckInNestedInput
   }
 
   export type AttendanceCheckInCreateManyInput = {
@@ -19882,6 +21426,90 @@ export namespace Prisma {
     userId?: IntFieldUpdateOperationsInput | number
     dateKey?: StringFieldUpdateOperationsInput | string
     reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionCreateInput = {
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    memo?: string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutCreditTransactionsInput
+    imageJob?: ImageJobCreateNestedOneWithoutCreditTransactionsInput
+    attendanceCheckIn?: AttendanceCheckInCreateNestedOneWithoutCreditTransactionInput
+    admin?: UserCreateNestedOneWithoutAdminCreditTransactionsInput
+  }
+
+  export type CreditTransactionUncheckedCreateInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    attendanceCheckInId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionUpdateInput = {
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutCreditTransactionsNestedInput
+    imageJob?: ImageJobUpdateOneWithoutCreditTransactionsNestedInput
+    attendanceCheckIn?: AttendanceCheckInUpdateOneWithoutCreditTransactionNestedInput
+    admin?: UserUpdateOneWithoutAdminCreditTransactionsNestedInput
+  }
+
+  export type CreditTransactionUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionCreateManyInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    attendanceCheckInId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionUpdateManyMutationInput = {
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -20021,6 +21649,12 @@ export namespace Prisma {
     none?: AttendanceCheckInWhereInput
   }
 
+  export type CreditTransactionListRelationFilter = {
+    every?: CreditTransactionWhereInput
+    some?: CreditTransactionWhereInput
+    none?: CreditTransactionWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -20062,6 +21696,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type CreditTransactionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type UserOrderByRelevanceInput = {
     fields: UserOrderByRelevanceFieldEnum | UserOrderByRelevanceFieldEnum[]
     sort: SortOrder
@@ -20088,6 +21726,7 @@ export namespace Prisma {
     termsAgreedAt?: SortOrder
     termsVersion?: SortOrder
     emailNoticeAgreedAt?: SortOrder
+    creditLedgerStartedAt?: SortOrder
   }
 
   export type UserAvgOrderByAggregateInput = {
@@ -20115,6 +21754,7 @@ export namespace Prisma {
     termsAgreedAt?: SortOrder
     termsVersion?: SortOrder
     emailNoticeAgreedAt?: SortOrder
+    creditLedgerStartedAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -20137,6 +21777,7 @@ export namespace Prisma {
     termsAgreedAt?: SortOrder
     termsVersion?: SortOrder
     emailNoticeAgreedAt?: SortOrder
+    creditLedgerStartedAt?: SortOrder
   }
 
   export type UserSumOrderByAggregateInput = {
@@ -21054,6 +22695,11 @@ export namespace Prisma {
     weeklyBonus?: SortOrder
   }
 
+  export type CreditTransactionNullableScalarRelationFilter = {
+    is?: CreditTransactionWhereInput | null
+    isNot?: CreditTransactionWhereInput | null
+  }
+
   export type AttendanceCheckInOrderByRelevanceInput = {
     fields: AttendanceCheckInOrderByRelevanceFieldEnum | AttendanceCheckInOrderByRelevanceFieldEnum[]
     sort: SortOrder
@@ -21099,6 +22745,98 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     reward?: SortOrder
+  }
+
+  export type EnumCreditTransactionTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.CreditTransactionType | EnumCreditTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.CreditTransactionType[]
+    notIn?: $Enums.CreditTransactionType[]
+    not?: NestedEnumCreditTransactionTypeFilter<$PrismaModel> | $Enums.CreditTransactionType
+  }
+
+  export type AttendanceCheckInNullableScalarRelationFilter = {
+    is?: AttendanceCheckInWhereInput | null
+    isNot?: AttendanceCheckInWhereInput | null
+  }
+
+  export type CreditTransactionOrderByRelevanceInput = {
+    fields: CreditTransactionOrderByRelevanceFieldEnum | CreditTransactionOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type CreditTransactionImageJobIdTypeCompoundUniqueInput = {
+    imageJobId: number
+    type: $Enums.CreditTransactionType
+  }
+
+  export type CreditTransactionCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrder
+    attendanceCheckInId?: SortOrder
+    adminId?: SortOrder
+    memo?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CreditTransactionAvgOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrder
+    attendanceCheckInId?: SortOrder
+    adminId?: SortOrder
+  }
+
+  export type CreditTransactionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrder
+    attendanceCheckInId?: SortOrder
+    adminId?: SortOrder
+    memo?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CreditTransactionMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrder
+    attendanceCheckInId?: SortOrder
+    adminId?: SortOrder
+    memo?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CreditTransactionSumOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    amount?: SortOrder
+    balanceAfter?: SortOrder
+    imageJobId?: SortOrder
+    attendanceCheckInId?: SortOrder
+    adminId?: SortOrder
+  }
+
+  export type EnumCreditTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CreditTransactionType | EnumCreditTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.CreditTransactionType[]
+    notIn?: $Enums.CreditTransactionType[]
+    not?: NestedEnumCreditTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.CreditTransactionType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCreditTransactionTypeFilter<$PrismaModel>
+    _max?: NestedEnumCreditTransactionTypeFilter<$PrismaModel>
   }
 
   export type LoginAttemptCreateNestedManyWithoutUserInput = {
@@ -21171,6 +22909,20 @@ export namespace Prisma {
     connect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
   }
 
+  export type CreditTransactionCreateNestedManyWithoutUserInput = {
+    create?: XOR<CreditTransactionCreateWithoutUserInput, CreditTransactionUncheckedCreateWithoutUserInput> | CreditTransactionCreateWithoutUserInput[] | CreditTransactionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutUserInput | CreditTransactionCreateOrConnectWithoutUserInput[]
+    createMany?: CreditTransactionCreateManyUserInputEnvelope
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+  }
+
+  export type CreditTransactionCreateNestedManyWithoutAdminInput = {
+    create?: XOR<CreditTransactionCreateWithoutAdminInput, CreditTransactionUncheckedCreateWithoutAdminInput> | CreditTransactionCreateWithoutAdminInput[] | CreditTransactionUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAdminInput | CreditTransactionCreateOrConnectWithoutAdminInput[]
+    createMany?: CreditTransactionCreateManyAdminInputEnvelope
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+  }
+
   export type LoginAttemptUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<LoginAttemptCreateWithoutUserInput, LoginAttemptUncheckedCreateWithoutUserInput> | LoginAttemptCreateWithoutUserInput[] | LoginAttemptUncheckedCreateWithoutUserInput[]
     connectOrCreate?: LoginAttemptCreateOrConnectWithoutUserInput | LoginAttemptCreateOrConnectWithoutUserInput[]
@@ -21239,6 +22991,20 @@ export namespace Prisma {
     connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutUserInput | AttendanceCheckInCreateOrConnectWithoutUserInput[]
     createMany?: AttendanceCheckInCreateManyUserInputEnvelope
     connect?: AttendanceCheckInWhereUniqueInput | AttendanceCheckInWhereUniqueInput[]
+  }
+
+  export type CreditTransactionUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<CreditTransactionCreateWithoutUserInput, CreditTransactionUncheckedCreateWithoutUserInput> | CreditTransactionCreateWithoutUserInput[] | CreditTransactionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutUserInput | CreditTransactionCreateOrConnectWithoutUserInput[]
+    createMany?: CreditTransactionCreateManyUserInputEnvelope
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+  }
+
+  export type CreditTransactionUncheckedCreateNestedManyWithoutAdminInput = {
+    create?: XOR<CreditTransactionCreateWithoutAdminInput, CreditTransactionUncheckedCreateWithoutAdminInput> | CreditTransactionCreateWithoutAdminInput[] | CreditTransactionUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAdminInput | CreditTransactionCreateOrConnectWithoutAdminInput[]
+    createMany?: CreditTransactionCreateManyAdminInputEnvelope
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -21417,6 +23183,34 @@ export namespace Prisma {
     deleteMany?: AttendanceCheckInScalarWhereInput | AttendanceCheckInScalarWhereInput[]
   }
 
+  export type CreditTransactionUpdateManyWithoutUserNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutUserInput, CreditTransactionUncheckedCreateWithoutUserInput> | CreditTransactionCreateWithoutUserInput[] | CreditTransactionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutUserInput | CreditTransactionCreateOrConnectWithoutUserInput[]
+    upsert?: CreditTransactionUpsertWithWhereUniqueWithoutUserInput | CreditTransactionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: CreditTransactionCreateManyUserInputEnvelope
+    set?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    disconnect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    delete?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    update?: CreditTransactionUpdateWithWhereUniqueWithoutUserInput | CreditTransactionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: CreditTransactionUpdateManyWithWhereWithoutUserInput | CreditTransactionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
+  }
+
+  export type CreditTransactionUpdateManyWithoutAdminNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutAdminInput, CreditTransactionUncheckedCreateWithoutAdminInput> | CreditTransactionCreateWithoutAdminInput[] | CreditTransactionUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAdminInput | CreditTransactionCreateOrConnectWithoutAdminInput[]
+    upsert?: CreditTransactionUpsertWithWhereUniqueWithoutAdminInput | CreditTransactionUpsertWithWhereUniqueWithoutAdminInput[]
+    createMany?: CreditTransactionCreateManyAdminInputEnvelope
+    set?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    disconnect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    delete?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    update?: CreditTransactionUpdateWithWhereUniqueWithoutAdminInput | CreditTransactionUpdateWithWhereUniqueWithoutAdminInput[]
+    updateMany?: CreditTransactionUpdateManyWithWhereWithoutAdminInput | CreditTransactionUpdateManyWithWhereWithoutAdminInput[]
+    deleteMany?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
+  }
+
   export type LoginAttemptUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<LoginAttemptCreateWithoutUserInput, LoginAttemptUncheckedCreateWithoutUserInput> | LoginAttemptCreateWithoutUserInput[] | LoginAttemptUncheckedCreateWithoutUserInput[]
     connectOrCreate?: LoginAttemptCreateOrConnectWithoutUserInput | LoginAttemptCreateOrConnectWithoutUserInput[]
@@ -21555,6 +23349,34 @@ export namespace Prisma {
     update?: AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput | AttendanceCheckInUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: AttendanceCheckInUpdateManyWithWhereWithoutUserInput | AttendanceCheckInUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: AttendanceCheckInScalarWhereInput | AttendanceCheckInScalarWhereInput[]
+  }
+
+  export type CreditTransactionUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutUserInput, CreditTransactionUncheckedCreateWithoutUserInput> | CreditTransactionCreateWithoutUserInput[] | CreditTransactionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutUserInput | CreditTransactionCreateOrConnectWithoutUserInput[]
+    upsert?: CreditTransactionUpsertWithWhereUniqueWithoutUserInput | CreditTransactionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: CreditTransactionCreateManyUserInputEnvelope
+    set?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    disconnect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    delete?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    update?: CreditTransactionUpdateWithWhereUniqueWithoutUserInput | CreditTransactionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: CreditTransactionUpdateManyWithWhereWithoutUserInput | CreditTransactionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
+  }
+
+  export type CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutAdminInput, CreditTransactionUncheckedCreateWithoutAdminInput> | CreditTransactionCreateWithoutAdminInput[] | CreditTransactionUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAdminInput | CreditTransactionCreateOrConnectWithoutAdminInput[]
+    upsert?: CreditTransactionUpsertWithWhereUniqueWithoutAdminInput | CreditTransactionUpsertWithWhereUniqueWithoutAdminInput[]
+    createMany?: CreditTransactionCreateManyAdminInputEnvelope
+    set?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    disconnect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    delete?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    update?: CreditTransactionUpdateWithWhereUniqueWithoutAdminInput | CreditTransactionUpdateWithWhereUniqueWithoutAdminInput[]
+    updateMany?: CreditTransactionUpdateManyWithWhereWithoutAdminInput | CreditTransactionUpdateManyWithWhereWithoutAdminInput[]
+    deleteMany?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutEmailVerificationTokensInput = {
@@ -21821,6 +23643,20 @@ export namespace Prisma {
     connect?: GeneratedImageWhereUniqueInput
   }
 
+  export type CreditTransactionCreateNestedManyWithoutImageJobInput = {
+    create?: XOR<CreditTransactionCreateWithoutImageJobInput, CreditTransactionUncheckedCreateWithoutImageJobInput> | CreditTransactionCreateWithoutImageJobInput[] | CreditTransactionUncheckedCreateWithoutImageJobInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutImageJobInput | CreditTransactionCreateOrConnectWithoutImageJobInput[]
+    createMany?: CreditTransactionCreateManyImageJobInputEnvelope
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+  }
+
+  export type CreditTransactionUncheckedCreateNestedManyWithoutImageJobInput = {
+    create?: XOR<CreditTransactionCreateWithoutImageJobInput, CreditTransactionUncheckedCreateWithoutImageJobInput> | CreditTransactionCreateWithoutImageJobInput[] | CreditTransactionUncheckedCreateWithoutImageJobInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutImageJobInput | CreditTransactionCreateOrConnectWithoutImageJobInput[]
+    createMany?: CreditTransactionCreateManyImageJobInputEnvelope
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+  }
+
   export type EnumImageJobKindFieldUpdateOperationsInput = {
     set?: $Enums.ImageJobKind
   }
@@ -21847,12 +23683,40 @@ export namespace Prisma {
     update?: XOR<XOR<GeneratedImageUpdateToOneWithWhereWithoutImageJobInput, GeneratedImageUpdateWithoutImageJobInput>, GeneratedImageUncheckedUpdateWithoutImageJobInput>
   }
 
+  export type CreditTransactionUpdateManyWithoutImageJobNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutImageJobInput, CreditTransactionUncheckedCreateWithoutImageJobInput> | CreditTransactionCreateWithoutImageJobInput[] | CreditTransactionUncheckedCreateWithoutImageJobInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutImageJobInput | CreditTransactionCreateOrConnectWithoutImageJobInput[]
+    upsert?: CreditTransactionUpsertWithWhereUniqueWithoutImageJobInput | CreditTransactionUpsertWithWhereUniqueWithoutImageJobInput[]
+    createMany?: CreditTransactionCreateManyImageJobInputEnvelope
+    set?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    disconnect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    delete?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    update?: CreditTransactionUpdateWithWhereUniqueWithoutImageJobInput | CreditTransactionUpdateWithWhereUniqueWithoutImageJobInput[]
+    updateMany?: CreditTransactionUpdateManyWithWhereWithoutImageJobInput | CreditTransactionUpdateManyWithWhereWithoutImageJobInput[]
+    deleteMany?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
+  }
+
   export type NullableIntFieldUpdateOperationsInput = {
     set?: number | null
     increment?: number
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type CreditTransactionUncheckedUpdateManyWithoutImageJobNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutImageJobInput, CreditTransactionUncheckedCreateWithoutImageJobInput> | CreditTransactionCreateWithoutImageJobInput[] | CreditTransactionUncheckedCreateWithoutImageJobInput[]
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutImageJobInput | CreditTransactionCreateOrConnectWithoutImageJobInput[]
+    upsert?: CreditTransactionUpsertWithWhereUniqueWithoutImageJobInput | CreditTransactionUpsertWithWhereUniqueWithoutImageJobInput[]
+    createMany?: CreditTransactionCreateManyImageJobInputEnvelope
+    set?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    disconnect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    delete?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    connect?: CreditTransactionWhereUniqueInput | CreditTransactionWhereUniqueInput[]
+    update?: CreditTransactionUpdateWithWhereUniqueWithoutImageJobInput | CreditTransactionUpdateWithWhereUniqueWithoutImageJobInput[]
+    updateMany?: CreditTransactionUpdateManyWithWhereWithoutImageJobInput | CreditTransactionUpdateManyWithWhereWithoutImageJobInput[]
+    deleteMany?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutImageLikesInput = {
@@ -22121,12 +23985,110 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type CreditTransactionCreateNestedOneWithoutAttendanceCheckInInput = {
+    create?: XOR<CreditTransactionCreateWithoutAttendanceCheckInInput, CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput>
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAttendanceCheckInInput
+    connect?: CreditTransactionWhereUniqueInput
+  }
+
+  export type CreditTransactionUncheckedCreateNestedOneWithoutAttendanceCheckInInput = {
+    create?: XOR<CreditTransactionCreateWithoutAttendanceCheckInInput, CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput>
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAttendanceCheckInInput
+    connect?: CreditTransactionWhereUniqueInput
+  }
+
   export type UserUpdateOneRequiredWithoutAttendanceCheckInsNestedInput = {
     create?: XOR<UserCreateWithoutAttendanceCheckInsInput, UserUncheckedCreateWithoutAttendanceCheckInsInput>
     connectOrCreate?: UserCreateOrConnectWithoutAttendanceCheckInsInput
     upsert?: UserUpsertWithoutAttendanceCheckInsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAttendanceCheckInsInput, UserUpdateWithoutAttendanceCheckInsInput>, UserUncheckedUpdateWithoutAttendanceCheckInsInput>
+  }
+
+  export type CreditTransactionUpdateOneWithoutAttendanceCheckInNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutAttendanceCheckInInput, CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput>
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAttendanceCheckInInput
+    upsert?: CreditTransactionUpsertWithoutAttendanceCheckInInput
+    disconnect?: CreditTransactionWhereInput | boolean
+    delete?: CreditTransactionWhereInput | boolean
+    connect?: CreditTransactionWhereUniqueInput
+    update?: XOR<XOR<CreditTransactionUpdateToOneWithWhereWithoutAttendanceCheckInInput, CreditTransactionUpdateWithoutAttendanceCheckInInput>, CreditTransactionUncheckedUpdateWithoutAttendanceCheckInInput>
+  }
+
+  export type CreditTransactionUncheckedUpdateOneWithoutAttendanceCheckInNestedInput = {
+    create?: XOR<CreditTransactionCreateWithoutAttendanceCheckInInput, CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput>
+    connectOrCreate?: CreditTransactionCreateOrConnectWithoutAttendanceCheckInInput
+    upsert?: CreditTransactionUpsertWithoutAttendanceCheckInInput
+    disconnect?: CreditTransactionWhereInput | boolean
+    delete?: CreditTransactionWhereInput | boolean
+    connect?: CreditTransactionWhereUniqueInput
+    update?: XOR<XOR<CreditTransactionUpdateToOneWithWhereWithoutAttendanceCheckInInput, CreditTransactionUpdateWithoutAttendanceCheckInInput>, CreditTransactionUncheckedUpdateWithoutAttendanceCheckInInput>
+  }
+
+  export type UserCreateNestedOneWithoutCreditTransactionsInput = {
+    create?: XOR<UserCreateWithoutCreditTransactionsInput, UserUncheckedCreateWithoutCreditTransactionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreditTransactionsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type ImageJobCreateNestedOneWithoutCreditTransactionsInput = {
+    create?: XOR<ImageJobCreateWithoutCreditTransactionsInput, ImageJobUncheckedCreateWithoutCreditTransactionsInput>
+    connectOrCreate?: ImageJobCreateOrConnectWithoutCreditTransactionsInput
+    connect?: ImageJobWhereUniqueInput
+  }
+
+  export type AttendanceCheckInCreateNestedOneWithoutCreditTransactionInput = {
+    create?: XOR<AttendanceCheckInCreateWithoutCreditTransactionInput, AttendanceCheckInUncheckedCreateWithoutCreditTransactionInput>
+    connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutCreditTransactionInput
+    connect?: AttendanceCheckInWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutAdminCreditTransactionsInput = {
+    create?: XOR<UserCreateWithoutAdminCreditTransactionsInput, UserUncheckedCreateWithoutAdminCreditTransactionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAdminCreditTransactionsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type EnumCreditTransactionTypeFieldUpdateOperationsInput = {
+    set?: $Enums.CreditTransactionType
+  }
+
+  export type UserUpdateOneRequiredWithoutCreditTransactionsNestedInput = {
+    create?: XOR<UserCreateWithoutCreditTransactionsInput, UserUncheckedCreateWithoutCreditTransactionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreditTransactionsInput
+    upsert?: UserUpsertWithoutCreditTransactionsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreditTransactionsInput, UserUpdateWithoutCreditTransactionsInput>, UserUncheckedUpdateWithoutCreditTransactionsInput>
+  }
+
+  export type ImageJobUpdateOneWithoutCreditTransactionsNestedInput = {
+    create?: XOR<ImageJobCreateWithoutCreditTransactionsInput, ImageJobUncheckedCreateWithoutCreditTransactionsInput>
+    connectOrCreate?: ImageJobCreateOrConnectWithoutCreditTransactionsInput
+    upsert?: ImageJobUpsertWithoutCreditTransactionsInput
+    disconnect?: ImageJobWhereInput | boolean
+    delete?: ImageJobWhereInput | boolean
+    connect?: ImageJobWhereUniqueInput
+    update?: XOR<XOR<ImageJobUpdateToOneWithWhereWithoutCreditTransactionsInput, ImageJobUpdateWithoutCreditTransactionsInput>, ImageJobUncheckedUpdateWithoutCreditTransactionsInput>
+  }
+
+  export type AttendanceCheckInUpdateOneWithoutCreditTransactionNestedInput = {
+    create?: XOR<AttendanceCheckInCreateWithoutCreditTransactionInput, AttendanceCheckInUncheckedCreateWithoutCreditTransactionInput>
+    connectOrCreate?: AttendanceCheckInCreateOrConnectWithoutCreditTransactionInput
+    upsert?: AttendanceCheckInUpsertWithoutCreditTransactionInput
+    disconnect?: AttendanceCheckInWhereInput | boolean
+    delete?: AttendanceCheckInWhereInput | boolean
+    connect?: AttendanceCheckInWhereUniqueInput
+    update?: XOR<XOR<AttendanceCheckInUpdateToOneWithWhereWithoutCreditTransactionInput, AttendanceCheckInUpdateWithoutCreditTransactionInput>, AttendanceCheckInUncheckedUpdateWithoutCreditTransactionInput>
+  }
+
+  export type UserUpdateOneWithoutAdminCreditTransactionsNestedInput = {
+    create?: XOR<UserCreateWithoutAdminCreditTransactionsInput, UserUncheckedCreateWithoutAdminCreditTransactionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAdminCreditTransactionsInput
+    upsert?: UserUpsertWithoutAdminCreditTransactionsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAdminCreditTransactionsInput, UserUpdateWithoutAdminCreditTransactionsInput>, UserUncheckedUpdateWithoutAdminCreditTransactionsInput>
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -22442,6 +24404,23 @@ export namespace Prisma {
     _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
   }
 
+  export type NestedEnumCreditTransactionTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.CreditTransactionType | EnumCreditTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.CreditTransactionType[]
+    notIn?: $Enums.CreditTransactionType[]
+    not?: NestedEnumCreditTransactionTypeFilter<$PrismaModel> | $Enums.CreditTransactionType
+  }
+
+  export type NestedEnumCreditTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CreditTransactionType | EnumCreditTransactionTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.CreditTransactionType[]
+    notIn?: $Enums.CreditTransactionType[]
+    not?: NestedEnumCreditTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.CreditTransactionType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCreditTransactionTypeFilter<$PrismaModel>
+    _max?: NestedEnumCreditTransactionTypeFilter<$PrismaModel>
+  }
+
   export type LoginAttemptCreateWithoutUserInput = {
     failedAt?: Date | string
     trusted?: boolean
@@ -22640,6 +24619,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     image?: GeneratedImageCreateNestedOneWithoutImageJobInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutImageJobInput
   }
 
   export type ImageJobUncheckedCreateWithoutUserInput = {
@@ -22665,6 +24645,7 @@ export namespace Prisma {
     expiresAt: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutImageJobInput
   }
 
   export type ImageJobCreateOrConnectWithoutUserInput = {
@@ -22743,6 +24724,7 @@ export namespace Prisma {
     dateKey: string
     reward: number
     createdAt?: Date | string
+    creditTransaction?: CreditTransactionCreateNestedOneWithoutAttendanceCheckInInput
   }
 
   export type AttendanceCheckInUncheckedCreateWithoutUserInput = {
@@ -22750,6 +24732,7 @@ export namespace Prisma {
     dateKey: string
     reward: number
     createdAt?: Date | string
+    creditTransaction?: CreditTransactionUncheckedCreateNestedOneWithoutAttendanceCheckInInput
   }
 
   export type AttendanceCheckInCreateOrConnectWithoutUserInput = {
@@ -22759,6 +24742,72 @@ export namespace Prisma {
 
   export type AttendanceCheckInCreateManyUserInputEnvelope = {
     data: AttendanceCheckInCreateManyUserInput | AttendanceCheckInCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CreditTransactionCreateWithoutUserInput = {
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    memo?: string | null
+    createdAt?: Date | string
+    imageJob?: ImageJobCreateNestedOneWithoutCreditTransactionsInput
+    attendanceCheckIn?: AttendanceCheckInCreateNestedOneWithoutCreditTransactionInput
+    admin?: UserCreateNestedOneWithoutAdminCreditTransactionsInput
+  }
+
+  export type CreditTransactionUncheckedCreateWithoutUserInput = {
+    id?: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    attendanceCheckInId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionCreateOrConnectWithoutUserInput = {
+    where: CreditTransactionWhereUniqueInput
+    create: XOR<CreditTransactionCreateWithoutUserInput, CreditTransactionUncheckedCreateWithoutUserInput>
+  }
+
+  export type CreditTransactionCreateManyUserInputEnvelope = {
+    data: CreditTransactionCreateManyUserInput | CreditTransactionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CreditTransactionCreateWithoutAdminInput = {
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    memo?: string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutCreditTransactionsInput
+    imageJob?: ImageJobCreateNestedOneWithoutCreditTransactionsInput
+    attendanceCheckIn?: AttendanceCheckInCreateNestedOneWithoutCreditTransactionInput
+  }
+
+  export type CreditTransactionUncheckedCreateWithoutAdminInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    attendanceCheckInId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionCreateOrConnectWithoutAdminInput = {
+    where: CreditTransactionWhereUniqueInput
+    create: XOR<CreditTransactionCreateWithoutAdminInput, CreditTransactionUncheckedCreateWithoutAdminInput>
+  }
+
+  export type CreditTransactionCreateManyAdminInputEnvelope = {
+    data: CreditTransactionCreateManyAdminInput | CreditTransactionCreateManyAdminInput[]
     skipDuplicates?: boolean
   }
 
@@ -23055,6 +25104,54 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AttendanceCheckIn"> | Date | string
   }
 
+  export type CreditTransactionUpsertWithWhereUniqueWithoutUserInput = {
+    where: CreditTransactionWhereUniqueInput
+    update: XOR<CreditTransactionUpdateWithoutUserInput, CreditTransactionUncheckedUpdateWithoutUserInput>
+    create: XOR<CreditTransactionCreateWithoutUserInput, CreditTransactionUncheckedCreateWithoutUserInput>
+  }
+
+  export type CreditTransactionUpdateWithWhereUniqueWithoutUserInput = {
+    where: CreditTransactionWhereUniqueInput
+    data: XOR<CreditTransactionUpdateWithoutUserInput, CreditTransactionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type CreditTransactionUpdateManyWithWhereWithoutUserInput = {
+    where: CreditTransactionScalarWhereInput
+    data: XOR<CreditTransactionUpdateManyMutationInput, CreditTransactionUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type CreditTransactionScalarWhereInput = {
+    AND?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
+    OR?: CreditTransactionScalarWhereInput[]
+    NOT?: CreditTransactionScalarWhereInput | CreditTransactionScalarWhereInput[]
+    id?: IntFilter<"CreditTransaction"> | number
+    userId?: IntFilter<"CreditTransaction"> | number
+    type?: EnumCreditTransactionTypeFilter<"CreditTransaction"> | $Enums.CreditTransactionType
+    amount?: IntFilter<"CreditTransaction"> | number
+    balanceAfter?: IntFilter<"CreditTransaction"> | number
+    imageJobId?: IntNullableFilter<"CreditTransaction"> | number | null
+    attendanceCheckInId?: IntNullableFilter<"CreditTransaction"> | number | null
+    adminId?: IntNullableFilter<"CreditTransaction"> | number | null
+    memo?: StringNullableFilter<"CreditTransaction"> | string | null
+    createdAt?: DateTimeFilter<"CreditTransaction"> | Date | string
+  }
+
+  export type CreditTransactionUpsertWithWhereUniqueWithoutAdminInput = {
+    where: CreditTransactionWhereUniqueInput
+    update: XOR<CreditTransactionUpdateWithoutAdminInput, CreditTransactionUncheckedUpdateWithoutAdminInput>
+    create: XOR<CreditTransactionCreateWithoutAdminInput, CreditTransactionUncheckedCreateWithoutAdminInput>
+  }
+
+  export type CreditTransactionUpdateWithWhereUniqueWithoutAdminInput = {
+    where: CreditTransactionWhereUniqueInput
+    data: XOR<CreditTransactionUpdateWithoutAdminInput, CreditTransactionUncheckedUpdateWithoutAdminInput>
+  }
+
+  export type CreditTransactionUpdateManyWithWhereWithoutAdminInput = {
+    where: CreditTransactionScalarWhereInput
+    data: XOR<CreditTransactionUpdateManyMutationInput, CreditTransactionUncheckedUpdateManyWithoutAdminInput>
+  }
+
   export type UserCreateWithoutEmailVerificationTokensInput = {
     email: string
     password?: string | null
@@ -23074,6 +25171,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
@@ -23083,6 +25181,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -23105,6 +25205,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
@@ -23114,6 +25215,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -23151,6 +25254,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
@@ -23160,6 +25264,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -23182,6 +25288,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
@@ -23191,6 +25298,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type UserCreateWithoutRefreshTokensInput = {
@@ -23212,6 +25321,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
@@ -23221,6 +25331,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -23243,6 +25355,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
@@ -23252,6 +25365,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -23289,6 +25404,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
@@ -23298,6 +25414,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -23320,6 +25438,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
@@ -23329,6 +25448,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type UserCreateWithoutLoginAttemptsInput = {
@@ -23350,6 +25471,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
@@ -23359,6 +25481,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutLoginAttemptsInput = {
@@ -23381,6 +25505,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
@@ -23390,6 +25515,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutLoginAttemptsInput = {
@@ -23427,6 +25554,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
@@ -23436,6 +25564,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLoginAttemptsInput = {
@@ -23458,6 +25588,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
@@ -23467,6 +25598,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type UserCreateWithoutGeneratedImagesInput = {
@@ -23488,6 +25621,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -23497,6 +25631,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutGeneratedImagesInput = {
@@ -23519,6 +25655,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -23528,6 +25665,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutGeneratedImagesInput = {
@@ -23660,6 +25799,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutImageJobsInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutImageJobInput
   }
 
   export type ImageJobUncheckedCreateWithoutImageInput = {
@@ -23685,6 +25825,7 @@ export namespace Prisma {
     expiresAt: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutImageJobInput
   }
 
   export type ImageJobCreateOrConnectWithoutImageInput = {
@@ -23722,6 +25863,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -23731,6 +25873,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutGeneratedImagesInput = {
@@ -23753,6 +25897,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -23762,6 +25907,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type ImageLikeUpsertWithWhereUniqueWithoutImageInput = {
@@ -23872,6 +26019,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutImageJobsNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutImageJobNestedInput
   }
 
   export type ImageJobUncheckedUpdateWithoutImageInput = {
@@ -23897,6 +26045,7 @@ export namespace Prisma {
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutImageJobNestedInput
   }
 
   export type UserCreateWithoutImageJobsInput = {
@@ -23918,6 +26067,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -23927,6 +26077,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutImageJobsInput = {
@@ -23949,6 +26101,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -23958,6 +26111,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutImageJobsInput = {
@@ -24009,6 +26164,39 @@ export namespace Prisma {
     create: XOR<GeneratedImageCreateWithoutImageJobInput, GeneratedImageUncheckedCreateWithoutImageJobInput>
   }
 
+  export type CreditTransactionCreateWithoutImageJobInput = {
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    memo?: string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutCreditTransactionsInput
+    attendanceCheckIn?: AttendanceCheckInCreateNestedOneWithoutCreditTransactionInput
+    admin?: UserCreateNestedOneWithoutAdminCreditTransactionsInput
+  }
+
+  export type CreditTransactionUncheckedCreateWithoutImageJobInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    attendanceCheckInId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionCreateOrConnectWithoutImageJobInput = {
+    where: CreditTransactionWhereUniqueInput
+    create: XOR<CreditTransactionCreateWithoutImageJobInput, CreditTransactionUncheckedCreateWithoutImageJobInput>
+  }
+
+  export type CreditTransactionCreateManyImageJobInputEnvelope = {
+    data: CreditTransactionCreateManyImageJobInput | CreditTransactionCreateManyImageJobInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutImageJobsInput = {
     update: XOR<UserUpdateWithoutImageJobsInput, UserUncheckedUpdateWithoutImageJobsInput>
     create: XOR<UserCreateWithoutImageJobsInput, UserUncheckedCreateWithoutImageJobsInput>
@@ -24039,6 +26227,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24048,6 +26237,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutImageJobsInput = {
@@ -24070,6 +26261,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24079,6 +26271,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type GeneratedImageUpsertWithoutImageJobInput = {
@@ -24131,6 +26325,22 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutImageNestedInput
   }
 
+  export type CreditTransactionUpsertWithWhereUniqueWithoutImageJobInput = {
+    where: CreditTransactionWhereUniqueInput
+    update: XOR<CreditTransactionUpdateWithoutImageJobInput, CreditTransactionUncheckedUpdateWithoutImageJobInput>
+    create: XOR<CreditTransactionCreateWithoutImageJobInput, CreditTransactionUncheckedCreateWithoutImageJobInput>
+  }
+
+  export type CreditTransactionUpdateWithWhereUniqueWithoutImageJobInput = {
+    where: CreditTransactionWhereUniqueInput
+    data: XOR<CreditTransactionUpdateWithoutImageJobInput, CreditTransactionUncheckedUpdateWithoutImageJobInput>
+  }
+
+  export type CreditTransactionUpdateManyWithWhereWithoutImageJobInput = {
+    where: CreditTransactionScalarWhereInput
+    data: XOR<CreditTransactionUpdateManyMutationInput, CreditTransactionUncheckedUpdateManyWithoutImageJobInput>
+  }
+
   export type UserCreateWithoutImageLikesInput = {
     email: string
     password?: string | null
@@ -24150,6 +26360,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24159,6 +26370,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutImageLikesInput = {
@@ -24181,6 +26394,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24190,6 +26404,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutImageLikesInput = {
@@ -24271,6 +26487,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24280,6 +26497,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutImageLikesInput = {
@@ -24302,6 +26521,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24311,6 +26531,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type GeneratedImageUpsertWithoutLikesInput = {
@@ -24382,6 +26604,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24391,6 +26614,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutImageCommentsInput = {
@@ -24413,6 +26638,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24422,6 +26648,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutImageCommentsInput = {
@@ -24591,6 +26819,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -24600,6 +26829,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutImageCommentsInput = {
@@ -24622,6 +26853,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -24631,6 +26863,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type GeneratedImageUpsertWithoutCommentsInput = {
@@ -24826,6 +27060,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24835,6 +27070,8 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -24857,6 +27094,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24866,6 +27104,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -24892,6 +27132,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -24901,6 +27142,8 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
@@ -24923,6 +27166,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -24932,6 +27176,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutTriggeredNotificationsInput = {
@@ -25039,6 +27285,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -25048,6 +27295,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -25070,6 +27319,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -25079,6 +27329,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUpsertWithoutTriggeredNotificationsInput = {
@@ -25111,6 +27363,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -25120,6 +27373,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
@@ -25142,6 +27397,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -25151,6 +27407,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
   }
 
   export type GeneratedImageUpsertWithoutNotificationsInput = {
@@ -25254,6 +27512,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
@@ -25263,6 +27522,8 @@ export namespace Prisma {
     imageJobs?: ImageJobCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
   }
 
   export type UserUncheckedCreateWithoutAttendanceCheckInsInput = {
@@ -25285,6 +27546,7 @@ export namespace Prisma {
     termsAgreedAt?: Date | string | null
     termsVersion?: string | null
     emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
     loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
@@ -25294,11 +27556,41 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
   }
 
   export type UserCreateOrConnectWithoutAttendanceCheckInsInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutAttendanceCheckInsInput, UserUncheckedCreateWithoutAttendanceCheckInsInput>
+  }
+
+  export type CreditTransactionCreateWithoutAttendanceCheckInInput = {
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    memo?: string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutCreditTransactionsInput
+    imageJob?: ImageJobCreateNestedOneWithoutCreditTransactionsInput
+    admin?: UserCreateNestedOneWithoutAdminCreditTransactionsInput
+  }
+
+  export type CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionCreateOrConnectWithoutAttendanceCheckInInput = {
+    where: CreditTransactionWhereUniqueInput
+    create: XOR<CreditTransactionCreateWithoutAttendanceCheckInInput, CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput>
   }
 
   export type UserUpsertWithoutAttendanceCheckInsInput = {
@@ -25331,6 +27623,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
@@ -25340,6 +27633,8 @@ export namespace Prisma {
     imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAttendanceCheckInsInput = {
@@ -25362,6 +27657,7 @@ export namespace Prisma {
     termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
     emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
     emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -25371,6 +27667,506 @@ export namespace Prisma {
     imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
+  }
+
+  export type CreditTransactionUpsertWithoutAttendanceCheckInInput = {
+    update: XOR<CreditTransactionUpdateWithoutAttendanceCheckInInput, CreditTransactionUncheckedUpdateWithoutAttendanceCheckInInput>
+    create: XOR<CreditTransactionCreateWithoutAttendanceCheckInInput, CreditTransactionUncheckedCreateWithoutAttendanceCheckInInput>
+    where?: CreditTransactionWhereInput
+  }
+
+  export type CreditTransactionUpdateToOneWithWhereWithoutAttendanceCheckInInput = {
+    where?: CreditTransactionWhereInput
+    data: XOR<CreditTransactionUpdateWithoutAttendanceCheckInInput, CreditTransactionUncheckedUpdateWithoutAttendanceCheckInInput>
+  }
+
+  export type CreditTransactionUpdateWithoutAttendanceCheckInInput = {
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutCreditTransactionsNestedInput
+    imageJob?: ImageJobUpdateOneWithoutCreditTransactionsNestedInput
+    admin?: UserUpdateOneWithoutAdminCreditTransactionsNestedInput
+  }
+
+  export type CreditTransactionUncheckedUpdateWithoutAttendanceCheckInInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserCreateWithoutCreditTransactionsInput = {
+    email: string
+    password?: string | null
+    nickname: string
+    credits?: number
+    role?: $Enums.UserRole
+    provider?: $Enums.AuthProvider
+    emailVerified?: boolean
+    emailVerifiedAt?: Date | string | null
+    kakaoId?: string | null
+    googleId?: string | null
+    fcmToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileImageUrl?: string | null
+    deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
+    loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
+    emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
+    imageLikes?: ImageLikeCreateNestedManyWithoutUserInput
+    imageComments?: ImageCommentCreateNestedManyWithoutUserInput
+    imageJobs?: ImageJobCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionCreateNestedManyWithoutAdminInput
+  }
+
+  export type UserUncheckedCreateWithoutCreditTransactionsInput = {
+    id?: number
+    email: string
+    password?: string | null
+    nickname: string
+    credits?: number
+    role?: $Enums.UserRole
+    provider?: $Enums.AuthProvider
+    emailVerified?: boolean
+    emailVerifiedAt?: Date | string | null
+    kakaoId?: string | null
+    googleId?: string | null
+    fcmToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileImageUrl?: string | null
+    deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
+    loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
+    emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
+    imageLikes?: ImageLikeUncheckedCreateNestedManyWithoutUserInput
+    imageComments?: ImageCommentUncheckedCreateNestedManyWithoutUserInput
+    imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    adminCreditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutAdminInput
+  }
+
+  export type UserCreateOrConnectWithoutCreditTransactionsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCreditTransactionsInput, UserUncheckedCreateWithoutCreditTransactionsInput>
+  }
+
+  export type ImageJobCreateWithoutCreditTransactionsInput = {
+    kind?: $Enums.ImageJobKind
+    inputs?: NullableJsonNullValueInput | InputJsonValue
+    model: string
+    prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
+    ratio: string
+    categorySlugs?: NullableJsonNullValueInput | InputJsonValue
+    creditCost: number
+    status?: $Enums.ImageJobStatus
+    attempts?: number
+    externalId?: string | null
+    progress?: string | null
+    error?: string | null
+    notifyOnFinish?: boolean
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    expiresAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutImageJobsInput
+    image?: GeneratedImageCreateNestedOneWithoutImageJobInput
+  }
+
+  export type ImageJobUncheckedCreateWithoutCreditTransactionsInput = {
+    id?: number
+    userId: number
+    kind?: $Enums.ImageJobKind
+    inputs?: NullableJsonNullValueInput | InputJsonValue
+    model: string
+    prompt: string
+    enhancePrompt?: boolean
+    enhancedPrompt?: string | null
+    ratio: string
+    categorySlugs?: NullableJsonNullValueInput | InputJsonValue
+    creditCost: number
+    status?: $Enums.ImageJobStatus
+    attempts?: number
+    externalId?: string | null
+    progress?: string | null
+    error?: string | null
+    notifyOnFinish?: boolean
+    imageId?: number | null
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    expiresAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ImageJobCreateOrConnectWithoutCreditTransactionsInput = {
+    where: ImageJobWhereUniqueInput
+    create: XOR<ImageJobCreateWithoutCreditTransactionsInput, ImageJobUncheckedCreateWithoutCreditTransactionsInput>
+  }
+
+  export type AttendanceCheckInCreateWithoutCreditTransactionInput = {
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutAttendanceCheckInsInput
+  }
+
+  export type AttendanceCheckInUncheckedCreateWithoutCreditTransactionInput = {
+    id?: number
+    userId: number
+    dateKey: string
+    reward: number
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCheckInCreateOrConnectWithoutCreditTransactionInput = {
+    where: AttendanceCheckInWhereUniqueInput
+    create: XOR<AttendanceCheckInCreateWithoutCreditTransactionInput, AttendanceCheckInUncheckedCreateWithoutCreditTransactionInput>
+  }
+
+  export type UserCreateWithoutAdminCreditTransactionsInput = {
+    email: string
+    password?: string | null
+    nickname: string
+    credits?: number
+    role?: $Enums.UserRole
+    provider?: $Enums.AuthProvider
+    emailVerified?: boolean
+    emailVerifiedAt?: Date | string | null
+    kakaoId?: string | null
+    googleId?: string | null
+    fcmToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileImageUrl?: string | null
+    deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
+    loginAttempts?: LoginAttemptCreateNestedManyWithoutUserInput
+    emailVerificationTokens?: EmailVerificationTokenCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    generatedImages?: GeneratedImageCreateNestedManyWithoutUserInput
+    imageLikes?: ImageLikeCreateNestedManyWithoutUserInput
+    imageComments?: ImageCommentCreateNestedManyWithoutUserInput
+    imageJobs?: ImageJobCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    triggeredNotifications?: NotificationCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutAdminCreditTransactionsInput = {
+    id?: number
+    email: string
+    password?: string | null
+    nickname: string
+    credits?: number
+    role?: $Enums.UserRole
+    provider?: $Enums.AuthProvider
+    emailVerified?: boolean
+    emailVerifiedAt?: Date | string | null
+    kakaoId?: string | null
+    googleId?: string | null
+    fcmToken?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileImageUrl?: string | null
+    deletedAt?: Date | string | null
+    termsAgreedAt?: Date | string | null
+    termsVersion?: string | null
+    emailNoticeAgreedAt?: Date | string | null
+    creditLedgerStartedAt?: Date | string | null
+    loginAttempts?: LoginAttemptUncheckedCreateNestedManyWithoutUserInput
+    emailVerificationTokens?: EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    generatedImages?: GeneratedImageUncheckedCreateNestedManyWithoutUserInput
+    imageLikes?: ImageLikeUncheckedCreateNestedManyWithoutUserInput
+    imageComments?: ImageCommentUncheckedCreateNestedManyWithoutUserInput
+    imageJobs?: ImageJobUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    triggeredNotifications?: NotificationUncheckedCreateNestedManyWithoutActorInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedCreateNestedManyWithoutUserInput
+    creditTransactions?: CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutAdminCreditTransactionsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutAdminCreditTransactionsInput, UserUncheckedCreateWithoutAdminCreditTransactionsInput>
+  }
+
+  export type UserUpsertWithoutCreditTransactionsInput = {
+    update: XOR<UserUpdateWithoutCreditTransactionsInput, UserUncheckedUpdateWithoutCreditTransactionsInput>
+    create: XOR<UserCreateWithoutCreditTransactionsInput, UserUncheckedCreateWithoutCreditTransactionsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCreditTransactionsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCreditTransactionsInput, UserUncheckedUpdateWithoutCreditTransactionsInput>
+  }
+
+  export type UserUpdateWithoutCreditTransactionsInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    nickname?: StringFieldUpdateOperationsInput | string
+    credits?: IntFieldUpdateOperationsInput | number
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    provider?: EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
+    fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
+    emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
+    imageLikes?: ImageLikeUpdateManyWithoutUserNestedInput
+    imageComments?: ImageCommentUpdateManyWithoutUserNestedInput
+    imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUpdateManyWithoutAdminNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCreditTransactionsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    email?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    nickname?: StringFieldUpdateOperationsInput | string
+    credits?: IntFieldUpdateOperationsInput | number
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    provider?: EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
+    fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
+    emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
+    imageLikes?: ImageLikeUncheckedUpdateManyWithoutUserNestedInput
+    imageComments?: ImageCommentUncheckedUpdateManyWithoutUserNestedInput
+    imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    adminCreditTransactions?: CreditTransactionUncheckedUpdateManyWithoutAdminNestedInput
+  }
+
+  export type ImageJobUpsertWithoutCreditTransactionsInput = {
+    update: XOR<ImageJobUpdateWithoutCreditTransactionsInput, ImageJobUncheckedUpdateWithoutCreditTransactionsInput>
+    create: XOR<ImageJobCreateWithoutCreditTransactionsInput, ImageJobUncheckedCreateWithoutCreditTransactionsInput>
+    where?: ImageJobWhereInput
+  }
+
+  export type ImageJobUpdateToOneWithWhereWithoutCreditTransactionsInput = {
+    where?: ImageJobWhereInput
+    data: XOR<ImageJobUpdateWithoutCreditTransactionsInput, ImageJobUncheckedUpdateWithoutCreditTransactionsInput>
+  }
+
+  export type ImageJobUpdateWithoutCreditTransactionsInput = {
+    kind?: EnumImageJobKindFieldUpdateOperationsInput | $Enums.ImageJobKind
+    inputs?: NullableJsonNullValueInput | InputJsonValue
+    model?: StringFieldUpdateOperationsInput | string
+    prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    ratio?: StringFieldUpdateOperationsInput | string
+    categorySlugs?: NullableJsonNullValueInput | InputJsonValue
+    creditCost?: IntFieldUpdateOperationsInput | number
+    status?: EnumImageJobStatusFieldUpdateOperationsInput | $Enums.ImageJobStatus
+    attempts?: IntFieldUpdateOperationsInput | number
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    progress?: NullableStringFieldUpdateOperationsInput | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    notifyOnFinish?: BoolFieldUpdateOperationsInput | boolean
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutImageJobsNestedInput
+    image?: GeneratedImageUpdateOneWithoutImageJobNestedInput
+  }
+
+  export type ImageJobUncheckedUpdateWithoutCreditTransactionsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    kind?: EnumImageJobKindFieldUpdateOperationsInput | $Enums.ImageJobKind
+    inputs?: NullableJsonNullValueInput | InputJsonValue
+    model?: StringFieldUpdateOperationsInput | string
+    prompt?: StringFieldUpdateOperationsInput | string
+    enhancePrompt?: BoolFieldUpdateOperationsInput | boolean
+    enhancedPrompt?: NullableStringFieldUpdateOperationsInput | string | null
+    ratio?: StringFieldUpdateOperationsInput | string
+    categorySlugs?: NullableJsonNullValueInput | InputJsonValue
+    creditCost?: IntFieldUpdateOperationsInput | number
+    status?: EnumImageJobStatusFieldUpdateOperationsInput | $Enums.ImageJobStatus
+    attempts?: IntFieldUpdateOperationsInput | number
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    progress?: NullableStringFieldUpdateOperationsInput | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    notifyOnFinish?: BoolFieldUpdateOperationsInput | boolean
+    imageId?: NullableIntFieldUpdateOperationsInput | number | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCheckInUpsertWithoutCreditTransactionInput = {
+    update: XOR<AttendanceCheckInUpdateWithoutCreditTransactionInput, AttendanceCheckInUncheckedUpdateWithoutCreditTransactionInput>
+    create: XOR<AttendanceCheckInCreateWithoutCreditTransactionInput, AttendanceCheckInUncheckedCreateWithoutCreditTransactionInput>
+    where?: AttendanceCheckInWhereInput
+  }
+
+  export type AttendanceCheckInUpdateToOneWithWhereWithoutCreditTransactionInput = {
+    where?: AttendanceCheckInWhereInput
+    data: XOR<AttendanceCheckInUpdateWithoutCreditTransactionInput, AttendanceCheckInUncheckedUpdateWithoutCreditTransactionInput>
+  }
+
+  export type AttendanceCheckInUpdateWithoutCreditTransactionInput = {
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutAttendanceCheckInsNestedInput
+  }
+
+  export type AttendanceCheckInUncheckedUpdateWithoutCreditTransactionInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    dateKey?: StringFieldUpdateOperationsInput | string
+    reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUpsertWithoutAdminCreditTransactionsInput = {
+    update: XOR<UserUpdateWithoutAdminCreditTransactionsInput, UserUncheckedUpdateWithoutAdminCreditTransactionsInput>
+    create: XOR<UserCreateWithoutAdminCreditTransactionsInput, UserUncheckedCreateWithoutAdminCreditTransactionsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutAdminCreditTransactionsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutAdminCreditTransactionsInput, UserUncheckedUpdateWithoutAdminCreditTransactionsInput>
+  }
+
+  export type UserUpdateWithoutAdminCreditTransactionsInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    nickname?: StringFieldUpdateOperationsInput | string
+    credits?: IntFieldUpdateOperationsInput | number
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    provider?: EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
+    fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginAttempts?: LoginAttemptUpdateManyWithoutUserNestedInput
+    emailVerificationTokens?: EmailVerificationTokenUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    generatedImages?: GeneratedImageUpdateManyWithoutUserNestedInput
+    imageLikes?: ImageLikeUpdateManyWithoutUserNestedInput
+    imageComments?: ImageCommentUpdateManyWithoutUserNestedInput
+    imageJobs?: ImageJobUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    triggeredNotifications?: NotificationUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutAdminCreditTransactionsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    email?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    nickname?: StringFieldUpdateOperationsInput | string
+    credits?: IntFieldUpdateOperationsInput | number
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    provider?: EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kakaoId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
+    fcmToken?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileImageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    termsVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    emailNoticeAgreedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creditLedgerStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginAttempts?: LoginAttemptUncheckedUpdateManyWithoutUserNestedInput
+    emailVerificationTokens?: EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    generatedImages?: GeneratedImageUncheckedUpdateManyWithoutUserNestedInput
+    imageLikes?: ImageLikeUncheckedUpdateManyWithoutUserNestedInput
+    imageComments?: ImageCommentUncheckedUpdateManyWithoutUserNestedInput
+    imageJobs?: ImageJobUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    triggeredNotifications?: NotificationUncheckedUpdateManyWithoutActorNestedInput
+    attendanceCheckIns?: AttendanceCheckInUncheckedUpdateManyWithoutUserNestedInput
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type LoginAttemptCreateManyUserInput = {
@@ -25478,6 +28274,30 @@ export namespace Prisma {
     id?: number
     dateKey: string
     reward: number
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionCreateManyUserInput = {
+    id?: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    attendanceCheckInId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionCreateManyAdminInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    imageJobId?: number | null
+    attendanceCheckInId?: number | null
+    memo?: string | null
     createdAt?: Date | string
   }
 
@@ -25673,6 +28493,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     image?: GeneratedImageUpdateOneWithoutImageJobNestedInput
+    creditTransactions?: CreditTransactionUpdateManyWithoutImageJobNestedInput
   }
 
   export type ImageJobUncheckedUpdateWithoutUserInput = {
@@ -25698,6 +28519,7 @@ export namespace Prisma {
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    creditTransactions?: CreditTransactionUncheckedUpdateManyWithoutImageJobNestedInput
   }
 
   export type ImageJobUncheckedUpdateManyWithoutUserInput = {
@@ -25793,6 +28615,7 @@ export namespace Prisma {
     dateKey?: StringFieldUpdateOperationsInput | string
     reward?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    creditTransaction?: CreditTransactionUpdateOneWithoutAttendanceCheckInNestedInput
   }
 
   export type AttendanceCheckInUncheckedUpdateWithoutUserInput = {
@@ -25800,12 +28623,83 @@ export namespace Prisma {
     dateKey?: StringFieldUpdateOperationsInput | string
     reward?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    creditTransaction?: CreditTransactionUncheckedUpdateOneWithoutAttendanceCheckInNestedInput
   }
 
   export type AttendanceCheckInUncheckedUpdateManyWithoutUserInput = {
     id?: IntFieldUpdateOperationsInput | number
     dateKey?: StringFieldUpdateOperationsInput | string
     reward?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionUpdateWithoutUserInput = {
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    imageJob?: ImageJobUpdateOneWithoutCreditTransactionsNestedInput
+    attendanceCheckIn?: AttendanceCheckInUpdateOneWithoutCreditTransactionNestedInput
+    admin?: UserUpdateOneWithoutAdminCreditTransactionsNestedInput
+  }
+
+  export type CreditTransactionUncheckedUpdateWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionUncheckedUpdateManyWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionUpdateWithoutAdminInput = {
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutCreditTransactionsNestedInput
+    imageJob?: ImageJobUpdateOneWithoutCreditTransactionsNestedInput
+    attendanceCheckIn?: AttendanceCheckInUpdateOneWithoutCreditTransactionNestedInput
+  }
+
+  export type CreditTransactionUncheckedUpdateWithoutAdminInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionUncheckedUpdateManyWithoutAdminInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    imageJobId?: NullableIntFieldUpdateOperationsInput | number | null
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -25934,6 +28828,53 @@ export namespace Prisma {
     message?: NullableStringFieldUpdateOperationsInput | string | null
     isRead?: BoolFieldUpdateOperationsInput | boolean
     commentId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionCreateManyImageJobInput = {
+    id?: number
+    userId: number
+    type: $Enums.CreditTransactionType
+    amount: number
+    balanceAfter: number
+    attendanceCheckInId?: number | null
+    adminId?: number | null
+    memo?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CreditTransactionUpdateWithoutImageJobInput = {
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutCreditTransactionsNestedInput
+    attendanceCheckIn?: AttendanceCheckInUpdateOneWithoutCreditTransactionNestedInput
+    admin?: UserUpdateOneWithoutAdminCreditTransactionsNestedInput
+  }
+
+  export type CreditTransactionUncheckedUpdateWithoutImageJobInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CreditTransactionUncheckedUpdateManyWithoutImageJobInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    type?: EnumCreditTransactionTypeFieldUpdateOperationsInput | $Enums.CreditTransactionType
+    amount?: IntFieldUpdateOperationsInput | number
+    balanceAfter?: IntFieldUpdateOperationsInput | number
+    attendanceCheckInId?: NullableIntFieldUpdateOperationsInput | number | null
+    adminId?: NullableIntFieldUpdateOperationsInput | number | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

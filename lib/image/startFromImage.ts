@@ -6,6 +6,7 @@ import {
 import { isEditedImageModel } from "@/constants/model.constants";
 import type { Image, ImageRatio } from "@/types/image.interfaces";
 import { Model } from "@/types/model.interfaces";
+import { parseIdParam } from "@/lib/http/idParam";
 
 /**
  * 이미지 상세가 생성 페이지로 이미지 번호를 넘기는 주소 파라미터.
@@ -83,22 +84,15 @@ export function resolveRemixForm(
   };
 }
 
-/** 양의 정수 문자열만 이미지 번호로 읽는다. */
-function parseImageId(value: string | null): number | null {
-  if (value === null || !/^[1-9]\d*$/.test(value)) return null;
-  const id = Number(value);
-  return Number.isSafeInteger(id) ? id : null;
-}
-
 /**
  * 주소(`location.search`)에서 리믹스·편집할 이미지를 읽는다.
  * 상세 페이지는 둘 중 하나만 싣는다. 손으로 둘 다 넣었으면 한 가지만 하도록 remix를 쓴다.
  */
 export function parseStartFromImage(search: string): StartFromImage | null {
   const params = new URLSearchParams(search);
-  const remixId = parseImageId(params.get(REMIX_QUERY_PARAM));
+  const remixId = parseIdParam(params.get(REMIX_QUERY_PARAM));
   if (remixId !== null) return { kind: "remix", imageId: remixId };
-  const editId = parseImageId(params.get(EDIT_QUERY_PARAM));
+  const editId = parseIdParam(params.get(EDIT_QUERY_PARAM));
   if (editId !== null) return { kind: "edit", imageId: editId };
   return null;
 }

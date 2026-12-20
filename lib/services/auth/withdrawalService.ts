@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { ImageJobStatus, type Prisma } from "@/lib/generated/prisma";
 import { ApiError } from "@/lib/errors/AppError";
+import { creditService } from "@/lib/services/credit/creditService";
 import { deleteEditInputs } from "@/lib/services/image/jobs/jobInputs";
 import { discordService } from "@/lib/services/logs/logService";
 import {
@@ -26,7 +27,7 @@ const activeJobError = () =>
   );
 
 /**
- * 대기 중인 생성 요청을 취소한다. 크레딧은 돌려주지 않는다. 같은 트랜잭션에서 잔액을 0으로 만들기 때문이다.
+ * 대기 중인 생성 요청을 취소한다. 환불 행은 사용자 행을 잠근 뒤에 남긴다(refundCanceledJobs).
  * 작업 행 → 사용자 행 순서로 잠근다. closeWithRefund·워커의 실패 처리(failRunning)와 같은 순서다.
  * 생성 접수(createJob)는 반대로 사용자 행 → 작업 insert 순서라, 같은 사용자의 접수와 탈퇴가 동시에 들면
  * MySQL이 한쪽을 데드락(P2034)으로 되돌릴 수 있다. 한쪽만 실패하고 상태는 어긋나지 않으며,
@@ -36,7 +37,7 @@ const activeJobError = () =>
 async function cancelPendingJobs(tx: Prisma.TransactionClient, userId: number) {
   const pending = await tx.imageJob.findMany({
     where: { userId, status: ImageJobStatus.PENDING },
-    select: { id: true, inputs: true },
+    select: { id: true, userId: true, creditCost: true, inputs: true },
   });
   if (pending.length === 0) return pending;
 
@@ -92,7 +93,7 @@ async function anonymizeUser(tx: Prisma.TransactionClient, userId: number) {
       // 이메일을 자리 표시 값으로 바꾸므로 안내 메일 동의도 지운다. 가입 약관 동의 기록(termsAgreedAt)은
       // 생성 요청·출석 기록처럼 남겨 둔다.
       emailNoticeAgreedAt: null,
-      credits: 0,
+      // 잔액은 여기서 0으로 만들지 않는다. 원장에 소멸 행을 남기며 creditService가 0으로 만든다.
       role: "user",
       deletedAt: new Date(),
     },
@@ -163,6 +164,7 @@ export const withdrawalService = {
   /**
    * 회원 탈퇴. User 행은 지우지 않고 개인정보만 지운다(익명화).
    * 행을 지우면 생성 요청·출석 기록(환불·지급 근거)이 cascade로 함께 사라지기 때문이다.
+   * 크레딧 원장 행도 남긴다. 금액·작업 번호만 있고 개인정보가 없으며, 원장이 사용자 행을 Restrict로 묶어 지울 수도 없다.
    * 생성한 이미지·댓글·좋아요는 남고, 화면에는 작성자가 "탈퇴한 사용자"로 보인다.
    */
   async withdraw(
@@ -216,6 +218,10 @@ export const withdrawalService = {
       const canceled = await cancelPendingJobs(tx, userId);
       await assertNoActiveJobs(tx, userId);
       await anonymizeUser(tx, userId);
+      // 취소한 작업은 다른 취소처럼 환불 행을 남긴 뒤, 남은 잔액 전부를 소멸 행으로 남긴다.
+      // 결과 잔액은 0으로 같지만, 취소한 작업마다 환불 기록이 있어 "취소 = 환불"이 원장에서도 맞는다.
+      for (const job of canceled) await creditService.refundJob(tx, job);
+      await creditService.forfeitOnWithdrawal(tx, userId);
       await removePersonalRecords(tx, userId);
       await anonymizeSentNotifications(tx, userId);
       return canceled;

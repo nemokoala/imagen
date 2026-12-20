@@ -4,6 +4,7 @@ import { LogOut, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { User, PublicUser } from "@/types/user.interfaces";
 import { useLogoutMutation } from "@/queries/auth/mutations";
@@ -18,6 +19,8 @@ interface ProfileHeaderProps {
   userImagesCount: number;
   userCommentsCount: number;
   setIsEditOpen: (open: boolean) => void;
+  /** 크레딧 숫자를 누르면 크레딧 내역 탭을 연다(본인 프로필). */
+  onShowCredits: () => void;
 }
 
 export function ProfileHeader({
@@ -26,6 +29,7 @@ export function ProfileHeader({
   userImagesCount,
   userCommentsCount,
   setIsEditOpen,
+  onShowCredits,
 }: ProfileHeaderProps) {
   const t = useTranslations("profile.header");
   const format = useFormatter();
@@ -100,14 +104,18 @@ export function ProfileHeader({
               <>
                 <div className="h-8 w-px bg-border/50" />
                 <div className="flex items-center gap-3">
-                  <div className="flex flex-col items-center md:items-start">
-                    <p className="text-xl font-extrabold text-foreground">
+                  <PlainButton
+                    onClick={onShowCredits}
+                    title={t("viewCredits")}
+                    className="flex flex-col items-center rounded-md md:items-start"
+                  >
+                    <span className="text-xl font-extrabold text-foreground">
                       {format.number((userInfo as User).credits)}
-                    </p>
-                    <p className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
+                    </span>
+                    <span className="text-micro text-muted-foreground font-bold uppercase tracking-wider">
                       {t("statCredits")}
-                    </p>
-                  </div>
+                    </span>
+                  </PlainButton>
                   <AttendanceChip />
                 </div>
               </>

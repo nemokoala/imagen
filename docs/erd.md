@@ -16,6 +16,7 @@
 | `llm_settings` | LLM 번역/카테고리 설정 | `id` | - | - | - |
 | `Category` | 이미지 카테고리 | `id` | - | `name`, `slug` | - |
 | `Notification` | 좋아요/댓글 알림 | `id` | `userId -> User.id`, `actorId -> User.id`, `imageId -> GeneratedImage.id`, `commentId -> ImageComment.id` | - | `userId`, `isRead` |
+| `CreditTransaction` | 크레딧 원장. `User.credits`가 바뀔 때마다 한 행([크레딧 원장](credits.md)) | `id` | `userId -> User.id`, `imageJobId -> ImageJob.id`, `attendanceCheckInId -> AttendanceCheckIn.id`, `adminId -> User.id` | `imageJobId + type`, `attendanceCheckInId` | `userId + id`, `adminId` |
 | `_CategoryToGeneratedImage` | `Category`와 `GeneratedImage`의 Prisma 암시적 N:M 조인 테이블 | `A + B` | `A -> Category.id`, `B -> GeneratedImage.id` | `A + B` | `B` |
 
 ## Columns
@@ -28,7 +29,8 @@
 | `email` | `String` | Yes | - | Unique |
 | `password` | `String` | No | - | 로컬 로그인 비밀번호 |
 | `nickname` | `String` | Yes | - | Unique |
-| `credits` | `Int` | Yes | `100` | 사용자 보유 크레딧 |
+| `credits` | `Int` | Yes | `100` | 사용자 보유 크레딧. `creditService`만 바꾸고 바꿀 때마다 `CreditTransaction` 행을 남긴다 |
+| `creditLedgerStartedAt` | `DateTime` | No | - | 크레딧 원장을 시작한 시각. 비어 있으면 원장 도입 전 계정이라 첫 변경 때 기초 잔액 행을 먼저 남긴다 |
 | `role` | `UserRole` | Yes | `user` | `user`, `admin` |
 | `provider` | `AuthProvider` | Yes | `local` | `local`, `kakao`, `google` |
 | `emailVerified` | `Boolean` | Yes | `true` | 이메일 인증 여부 |
@@ -155,6 +157,21 @@
 | `commentId` | `Int` | No | - | FK to `ImageComment.id`, cascade delete |
 | `createdAt` | `DateTime` | Yes | `now()` | 생성 시각 |
 
+### CreditTransaction
+
+| Column | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | `Int` | Yes | `autoincrement()` | PK. 사용자별로 이 순서가 잔액이 바뀐 순서다 |
+| `userId` | `Int` | Yes | - | FK to `User.id`, restrict delete |
+| `type` | `CreditTransactionType` | Yes | - | 변동 종류 |
+| `amount` | `Int` | Yes | - | 부호 있는 변동량(차감은 음수) |
+| `balanceAfter` | `Int` | Yes | - | 이 행을 반영한 뒤 잔액 |
+| `imageJobId` | `Int` | No | - | FK to `ImageJob.id`, restrict delete. 생성·편집 차감과 환불. `(imageJobId, type)` 유니크 |
+| `attendanceCheckInId` | `Int` | No | - | FK to `AttendanceCheckIn.id`, restrict delete, Unique. 출석 보상 |
+| `adminId` | `Int` | No | - | FK to `User.id`, restrict delete. 관리자 조정을 한 관리자 |
+| `memo` | `String(255)` | No | - | 관리자 메모. 관리자 화면에만 보인다 |
+| `createdAt` | `DateTime` | Yes | `now()` | 생성 시각 |
+
 ## Relationships
 
 | From | To | Cardinality | Field | Delete Rule |
@@ -172,6 +189,10 @@
 | `User` | `Notification` | 1:N actor | `Notification.actorId` | Cascade |
 | `GeneratedImage` | `Notification` | 1:N optional | `Notification.imageId` | Cascade |
 | `ImageComment` | `Notification` | 1:N optional | `Notification.commentId` | Cascade |
+| `User` | `CreditTransaction` | 1:N | `CreditTransaction.userId` | Restrict |
+| `User` | `CreditTransaction` | 1:N admin | `CreditTransaction.adminId` | Restrict |
+| `ImageJob` | `CreditTransaction` | 1:N(종류별 최대 1) | `CreditTransaction.imageJobId` | Restrict |
+| `AttendanceCheckIn` | `CreditTransaction` | 1:0..1 | `CreditTransaction.attendanceCheckInId` | Restrict |
 
 ## Mermaid ERD
 
@@ -190,6 +211,8 @@ erDiagram
   GeneratedImage }o--o{ Category : categorized
   GeneratedImage ||--o{ Notification : triggers
   ImageComment ||--o{ Notification : triggers
+  User ||--o{ CreditTransaction : owns
+  User ||--o{ CreditTransaction : adjusts
 
   User {
     Int id PK
@@ -197,6 +220,7 @@ erDiagram
     String password
     String nickname UK
     Int credits
+    DateTime creditLedgerStartedAt
     UserRole role
     AuthProvider provider
     Boolean emailVerified
@@ -300,6 +324,19 @@ erDiagram
     Int commentId FK
     DateTime createdAt
   }
+
+  CreditTransaction {
+    Int id PK
+    Int userId FK
+    CreditTransactionType type
+    Int amount
+    Int balanceAfter
+    Int imageJobId FK
+    Int attendanceCheckInId FK
+    Int adminId FK
+    String memo
+    DateTime createdAt
+  }
 ```
 
 ## Enums
@@ -309,3 +346,4 @@ erDiagram
 | `UserRole` | `user`, `admin` |
 | `AuthProvider` | `local`, `kakao`, `google` |
 | `NotificationType` | `LIKE`, `COMMENT` |
+| `CreditTransactionType` | `OPENING_BALANCE`, `SIGNUP_BONUS`, `GENERATION_CHARGE`, `GENERATION_REFUND`, `ATTENDANCE_REWARD`, `ADMIN_ADJUSTMENT`, `WITHDRAWAL_FORFEIT` |

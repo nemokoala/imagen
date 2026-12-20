@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors/AppError";
+import { creditService } from "@/lib/services/credit/creditService";
 import { NotificationType } from "@/lib/generated/prisma";
 import { notificationService } from "@/lib/services/notification/notificationService";
 import {
@@ -266,6 +267,19 @@ export const attendanceService = {
 
     try {
       const grantedReward = await prisma.$transaction(async (tx) => {
+        // InnoDB에서는 자식(AttendanceCheckIn)을 먼저 INSERT하면 FK 검사로 부모 User 행에 S 잠금이 걸려,
+        // 동시 요청이 뒤이어 User 행 X 잠금을 시도할 때 상호 대기 데드락(1213)이 날 수 있다.
+        // 따라서 User 행 X 잠금을 먼저 잡아 같은 사용자 요청을 직렬화한 뒤 출석 기록을 삽입한다.
+        // deletedAt 확인: 탈퇴 직전에 인증을 통과한 요청이 탈퇴한 계정에 크레딧을 주지 않게 한다.
+        const user = await creditService.lockUser(tx, userId);
+        if (!user || user.deletedAt) {
+          throw new ApiError(
+            "탈퇴했거나 없는 계정입니다.",
+            401,
+            "ACCOUNT_NOT_FOUND",
+          );
+        }
+
         // 보너스 판단용: 이번 주 기존 출석 수가 6이면 오늘이 7번째(개근)다.
         const existingWeekCount = await tx.attendanceCheckIn.count({
           where: {
@@ -280,32 +294,16 @@ export const attendanceService = {
           ? settings.rewardPerDay + settings.weeklyBonus
           : settings.rewardPerDay;
 
-        // InnoDB에서는 자식(AttendanceCheckIn)을 먼저 INSERT하면 FK 검사로 부모 User 행에 S 잠금이 걸려,
-        // 동시 요청이 뒤이어 User UPDATE(X 잠금)를 시도할 때 상호 대기 데드락(1213)이 날 수 있다.
-        // 따라서 User 행 X 잠금을 먼저 잡아 같은 사용자 요청을 직렬화한 뒤 출석 기록을 삽입한다.
-        // 이미 출석한 날이면 create의 유니크 제약(P2002)으로 크레딧 증가까지 함께 롤백된다.
-        // deletedAt 조건: 탈퇴 직전에 인증을 통과한 요청이 탈퇴한 계정에 크레딧을 주지 않게 한다.
-        const { count } = await tx.user.updateMany({
-          where: { id: userId, deletedAt: null },
-          data: {
-            credits: { increment: reward },
-          },
-        });
-        if (count !== 1) {
-          throw new ApiError(
-            "탈퇴했거나 없는 계정입니다.",
-            401,
-            "ACCOUNT_NOT_FOUND",
-          );
-        }
-
-        await tx.attendanceCheckIn.create({
+        // 이미 출석한 날이면 유니크 제약(P2002)으로 여기서 멈추고 트랜잭션째 되돌린다.
+        const checkIn = await tx.attendanceCheckIn.create({
           data: {
             userId,
             dateKey: today,
             reward,
           },
         });
+        // 원장의 출석 보상 행이 이 기록을 가리킨다(출석 기록 하나에 한 줄).
+        await creditService.grantAttendanceReward(tx, checkIn);
 
         return reward;
       });

@@ -23,6 +23,7 @@ import type {
   ImageJobHistoryResponse,
 } from "@/types/imageJob.interfaces";
 import { creditSettingsService } from "../../admin/creditSettingsService";
+import { creditService } from "../../credit/creditService";
 import { notificationService } from "../../notification/notificationService";
 import { imageGenerationService } from "../imageGenerationService";
 import {
@@ -178,7 +179,11 @@ async function withPositions(jobs: JobWithImage[]): Promise<ImageJobDto[]> {
   return jobs.map((job) => toDto(job, activeIds.indexOf(job.id)));
 }
 
-/** 상태를 바꾼 경우에만 같은 트랜잭션에서 환불한다. 두 번 불려도 한 번만 돌려준다. */
+/**
+ * 상태를 바꾼 경우에만 같은 트랜잭션에서 환불한다. 두 번 불려도 한 번만 돌려준다.
+ * 상태 조건이 1차 방어이고, 원장의 (작업, 환불) 유니크 제약이 2차 방어다(creditService.refundJob).
+ * 잠금 순서는 작업 행 → 사용자 행이다. 회원 탈퇴·워커의 실패 처리와 같다.
+ */
 async function closeWithRefund(
   job: ImageJob,
   where: Prisma.ImageJobWhereInput,
@@ -197,10 +202,7 @@ async function closeWithRefund(
     });
     if (count !== 1) return false;
 
-    await tx.user.update({
-      where: { id: job.userId },
-      data: { credits: { increment: job.creditCost } },
-    });
+    await creditService.refundJob(tx, job);
     return true;
   });
   // 끝난 작업은 다시 실행되지 않으므로 편집 입력 파일을 지운다.
@@ -301,22 +303,22 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
     ? await checkLocalModelHealth(model, ENQUEUE_HEALTH_MAX_AGE_MS)
     : true;
 
-  // 크레딧을 먼저 잡아 둔다. 잔액 확인과 차감이 한 문장이라 동시 요청에도 음수가 되지 않는다.
+  // 크레딧을 먼저 잡아 둔다(creditService.chargeJob). 잠근 잔액으로 확인하고 같은 잔액을 기준으로 바꾸므로
+  // 동시 요청에도 음수가 되지 않는다. 원장의 차감 행이 작업을 가리키므로 작업 행을 만든 뒤에 차감한다.
   // 설정 행 → 사용자 행 순서로 잠근다. 다른 트랜잭션은 둘 중 하나만 잠가 순서가 엇갈리지 않는다.
   return prisma.$transaction(async (tx) => {
     if (!queued) await assertCloudDailyLimit(tx);
 
-    // deletedAt 조건: 탈퇴 직전에 인증을 통과한 요청이 탈퇴 뒤에 접수되지 않게 한다.
-    // 잔액이 0이어도 비용 0으로 설정한 모델은 통과하므로 잔액만으로는 막지 못한다.
-    const { count } = await tx.user.updateMany({
-      where: { id: userId, deletedAt: null, credits: { gte: creditCost } },
-      data: { credits: { decrement: creditCost } },
-    });
-    if (count !== 1) {
+    // 작업 행(사용자를 가리키는 자식 행)을 넣기 전에 사용자 행을 잠근다. 먼저 넣으면 FK 검사의 공유 잠금을
+    // 같은 계정의 두 요청이 함께 잡은 채 배타 잠금으로 올리려다 데드락이 난다.
+    // 잠근 잔액으로 먼저 걸러 작업 행을 넣었다가 되돌리지 않는다. 최종 확인은 아래 chargeJob이 한다.
+    // deletedAt: 탈퇴 직전에 인증을 통과한 요청이 탈퇴 뒤에 접수되지 않게 한다. 잔액이 0이어도 비용 0으로
+    // 설정한 모델은 통과하므로 잔액만으로는 막지 못한다.
+    const user = await creditService.lockUser(tx, userId);
+    if (!user || user.deletedAt || user.credits < creditCost) {
       throw new ApiError("크레딧이 부족합니다.", 400, "INSUFFICIENT_CREDITS");
     }
-
-    return tx.imageJob.create({
+    const job = await tx.imageJob.create({
       data: {
         userId,
         kind,
@@ -339,6 +341,12 @@ async function createJob(params: CreateJobParams): Promise<ImageJob> {
             }),
       },
     });
+
+    // 위에서 같은 잠금 아래 걸렀으므로 false가 될 일은 없다. 되면 던져 작업 행도 함께 되돌린다.
+    if (!(await creditService.chargeJob(tx, job))) {
+      throw new ApiError("크레딧이 부족합니다.", 400, "INSUFFICIENT_CREDITS");
+    }
+    return job;
   });
 }
 

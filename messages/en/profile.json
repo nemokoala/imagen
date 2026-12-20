@@ -6,7 +6,8 @@
   "tabs": {
     "images": "Images",
     "comments": "Comments",
-    "jobs": "Requests"
+    "jobs": "Requests",
+    "credits": "Credits"
   },
   "header": {
     "admin": "Admin",
@@ -14,6 +15,7 @@
     "statImages": "Images",
     "statComments": "Comments",
     "statCredits": "Credits",
+    "viewCredits": "View credit history",
     "editProfile": "Edit profile",
     "logout": "Log out",
     "loggingOut": "Logging out...",
@@ -75,7 +77,7 @@
   },
   "jobs": {
     "title": "Requests",
-    "description": "Your create and edit requests and credit history.",
+    "description": "Your create and edit requests. See the Credits tab for your credit history.",
     "summary": "Spent <num>{spent}</num> · In progress <num>{reserved}</num> · Refunded <num>{refunded}</num>",
     "filterLabel": "Request status",
     "filters": {
@@ -95,5 +97,33 @@
     "imageDeleted": "Image deleted",
     "refunded": "{credits} credits refunded",
     "generationFailed": "Generation failed"
+  },
+  "credits": {
+    "title": "Credit history",
+    "description": "Credits you've received and spent. Credits from before history was recorded show as a single ‘Starting balance’ entry.",
+    "loadingLabel": "Loading credit history",
+    "loadError": "Couldn't load credit history.",
+    "empty": "No credit history yet.",
+    "emptyDescription": "Creating images and checking in will show up here.",
+    "generate": "Create an image",
+    "balance": "Balance {balance}",
+    "openingDetail": "Credits you had before history was recorded",
+    "attendanceDetail": "Check-in on {date}",
+    "types": {
+      "opening": "Starting balance",
+      "signup": "Welcome credits",
+      "generate": "Image created",
+      "edit": "Image edited",
+      "generateRefund": "Creation refund",
+      "editRefund": "Edit refund",
+      "attendance": "Check-in reward",
+      "admin": "Adjusted by admin",
+      "withdrawal": "Forfeited on account deletion"
+    },
+    "refundReasons": {
+      "canceled": "Canceled",
+      "failed": "Failed",
+      "expired": "Expired"
+    }
   }
 }

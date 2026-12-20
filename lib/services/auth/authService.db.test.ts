@@ -17,6 +17,7 @@ import {
 } from "@/constants/auth.constants";
 import { LEGAL_VERSION } from "@/constants/legal.constants";
 import { kakaoPlaceholderEmail } from "@/lib/user/email";
+import { creditService } from "@/lib/services/credit/creditService";
 import { authService, type SocialProfile } from "./authService";
 import { socialSignupService } from "./socialSignupService";
 import { refreshTokenService } from "./refreshTokenService";
@@ -1126,5 +1127,61 @@ describe("Google 로그인", () => {
       message:
         "Google 로그인으로 가입된 계정입니다. Google 로그인을 사용해주세요.",
     });
+  });
+});
+
+describe("가입 지급 — 크레딧 원장", () => {
+  const ledgerRows = async (userId: number) =>
+    (
+      await prisma.creditTransaction.findMany({
+        where: { userId },
+        orderBy: { id: "asc" },
+      })
+    ).map((row) => [row.type, row.amount, row.balanceAfter]);
+
+  test("이메일 가입은 가입 지급 행으로 원장을 시작하고, 다음 변경에 기초 잔액을 남기지 않는다", async () => {
+    const fields = signupFields();
+    await register(fields);
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: fields.email },
+    });
+    expect(user.creditLedgerStartedAt).not.toBeNull();
+    expect(await ledgerRows(user.id)).toEqual([["SIGNUP_BONUS", 100, 100]]);
+
+    const job = await createJobRow({ userId: user.id, creditCost: 5 });
+    await prisma.$transaction((tx) => creditService.refundJob(tx, job));
+    expect(await ledgerRows(user.id)).toEqual([
+      ["SIGNUP_BONUS", 100, 100],
+      ["GENERATION_REFUND", 5, 105],
+    ]);
+  });
+
+  test("소셜 가입도 가입 지급 행을 남기고, 동의를 두 번 눌러도 한 줄이다", async () => {
+    const profile = kakaoProfile();
+
+    await Promise.allSettled([
+      authService.signUpWithSocial(profile, REQUIRED_CONSENT),
+      authService.signUpWithSocial(profile, REQUIRED_CONSENT),
+    ]);
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { kakaoId: profile.providerId },
+    });
+    expect(await ledgerRows(user.id)).toEqual([["SIGNUP_BONUS", 100, 100]]);
+    const [state] = await creditService.checkLedgers([user.id]);
+    expect(state.issues).toEqual([]);
+  });
+
+  test("가입이 실패하면(이미 쓰는 이메일) 원장 행도 남지 않는다", async () => {
+    const fields = signupFields();
+    await register(fields);
+    const before = await prisma.creditTransaction.count();
+
+    await expect(
+      register({ ...signupFields(), email: fields.email }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+
+    expect(await prisma.creditTransaction.count()).toBe(before);
   });
 });

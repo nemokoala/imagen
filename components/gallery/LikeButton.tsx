@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { useGetLikeStatusQuery } from "@/queries/image/queries";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { useUserStore } from "@/stores/userStore";
 
 export const LikeButton = ({ imageId }: { imageId: number }) => {
@@ -13,6 +14,7 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
   const { isAuthenticated } = useUserStore();
   const { data: likeStatus } = useGetLikeStatusQuery(imageId);
   const likeMutation = useToggleLikeMutation(imageId);
+  const isTogglingRef = useRef(false);
 
   const likeCount = likeStatus?.likeCount ?? 0;
   const liked = likeStatus?.liked ?? false;
@@ -24,7 +26,10 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
       return;
     }
     // 처리 중에는 다시 누른 것을 무시한다. 버튼을 disabled로 막으면 키보드 포커스가 페이지 처음으로 빠진다.
-    if (!imageId || likeMutation.isPending) return;
+    // isPending은 다시 그린 뒤에야 바뀌어 아주 빠른 연타를 놓치므로, 누르는 순간 바로 잠그는 ref로 막는다.
+    // 토글 API라 요청이 두 번 가면 켜졌다가 바로 꺼진다.
+    if (!imageId || isTogglingRef.current) return;
+    isTogglingRef.current = true;
 
     try {
       const response = await likeMutation.mutateAsync();
@@ -34,6 +39,8 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : t("error");
       toast.error(message);
+    } finally {
+      isTogglingRef.current = false;
     }
   };
 
@@ -47,6 +54,7 @@ export const LikeButton = ({ imageId }: { imageId: number }) => {
       size="sm"
       shape="round"
       aria-pressed={liked}
+      aria-busy={likeMutation.isPending}
     >
       <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
       {t("label")}

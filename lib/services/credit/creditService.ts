@@ -245,9 +245,12 @@ async function readLedgerStates(
     }),
   ]);
 
+  // 사용자마다 배열을 한 번만 만들고 이어 붙인다. 매번 펼쳐 새로 만들면 행 수의 제곱만큼 복사한다.
   const rowsByUser = new Map<number, typeof rows>();
   for (const row of rows) {
-    rowsByUser.set(row.userId, [...(rowsByUser.get(row.userId) ?? []), row]);
+    const list = rowsByUser.get(row.userId);
+    if (list) list.push(row);
+    else rowsByUser.set(row.userId, [row]);
   }
   return users.map((user) => {
     const state = summarizeLedger(

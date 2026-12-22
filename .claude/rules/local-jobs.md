@@ -1,3 +1,27 @@
+---
+paths:
+  - "lib/services/image/jobs/**"
+  - "lib/services/image/editRequestService*"
+  - "lib/services/image/qwenImageService.ts"
+  - "app/api/generate-image/**"
+  - "app/api/edit-image/**"
+  - "app/api/image-jobs/**"
+  - "components/image-gen/**"
+  - "queries/image/jobs.ts"
+---
+
+## 로컬 모델 작업 대기열
+
+- 코드는 `lib/services/image/jobs/`에 있다.
+  - `imageJobService`: 접수·조회·취소·환불
+  - `imageJobWorker`: 처리 루프. `instrumentation.ts`에서 시작한다.
+  - `localRunners`: 모델별 실행
+  - `comfyClient`: ComfyUI 제출과 결과 대기
+  - `localServer`: 에러 분류와 `localFetch`
+  - `localHealth`: 서버 상태 캐시
+  - `jobInputs`: 편집 입력 이미지 저장·읽기·삭제
+  - `cloudJobRunner`·`cloudRunners`: 클라우드 모델 접수 즉시 실행과 공급자 호출([클라우드 작업 지침](cloud-jobs.md))
+  - `jobPromptEnhancer`: 실행할 때 프롬프트·편집 지시문 보정과 결과 저장·재사용([프롬프트 보정 지침](prompt-enhance.md))
 - AI 서버 호출은 `localFetch`·`readLocalJson`·`readLocalBuffer`로 한다.
   - 서버에 닿지 않으면 `LocalServerUnavailableError`다. 작업을 대기열로 되돌린다.
   - 서버가 거절하거나 생성에 실패하면 `GenerationFailedError`다. 실패로 끝내고 환불하며, 메시지는 사용자에게 그대로 보인다.

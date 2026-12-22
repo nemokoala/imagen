@@ -1,3 +1,12 @@
+---
+paths:
+  - "lib/services/attendance/**"
+  - "app/api/attendance/**"
+  - "app/api/admin/attendance/**"
+  - "components/attendance/**"
+  - "queries/attendance/**"
+---
+
 ## 주간 출석
 
 - 매주 월요일 00:00 ~ 일요일 23:59(KST, `Asia/Seoul`) 주기로 하루 1회 출석 크레딧(`User.credits`)을 지급한다. 월요일 00:00 KST에 도장판이 초기화되며 이월은 없다.

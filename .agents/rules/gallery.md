@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "갤러리 이미지 표시·썸네일이나 카테고리 추천(Gemini 결정 모델)을 바꿀 때. 대상 파일: components/gallery/**, lib/services/image/thumbnailService.ts, lib/services/category/**, lib/services/geminiDecisionService.ts, app/api/categories/**, scripts/generate-thumbnails.ts"
+---
+
 ## 갤러리 썸네일
 
 - 갤러리 카드(`ImageCard`)는 Next 이미지 최적화를 거치지 않고 미리 만든 썸네일을 그대로(`unoptimized`) 받는다. 서버 CPU가 약해서 스크롤할 때마다 원본 PNG를 변환하면 스켈레톤이 오래 남기 때문이다.

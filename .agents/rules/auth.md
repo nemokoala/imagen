@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "인증, 가입 약관 동의, 탈퇴, 사용자 정보를 바꿀 때. 대상 파일: lib/services/auth/**, lib/user/**, app/api/auth/**, app/api/users/**, components/auth/**, queries/auth/**, messages/*/legal.json"
+---
+
 ## 가입 약관 동의
 
 - 가입할 때 필수 셋(만 14세 이상, 이용약관, 개인정보 수집·이용)과 선택 하나(서비스 안내 메일 수신)를 받는다. 화면은 `SignupConsentForm`(`components/auth/`, 항목은 `SignupConsentFields`)을 이메일 가입의 약관 동의 모달과 소셜 동의 화면이 함께 쓰고, 값 모양은 `SignupConsent`(`lib/user/consent.ts`)다. 이메일 가입은 폼이 길어지지 않게 폼에 동의 항목을 두지 않고, 입력 검사를 통과하면 모달을 띄워 동의를 받은 뒤 보낸다. 가입이 실패하면(이미 쓰는 이메일 등) 모달을 닫고 폼 위에 오류를 보이며, 고른 동의 항목은 남긴다. 서버는 `readSignupConsent`로 필수 셋이 정확히 `true`일 때만 가입시키고(`CONSENT_REQUIRED` 400), 시각은 서버가 받은 때로 `termsAgreedAt`·`termsVersion`(`LEGAL_VERSION`)·`emailNoticeAgreedAt`에 남긴다. 이 기능 전에 가입한 계정은 비어 있고, 다시 동의받는 화면은 두지 않는다.

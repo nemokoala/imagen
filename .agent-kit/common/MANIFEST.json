@@ -1,8 +1,8 @@
 {
   "files": {
-    ".agent-kit/common/VERSION": "b257e30cbe5d1ed9164be0b72daa21e98d9b2d3af929f597bdd45de06fd30e26",
+    ".agent-kit/common/VERSION": "8ebc20e93885b1588aed1761ac46abe65ea8569d9c5ae2bc243d0b6c9161a089",
     ".agent-kit/common/files.mjs": "837afad3ab0794c6e5ac7e5e7fa216c33f6812bccaaaac9a30a7564eab2996b7",
-    ".agent-kit/common/kit.mjs": "09b17941ed710e01521c79b65ecdae2ce514f9ba3682ae505011c268e4f969af",
+    ".agent-kit/common/kit.mjs": "c5b1f1c0678895852d46ca72023744a09bed2016d563d008248722b221661267",
     ".agent-kit/common/presets/frontend/eslint/component-usage.mjs": "d557e9a6d153b30160aa2b5cd50d7f97ba374d0ad35707d22954710e41cb1917",
     ".agent-kit/common/presets/frontend/eslint/design-tokens.mjs": "889dea744c5b610d9302440dd22f3ae44fe43a698dd38c75548619b9d32a186a",
     ".agent-kit/common/presets/frontend/hooks/check-ui.mjs": "16dc4054a63a91374cf9013fb523b91e972ab7607eace285dae434da7aa82d2f",
@@ -26,7 +26,7 @@
     ".agent-kit/common/skills/kit-update/agents/openai.yaml": "06d21c39cde85a86bc25a88faf8ca4cde89875665a64da28dcf1cee7b754e7f5",
     ".agent-kit/common/skills/kit-verify/SKILL.md": "034952ccda0017de26bf2a88df445541112f852ef166e550c3f2e97b717a46aa",
     ".agent-kit/common/skills/kit-verify/agents/openai.yaml": "2550ccb799a55232b7d85a4d8a4bd97955793da077d092610ab772cbcc8a6fd5",
-    ".agent-kit/common/sync.mjs": "a2868f2f10f5c4be207768358d584474b7cb3b162099bfe6321723c640e6baf2",
+    ".agent-kit/common/sync.mjs": "7df05c4e5db173f75b0e9add571b4cd939708070844c5f4b79f14fc3a96127c0",
     ".agents/skills/create-component/SKILL.md": "9f23f50007588375ffda3598be92d0f538008036ebbab9a6e4bc39d6ff4c8b72",
     ".agents/skills/create-component/agents/openai.yaml": "5c8fd431c171b3eba93bacda9358788b34056b57fab8b4a2be6ada91d19c9501",
     ".agents/skills/create-page/SKILL.md": "882f4c1293c3d4b6a1e459b1613f6d1ba1a38ef529aa68eb2075a6767177d853",

@@ -8,12 +8,23 @@ import { sync } from "./sync.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [cmd, ...args] = process.argv.slice(2);
+const notify = cmd === "notify";
+// 대화 시작 훅이 대화를 붙잡지 않도록 gh와 git 호출이 3초를 나눠 쓴다. timeout 0은 무제한이라 1로 막는다.
+const deadline = Date.now() + 3000;
+const limits = () =>
+  notify
+    ? {
+        timeout: Math.max(1, deadline - Date.now()),
+        stdio: ["ignore", "pipe", "ignore"],
+      }
+    : {};
 const git = (cwd, ...argv) =>
   execFileSync("git", argv, {
     cwd,
     stdio: ["ignore", "pipe", "inherit"],
     encoding: "utf8",
     env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    ...limits(),
   }).trim();
 
 function runGit(source, ...argv) {
@@ -34,7 +45,7 @@ function runGit(source, ...argv) {
       token = execFileSync(
         "gh",
         ["auth", "token", "--hostname", "github.com", "--user", "nemokoala"],
-        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], ...limits() },
       ).trim();
     } catch {
       // gh가 없는 환경은 Git의 기본 인증을 사용한다.
@@ -53,10 +64,48 @@ function runGit(source, ...argv) {
           encoding: "utf8",
           stdio: ["ignore", "pipe", "inherit"],
           env: { ...process.env, GH_TOKEN: token, GIT_TERMINAL_PROMPT: "0" },
+          ...limits(),
         },
       ).trim();
   }
   return git(process.cwd(), ...argv);
+}
+
+const remoteHead = (source) =>
+  runGit(source, "ls-remote", "--exit-code", source, "refs/heads/main").split(
+    /\s/,
+  )[0];
+
+function printNotice(root, antigravity) {
+  const { source } = JSON.parse(read(root, ".agent-kit/config.json"));
+  const current = read(root, ".agent-kit/common/VERSION").trim();
+  // 작업 브랜치만 뒤처졌고 main에는 반영돼 있으면 main을 합칠 때 따라온다.
+  let merged;
+  try {
+    merged = git(root, "show", "origin/main:./.agent-kit/common/VERSION");
+  } catch {
+    // Git 저장소가 아니거나 origin/main이 없으면 현재 버전만 비교한다.
+  }
+  const head = remoteHead(source);
+  if (head === current || head === merged) return;
+  const text =
+    "agent-kit 새 버전이 있다(현재 " +
+    current.slice(0, 7) +
+    ", 최신 " +
+    head.slice(0, 7) +
+    "). 첫 답변 끝에 이 사실과 npm run kit:update로 받을 수 있다는 점을 한 줄로 알린다. 출력 형식이 정해진 요청이면 생략하고, 사용자가 요청하기 전에는 업데이트하지 않는다.";
+  console.log(
+    JSON.stringify(
+      antigravity
+        ? { injectSteps: [{ systemMessage: { systemMessage: text } }] }
+        : {
+            hookSpecificOutput: {
+              hookEventName: "SessionStart",
+              additionalContext: text,
+            },
+          },
+    ),
+  );
 }
 
 async function main() {
@@ -69,13 +118,23 @@ async function main() {
       (args.length === 1 || (args.length === 3 && args[1] === "--preset"))) ||
     (check && args.length === Number(remote)) ||
     (cmd === "sync" && !args.length) ||
+    (notify &&
+      (!args.length || (args.length === 1 && args[0] === "--antigravity"))) ||
     (cmd === "update" && (!args.length || (ref && args.length === 2)))
   )) {
     throw Error(
-      "사용법: node kit.mjs init <프로젝트> [--preset frontend] | sync | check [--remote] | update [--ref <태그 또는 커밋>]",
+      "사용법: node kit.mjs init <프로젝트> [--preset frontend] | sync | check [--remote] | notify [--antigravity] | update [--ref <태그 또는 커밋>]",
     );
   }
   const root = fs.realpathSync(init ? args[0] : path.resolve(here, "../.."));
+  if (notify) {
+    try {
+      printNotice(root, args.length > 0);
+    } catch {
+      // 오프라인처럼 확인하지 못한 경우다. 부가 기능이라 대화 시작에 오류를 띄우지 않는다.
+    }
+    return;
+  }
   if (cmd === "sync" || check) {
     sync(root, { check });
     if (!remote) return;
@@ -86,13 +145,7 @@ async function main() {
     : JSON.parse(read(root, ".agent-kit/config.json")).source;
   const current = read(root, ".agent-kit/common/VERSION")?.trim();
   if (remote) {
-    const head = runGit(
-      source,
-      "ls-remote",
-      "--exit-code",
-      source,
-      "refs/heads/main",
-    ).split(/\s/)[0];
+    const head = remoteHead(source);
     console.log(
       "현재",
       current,

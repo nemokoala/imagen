@@ -11,6 +11,8 @@ paths:
   - "queries/image/jobs.ts"
 ---
 
+## 로컬 모델 작업 대기열
+
 - 코드는 `lib/services/image/jobs/`에 있다.
   - `imageJobService`: 접수·조회·취소·환불
   - `imageJobWorker`: 처리 루프. `instrumentation.ts`에서 시작한다.

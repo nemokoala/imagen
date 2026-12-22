@@ -51,6 +51,14 @@ test("AGENTS.md의 링크는 모두 있는 파일을 가리킨다", () => {
   expect(brokenLinks("AGENTS.md")).toEqual([]);
 });
 
+test("도구별 규칙 폴더에 같은 파일이 있다", () => {
+  // kit:check는 만든 파일만 비교해서, 한쪽 폴더에 손으로 더한 파일은 여기서만 걸린다.
+  expect(
+    readdirSync(join(ROOT, ".agents/rules")),
+    "원본을 .agent-kit/rules/에 두고 npm run kit:sync를 실행한다",
+  ).toEqual(readdirSync(join(ROOT, RULES_DIR)));
+});
+
 describe.each(rules)("%s", (file) => {
   test("paths마다 맞는 파일이 있다", () => {
     const paths = rulePaths(file);

@@ -3,6 +3,8 @@ trigger: model_decision
 description: "생성·편집 API나 작업 대기열(lib/services/image/jobs/), 로컬 서버 호출, 워커 복구, 편집 입력, 이미지 비율을 고칠 때. 대상 파일: lib/services/image/jobs/**, lib/services/image/editRequestService*, lib/services/image/qwenImageService.ts, app/api/generate-image/**, app/api/edit-image/**, app/api/image-jobs/**, components/image-gen/**, queries/image/jobs.ts"
 ---
 
+## 로컬 모델 작업 대기열
+
 - 코드는 `lib/services/image/jobs/`에 있다.
   - `imageJobService`: 접수·조회·취소·환불
   - `imageJobWorker`: 처리 루프. `instrumentation.ts`에서 시작한다.

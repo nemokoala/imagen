@@ -61,7 +61,7 @@ ImageGen은 기본 컨트롤 외에 Dialog, Select, Tabs, DataTable 등도 동�
 |---|---|
 | 토큰 구조 | 원시(`--ref-*`) → 의미(`--sys-*`) → 컴포넌트(`--comp-*`)·브랜드, 3단계. NemoDrop·nemo-ui와 같은 이름 규약 |
 | 테마 | 라이트·다크 모두 의미 토큰만 다시 가리킨다. 컴포넌트 코드에 색용 `dark:`가 필요 없다 |
-| 강제 | 공통 UI 검사(`eslint-rules/ui.mjs`)를 AI 규칙 문서 → Claude Code 훅 → pre-commit → CI 네 단계에 건다. [강제](#강제-규칙-하나-네-단계) 참고 |
+| 강제 | 공통 UI 검사(`eslint-rules/ui.mjs`)를 AI 규칙 문서 → 수정 직후 훅 → pre-commit → CI 네 단계에 건다. [강제](#강제-규칙-하나-네-단계) 참고 |
 | 결과 | 팔레트·임의 색 클래스 119곳(24개 파일)이 0곳이 됐다. 아래 [수치](#수치) 참고 |
 | 회귀 확인 | 기존 의미 토큰 36개를 라이트·다크에서 계산값으로 비교했다(72개 값). 차이는 0이다 |
 
@@ -169,17 +169,18 @@ flowchart LR
 검사 원본은 개인 [agent-kit의 frontend 프리셋](https://github.com/nemokoala/agent-kit/blob/main/kit/presets/frontend/eslint/design-tokens.mjs)에 있다. ImageGen의 `eslint-rules/design-tokens.mjs`가 공통본을 불러와 오류 메시지에 이 프로젝트의 토큰 경로를 지정한다.
 
 - 검사 패턴을 바꿀 때는 agent-kit 원본과 테스트를 수정한다. ImageGen에서는 `npm run kit:update`로 반영하고 `npm run kit:check`로 동기화 상태를 확인한다. `.agent-kit/common/`은 직접 수정하지 않는다.
-- `eslint.config.mjs`와 Claude 훅은 같은 `eslint-rules/ui.mjs`에서 검사 범위와 규칙을 가져온다. 동기화 검사와 별도로 `npm run lint`와 아래 규칙 테스트를 실행한다.
+- 수정 직후 훅은 `eslint.config.mjs`를 그대로 읽으므로 ESLint와 같은 `eslint-rules/ui.mjs`의 검사 범위와 규칙을 쓴다. 동기화 검사와 별도로 `npm run lint`와 아래 규칙 테스트를 실행한다.
 - 커밋할 때는 설치된 공통 모듈, VERSION, MANIFEST.json도 함께 포함한다. CI에서는 체크아웃한 파일로 검사하므로 개인 저장소 인증이 필요 없다.
 
 | 단계 | 언제 | 무엇을 | 위치 |
 |---|---|---|---|
 | 1. AI 규칙 문서 | 코드를 쓰기 전 | AI가 처음부터 토큰을 쓰도록 안내한다. Claude·Codex·Gemini CLI·Cursor가 공유한다 | `AGENTS.md` "코드 구조와 관례" |
-| 2. Claude Code 훅 | 파일을 수정한 직후 | 방금 고친 파일만 토큰과 컴포넌트 규칙으로 검사한다. 위반이 있으면 Claude에게 바로 돌려줘 그 자리에서 고치게 한다 | `.claude/settings.json`의 `PostToolUse` → `.claude/hooks/check-design-tokens.mjs` |
+| 2. 수정 직후 훅 | AI 도구가 파일을 수정한 직후 | 방금 고친 파일을 토큰·컴포넌트 규칙과 nemo-ui 스타일 재정의 규칙으로 검사한다. 위반이 있으면 AI에게 바로 돌려줘 그 자리에서 고치게 한다 | Claude Code `.claude/settings.json`, Codex `.codex/hooks.json`, Antigravity CLI `.agents/hooks.json` → 셋 다 `.agent-kit/common/presets/frontend/hooks/check-ui.mjs` |
 | 3. pre-commit | `git commit` | 스테이징한 파일 전체에 ESLint(`--fix`)와 Prettier를 돌린다. 고칠 수 없는 오류(토큰 위반 포함)가 남으면 커밋을 막는다. 사람과 다른 AI 도구도 걸린다 | `.husky/pre-commit` → `lint-staged` |
 | 4. CI | `main` 푸시 → 배포 | `npm run lint`가 실패하면 배포를 멈춘다. `--no-verify`로 훅을 건너뛴 커밋도 여기서 걸린다 | `.github/workflows/deploy.yml`의 `Lint` |
 
 - **2단계는 빠르게 돈다.** 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸린다. 그래서 훅은 UI 규칙만 타입 정보 없이 돌린다. 다른 규칙은 3·4단계가 본다.
+- **2단계 도구별 설정.** Codex는 `/hooks`에서 프로젝트 훅을 한 번 신뢰해야 한다. Antigravity CLI는 훅을 `.agents` 폴더에서 실행하므로 명령 경로가 `../`로 시작한다.
 - **2단계는 수정을 되돌리지 않는다.** PostToolUse라 파일은 이미 바뀐 상태다. 종료 코드 2로 위반을 알려 Claude가 다음 수정에서 고치게 한다. 검사 자체가 실패하면(파싱 오류 등) 조용히 넘기고 3·4단계에 맡긴다.
 - **4단계는 마이그레이션보다 먼저 돈다.** lint가 마이그레이션 뒤에 실패하면 DB 스키마만 바뀌고 코드는 배포되지 않는다.
 - **pre-commit 훅 파일은 LF로 고정한다**(`.gitattributes`). Windows에서 `core.autocrlf=true`로 CRLF가 붙으면 `sh`가 명령 끝의 CR 문자 때문에 실패한다.
@@ -215,7 +216,7 @@ flowchart LR
 
 ### 각 단계 동작 확인
 
-- **Claude Code 훅**: 위반 파일을 직접 만들어 훅이 실제로 돌았다. `bg-red-500` 위반이 Claude에게 돌아오는 것을 확인했다. 깨끗한 파일과 `app/`·`components/` 밖의 파일은 통과했다.
+- **수정 직후 훅**(2026-12-22, Claude Code를 공통 검사기로 바꾼 뒤): 새 Claude Code 세션에서 `<Button className="h-12">`를 쓰게 해 재정의 위반이 돌아오는 것을 확인했다. 검사기를 직접 실행했을 때 `bg-red-500`과 직접 쓴 `<button>`도 막았고, 깨끗한 파일은 통과했다. 소스 파일 하나에 3.5초쯤 걸린다.
 - **pre-commit**: 위반 파일을 스테이징하고 훅을 실행했다. 오류로 커밋이 막혔고, 깨끗한 파일은 통과했다. lint-staged가 끝난 뒤 작업 트리는 실행 전과 같았다.
 - **CI**: 워크플로 YAML이 파싱되고 단계 순서(의존성 설치 → Lint → 마이그레이션 → 빌드)가 맞는지 확인했다. 로컬 `npm run lint`는 오류 0이다. 실제 GitHub Actions 실행은 다음 푸시 때 처음 돈다.
 

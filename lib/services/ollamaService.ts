@@ -15,6 +15,10 @@ export interface TranslateAndClassifyResult {
 const getOllamaApiUrl = () =>
   process.env.OLLAMA_API_URL || "http://localhost:11434";
 
+// 클라우드 작업의 제한 시간에 더해진다(jobTimeouts.test.ts).
+export const OLLAMA_TIMEOUT_MS = 60_000;
+export const OLLAMA_HEALTH_TIMEOUT_MS = 1_000;
+
 export const ollamaService = {
   /**
    * DB에서 현재 사용 가능한 카테고리 slug 목록 조회
@@ -50,7 +54,7 @@ export const ollamaService = {
     await this.healthCheck();
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000); // 60초 타임아웃
+    const timeoutId = setTimeout(() => controller.abort(), OLLAMA_TIMEOUT_MS);
 
     try {
       const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
@@ -137,7 +141,7 @@ ${userPrompt}
     await this.healthCheck();
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000);
+    const timeoutId = setTimeout(() => controller.abort(), OLLAMA_TIMEOUT_MS);
 
     try {
       const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
@@ -194,7 +198,7 @@ ${userPrompt}
     await this.healthCheck();
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000);
+    const timeoutId = setTimeout(() => controller.abort(), OLLAMA_TIMEOUT_MS);
 
     try {
       const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
@@ -280,7 +284,7 @@ ${userPrompt}
     await this.healthCheck();
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000); // 60초 타임아웃
+    const timeoutId = setTimeout(() => controller.abort(), OLLAMA_TIMEOUT_MS);
 
     try {
       const response = await fetch(`${getOllamaApiUrl()}/api/generate`, {
@@ -355,7 +359,7 @@ ${userPrompt}
   async healthCheck(): Promise<boolean> {
     try {
       const response = await fetch(getOllamaApiUrl(), {
-        signal: AbortSignal.timeout(1000),
+        signal: AbortSignal.timeout(OLLAMA_HEALTH_TIMEOUT_MS),
       });
 
       if (!response.ok) {

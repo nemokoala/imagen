@@ -179,12 +179,12 @@ flowchart LR
 | 1. AI 규칙 문서 | 코드를 쓰기 전 | AI가 처음부터 토큰을 쓰도록 안내한다. Claude·Codex·Gemini CLI·Cursor가 공유한다 | `AGENTS.md` "코드 구조와 관례" |
 | 2. 수정 직후 훅 | AI 도구가 파일을 수정한 직후 | 방금 고친 파일을 토큰·컴포넌트 규칙과 nemo-ui 스타일 재정의 규칙으로 검사한다. 위반이 있으면 AI에게 바로 돌려줘 그 자리에서 고치게 한다 | Claude Code `.claude/settings.json`, Codex `.codex/hooks.json`, Antigravity CLI `.agents/hooks.json` → 셋 다 `.agent-kit/common/presets/frontend/hooks/check-ui.mjs` |
 | 3. pre-commit | `git commit` | 스테이징한 파일 전체에 ESLint(`--fix`)와 Prettier를 돌린다. 고칠 수 없는 오류(토큰 위반 포함)가 남으면 커밋을 막는다. 사람과 다른 AI 도구도 걸린다 | `.husky/pre-commit` → `lint-staged` |
-| 4. CI | `main` 푸시 → 배포 | `npm run lint`가 실패하면 배포를 멈춘다. `--no-verify`로 훅을 건너뛴 커밋도 여기서 걸린다 | `.github/workflows/deploy.yml`의 `Lint` |
+| 4. CI | PR, `main` 푸시 → 배포 | `npm run lint`를 포함한 검사가 실패하면 배포를 멈춘다. `--no-verify`로 훅을 건너뛴 커밋도 여기서 걸린다 | `.github/actions/check`(`check.yml`·`deploy.yml`이 함께 쓴다) |
 
 - **2단계는 빠르게 돈다.** 전체 ESLint는 타입 정보를 읽느라 파일 하나에도 수 초가 걸린다. 그래서 훅은 UI 규칙만 타입 정보 없이 돌린다. 다른 규칙은 3·4단계가 본다.
 - **2단계 도구별 설정.** Codex는 `/hooks`에서 프로젝트 훅을 한 번 신뢰해야 한다. Antigravity CLI는 훅을 `.agents` 폴더에서 실행하므로 명령 경로가 `../`로 시작한다.
 - **2단계는 수정을 되돌리지 않는다.** PostToolUse라 파일은 이미 바뀐 상태다. 종료 코드 2로 위반을 알려 Claude가 다음 수정에서 고치게 한다. 검사 자체가 실패하면(파싱 오류 등) 조용히 넘기고 3·4단계에 맡긴다.
-- **4단계는 마이그레이션보다 먼저 돈다.** lint가 마이그레이션 뒤에 실패하면 DB 스키마만 바뀌고 코드는 배포되지 않는다.
+- **4단계는 마이그레이션보다 먼저 돈다.** 검사가 마이그레이션 뒤에 실패하면 DB 스키마만 바뀌고 코드는 배포되지 않는다.
 - **pre-commit 훅 파일은 LF로 고정한다**(`.gitattributes`). Windows에서 `core.autocrlf=true`로 CRLF가 붙으면 `sh`가 명령 끝의 CR 문자 때문에 실패한다.
 
 ### ESLint 규칙

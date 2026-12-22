@@ -1,0 +1,29 @@
+name: 코드 검사
+description: PR 검사(check.yml)와 배포(deploy.yml)가 함께 쓰는 검사 목록. 체크아웃과 npm ci를 마친 뒤 부른다.
+
+# 검사를 더하거나 뺄 때는 여기만 고친다. 두 워크플로에 따로 적으면 PR에서만 도는 검사가 생긴다.
+# DB·E2E 테스트는 MySQL과 브라우저가 있어야 해서 넣지 않는다.
+runs:
+  using: composite
+  steps:
+    # agent-kit 공통본과 규칙 문서가 원본과 같은지
+    - name: agent-kit 동기화 확인
+      shell: bash
+      run: npm run kit:check
+
+    # nemo-ui 동기화 확인(prelint)과 디자인 토큰·공통 컴포넌트 규칙을 포함한다.
+    - name: Lint
+      shell: bash
+      run: npm run lint
+
+    - name: UI 재정의 검사기 테스트
+      shell: bash
+      run: npm run test:ui
+
+    - name: 타입 검사
+      shell: bash
+      run: npx tsc --noEmit
+
+    - name: 단위 테스트
+      shell: bash
+      run: npm test

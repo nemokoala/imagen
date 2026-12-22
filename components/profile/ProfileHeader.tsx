@@ -1,13 +1,12 @@
 "use client";
 
-import { LogOut, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlainButton } from "@/components/ui/plain-button";
 import { ProfileAvatar } from "../auth/ProfileAvatar";
 import { User, PublicUser } from "@/types/user.interfaces";
 import { AttendanceChip } from "@/components/attendance/AttendanceChip";
-import { useProfileLogout } from "./useProfileLogout";
 import { Link } from "@/i18n/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 
@@ -17,7 +16,7 @@ interface ProfileHeaderProps {
   userImagesCount: number;
   userCommentsCount: number;
   setIsEditOpen: (open: boolean) => void;
-  /** 크레딧 숫자를 누르면 크레딧 내역 탭을 연다(본인 프로필). */
+  /** 크레딧 숫자를 누르면 크레딧 내역을 연다(본인 프로필). */
   onShowCredits: () => void;
 }
 
@@ -31,11 +30,6 @@ export function ProfileHeader({
 }: ProfileHeaderProps) {
   const t = useTranslations("profile.header");
   const format = useFormatter();
-  const {
-    logout,
-    isPending: isLoggingOut,
-    label: logoutLabel,
-  } = useProfileLogout();
 
   return (
     <Card variant="flush" className="relative w-full overflow-hidden mb-10">
@@ -121,17 +115,6 @@ export function ProfileHeader({
             >
               <Pencil className="w-4 h-4" />
               {t("editProfile")}
-            </Button>
-            {/* 넓은 화면(lg 이상)은 왼쪽 메뉴 아래에 로그아웃이 있다(ProfileNav).
-                그보다 좁으면 메뉴가 넘치면 가로로 스크롤하는 줄이라 끝에 두면 숨으므로 여기 둔다. */}
-            <Button
-              variant="danger-ghost"
-              onClick={logout}
-              disabled={isLoggingOut}
-              className="flex items-center gap-2 lg:hidden"
-            >
-              <LogOut className="w-4 h-4" />
-              {logoutLabel}
             </Button>
           </div>
         )}

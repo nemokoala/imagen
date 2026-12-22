@@ -7,8 +7,8 @@ import { useLogoutMutation } from "@/queries/auth/mutations";
 import { useUserStore } from "@/stores/userStore";
 
 /**
- * 프로필의 로그아웃. 넓은 화면은 왼쪽 메뉴 아래, 좁은 화면은 상단 카드에 버튼이 있고 둘 다 이것을 쓴다.
- * 좁은 화면의 메뉴는 가로로 넘쳐 스크롤되는 줄이라 끝에 두면 화면 밖에 숨는다.
+ * 프로필의 로그아웃. 넓은 화면의 왼쪽 메뉴(ProfileNav)와 좁은 화면의 메뉴 목록(ProfileMenuList) 끝에
+ * 버튼이 있고 둘 다 이것을 쓴다.
  */
 export function useProfileLogout() {
   const t = useTranslations("profile.nav");

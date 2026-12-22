@@ -29,6 +29,7 @@ ImageGen은 기본 컨트롤 외에 Dialog, Select, Tabs, DataTable 등도 동�
 | 표·정렬 | 기본 표는 `Table`, 정렬·로딩·빈 행이 필요하면 `DataTable`을 사용한다. 주 정렬 열에만 `aria-sort`를 표시한다. | `UserManagement`, `ImageManagement` |
 | 관리자 섹션 | 목록에는 `AdminSectionHeader`와 `AdminTableFooter`, 수정·저장·취소가 있는 설정에는 `AdminSettingsHeader`를 사용한다. | `components/admin/AdminSection.tsx` |
 | 조회 결과 | 데이터가 없으면 `EmptyState`, 조회가 실패하면 `ErrorState`에 안전하게 재조회할 콜백을 넘긴다. 저장 요청을 자동으로 반복하지 않는다. | `UserCommentList`, `UserImageJobHistory` |
+| 프로필 메뉴 항목 추가 | `PROFILE_SECTIONS`에 넣고 아이콘(`PROFILE_SECTION_ICONS`)과 문구(`profile.nav`)를 더한다. lg 이상은 왼쪽 메뉴(`ProfileNav`)로 내용과 함께, 그보다 좁은 본인 프로필은 목록(`ProfileMenuList`)과 내용을 한 화면씩 보여 준다. 남의 프로필은 좁아도 이미지가 먼저 나오게 `ProfileNav`를 내용 위에 둔다. | `components/profile/profileSections.ts` |
 | 프로필 목록 끝 | 다음 페이지가 있을 때 `ProfileListFooter`를 렌더링한다. 필터 전환 중에는 이전 결과로 더 불러오지 않는다. | `components/profile/ProfileListFooter.tsx` |
 
 ### HTML 사용 기준

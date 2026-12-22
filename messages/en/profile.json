@@ -5,6 +5,7 @@
   },
   "nav": {
     "label": "Profile menu",
+    "back": "Profile",
     "images": "Images",
     "comments": "Comments",
     "jobs": "Requests",

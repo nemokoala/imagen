@@ -70,7 +70,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ## DB와 마이그레이션
 
 - 스키마를 바꾸면 `prisma/migrations/<YYYYMMDDHHMMSS>_<설명>/migration.sql`을 만든다. SQL은 `npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`로 뽑을 수 있다.
-- 로컬 Windows MySQL은 테이블명을 소문자(`notification`)로 보고하지만 운영 Linux MySQL은 대소문자를 구분한다. 뽑은 SQL의 테이블명을 Prisma 모델명(`Notification`, `ImageJob` 등)과 똑같이 고친 뒤 커밋한다.
+- 로컬 Windows MySQL은 테이블명을 소문자(`notification`)로 보고하지만 운영 Linux MySQL은 대소문자를 구분한다. 뽑은 SQL의 테이블명을 Prisma 모델명(`Notification`, `ImageJob` 등)과 똑같이 고친 뒤 커밋한다(`test/migrationTables.test.ts`가 검사한다).
 - 로컬 적용은 `npx prisma migrate deploy` 다음 `npx prisma generate`다. Windows에서 `prisma generate`가 엔진 DLL 교체 오류를 내면 개발 서버를 종료한 뒤 다시 실행하고, 마이그레이션 상태와 새 컬럼 조회를 확인한다. 버전이 같으면 엔진은 바뀌지 않으므로 남은 `.tmp` 파일만 지워도 된다.
 
 ## 로컬 모델 생성 대기열

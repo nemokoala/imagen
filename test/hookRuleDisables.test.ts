@@ -25,8 +25,8 @@ function countHookDisables(source: string): number {
     /eslint-disable(?:-next-line|-line)?(?![\w-])([^\n]*)/g,
   );
   return [...comments].filter(([, rest]) => {
-    // `--` 뒤는 끄는 이유를 적는 자리다.
-    const names = rest.split("--")[0].replace("*/", "").trim();
+    // `*/` 뒤는 주석 밖(JSX의 `}`나 이어지는 코드)이고, `--` 뒤는 끄는 이유를 적는 자리다.
+    const names = rest.split(/\*\/|--/)[0].trim();
     return names === "" || names.includes("react-hooks/");
   }).length;
 }
@@ -36,6 +36,9 @@ test.each([
   ["/* eslint-disable react-hooks/rules-of-hooks */", 1],
   ["// eslint-disable-line no-console, react-hooks/exhaustive-deps", 1],
   ["/* eslint-disable */", 1],
+  ["{/* eslint-disable-next-line */}", 1],
+  ["/* eslint-disable */ const a = 1;", 1],
+  ["{/* eslint-disable-next-line no-console */} // react-hooks/와 무관", 0],
   ["// eslint-disable-next-line -- react-hooks 때문", 1],
   ["// eslint-disable-next-line @typescript-eslint/no-unused-vars", 0],
   ["// eslint-disable-next-line no-console -- react-hooks/와 무관", 0],

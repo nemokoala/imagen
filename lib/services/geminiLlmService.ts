@@ -10,6 +10,9 @@ import {
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
+// 클라우드 작업의 제한 시간에 더해진다(jobTimeouts.test.ts).
+export const GEMINI_TIMEOUT_MS = 30_000;
+
 const GEMINI_REQUEST_LIMIT = 100;
 let geminiRequestCount = 0;
 
@@ -45,7 +48,7 @@ async function callGemini(
   console.log("Gemini request count:", geminiRequestCount);
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
 
   try {
     const response = await fetch(

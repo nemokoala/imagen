@@ -38,8 +38,9 @@ export interface CloudEditInput {
 }
 
 // 실행 중인 클라우드 작업은 진행 메시지를 갱신하지 않는다. recoverStale(15분)이 살아 있는 호출을
-// 끊지 않도록 재시도를 포함해도 그보다 훨씬 짧게 끝나게 둔다.
-const CLOUD_TIMEOUT_MS = 3 * 60_000;
+// 끊지 않도록 재시도를 포함해도 그보다 훨씬 짧게 끝나게 둔다(jobTimeouts.test.ts).
+export const CLOUD_TIMEOUT_MS = 3 * 60_000;
+export const CLOUD_MAX_RETRIES = 1;
 
 // 키가 없으면 OpenAI 생성자가 던진다. 모듈을 불러오기만 해도 깨지지 않게 처음 쓸 때 만든다.
 let openaiClient: OpenAI | undefined;
@@ -47,7 +48,7 @@ const openai = () =>
   (openaiClient ??= new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
     timeout: CLOUD_TIMEOUT_MS,
-    maxRetries: 1,
+    maxRetries: CLOUD_MAX_RETRIES,
   }));
 
 let geminiClient: GoogleGenAI | undefined;

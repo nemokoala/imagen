@@ -25,7 +25,7 @@ const IDLE_DELAY_MS = 60_000;
 // 서버가 꺼져 있으면 15초 → 30초 → 60초로 간격을 늘린다.
 const OFFLINE_MIN_DELAY_MS = 15_000;
 const OFFLINE_MAX_DELAY_MS = 60_000;
-const STALE_RUNNING_MS = 15 * 60_000;
+export const STALE_RUNNING_MS = 15 * 60_000;
 const HEARTBEAT_MS = 60_000;
 // 삭제에 실패했거나 접수 도중 끊겨 남은 편집 입력 폴더를 한 시간마다 정리한다.
 const SWEEP_INTERVAL_MS = 60 * 60_000;

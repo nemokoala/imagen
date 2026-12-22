@@ -4,6 +4,7 @@ paths:
   - "app/api/admin/cloud-limit/**"
   - "lib/services/upload/**"
   - "app/api/uploads/**"
+  - "lib/services/image/jobs/**"
 ---
 
   - **하루 한도**: 관리자 **크레딧 비용 설정 → 클라우드 생성 한도**가 `credit_settings.cloudDailyLimit`을 바꾼다(기본 5, `null`이면 제한 없음, 0이면 막음). 세 모델을 합쳐 KST 하루(`kstDayStart`)에 접수한 클라우드 작업 중 성공·진행 중인 것만 센다. 실패해 환불한 작업은 세지 않는다.

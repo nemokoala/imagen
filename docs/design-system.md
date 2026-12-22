@@ -29,6 +29,7 @@ ImageGen은 기본 컨트롤 외에 Dialog, Select, Tabs, DataTable 등도 동�
 | 표·정렬 | 기본 표는 `Table`, 정렬·로딩·빈 행이 필요하면 `DataTable`을 사용한다. 주 정렬 열에만 `aria-sort`를 표시한다. | `UserManagement`, `ImageManagement` |
 | 관리자 섹션 | 목록에는 `AdminSectionHeader`와 `AdminTableFooter`, 수정·저장·취소가 있는 설정에는 `AdminSettingsHeader`를 사용한다. | `components/admin/AdminSection.tsx` |
 | 조회 결과 | 데이터가 없으면 `EmptyState`, 조회가 실패하면 `ErrorState`에 안전하게 재조회할 콜백을 넘긴다. 저장 요청을 자동으로 반복하지 않는다. | `UserCommentList`, `UserImageJobHistory` |
+| 프로필 메뉴 항목 추가 | `PROFILE_SECTIONS`에 넣고 아이콘(`PROFILE_SECTION_ICONS`)과 문구(`profile.nav`)를 더한다. lg 이상은 왼쪽 메뉴(`ProfileNav`)로 내용과 함께, 그보다 좁은 본인 프로필은 목록(`ProfileMenuList`)과 내용을 한 화면씩 보여 준다. 남의 프로필은 좁아도 이미지가 먼저 나오게 `ProfileNav`를 내용 위에 둔다. | `components/profile/profileSections.ts` |
 | 프로필 목록 끝 | 다음 페이지가 있을 때 `ProfileListFooter`를 렌더링한다. 필터 전환 중에는 이전 결과로 더 불러오지 않는다. | `components/profile/ProfileListFooter.tsx` |
 
 ### HTML 사용 기준
@@ -238,7 +239,7 @@ flowchart LR
   - 변경 전 `globals.css`의 `:root` 36개·`.dark` 35개 토큰을 브라우저에서 라이트·다크 계산값으로 읽어 두고, 변경 후 값과 비교했다.
   - 차이는 0이었다. 함께 읽은 Tailwind 테마 변수 중 7개는 사라졌는데, 지운 컴포넌트만 쓰던 변수(`--text-5xl` 등)다.
 - **화면**: 변경 후 아래 화면을 확인했다.
-  - 라이트·다크 둘 다: 에디터(라이트에서도 어두운 작업 영역 유지, 견본 링·삭제 버튼·슬라이더), 프로필 생성 요청 탭, 이미지 상세 좋아요 버튼, 모델 선택 상태 점, 로그인 카카오 버튼, 상태색 칩
+  - 라이트·다크 둘 다: 에디터(라이트에서도 어두운 작업 영역 유지, 견본 링·삭제 버튼·슬라이더), 프로필 생성 요청 화면, 이미지 상세 좋아요 버튼, 모델 선택 상태 점, 로그인 카카오 버튼, 상태색 칩
   - 다크만: 관리자 화면, 성공 토스트(아이콘 색이 `--success` 계산값과 같음)
   - 라이트만: 사진 위 좋아요 하트
   - 성공 Alert: 회원가입·이메일 인증 뒤에만 나와서 같은 클래스로 만든 요소를 페이지에 넣어 확인했다.

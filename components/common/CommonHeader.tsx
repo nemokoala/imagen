@@ -91,8 +91,9 @@ export const Header = () => {
           <Skeleton className="w-10 h-10 rounded-full" />
         ) : !isAuthenticated ? (
           <div className="flex items-center gap-2">
+            {/* 비로그인 사용자는 프로필 설정에 들어갈 수 없어 언어·테마를 헤더에서 바꾼다.
+                로그인하면 프로필 설정으로 옮겨 헤더에서는 뺀다. */}
             <LocaleSwitcher />
-            {/* 테마 토글 */}
             <ThemeToggle />
             <Button asChild variant="ghost" size="sm">
               <Link href="/auth/login">{t("login")}</Link>
@@ -121,13 +122,8 @@ export const Header = () => {
             {/* 알림 */}
             <NotificationPopover />
 
-            <LocaleSwitcher />
-
-            {/* 테마 토글 */}
-            <ThemeToggle />
-
             {/* 메뉴가 프로필과 로그아웃뿐이라 드롭다운 없이 바로 프로필로 간다.
-                로그아웃은 프로필 상단 카드에 있다. */}
+                로그아웃은 프로필(넓은 화면은 왼쪽 메뉴, 좁은 화면은 상단 카드)에, 언어·테마는 프로필 설정에 있다. */}
             <Button
               asChild
               variant="ghost"

@@ -3,11 +3,18 @@
     "message": "사용자를 찾을 수 없습니다.",
     "home": "홈으로 돌아가기"
   },
-  "tabs": {
+  "nav": {
+    "label": "프로필 메뉴",
+    "back": "프로필",
     "images": "생성한 이미지",
     "comments": "작성한 댓글",
     "jobs": "생성 요청",
-    "credits": "크레딧"
+    "credits": "크레딧",
+    "settings": "설정",
+    "logout": "로그아웃",
+    "loggingOut": "로그아웃 중...",
+    "logoutSuccess": "로그아웃이 완료되었습니다.",
+    "logoutError": "로그아웃 중 오류가 발생했습니다."
   },
   "header": {
     "admin": "Admin",
@@ -16,11 +23,20 @@
     "statComments": "Comments",
     "statCredits": "Credits",
     "viewCredits": "크레딧 내역 보기",
-    "editProfile": "프로필 수정",
-    "logout": "로그아웃",
-    "loggingOut": "로그아웃 중...",
-    "logoutSuccess": "로그아웃이 완료되었습니다.",
-    "logoutError": "로그아웃 중 오류가 발생했습니다."
+    "editProfile": "프로필 수정"
+  },
+  "settings": {
+    "title": "설정",
+    "description": "이 브라우저에서 보는 화면을 바꿉니다.",
+    "language": "언어",
+    "languageDescription": "화면에 쓰는 언어를 고릅니다.",
+    "theme": "화면 테마",
+    "themeDescription": "시스템을 고르면 기기 설정을 따라 밝게 또는 어둡게 바뀝니다.",
+    "themes": {
+      "light": "라이트",
+      "dark": "다크",
+      "system": "시스템"
+    }
   },
   "images": {
     "title": "유저가 생성한 이미지",
@@ -77,7 +93,7 @@
   },
   "jobs": {
     "title": "생성 요청",
-    "description": "생성·편집 요청 기록이에요. 크레딧이 오간 기록은 크레딧 탭에서 볼 수 있어요.",
+    "description": "생성·편집 요청 기록이에요. 크레딧이 오간 기록은 왼쪽 메뉴의 크레딧에서 볼 수 있어요.",
     "summary": "사용 <num>{spent}</num> · 진행 중 <num>{reserved}</num> · 환불 <num>{refunded}</num>",
     "filterLabel": "요청 상태",
     "filters": {

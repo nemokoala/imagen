@@ -105,7 +105,7 @@ test("진행 중 요청이 있어도 다음 페이지 실패는 10초 갱신으�
     });
   });
   await page.goto("/profile?tab=jobs");
-  const list = page.getByRole("tabpanel");
+  const list = page.getByRole("region", { name: "생성 요청" });
   await list.getByText("진행 중 테스트").scrollIntoViewIfNeeded();
   const alert = list.getByRole("alert");
   await expect(alert).toHaveText("다음 목록을 불러오지 못했습니다.");
@@ -201,12 +201,14 @@ test("빈 프로필에서 댓글 안내와 생성 요청의 이동 링크를 구
   await submitLogin(page, user.email, password);
   await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.goto("/profile");
-  await page.getByRole("tab", { name: "작성한 댓글" }).click();
+  await page.getByRole("link", { name: "작성한 댓글" }).click();
   await expect(page.getByText("아직 작성한 댓글이 없어요.")).toBeVisible();
-  await page.getByRole("tab", { name: "생성 요청" }).click();
+  await page.getByRole("link", { name: "생성 요청" }).click();
   await expect(page.getByText("아직 생성 요청이 없어요.")).toBeVisible();
   await expect(
-    page.getByRole("tabpanel").getByRole("link", { name: "이미지 생성하기" }),
+    page
+      .getByRole("region", { name: "생성 요청" })
+      .getByRole("link", { name: "이미지 생성하기" }),
   ).toHaveAttribute("href", "/ko/generate");
 });
 
@@ -249,7 +251,7 @@ test("다음 댓글 조회에 실패해도 기존 목록을 유지하고 다시 
   await submitLogin(page, user.email, password);
   await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
   await page.goto("/profile?tab=comments");
-  const list = page.getByRole("tabpanel");
+  const list = page.getByRole("region", { name: "작성한 댓글" });
   await list.getByText("테스트 댓글 1").scrollIntoViewIfNeeded();
   await expect(list.getByRole("alert")).toHaveText(
     "다음 목록을 불러오지 못했습니다.",

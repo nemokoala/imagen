@@ -126,7 +126,7 @@ test("프로필 크레딧 탭에서 내역을 최신순으로 보고, 관리자 
   ).toBeVisible();
 
   const items = page
-    .getByRole("tabpanel", { name: "크레딧" })
+    .getByRole("region", { name: "크레딧" })
     .getByRole("listitem");
   await expect(items).toHaveCount(5);
   await expect(items.nth(0)).toContainText("관리자 조정");
@@ -170,7 +170,7 @@ test("프로필 크레딧 내역은 아래로 내리면 다음 줄을 겹치지 
   await login(page, user.email);
   await page.goto("/profile?tab=credits");
   const items = page
-    .getByRole("tabpanel", { name: "크레딧" })
+    .getByRole("region", { name: "크레딧" })
     .getByRole("listitem");
   await expect(items).toHaveCount(20);
   await items.last().scrollIntoViewIfNeeded();

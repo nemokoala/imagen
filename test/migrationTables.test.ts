@@ -56,6 +56,47 @@ test("schemaTables는 @@map 이름을 먼저 쓴다", () => {
   ).toEqual(["User", "credit_settings"]);
 });
 
+test("schemaTables는 Prisma가 만드는 다대다 조인 테이블을 넣는다", () => {
+  const schema = `model Post {
+  id     Int   @id
+  tags   Tag[]
+  likers User[] @relation("Likes")
+  author User   @relation("Author", fields: [authorId], references: [id])
+}
+
+model Tag {
+  id    Int    @id
+  posts Post[]
+}
+
+model User {
+  id        Int    @id
+  liked     Post[] @relation("Likes")
+  written   Post[] @relation("Author")
+  followers User[] @relation(name: "Follows")
+  following User[] @relation(name: "Follows")
+}
+`;
+  // Author는 한쪽이 목록이 아니라 외래 키로 잇는다. 조인 테이블이 없다.
+  expect(schemaTables(schema)).toEqual([
+    "Post",
+    "Tag",
+    "User",
+    "_PostToTag",
+    "_Likes",
+    "_Follows",
+  ]);
+});
+
+test("실제 스키마의 조인 테이블도 검사한다", () => {
+  const tables = schemaTables(
+    readFileSync(join(PRISMA_DIR, "schema.prisma"), "utf8"),
+  );
+  expect(
+    findMiscasedTables("DROP TABLE `_categorytogeneratedimage`;", tables),
+  ).toEqual(["_categorytogeneratedimage → _CategoryToGeneratedImage"]);
+});
+
 test("새 마이그레이션의 테이블명은 Prisma 모델명과 대소문자까지 같다", () => {
   const tables = schemaTables(
     readFileSync(join(PRISMA_DIR, "schema.prisma"), "utf8"),

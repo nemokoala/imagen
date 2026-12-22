@@ -1,3 +1,11 @@
+---
+paths:
+  - "lib/services/admin/cloudLimitService*"
+  - "app/api/admin/cloud-limit/**"
+  - "lib/services/upload/**"
+  - "app/api/uploads/**"
+---
+
   - **하루 한도**: 관리자 **크레딧 비용 설정 → 클라우드 생성 한도**가 `credit_settings.cloudDailyLimit`을 바꾼다(기본 5, `null`이면 제한 없음, 0이면 막음). 세 모델을 합쳐 KST 하루(`kstDayStart`)에 접수한 클라우드 작업 중 성공·진행 중인 것만 센다. 실패해 환불한 작업은 세지 않는다.
   - 한도 확인은 접수 트랜잭션 안에서 설정 행을 `FOR UPDATE`로 잠근 뒤 센다. 잠그지 않으면 동시에 들어온 요청이 함께 통과한다(한도 1에 5건 동시 → 4건 접수로 확인했다). 설정 행 → 사용자 행 순서로 잠그고, 다른 트랜잭션이 이 순서를 뒤집지 않게 한다.
   - 한도 값과 사용량은 관리자 API(`/api/admin/cloud-limit`, `cloudLimitService`)로만 내보낸다. 공개 `/api/credit-settings`에는 넣지 않는다.

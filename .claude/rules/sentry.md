@@ -1,3 +1,13 @@
+---
+paths:
+  - "lib/sentry/**"
+  - "lib/errors/**"
+  - "constants/sentry.constants.ts"
+  - "instrumentation*.ts"
+  - "sentry.server.config.ts"
+  - "app/global-error.tsx"
+---
+
 ## 에러 모니터링 (Sentry)
 
 - 설계와 설정 순서는 `docs/sentry.md`에 있다. 보내는 범위나 잡는 위치를 바꾸면 그 문서도 같이 고친다.
@@ -12,3 +22,4 @@
 - 세션 리플레이는 오류가 난 세션만 올리고, 글자·입력·이미지를 가리는 기본값(`maskAllText`·`maskAllInputs`·`blockAllMedia`)을 풀지 않는다. 녹화의 페이지 정보(`href`)는 쿼리를 지울 수 없어서, 민감한 쿼리가 붙은 주소를 지나간 문서에서는 리플레이를 올리지 않는다(`lib/sentry/replayPrivacy.ts`). 토큰·이메일 같은 값을 쿼리로 받는 페이지를 새로 만들면 `SENSITIVE_QUERY_KEYS`에 키를 추가한다.
 - 주소에 비밀이 있는 외부 호출은 span·breadcrumb에 주소가 실린다. 쿼리의 비밀은 `urlQueryParams: false`로 빠지지만, 경로에 비밀이 있는 주소(Discord 웹훅 `/api/webhooks/<id>/<token>`)는 `lib/sentry/outgoingRequests.ts`에서 계측을 뺀다. 그런 주소를 새로 부르면 여기에 추가한다.
 - 서버 SDK는 `instrumentation.ts`에서 워커 설정보다 먼저 켠다. 워커를 끈 프로세스도 오류를 보내야 한다.
+- Sentry는 `NEXT_PUBLIC_SENTRY_DSN`(공개 값, 비면 SDK가 꺼진다), `SENTRY_AUTH_TOKEN`(비밀, 빌드의 소스맵 업로드용), `SENTRY_ORG`·`SENTRY_PROJECT`를 쓴다. 테스트(`vitest.config.mts`의 `SAFE_ENV`, `e2e/env.ts`)에서는 DSN과 토큰을 빈 값으로 덮는다.

@@ -243,4 +243,4 @@ run (클라우드):  (보정) → cloudRunners(공급자 호출) → complete / 
 | `app/[locale]/(page)/generate/page.tsx` | 작업 추적과 새로고침 복원 |
 | `queries/image/jobs.ts` | 작업 목록 조회 주기 |
 
-운영 규칙(환경 변수, 편집 입력 파일, 커밋·테스트 주의사항)은 [AGENTS.md](../AGENTS.md)의 "로컬 모델 생성 대기열" 절에 있다.
+꼭 지킬 규칙은 [AGENTS.md](../AGENTS.md)의 "로컬 모델 생성 대기열"·"프롬프트 보정" 절에, 자세한 운영 규칙은 [로컬 작업](../.claude/rules/local-jobs.md)·[클라우드 작업](../.claude/rules/cloud-jobs.md)·[프롬프트 보정](../.claude/rules/prompt-enhance.md)·[한도와 저장소](../.claude/rules/limits-uploads.md) 지침에 있다.

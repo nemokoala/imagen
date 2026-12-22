@@ -1,5 +1,5 @@
 import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { describe, expect, test } from "vitest";
 
 /**
@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest";
  * 더는 불려 오지 않을 뿐이다. 그래서 여기서 확인한다.
  */
 const ROOT = join(__dirname, "..");
+// npm run kit:sync가 .agent-kit/rules/의 경로별 규칙으로 만든 폴더. 원본과 같은지는 kit:check가 본다.
 const RULES_DIR = ".claude/rules";
 // Codex가 지침 파일을 읽는 기본 한도(project_doc_max_bytes)
 const CODEX_LIMIT_BYTES = 32 * 1024;
@@ -42,7 +43,7 @@ test("AGENTS.md는 Codex가 읽는 한도를 넘지 않는다", () => {
   const crlf = read("AGENTS.md").replaceAll("\n", "\r\n");
   expect(
     Buffer.byteLength(crlf),
-    "세부 설명은 .claude/rules/로 옮기고 AGENTS.md에는 어기면 안 되는 규칙만 남긴다",
+    "세부 설명은 .agent-kit/rules/의 경로별 규칙으로 옮기고 AGENTS.md에는 어기면 안 되는 규칙만 남긴다",
   ).toBeLessThanOrEqual(CODEX_LIMIT_BYTES);
 });
 
@@ -57,8 +58,12 @@ describe.each(rules)("%s", (file) => {
     expect(paths.filter((path) => !hasMatch(path))).toEqual([]);
   });
 
-  test("AGENTS.md가 링크한다(Codex는 이 링크로만 찾는다)", () => {
-    expect(read("AGENTS.md")).toContain(`](${file})`);
+  test("AGENTS.md 목록에 있다(Codex는 이 목록으로만 찾는다)", () => {
+    // .claude/rules/에 손으로 더한 파일은 다른 도구가 읽지 못하므로 여기서 걸린다.
+    expect(
+      read("AGENTS.md"),
+      "원본을 .agent-kit/rules/에 두고 npm run kit:sync를 실행한다",
+    ).toContain(`](.agents/rules/${basename(file)})`);
   });
 
   test("링크는 모두 있는 파일을 가리킨다", () => {

@@ -2,6 +2,8 @@
 
 AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/댓글), 크레딧 기반 사용량 관리, 실시간 알림, 관리자 대시보드를 포함한다.
 
+영역별 세부 지침은 맨 아래 「경로별 지침」에 있다. 해당하는 작업이면 먼저 읽는다.
+
 ---
 
 ## 기술 스택
@@ -63,7 +65,6 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - 날짜·숫자는 언어에 맞춘다. date-fns는 `useDateFnsLocale()`(`lib/i18n/dateLocale.ts`), 숫자는 `useFormatter()`를 쓴다.
 - **서버 오류 문구는 한국어 한 벌이다.** `ApiError` 문구를 새로 만들거나 고치면 `lib/i18n/apiErrorMessages.ts`의 영어 표에도 넣는다.
 - 번역하지 않는 것: 관리자 화면, DB에 저장된 문구(알림 본문, 작업 실패 사유, 카테고리 이름), 메일, Discord 로그, LLM 프롬프트.
-- 네임스페이스 추가, 메타데이터·사이트맵, 오류 문구 번역, `proxy.ts`·`i18n/`을 고치기 전에 [다국어 지침](.claude/rules/i18n.md)을 읽는다.
 
 ## DB와 마이그레이션
 
@@ -74,7 +75,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 ## 로컬 모델 생성 대기열
 
 - 집 AI 서버(ComfyUI: Z-Image·Qwen, A1111: Stable Diffusion XL)는 늘 켜져 있지 않다. 로컬 모델의 생성(`POST /api/generate-image`)과 Qwen 편집(`POST /api/edit-image`, 모델을 보내지 않으면 Qwen)은 모두 `ImageJob` 테이블에 접수하고(202, `kind`가 `GENERATE`·`EDIT`), 워커가 서버가 켜지면 `id` 순서대로 한 건씩 처리한다. 워커 하나가 직렬로 돌기 때문에 GPU를 동시에 쓰지 않는다.
-- 코드는 `lib/services/image/jobs/`에 있다. 이 폴더나 `app/api/generate-image/`·`app/api/edit-image/`를 고치기 전에 [로컬 작업 지침](.claude/rules/local-jobs.md)(파일별 역할, 로컬 서버 호출, 워커 복구, 편집 입력, 이미지 비율)을 읽는다. 클라우드 모델이나 편집 모델 선택에 걸리는 변경이면 [클라우드 작업 지침](.claude/rules/cloud-jobs.md)도 읽는다.
+- 코드는 `lib/services/image/jobs/`에 있다.
 - 설계 배경, 상태 흐름, 실패 시나리오 표는 `docs/generation-requests.md`에 있다. 생성 요청의 동작(상태, 크레딧, 복구, 화면 추적)을 바꾸면 그 문서도 같이 고친다.
 - 크레딧은 접수할 때 먼저 차감하고(`creditService.chargeJob`), 실패·취소·만료 때 상태 변경과 같은 트랜잭션에서 돌려준다(`creditService.refundJob`). 원장에는 작업당 차감 한 줄, 환불 한 줄만 남는다.
 - **클라우드 모델**(DALL-E 3·Google Imagen·Nano Banana, `CLOUD_MODELS`)도 `ImageJob`에 기록하고 202로 응답한다. 대기열에 세우지 않고, 접수할 때 RUNNING으로 만들어 `cloudJobRunner`가 바로 실행한다.
@@ -82,39 +83,32 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
   - 끊긴 클라우드 작업은 대기열로 되돌리거나 다시 호출하지 않고 실패로 끝내 환불한다. 이어 받을 ID가 없어서 다시 호출하면 비용을 두 번 낸다.
   - 프롬프트 보정 시간과 `CLOUD_TIMEOUT_MS`(3분, OpenAI 재시도 1회)를 합쳐도 워커의 `STALE_RUNNING_MS`(15분)보다 충분히 짧게 둔다. 셋 중 하나를 바꾸면 이 관계를 지킨다.
 - **편집 모델**(`EDIT_MODELS`): 요청에 `model`이 없으면 Qwen이고 로컬 대기열로 간다. Nano Banana 편집은 클라우드 생성처럼 바로 실행한다. 마스크는 `MASK_EDIT_MODELS`(Qwen)만 받고, 서버가 다른 모델의 `mask` 필드를 400으로 거절한다.
-- 클라우드 한도, 업로드 공개 범위, 워커 환경 변수를 바꾸기 전에 [한도와 저장소 지침](.claude/rules/limits-uploads.md)을 읽는다.
-
-## 갤러리와 추천
-
-갤러리 썸네일(`components/gallery/`)이나 카테고리 추천(`lib/services/category/`, Gemini 결정 모델)을 바꾸기 전에 [이미지 표시와 추천 지침](.claude/rules/gallery.md)을 읽는다.
 
 ## 선정성 프롬프트 필터
 
-필터(`promptSafetyService`)를 고치거나 모델을 추가하기 전에 [선정성 필터 지침](.claude/rules/prompt-safety.md)을 읽는다. NSFW를 만들 수 있는 모델을 추가하면 `NSFW_CAPABLE_MODELS`(`constants/model.constants.ts`)에도 넣는다. 검사할 수 없으면(키 누락·타임아웃·오류) 통과시키지 않고 503으로 막는다. 입력 글만 보는 검사라 생성된 이미지까지 검증했다고 간주하지 않는다.
+NSFW를 만들 수 있는 모델을 추가하면 `NSFW_CAPABLE_MODELS`(`constants/model.constants.ts`)에도 넣는다. 검사할 수 없으면(키 누락·타임아웃·오류) 통과시키지 않고 503으로 막는다. 입력 글만 보는 검사라 생성된 이미지까지 검증했다고 간주하지 않는다.
 
 ## 프롬프트 보정
-
-`lib/services/prompt/`, `llmService`, `jobPromptEnhancer`, 보정 스위치 화면을 고치기 전에 [프롬프트 보정 지침](.claude/rules/prompt-enhance.md)을 읽는다. 다음은 지킨다.
 
 - 요청에 `enhancePrompt`가 참일 때만 보정한다. 관리자 스위치(`LlmSettings.promptEnhanceEnabled`)는 실행할 때 다시 본다.
 - 보정은 부가 기능이라 실패해도 원문으로 생성·편집한다. 작업을 실패시키거나 환불하지 않는다.
 - 결과는 입력 언어와 상관없이 **영어**로 받아 `enhancedPrompt`에 남긴다. 원래 프롬프트(`prompt`)는 제목으로 그대로 둔다.
 - 대기열로 되돌아간 작업은 남겨 둔 결과를 다시 쓴다. ComfyUI에 이미 제출한 작업(`externalId`)은 결과가 없어도 새로 보정하지 않는다.
 - 편집 보정 결과가 원문의 `<imageN>` 자리 표시를 그대로 갖지 않으면(`keepsImageSlots`) 버리고 원문을 쓴다.
-- **번역은 스위치 없이 늘 돈다.** `LlmSettings.translateEnabled`는 코드가 읽지 않는 컬럼이지만 지우는 시점이 정해져 있으니 지침을 보고 지운다.
+- **번역은 스위치 없이 늘 돈다.** `LlmSettings.translateEnabled`는 코드가 읽지 않는 컬럼이지만 지우는 시점이 정해져 있으니 prompt-enhance 지침을 보고 지운다.
 - 선정성 필터는 접수할 때 원문만 본다. 보정 결과는 따로 검사하지 않고 생성·편집에 쓰이고 공개된다.
 
 ## 주간 출석
 
-출석·보상(`lib/services/attendance/`) 변경 전 [출석 지침](.claude/rules/attendance.md)을 읽는다. 출석 지급 기록은 삭제하지 않는다.
+출석 지급 기록은 삭제하지 않는다.
 
 ## 회원 탈퇴와 인증
 
-인증·가입 약관 동의·탈퇴·사용자 정보(`lib/services/auth/`, `app/api/auth/`) 변경 전 [계정 지침](.claude/rules/auth.md)을 읽는다. 탈퇴는 익명화하고 사용자 갱신 시 `deletedAt: null` 조건을 적용한다. 소셜(카카오·Google) 신규 가입은 콜백에서 계정을 만들지 않고 약관 동의 화면을 거친다. 수집 항목이나 외부 서비스가 바뀌면 개인정보 처리방침(`messages/<언어>/legal.json`)을 함께 고친다.
+탈퇴는 익명화하고 사용자 갱신 시 `deletedAt: null` 조건을 적용한다. 소셜(카카오·Google) 신규 가입은 콜백에서 계정을 만들지 않고 약관 동의 화면을 거친다. 수집 항목이나 외부 서비스가 바뀌면 개인정보 처리방침(`messages/<언어>/legal.json`)을 함께 고친다.
 
 ## 에러 모니터링 (Sentry)
 
-오류 처리·로깅·외부 요청·계측(`lib/errors/`, `lib/sentry/`)·Sentry 환경 변수 변경 전 [Sentry 지침](.claude/rules/sentry.md)을 읽는다. 개인정보 수집을 켜기 전에 사용자에게 묻는다.
+개인정보 수집을 켜기 전에 사용자에게 묻는다.
 
 ## 환경과 비밀 값
 
@@ -127,7 +121,8 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - 커밋할 때와 파일을 수정한 직후에 훅이 돈다.
   - `git commit` 때 husky pre-commit 훅이 스테이징한 파일에 `lint-staged`로 ESLint(`--fix`)와 Prettier를 돌린다. 고칠 수 없는 lint 오류가 남으면 커밋이 막힌다. 실패하면 원인을 고친다. `--no-verify`로 건너뛰지 않는다.
   - 포맷은 Prettier 기본값(`.prettierrc.json`)이다. 전체 포맷은 `npm run format`, 확인만 할 때는 `npm run format:check`를 쓴다. 문서(`*.md`)·`public`·`lib/generated`는 `.prettierignore`로 뺀다.
-  - `.claude/settings.json`과 `.claude/rules/`는 팀 공유용이라 커밋한다. `.claude/rules/`의 지침은 Claude Code가 `paths`에 맞는 파일을 열 때 자동으로 읽는다. 다른 도구를 쓰거나 셸로만 고칠 때는 위 링크를 직접 연다. 개인 권한 설정은 `.claude/settings.local.json`(커밋 안 함)에 둔다.
+  - `.claude/settings.json`은 팀 공유용이라 커밋한다. 개인 권한 설정은 `.claude/settings.local.json`(커밋 안 함)에 둔다.
+- 경로별 지침의 원본은 `.agent-kit/rules/`다. `.claude/rules/`와 `.agents/rules/`는 `npm run kit:sync`가 만들므로 직접 고치거나 파일을 더하지 않고, 함께 커밋한다. Claude Code는 `paths`에 맞는 파일을 열 때 지침을 자동으로 읽는다. 셸로만 고칠 때는 목록에서 직접 연다.
 - 이 개발 PC는 AI 서버를 겸한다. `npm run local-dev`도 워커를 돌리고 `.env.local`의 `COMFYUI_URL`은 실제 ComfyUI를 가리킨다. 로컬 `imagen` DB에 PENDING 작업을 넣으면 실제 GPU로 생성된다. 대기열 테스트는 아래 테스트 DB와 가짜 ComfyUI로 한다.
 - 자동 테스트는 세 가지다. 컴포넌트 테스트는 두지 않는다. 화면의 분기 로직은 순수 함수로 빼서 단위 테스트한다.
 
@@ -150,7 +145,7 @@ AI 이미지 생성 플랫폼. 다중 AI 모델 지원, 소셜 기능(좋아요/
 - 버그를 고칠 때는 재현하는 테스트를 먼저 쓰고 실패를 확인한 뒤 고친다.
 - 테스트를 통과시키려고 기능 코드를 약하게 고치지 않는다. 앱 버그로 보이는 실패는 기대값을 맞추지 말고 보고한다.
 - 끝내기 전에 바꾼 범위의 테스트를 돌린다(`npm test`, DB를 건드렸으면 `npm run test:db`). 돌린 것과 못 돌린 것을 나눠 보고한다.
-DB·E2E·외부 연동 테스트를 작성하거나 실행하기 전에 [테스트 환경 지침](.claude/rules/test-environment.md)을 읽는다. 루트 환경 파일은 실제 DB를 가리킨다. 테스트는 전용 DB와 가짜 외부 서비스로 격리한다.
+- 루트 환경 파일은 실제 DB를 가리킨다. DB·E2E·외부 연동 테스트는 전용 DB와 가짜 외부 서비스로 격리한다.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -232,7 +227,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 화면 구현 전 [공통 컴포넌트 선택 기준](docs/design-system.md)과 유사 화면을 확인한다. 기본 동작은 `Button`, 사진 위는 `variant="overlay"`, 별도 모양은 `PlainButton`, 요청 중에는 `LoadingButton`, 버튼 모양의 링크는 `Button asChild`를 쓴다.
 - 화면에 `button`, `input`, `textarea`, `select`, `table`을 직접 작성하지 않는다. 예외는 `eslint-rules/ui.mjs`의 기본 UI 구현 파일에 한정한다. 설정 편집은 `AdminSettingsHeader`, 빈 목록과 조회 실패는 `EmptyState`와 `ErrorState`를 우선 검토한다.
 - 글자·여백·간격·모서리·그림자는 Tailwind 기본 규격과 `styles/tokens.css`의 역할 토큰을 쓴다. 임의 값 대신 `text-micro`, `gap-2.5`, `rounded-modal`, `shadow-sm` 등을 사용한다. 새 규격을 추가하면 `cn()`의 병합 설정과 디자인 시스템 표도 맞춘다.
-- 관리자 목록은 `components/admin/UserManagement.tsx`의 `AdminSectionHeader`, `DataTable`, `AdminTableFooter` 조합을 참고한다. 이미지 표시와 필터를 바꿀 때는 [갤러리 지침](.claude/rules/gallery.md)을 읽는다.
+- 관리자 목록은 `components/admin/UserManagement.tsx`의 `AdminSectionHeader`, `DataTable`, `AdminTableFooter` 조합을 참고한다.
 - 검증은 위의 「테스트와 검증」을 우선하고, 프로젝트에 `verify` 스킬이 있으면 해당 절차를 따른다. 컴포넌트 테스트 대신 화면 분기는 순수 함수 단위 테스트로, 핵심 사용자 흐름은 Playwright로 확인한다.
 - 수정 직후와 커밋 전에 같은 UI 규칙을 검사한다. Claude Code·Codex·Antigravity CLI의 수정 훅이 위반(토큰, 직접 쓴 HTML 요소, nemo-ui 스타일 재정의)을 바로 돌려주므로 그 자리에서 고친다. 커밋 전에는 nemo-ui에서 받은 파일이 원본과 같은지도 확인한다(`ui:check`). 걸리면 앱에서 고친 내용을 되돌리고 nemo-ui에서 고쳐 `ui:update`로 받는다. 도구별 훅 설정은 [디자인 시스템](docs/design-system.md)의 「강제」에 있다.
 
@@ -251,4 +246,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - nemo-ui에서 `src/themes/imagen`만 고치면 다른 앱의 화면은 바뀌지 않는다.
 - nemo-ui에서 고칠 변경을 제품 토큰이나 화면별 클래스로 덮어써 우회하지 않는다. nemo-ui 저장소를 열 수 없으면 필요한 변경(파일, 토큰 이름, 값)을 정리해 알리고 이 저장소에서 할 수 있는 부분만 한다.
 - 순서는 nemo-ui 수정·머지 → `npm run ui:update` → 이 저장소의 화면 수정이다.
+
+## 경로별 지침
+
+해당 작업 전에 읽는다. Claude Code에 자동으로 들어온 지침은 다시 열지 않는다. 고칠 때는 .agent-kit/rules/의 원본을 고친다.
+
+- [attendance](.agents/rules/attendance.md): 주간 출석이나 출석 보상을 바꿀 때
+- [auth](.agents/rules/auth.md): 인증, 가입 약관 동의, 탈퇴, 사용자 정보를 바꿀 때
+- [cloud-jobs](.agents/rules/cloud-jobs.md): 클라우드 모델 생성이나 편집 모델 선택에 걸리는 변경을 할 때
+- [gallery](.agents/rules/gallery.md): 갤러리 이미지 표시·썸네일이나 카테고리 추천(Gemini 결정 모델)을 바꿀 때
+- [i18n](.agents/rules/i18n.md): 네임스페이스 추가, 메타데이터·사이트맵, 오류 문구 번역, proxy.ts·i18n/을 고칠 때
+- [limits-uploads](.agents/rules/limits-uploads.md): 클라우드 한도, 업로드 공개 범위, 워커 환경 변수를 바꿀 때
+- [local-jobs](.agents/rules/local-jobs.md): 생성·편집 API나 작업 대기열(lib/services/image/jobs/), 로컬 서버 호출, 워커 복구, 편집 입력, 이미지 비율을 고칠 때
+- [prompt-enhance](.agents/rules/prompt-enhance.md): 프롬프트 보정·번역(llmService, jobPromptEnhancer), LLM 설정, 보정 스위치 화면을 고칠 때
+- [prompt-safety](.agents/rules/prompt-safety.md): 선정성 필터(promptSafetyService)를 고치거나 이미지 모델을 추가할 때
+- [sentry](.agents/rules/sentry.md): 오류 처리·로깅·외부 요청·계측이나 Sentry 환경 변수를 바꿀 때
+- [test-environment](.agents/rules/test-environment.md): DB·E2E·외부 연동 테스트를 쓰거나 돌릴 때
 <!-- agent-kit:end -->

@@ -6,7 +6,8 @@ import { ImageCreatButton } from "@/components/home/ImageCreatButton";
 import { FeaturedSpotlight } from "@/components/home/FeaturedSpotlight";
 import { useScrollVisibility } from "@/hooks/use-scroll-visibility";
 import { useHeaderStore } from "@/stores/headerStore";
-import { useEffect, useRef } from "react";
+import { ScrollToTopButton } from "@/components/gallery/ScrollToTopButton";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
@@ -23,6 +24,18 @@ export function ExploreContent() {
   const setPageScrolled = useHeaderStore((state) => state.setPageScrolled);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // 이 페이지는 window 가 아니라 Layout.Content 가 스크롤되므로 그 요소를 올린다.
+  const scrollToTop = () => {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    scrollContainerRef.current?.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
 
   // 다른 페이지로 나가면 헤더를 원래대로 돌려, 다시 들어올 때 맨 위 상태에서 시작하게 한다.
   useEffect(() => () => setPageScrolled(false), [setPageScrolled]);
@@ -41,6 +54,7 @@ export function ExploreContent() {
       onScrollChange={(scrollTop) => {
         handleScrollChange(scrollTop);
         setPageScrolled(scrollTop > 0);
+        setShowScrollTop(scrollTop > window.innerHeight);
       }}
     >
       <FeaturedSpotlight />
@@ -59,6 +73,7 @@ export function ExploreContent() {
         />
       </div>
       <ImageCreatButton isVisible={isVisible} />
+      <ScrollToTopButton isVisible={showScrollTop} onClick={scrollToTop} />
     </Layout.Content>
   );
 }

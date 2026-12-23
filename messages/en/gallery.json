@@ -1,7 +1,8 @@
 {
   "explore": {
     "title": "Gallery",
-    "subtitle": "Browse images made by the community"
+    "subtitle": "Browse images made by the community",
+    "scrollToTop": "Back to top"
   },
   "filter": {
     "searchPlaceholder": "Search by prompt",

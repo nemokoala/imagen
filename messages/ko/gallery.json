@@ -1,7 +1,8 @@
 {
   "explore": {
     "title": "갤러리",
-    "subtitle": "커뮤니티가 만든 이미지를 둘러보세요"
+    "subtitle": "커뮤니티가 만든 이미지를 둘러보세요",
+    "scrollToTop": "맨 위로"
   },
   "filter": {
     "searchPlaceholder": "프롬프트로 검색",

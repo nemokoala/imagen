@@ -173,6 +173,12 @@
   );
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sys-motion-fast: 0ms;
+  }
+}
+
 /* ─── 3. 컴포넌트 ─────────────────────────────────────────────────────── */
 :root,
 .dark {
@@ -317,6 +323,10 @@
   /* 선택 표시가 준비되기 전(하이드레이션 전) 선택된 탭이 직접 그리는 그림자. 표시 요소의 그림자와 같다. */
   --comp-tabs-selected-shadow: var(--sys-shadow-raised);
   --comp-tabs-content-duration: 0ms;
+
+  --comp-tooltip-bg: var(--sys-color-foreground);
+  --comp-tooltip-fg: var(--sys-color-background);
+  --comp-tooltip-radius: var(--sys-radius-sm);
 
   --comp-toast-bg: var(--sys-color-popover);
   --comp-toast-fg: var(--sys-color-popover-foreground);

@@ -191,32 +191,16 @@ export function UserImageJobHistory() {
 
   return (
     <div className="w-full">
-      {/* 상태 필터는 왼쪽 프로필 메뉴(화면 전환)와 구분되게 작은 크기로 제목 줄 오른쪽에 둔다.
-          좁은 화면에서는 제목 아래로 내려 왼쪽에 붙인다. */}
-      <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0">
-          <h2 className="mb-2 text-2xl font-bold text-foreground">
-            {t("title")}
-          </h2>
-          <p className="text-muted-foreground">
-            {t("description")}
-            {summary && (
-              <span className="ml-1.5 text-sm">
-                {t.rich("summary", {
-                  spent: summary.spentCredits,
-                  reserved: summary.reservedCredits,
-                  refunded: summary.refundedCredits,
-                  num: (chunks) => (
-                    <span className="font-medium text-foreground">
-                      {chunks}
-                    </span>
-                  ),
-                })}
-              </span>
-            )}
-          </p>
-        </div>
+      <div className="mb-4 w-full">
+        <h2 className="mb-2 text-2xl font-bold text-foreground">
+          {t("title")}
+        </h2>
+        <p className="text-muted-foreground">{t("description")}</p>
+      </div>
 
+      {/* 필터와 크레딧 합계는 설명과 다른 줄에 둔다. 같은 줄이면 번역문이나 숫자가 길어질 때 자리를 다툰다.
+          둘이 한 줄에 안 들어가면 합계가 아래로 내려간다. */}
+      <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <SegmentedControl
           size="sm"
           aria-label={t("filterLabel")}
@@ -236,6 +220,19 @@ export function UserImageJobHistory() {
             </SegmentedControlItem>
           ))}
         </SegmentedControl>
+
+        {summary && (
+          <p className="text-sm text-muted-foreground">
+            {t.rich("summary", {
+              spent: summary.spentCredits,
+              reserved: summary.reservedCredits,
+              refunded: summary.refundedCredits,
+              num: (chunks) => (
+                <span className="font-medium text-foreground">{chunks}</span>
+              ),
+            })}
+          </p>
+        )}
       </div>
 
       {/* 필터를 바꾸는 동안에는 이전 결과를 흐리게 남겨 둔다(높이가 바뀌지 않게) */}

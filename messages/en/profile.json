@@ -93,8 +93,8 @@
   },
   "jobs": {
     "title": "Requests",
-    "description": "Your create and edit requests. See Credits in the menu for your credit history.",
-    "summary": "Spent <num>{spent}</num> · In progress <num>{reserved}</num> · Refunded <num>{refunded}</num>",
+    "description": "Your image create and edit requests.",
+    "summary": "Credits spent <num>{spent}</num> · In progress <num>{reserved}</num> · Refunded <num>{refunded}</num>",
     "filterLabel": "Request status",
     "filters": {
       "all": "All",

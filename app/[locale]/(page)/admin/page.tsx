@@ -51,7 +51,7 @@ export default function AdminPage() {
 
   return (
     <Layout.Content className="h-[calc(100dvh-60px)] overflow-y-auto">
-      {/* 넓은 화면에서 표 열이 끝없이 벌어지지 않게 프로필과 같은 읽는 폭(max-w-6xl)으로 둔다. */}
+      {/* 넓은 화면에서 표 열이 끝없이 벌어지지 않게 읽는 폭(max-w-6xl)으로 둔다. */}
       <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           {/* 탭 5개가 휴대폰 폭보다 넓어서 넘치면 가로로 스크롤한다.

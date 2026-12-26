@@ -29,7 +29,10 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { cn } from "@/lib/utils";
-import { WIDE_PAGE_GUTTER } from "@/constants/layout.constants";
+import {
+  PROFILE_CONTAINER,
+  WIDE_PAGE_GUTTER,
+} from "@/constants/layout.constants";
 
 /**
  * 메뉴를 내용 옆에 두는 폭. ProfileNav의 lg 중단점(64rem)과 단위까지 같게 둔다.
@@ -108,7 +111,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
       <Layout.Content className={cn("flex items-center", WIDE_PAGE_GUTTER)}>
         <div
           className={cn(
-            "mx-auto w-full max-w-7xl",
+            PROFILE_CONTAINER,
             "flex flex-col items-center pt-6 md:pt-8",
           )}
         >
@@ -176,7 +179,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
     >
       <div
         className={cn(
-          "mx-auto w-full max-w-7xl",
+          PROFILE_CONTAINER,
           "z-10 flex flex-col items-center pt-6 md:pt-8",
         )}
       >

@@ -1,6 +1,10 @@
 "use client";
 
-import { useGetNotificationsQuery } from "@/queries/notification/queries";
+import {
+  notificationsQueryKey,
+  recentNotificationsQueryKey,
+  useGetNotificationsQuery,
+} from "@/queries/notification/queries";
 import {
   useMarkAllAsReadMutation,
   useMarkAsReadMutation,
@@ -11,20 +15,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import {
-  Bell,
-  BellPlus,
-  CalendarCheck2,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
+import { Bell, BellPlus } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
-import { formatDistanceToNow } from "date-fns";
-import { useDateFnsLocale } from "@/lib/i18n/dateLocale";
-import { ProfileAvatar } from "../auth/ProfileAvatar";
+import {
+  NotificationItemBody,
+  notificationHref,
+} from "@/components/notification/NotificationItemBody";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotification } from "@/providers/NotificationProvider";
@@ -32,7 +30,6 @@ import { toast } from "sonner";
 
 export function NotificationPopover() {
   const t = useTranslations("notification");
-  const dateLocale = useDateFnsLocale();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data } = useGetNotificationsQuery();
@@ -83,13 +80,13 @@ export function NotificationPopover() {
 
   // fcm 알림 수신 시 알림 목록 갱신
   useEffect(() => {
-    queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    queryClient.invalidateQueries({ queryKey: notificationsQueryKey });
   }, [notificationContent, queryClient]);
 
   // 알림 목록 갱신
   useEffect(() => {
     if (open) {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: recentNotificationsQueryKey });
     }
   }, [open, queryClient]);
 
@@ -147,11 +144,7 @@ export function NotificationPopover() {
                   }`}
                 >
                   <Link
-                    href={
-                      notification.image
-                        ? `/image/${notification.image.id}`
-                        : "/generate"
-                    }
+                    href={notificationHref(notification)}
                     className="flex-1 flex items-start gap-3 p-3 transition-colors min-w-0"
                     onClick={() => {
                       if (!notification.isRead) {
@@ -160,79 +153,23 @@ export function NotificationPopover() {
                       setOpen(false);
                     }}
                   >
-                    <div className="relative h-8 w-8 flex-shrink-0 mr-1">
-                      {notification.actor ? (
-                        <ProfileAvatar
-                          nickname={notification.actor.nickname}
-                          profileImageUrl={notification.actor.profileImageUrl}
-                          size="small"
-                        />
-                      ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
-                          {notification.type === "GENERATION_FAILED" ? (
-                            <XCircle className="h-4 w-4 text-destructive" />
-                          ) : notification.type === "ATTENDANCE" ? (
-                            <CalendarCheck2 className="h-4 w-4 text-primary" />
-                          ) : (
-                            <CheckCircle2 className="h-4 w-4 text-success" />
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 space-y-1 min-w-0">
-                      <p className="text-sm line-clamp-2 leading-snug">
-                        {notification.actor ? (
-                          <span className="text-foreground">
-                            <span className="font-semibold">
-                              {notification.message.split("님")[0]}
-                            </span>
-                            님이{" "}
-                            {notification.message
-                              .split("님")
-                              .slice(1)
-                              .join("님")}
-                          </span>
-                        ) : (
-                          <span className="text-foreground">
-                            {notification.message}
-                          </span>
-                        )}
-                      </p>
-                      <span className="text-xs text-muted-foreground block">
-                        {formatDistanceToNow(new Date(notification.createdAt), {
-                          addSuffix: true,
-                          locale: dateLocale,
-                        })}
-                      </span>
-                    </div>
-                    {notification.image && (
-                      <div className="relative h-10 w-10 flex-shrink-0 rounded-md overflow-hidden bg-secondary">
-                        <Image
-                          src={notification.image.imageUrl}
-                          alt="Target image"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    )}
+                    <NotificationItemBody notification={notification} />
                   </Link>
-                  {/* <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 mr-2 flex-shrink-0 text-muted-foreground hover:text-destructive bg-background/50 hover:bg-background"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      deleteNotification(notification.id);
-                    }}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button> */}
                 </div>
               ))}
             </div>
           )}
         </ScrollArea>
+        <div className="border-t p-1">
+          <Button asChild variant="ghost" size="sm" className="w-full">
+            <Link
+              href="/profile?tab=notifications"
+              onClick={() => setOpen(false)}
+            >
+              {t("popover.viewAll")}
+            </Link>
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );

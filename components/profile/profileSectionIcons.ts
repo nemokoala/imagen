@@ -1,4 +1,5 @@
 import {
+  Bell,
   Coins,
   Images,
   ListChecks,
@@ -12,6 +13,7 @@ import type { ProfileSection } from "./profileSections";
 export const PROFILE_SECTION_ICONS: Record<ProfileSection, LucideIcon> = {
   images: Images,
   comments: MessageSquare,
+  notifications: Bell,
   jobs: ListChecks,
   credits: Coins,
   settings: Settings,

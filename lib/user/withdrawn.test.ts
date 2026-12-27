@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   anonymizeActorMessage,
+  splitActorMessage,
   isReservedNickname,
   toPublicAuthor,
   withdrawnPlaceholders,
@@ -94,5 +95,32 @@ describe("anonymizeActorMessage", () => {
   test("형식을 알 수 없으면 null을 돌려준다", () => {
     expect(anonymizeActorMessage("등대지기가 다녀갔습니다.")).toBeNull();
     expect(anonymizeActorMessage(null)).toBeNull();
+  });
+});
+
+describe("splitActorMessage", () => {
+  test("이름과 나머지를 이으면 원래 문구 그대로다", () => {
+    expect(
+      splitActorMessage("등대지기님이 회원님의 이미지를 좋아합니다."),
+    ).toEqual({
+      name: "등대지기",
+      rest: "님이 회원님의 이미지를 좋아합니다.",
+    });
+  });
+
+  test("닉네임에 '님'이 들어 있어도 닉네임 전체를 이름으로 본다", () => {
+    expect(
+      splitActorMessage("별님님이 회원님의 댓글에 답글을 남겼습니다."),
+    ).toEqual({
+      name: "별님",
+      rest: "님이 회원님의 댓글에 답글을 남겼습니다.",
+    });
+  });
+
+  test("형식을 알 수 없으면 이름 없이 문구를 그대로 둔다", () => {
+    expect(splitActorMessage("알 수 없는 문구")).toEqual({
+      name: null,
+      rest: "알 수 없는 문구",
+    });
   });
 });

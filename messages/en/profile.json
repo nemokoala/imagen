@@ -8,6 +8,7 @@
     "back": "Profile",
     "images": "Images",
     "comments": "Comments",
+    "notifications": "Notifications",
     "jobs": "Requests",
     "credits": "Credits",
     "settings": "Settings",
@@ -90,6 +91,24 @@
     "cancel": "Cancel",
     "submit": "Delete account",
     "success": "Your account has been deleted. Thanks for using ImageGen."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Everything you've been notified about, including likes, comments, and finished images.",
+    "filterLabel": "Notification filter",
+    "filters": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "markAllRead": "Mark all as read",
+    "unreadMark": "Unread",
+    "delete": "Delete notification",
+    "deleteError": "Couldn't delete the notification.",
+    "loadingLabel": "Loading notifications",
+    "loadError": "Couldn't load notifications.",
+    "emptyAll": "No notifications yet.",
+    "emptyAllDescription": "Likes and comments on your images will show up here.",
+    "emptyUnread": "No unread notifications."
   },
   "jobs": {
     "title": "Requests",

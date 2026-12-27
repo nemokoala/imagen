@@ -21,6 +21,7 @@ import { ProfileSettings } from "./ProfileSettings";
 import { UserGeneratedImages } from "./UserGeneratedImages";
 import { UserImageJobHistory } from "./UserImageJobHistory";
 import { UserCreditHistory } from "./UserCreditHistory";
+import { UserNotifications } from "./UserNotifications";
 import {
   findProfileSection,
   resolveProfileSection,
@@ -36,7 +37,7 @@ import {
 
 /**
  * 메뉴를 내용 옆에 두는 폭. ProfileNav의 lg 중단점(64rem)과 단위까지 같게 둔다.
- * px로 쓰면 브라우저 글자 크기를 키웠을 때 둘이 어긋나, 다섯 항목이 가로 한 줄로 그려지는 폭이 생긴다.
+ * px로 쓰면 브라우저 글자 크기를 키웠을 때 둘이 어긋나, 여러 항목이 가로 한 줄로 그려지는 폭이 생긴다.
  */
 const SIDE_NAV_QUERY = "(min-width: 64rem)";
 
@@ -53,7 +54,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
 
   // 본인 프로필인지 확인
   const isOwnProfile = !targetUserId || targetUserId === storeUser?.id;
-  // 생성 요청·크레딧·설정은 본인에게만 있으므로, 남의 프로필에서는 이미지로 돌린다.
+  // 알림·생성 요청·크레딧·설정은 본인에게만 있으므로, 남의 프로필에서는 이미지로 돌린다.
   const sections = visibleProfileSections(isOwnProfile);
   const activeSection = resolveProfileSection(getParam("tab"), isOwnProfile);
 
@@ -276,6 +277,7 @@ export function ProfileContent({ targetUserId }: ProfileContentProps) {
                 </>
               )}
 
+              {activeSection === "notifications" && <UserNotifications />}
               {activeSection === "jobs" && <UserImageJobHistory />}
               {activeSection === "credits" && <UserCreditHistory />}
               {activeSection === "settings" && <ProfileSettings />}

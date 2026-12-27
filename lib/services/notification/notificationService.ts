@@ -94,16 +94,27 @@ export const notificationService = {
   },
 
   /**
-   * 내 알림 목록 조회
+   * 내 알림 목록 조회(최신순).
+   * 헤더 팝업이 1분마다 부르므로 늘 limit만큼만 읽는다. 다음 페이지는 앞 페이지 마지막 행의 id(커서)부터
+   * 읽어, 그사이 알림이 새로 오거나 지워지거나 읽음으로 바뀌어도 줄이 겹치거나 빠지지 않는다.
    */
-  async getNotifications(userId: number) {
-    const notifications = await prisma.notification.findMany({
+  async getNotifications(
+    userId: number,
+    {
+      cursor,
+      limit,
+      unreadOnly,
+    }: { cursor: number | null; limit: number; unreadOnly: boolean },
+  ) {
+    // 한 줄 더 읽어 다음 페이지가 있는지 안다.
+    const rows = await prisma.notification.findMany({
       where: {
         userId,
+        ...(cursor !== null ? { id: { lt: cursor } } : {}),
+        ...(unreadOnly ? { isRead: false } : {}),
       },
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: { id: "desc" },
+      take: limit + 1,
       include: {
         actor: { select: AUTHOR_SELECT },
         image: {
@@ -115,11 +126,15 @@ export const notificationService = {
       },
     });
 
-    // 탈퇴한 사람이 보낸 알림은 남으므로 보낸 사람을 "탈퇴한 사용자"로 바꿔 보낸다.
-    return notifications.map(({ actor, ...notification }) => ({
-      ...notification,
-      actor: actor ? toPublicAuthor(actor) : null,
-    }));
+    const page = rows.slice(0, limit);
+    return {
+      // 탈퇴한 사람이 보낸 알림은 남으므로 보낸 사람을 "탈퇴한 사용자"로 바꿔 보낸다.
+      notifications: page.map(({ actor, ...notification }) => ({
+        ...notification,
+        actor: actor ? toPublicAuthor(actor) : null,
+      })),
+      nextCursor: rows.length > limit ? page[page.length - 1].id : null,
+    };
   },
 
   /**

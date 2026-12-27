@@ -1,23 +1,35 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/lib/services/auth/authService";
 import { notificationService } from "@/lib/services/notification/notificationService";
 import { errorHandler } from "@/lib/errors/errorHandler";
 import { cookies } from "next/headers";
+import { readPagination } from "@/lib/http/pagination";
+import { parseIdParam } from "@/lib/http/idParam";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+// 내 알림(최신순). 헤더 팝업은 첫 페이지만, 프로필 알림 탭은 커서로 이어 받는다.
+export async function GET(req: NextRequest) {
   try {
     const cookieStore = await cookies();
     const userId = await authService.getUserIdFromCookie(cookieStore);
 
-    const notifications = await notificationService.getNotifications(userId);
-    const unreadCount = await notificationService.getUnreadCount(userId);
+    const params = req.nextUrl.searchParams;
+    const { limit } = readPagination(params, { defaultLimit: 20 });
+    const [page, unreadCount] = await Promise.all([
+      notificationService.getNotifications(userId, {
+        // 커서가 없거나 양의 정수가 아니면 처음(가장 최근)부터 읽는다.
+        cursor: parseIdParam(params.get("cursor")),
+        limit,
+        unreadOnly: params.get("filter") === "unread",
+      }),
+      notificationService.getUnreadCount(userId),
+    ]);
 
     return NextResponse.json({
       success: true,
-      notifications,
+      ...page,
       unreadCount,
     });
   } catch (error: unknown) {

@@ -133,7 +133,7 @@ test.describe("좁은 화면", () => {
     await page.goto("/profile");
     const images = menu(page).getByRole("link", { name: /생성한 이미지/ });
     await expect(images).toContainText("1");
-    // 메뉴만 있는 화면이다. 다섯 항목이 모두 화면 폭 안에 있다.
+    // 메뉴만 있는 화면이다. 여섯 항목이 모두 화면 폭 안에 있다.
     const region = page.getByRole("region", { name: "생성한 이미지" });
     await expect(region).toHaveCount(0);
     for (const link of await menu(page).getByRole("link").all()) {
@@ -141,7 +141,7 @@ test.describe("좁은 화면", () => {
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(390);
     }
-    await expect(menu(page).getByRole("link")).toHaveCount(5);
+    await expect(menu(page).getByRole("link")).toHaveCount(6);
 
     await images.click();
     await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/profile?tab=images`);

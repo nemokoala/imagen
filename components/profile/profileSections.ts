@@ -2,6 +2,7 @@
 export const PROFILE_SECTIONS = [
   "images",
   "comments",
+  "notifications",
   "jobs",
   "credits",
   "settings",
@@ -12,8 +13,9 @@ export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 /** 주소가 가리키는 항목이 없을 때 여는 항목 */
 export const DEFAULT_PROFILE_SECTION: ProfileSection = "images";
 
-// 생성 요청·크레딧 내역·설정은 본인 계정의 것이라 남의 프로필에는 두지 않는다.
+// 알림·생성 요청·크레딧 내역·설정은 본인 계정의 것이라 남의 프로필에는 두지 않는다.
 const OWN_ONLY_SECTIONS: readonly ProfileSection[] = [
+  "notifications",
   "jobs",
   "credits",
   "settings",

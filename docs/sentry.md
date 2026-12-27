@@ -115,7 +115,7 @@ edge 런타임 설정(`sentry.edge.config.ts`)은 두지 않는다. `runtime = "
 2. 프로젝트 설정의 **Client Keys (DSN)**에서 DSN을 복사해 `.env.local`의 `NEXT_PUBLIC_SENTRY_DSN`에 넣고 개발 서버를 다시 띄운다.
 3. 조직 설정에서 **Organization Auth Token**을 만든다. 소스맵 업로드와 릴리스 생성에 쓴다.
 4. 서버의 `~/.env.next`에 DSN, 토큰, 조직 slug, 프로젝트 slug를 넣는다.
-5. 서버에서 PM2가 쓰는 Node가 20.19 이상인지 확인한다(`@sentry/nextjs` 11의 최소 버전). 빌드의 `lts/*`와는 따로다. 22 이상이면 더 좋다. vitest 5 때문에 `@types/node`가 22라서, Node 22에만 있는 API를 써도 타입 검사가 통과한다.
+5. 서버의 시스템 Node(`/usr/bin/node`)가 24인지 확인한다. 빌드와 PM2가 이 Node 하나를 같이 쓴다(`@sentry/nextjs` 11의 최소 버전은 20.19). vitest 5 때문에 `@types/node`가 22라서, Node 22에만 있는 API를 써도 타입 검사가 통과한다.
 6. 프로젝트 설정의 보안·개인정보 항목에서 IP 주소 저장 막기를 켜 두면 SDK 설정이 바뀌어도 IP가 남지 않는다.
 
 ## 확인하기

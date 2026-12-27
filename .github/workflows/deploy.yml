@@ -18,11 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "lts/*"
-          cache: "npm"
+      # setup-node를 쓰지 않는다. 빌드와 PM2가 서버의 시스템 Node(/usr/bin/node) 하나를 같이 쓴다.
+      - name: Check Node.js
+        run: |
+          command -v node
+          node -e 'if (process.versions.node.split(".")[0] !== "24") { console.error("Node 24 required, got " + process.version); process.exit(1); }'
 
       # ✅ ~/.env.next에서 NEXT_PUBLIC_* 변수만 추출하여 .env.production 생성
       - name: Create .env.production from ~/.env.next

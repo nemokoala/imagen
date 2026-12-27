@@ -88,3 +88,47 @@ test("팝업의 전체 보기로 알림 탭에 가서 이어 보고, 지우고, 
   await expect(rows.first()).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("tab-mobile.png") });
 });
+
+test("목록을 다시 받지 못해도 지운 줄은 바로 사라지고 나머지 목록은 남는다", async ({
+  page,
+}) => {
+  const user = await createVerifiedUser(PASSWORD);
+  await e2ePrisma.notification.createMany({
+    data: [1, 2, 3].map((n) => ({
+      userId: user.id,
+      type: "GENERATION_DONE" as const,
+      message: `알림 ${n}번`,
+    })),
+  });
+  await openLoginPage(page);
+  await submitLogin(page, user.email, PASSWORD);
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/ko/explore`);
+  await page.goto("/profile?tab=notifications");
+
+  const region = page.getByRole("region", { name: "알림", exact: true });
+  const rows = region.getByRole("listitem");
+  await expect(rows).toHaveCount(3);
+
+  // 응답을 붙잡아 다시 받는 중을 만들고, 그다음 실패시킨다.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let failures = 0;
+  await page.route(/\/api\/notifications\?.*filter=all/, async (route) => {
+    await held;
+    await route.fulfill({
+      status: 503,
+      json: { success: false, message: "조회 실패" },
+    });
+    failures += 1;
+  });
+  await rows.first().getByRole("button", { name: "알림 삭제" }).click();
+  await expect(rows).toHaveCount(2);
+
+  // 재시도(QueryProviders의 retry: 1)까지 실패해 오류 상태가 된 뒤에도 남아 있어야 한다.
+  release();
+  await expect.poll(() => failures).toBe(2);
+  // 바뀌지 않는 것을 보는 검사라, 오류 상태가 화면에 반영될 틈을 준다.
+  await page.waitForTimeout(500);
+  await expect(region.getByText("알림을 불러오지 못했습니다.")).toHaveCount(0);
+  await expect(rows).toHaveCount(2);
+});

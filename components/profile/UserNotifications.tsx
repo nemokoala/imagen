@@ -162,7 +162,8 @@ export function UserNotifications() {
       </div>
 
       {/* 줄을 지우면 누른 버튼이 사라져 포커스를 잃으므로 목록으로 옮긴다.
-          필터를 바꾸는 동안에는 이전 결과를 흐리게 남겨 둔다(높이가 바뀌지 않게). */}
+          필터를 바꾸는 동안에는 이전 결과를 흐리게 남겨 둔다(높이가 바뀌지 않게).
+          읽음·삭제·푸시마다 다시 받으므로, 다시 받기가 실패해도 받아 둔 목록이 있으면 그대로 보여 준다. */}
       <div
         ref={listRef}
         role="group"
@@ -190,7 +191,7 @@ export function UserNotifications() {
               </li>
             ))}
           </ul>
-        ) : isError && !isFetchNextPageError ? (
+        ) : isError && !data ? (
           <ErrorState
             message={t("loadError")}
             onRetry={() => void refetch()}

@@ -16,6 +16,12 @@ export const recentNotificationsQueryKey = [
   "recent",
 ] as const;
 
+/** 프로필 알림 탭의 목록(필터별). 이어 받는 목록이라 팝업과 데이터 모양이 다르다. */
+export const notificationListQueryKey = [
+  ...notificationsQueryKey,
+  "list",
+] as const;
+
 const RECENT_NOTIFICATION_LIMIT = 20;
 
 /** 헤더 팝업. 1분마다 새로 받으므로 최근 것만 읽는다. 전체는 프로필 알림 탭에서 본다. */
@@ -38,7 +44,7 @@ export const useNotificationsInfiniteQuery = (
   limit = 20,
 ) =>
   useInfiniteQuery({
-    queryKey: [...notificationsQueryKey, "list", filter, limit],
+    queryKey: [...notificationListQueryKey, filter, limit],
     queryFn: async ({ pageParam }): Promise<NotificationsResponse> =>
       (await FetchUtil.get(
         `/api/notifications?limit=${limit}&filter=${filter}${

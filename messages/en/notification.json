@@ -4,7 +4,8 @@
     "webPushTitle": "Web push",
     "enableWebPush": "Turn on web push notifications",
     "markAllRead": "Mark all as read",
-    "empty": "No new notifications."
+    "empty": "No new notifications.",
+    "viewAll": "View all"
   },
   "permission": {
     "enabled": "Web push notifications are on!",

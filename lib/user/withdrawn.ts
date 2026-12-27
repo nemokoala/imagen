@@ -74,7 +74,7 @@ const ACTOR_MESSAGE_MARKER = "님이 회원님의 ";
 
 /**
  * 탈퇴한 사람이 남에게 보낸 알림 문구의 닉네임을 "탈퇴한 사용자"로 바꾼다.
- * 알림 목록이 문구를 "님"으로 잘라 앞부분을 굵게 보이므로 "<이름>님이 회원님의 …" 꼴을 그대로 둔다.
+ * 알림 목록이 이름을 굵게 보이려고 같은 자리에서 자르므로(splitActorMessage) "<이름>님이 회원님의 …" 꼴을 그대로 둔다.
  * 닉네임 안에 "님이 "가 들어 있을 수 있어 문구 뒷부분(템플릿)을 기준으로 자른다.
  * 템플릿을 찾지 못하면 닉네임이 남아 있을 수 있으므로 null을 돌려준다(호출부가 그 알림을 지운다).
  */
@@ -83,4 +83,18 @@ export function anonymizeActorMessage(message: string | null): string | null {
   const index = message.lastIndexOf(ACTOR_MESSAGE_MARKER);
   if (index < 0) return null;
   return `${WITHDRAWN_DISPLAY_NAME}${message.slice(index)}`;
+}
+
+/**
+ * 알림 문구를 이름과 나머지로 나눈다. 목록에서 이름만 굵게 보일 때 쓴다.
+ * 첫 "님"에서 자르면 "회원님"이나 닉네임 속 "님"까지 잘리므로 위와 같은 자리에서 자른다.
+ * 템플릿을 찾지 못하면 이름 없이 문구를 그대로 돌려준다.
+ */
+export function splitActorMessage(message: string): {
+  name: string | null;
+  rest: string;
+} {
+  const index = message.lastIndexOf(ACTOR_MESSAGE_MARKER);
+  if (index < 0) return { name: null, rest: message };
+  return { name: message.slice(0, index), rest: message.slice(index) };
 }

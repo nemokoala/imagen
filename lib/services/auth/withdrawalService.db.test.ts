@@ -297,7 +297,13 @@ describe("회원 탈퇴 — 계정 정보", () => {
     const [comment] = await commentService.getCommentsByImageId(othersImage.id);
     expect(comment.user).toEqual(withdrawnAuthor);
 
-    const [notification] = await notificationService.getNotifications(other.id);
+    const {
+      notifications: [notification],
+    } = await notificationService.getNotifications(other.id, {
+      cursor: null,
+      limit: 20,
+      unreadOnly: false,
+    });
     expect(notification.actor).toEqual(withdrawnAuthor);
   });
 

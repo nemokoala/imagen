@@ -39,8 +39,11 @@ function NotificationIcon({ notification }: { notification: Notification }) {
 /** 알림 한 줄의 내용. 헤더 팝업과 프로필 알림 탭이 함께 쓰고, 링크와 배경은 각자 정한다. */
 export function NotificationItemBody({
   notification,
+  unreadLabel,
 }: {
   notification: Notification;
+  /** 넘기면 안 읽은 알림의 아이콘 모서리에 점을 찍고, 이 문구를 스크린 리더에 읽어 준다. */
+  unreadLabel?: string;
 }) {
   const dateLocale = useDateFnsLocale();
   const { name, rest } = notification.actor
@@ -51,6 +54,12 @@ export function NotificationItemBody({
     <>
       <div className="relative mr-1 h-8 w-8 shrink-0">
         <NotificationIcon notification={notification} />
+        {/* 점 자리를 따로 두면 읽은 줄의 왼쪽이 비어 보여서 아이콘에 겹친다. */}
+        {unreadLabel && !notification.isRead && (
+          <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-card">
+            <span className="sr-only">{unreadLabel}</span>
+          </span>
+        )}
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <p className="line-clamp-2 text-sm leading-snug text-foreground">

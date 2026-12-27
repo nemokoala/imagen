@@ -69,18 +69,10 @@ function NotificationRow({
           if (!notification.isRead) markAsRead(notification.id);
         }}
       >
-        {/* 읽은 줄도 점 자리를 비워 두어 내용의 왼쪽 끝이 맞는다. */}
-        <span
-          className={cn(
-            "size-2 shrink-0 rounded-full",
-            !notification.isRead && "bg-primary",
-          )}
-        >
-          {!notification.isRead && (
-            <span className="sr-only">{t("unreadMark")}</span>
-          )}
-        </span>
-        <NotificationItemBody notification={notification} />
+        <NotificationItemBody
+          notification={notification}
+          unreadLabel={t("unreadMark")}
+        />
       </Link>
       <Button
         variant="muted"

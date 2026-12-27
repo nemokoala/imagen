@@ -7,6 +7,7 @@ import {
   expect,
   test,
 } from "vitest";
+import { silentTransport } from "@/test/sentryTransport";
 import { ApiError, AppError, DatabaseError, ValidationError } from "./AppError";
 import { captureUnexpectedError } from "./errorHandler";
 
@@ -63,6 +64,7 @@ describe("Sentry 이벤트", () => {
   beforeAll(() => {
     Sentry.init({
       dsn: "http://test@127.0.0.1:1/1",
+      transport: silentTransport,
       // 서버 설정(sentry.server.config.ts)은 기본 연동을 그대로 쓴다. 기본 연동을 모두 켜면
       // OpenTelemetry 계측까지 올라오므로 여기서는 원인을 붙이는 연동만 켠다. 기본에 들어 있는지는 아래에서 본다.
       defaultIntegrations: false,

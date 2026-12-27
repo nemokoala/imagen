@@ -7,6 +7,7 @@ import {
   expect,
   test,
 } from "vitest";
+import { silentTransport } from "@/test/sentryTransport";
 import { runOutsideRequestScope } from "./scope";
 
 // 실제 SDK를 켜되 beforeSend에서 이벤트를 모으고 버려 밖으로 보내지 않는다.
@@ -15,6 +16,7 @@ const events: Sentry.ErrorEvent[] = [];
 beforeAll(() => {
   Sentry.init({
     dsn: "http://test@127.0.0.1:1/1",
+    transport: silentTransport,
     defaultIntegrations: false,
     beforeSend: (event) => {
       events.push(event);

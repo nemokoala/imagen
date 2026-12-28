@@ -51,7 +51,9 @@ Next.js와 여러 이미지 모델을 사용한 AI 이미지 생성 웹 애플�
 
 ### CI/CD Pipeline
 - **GitHub Actions Self-hosted Runner:** - 외부에서 로컬 서버로의 직접 접속(SSH) 없이, Runner가 GitHub의 Job을 가져오는(Polling) 방식으로 보안을 강화했습니다.
-  - `Push` -> `Build` -> `PM2 Reload` 과정을 완전 자동화하여 무중단 배포 환경을 구현했습니다.
+  - `Push` -> `검사` -> `DB 마이그레이션` -> `Build` -> `PM2 Restart` 과정을 자동화했습니다.
+  - 빌드가 끝난 결과를 별도 폴더에 준비하고 심볼릭 링크를 바꾼 뒤 재시작해, 중단 시간을 프로세스가 재시작하는 순간으로 줄였습니다.
+  - 생성 대기열 워커와 요청 제한기가 프로세스 하나를 전제로 동작하므로 PM2를 단일 프로세스(fork)로 운영합니다.
 
 ![인프라 아키텍처 구성도](docs/images/architecture.png)
 
